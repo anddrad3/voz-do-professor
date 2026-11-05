@@ -105,7 +105,13 @@ export async function home() {
     ['content', 'school', 'opportunity', 'story'].map((k) => loadRecords(k)),
   );
   const links = [
-    ['school', 'radar', 'Radar de Escolas', 'Nova base em preparação', 'map-pinned'],
+    [
+      'school',
+      'radar',
+      'Radar de Escolas',
+      'Contatos de estabelecimentos de educação',
+      'map-pinned',
+    ],
     [
       'opportunity',
       'oportunidades',
@@ -144,23 +150,6 @@ export async function home() {
       .slice(0, 3)
       .map((r) => card(r, state))
       .join('')}</div>`
-  );
-}
-export function radar() {
-  return (
-    heading(
-      'Conexões no território',
-      'Radar de Escolas',
-      'Prepare os filtros e escolha sua localização.',
-    ) +
-    filters('school', []) +
-    notice(
-      'A busca de instituições está em reformulação. Os filtros e a localização continuam disponíveis; nenhuma consulta de CNPJ ou base antiga é executada.',
-    ) +
-    empty(
-      'Nova fonte de dados em preparação',
-      'Nenhuma instituição é exibida até a nova integração ser ativada.',
-    )
   );
 }
 export async function catalog(kind) {

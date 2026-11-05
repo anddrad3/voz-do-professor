@@ -9,8 +9,8 @@ const groups = {
     'Catálogo com fontes identificadas e consultas com IA. A cobertura depende das fontes e do orçamento; não certifica vigência ou exatidão.',
   ],
   2: [
-    'Suspenso por decisão do projeto',
-    'A engenharia de dados do Radar foi retirada a pedido. Permanecem filtros e aproximação local da cidade; não há base ativa de escolas, CNPJ, Censo Escolar ou mapa de vagas.',
+    'Reativado com cadastro CNPJ e cobertura definida',
+    'Consulta paginada a estabelecimentos de educação importados do CSV do responsável, por município, UF ou Brasil. Somente situação ativa (02) na base de origem; nome fantasia prioritário, sem nome civil de empresário individual como substituto. Mostra somente nome, telefones, e-mail e endereço. GPS sugere município no aparelho; CEP usa ViaCEP. Não é Censo Escolar, mapa de vagas nem prova de funcionamento atual.',
   ],
   3: [
     'Adaptado para fontes e IA',

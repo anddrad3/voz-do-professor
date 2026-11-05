@@ -2157,3 +2157,90 @@ main[data-view='list'] .masonry > .card {
     transition: none;
   }
 }
+
+.school-source {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 20px 0 28px;
+}
+.school-card h2 {
+  font-size: 18px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.school-card dl {
+  margin: 20px 0 0;
+}
+.school-card dt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 16px;
+}
+.school-card dt svg {
+  width: 15px;
+  height: 15px;
+}
+.school-card dd {
+  margin: 5px 0 0;
+  overflow-wrap: anywhere;
+}
+.school-card dd a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line);
+}
+.school-card dd a:hover {
+  color: var(--red);
+}
+.school-result-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.school-result-heading p {
+  color: var(--muted);
+  font-size: 13px;
+}
+.school-pagination,
+.school-page-jump {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block: 24px;
+}
+.school-pagination span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.school-page-jump label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+}
+.school-page-jump input {
+  width: 90px;
+  padding: 9px;
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+#school-results {
+  scroll-margin-top: 90px;
+}
+#school-results[aria-busy='true'] {
+  opacity: 0.65;
+  pointer-events: none;
+}
+.school-filters :disabled {
+  opacity: 0.45;
+}

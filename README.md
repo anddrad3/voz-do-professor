@@ -4,6 +4,10 @@ Site publicado: [Voz do Professor](https://amerindia.alwaysdata.net/voz-do-profe
 
 Plataforma de informação docente com cards adaptativos, temas claro/escuro, catálogo público e administração privada. Versão 3: **sem contas de visitantes, sem upload e sem coleta de relatos ou respostas no servidor**.
 
+## Versão 3.5
+
+Radar de Escolas reativado com 184.719 estabelecimentos de educação no Brasil, em base CNPJ fornecida pelo responsável. Busca paginada por cidade, estado ou país; preenchimento por CEP ou localização aproximada. Somente nome, telefone, e-mail e endereço são exibidos. Veja [importação, fontes e limites](docs/escolas.md).
+
 ## Versão 3.4
 
 No celular, a navegação usa uma barra inferior no estilo de aplicativos: Notícias, Vagas, Concursos, Relatos e Mais. O painel Mais reúne as demais áreas, respeita as ferramentas habilitadas e tem fechamento acessível. Minha Sala de Aula permanece no cabeçalho. A navegação por pílulas continua no computador.
@@ -50,7 +54,7 @@ O modo local continua disponível para desenvolvimento quando `ADMIN_WEB_ENABLED
 
 A geração gratuita do catálogo foi validada com fontes e Gemini reais. A busca Google exige plano pago nesta conta nova. API pré-paga ativada na conta principal em 27/10/2026, com consulta real de vagas em Franca validada. Recarga automática desligada, teto adicional de R$ 25/mês no Google e orçamento de teste acumulado de US$ 4,50 no site. O proprietário realizou a recarga inicial de R$ 150 exigida pelo provedor; isso não aumenta o orçamento da aplicação. O painel mostra o uso estimado. Os limites do provedor estão sujeitos a atraso de contabilização.
 
-Fontes: Agência Brasil/EBC, GOV.UK, Agência SP, Unidade Regional de Ensino de Franca, ALEAC, IFSP e IFRS. As fontes regionais podem falhar; são registradas no painel sem contornar restrições ou certificados inválidos. A cobertura é parcial, inclusive para leis e concursos. Textos oficiais e editais devem ser conferidos na origem. O Radar conserva filtros e localização, mas a coleta CNPJ foi removida.
+Fontes: Agência Brasil/EBC, GOV.UK, Agência SP, Unidade Regional de Ensino de Franca, ALEAC, IFSP e IFRS. As fontes regionais podem falhar; são registradas no painel sem contornar restrições ou certificados inválidos. A cobertura é parcial, inclusive para leis e concursos. Textos oficiais e editais devem ser conferidos na origem. O Radar usa uma base CNPJ importada com filtros territoriais, sem IA; veja docs/escolas.md.
 
 O painel inclui exclusão definitiva de relatos e histórico dos marcos reais do Git. Preferências e consultas salvas permanecem locais. O PDF envia instruções para **vozdoprofessoroficial@gmail.com**; não há upload nem envio automático.
 

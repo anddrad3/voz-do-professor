@@ -20,7 +20,13 @@ import {
   toggleFavorite,
 } from './api.js';
 import { h, icon, refreshIcons, toast, dialog, field, empty, fmtDate, arrangeCards } from './ui.js';
-import { catalog, detail, radar, exportCalendar, globalSearch } from './modules/catalog.js';
+import { catalog, detail, exportCalendar, globalSearch } from './modules/catalog.js';
+import {
+  radar,
+  hydrateRadar,
+  submitSchoolSearch,
+  schoolRegionSelected,
+} from './modules/schools.js';
 import { voice, survey, story, withdrawal } from './modules/voice.js';
 import { profile, notifications, submitProfile } from './modules/profile.js';
 import { transparency } from './modules/transparency.js';
@@ -133,7 +139,7 @@ async function render({ direction = 1, resetScroll = false } = {}) {
           output = await catalog('content');
           break;
         case 'radar':
-          output = radar();
+          output = await radar();
           break;
         case 'oportunidades':
           output = jobsPage();
@@ -190,6 +196,7 @@ async function render({ direction = 1, resetScroll = false } = {}) {
     main.querySelectorAll('.view-controls').forEach((b) => (b.hidden = !enabled('viewModes')));
     main.dataset.view = state.view;
     hydrateSavedChats(main);
+    hydrateRadar(main);
     arrangeCards();
     enhanceNavigation();
     if (output) animateContent(main, direction);
@@ -364,6 +371,10 @@ document.addEventListener('click', async (e) => {
         async (p) => {
           try {
             const city = await locateForm(form, p.coords);
+            if (form.dataset.form === 'radar') {
+              await schoolRegionSelected(form);
+              await render();
+            }
             toast(
               `Região sugerida: ${city.city} / ${city.state}. Confira antes de consultar ou salvar. GPS processado somente neste navegador.`,
             );
@@ -423,6 +434,9 @@ document.addEventListener('submit', async (e) => {
         return;
       }
       await submitAssistant(form, e.submitter);
+    } else if (type === 'radar') {
+      submitSchoolSearch(form);
+      await render();
     } else if (type === 'statistics') {
       setStatisticsPeriod(form);
       await render();

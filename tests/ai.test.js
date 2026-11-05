@@ -240,7 +240,9 @@ test('feed regional recusa destino inesperado e não replica corpo protegido', (
     [],
   );
 });
-test('catálogo inicia às 08h de Brasília uma vez por dia e publica apenas IDs com fonte', async () => {
+test('catálogo inicia às 08h de Brasília uma vez por dia e publica apenas IDs com fonte', async (t) => {
+  // The statistics digest also uses today's month; keep it aligned with this fixture's clock.
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-10-27T10:59Z') });
   const db = openDatabase(':memory:');
   let at = Date.parse('2026-10-27T10:59Z'),
     calls = 0;

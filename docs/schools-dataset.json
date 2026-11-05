@@ -1,0 +1,23 @@
+{
+  "sourceRows": 184719,
+  "imported": 184719,
+  "outsideBrazil": 0,
+  "duplicates": 0,
+  "missingNames": 0,
+  "inactiveExcluded": 0,
+  "unsafeNamesExcluded": 0,
+  "source": "Receita Federal · exportação de estabelecimentos de educação fornecida pelo responsável",
+  "importedAt": "2026-11-05T01:15:56.265522+00:00",
+  "sourceFile": "escolas-20261104-v2-validado.csv",
+  "sourceSha256": "067359c38c50e83e9d3ee55cd8684cdbae1bc7c12e27ca3b22dcadf1831282f1",
+  "coverage": "CNAEs principais de ensino selecionados; somente situação 02 (ativa na base de origem), revalidada na importação. Não equivale ao Censo Escolar nem comprova funcionamento atual.",
+  "fields": [
+    "name",
+    "phone",
+    "phone2",
+    "email",
+    "address"
+  ],
+  "namePolicy": "Nome fantasia prioritário; razão social somente de empresas que não sejam empresário individual. Registros sem nome publicável excluídos.",
+  "extractorVersion": "2.0.0"
+}

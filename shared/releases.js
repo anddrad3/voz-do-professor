@@ -1,11 +1,27 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '3.4.0';
+export const PLATFORM_VERSION = '3.5.0';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
-    date: '2026-10-30',
+    date: '2026-11-04',
     status: 'Publicada',
     commits: [],
+    title: 'Radar com base nacional de estabelecimentos de educação',
+    changes: [
+      'Radar reativado com 184.719 estabelecimentos no Brasil, por cidade, estado ou país. Cards mostram somente nome, telefone, e-mail e endereço cadastrais.',
+      'Extração refeita nos arquivos originais: somente situação ativa (02), revalidada na importação. Nome fantasia prioritário; nome civil de empresário individual não é usado como substituto. Registros sem nome publicável e do exterior são excluídos.',
+      'GPS sugere cidade no aparelho, com correção manual; consulta opcional de CEP pelo ViaCEP. Apenas região é salva no navegador, sem guardar CEP ou coordenadas.',
+      'Apresentação do autor atualizada com formação e vínculo acadêmico informados pelo responsável.',
+      'Banco separado e somente leitura, consultas parametrizadas e indexadas, paginação de 24 itens, limite de requisições e bloqueio quando o Radar é desativado.',
+      'Base cadastral importada, sem IA ou gasto por busca; não equivale ao Censo Escolar nem comprova funcionamento atual. Fontes, data e limites documentados no Radar e em Transparência.',
+      'Extrator 2.0.0 e importador com testes de situação cadastral e nomes, relatório de integridade e lista privada de exclusões. Cuidados de LGPD, finalidade e canal de correção documentados. Arquivos originais e banco volumoso ficam fora do Git e do diretório público.',
+    ],
+  },
+  {
+    version: '3.4.0',
+    date: '2026-10-30',
+    status: 'Publicada',
+    commits: ['0c605b6'],
     title: 'Navegação mobile no estilo de aplicativos',
     changes: [
       'No celular, barra inferior fixa com atalhos para Notícias, Vagas, Concursos e Relatos; Mais abre Radar, Estatísticas e Transparência em um painel deslizante.',

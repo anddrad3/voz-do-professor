@@ -61,6 +61,8 @@ import {
   X,
   Square,
   School,
+  Phone,
+  Mail,
 } from 'lucide';
 const icons = {
   House,
@@ -105,6 +107,8 @@ const icons = {
   X,
   Square,
   School,
+  Phone,
+  Mail,
 };
 export const h = (v) =>
   String(v ?? '').replace(

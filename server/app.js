@@ -7,6 +7,7 @@ import { records, unpack } from './db.js';
 import { filterRecords } from '../shared/filter.js';
 import { featureForKind } from '../shared/features.js';
 import { publicReleaseInfo } from './modules/releases.js';
+import { schoolsRouter } from './modules/schools.js';
 import { settings } from './modules/settings.js';
 import { admin } from './modules/admin.js';
 import { adminAuth } from './modules/admin-auth.js';
@@ -81,7 +82,7 @@ function errors(app) {
   });
   return app;
 }
-export function createApp(db, { staticDir = resolve('dist'), automation, gemini } = {}) {
+export function createApp(db, { staticDir = resolve('dist'), automation, gemini, schools } = {}) {
   const app = foundation();
   if (process.env.ADMIN_WEB_ENABLED === 'true') {
     if (
@@ -103,6 +104,7 @@ export function createApp(db, { staticDir = resolve('dist'), automation, gemini 
     });
   }
   if (gemini) app.use('/api/assistant', assistantRouter(db, gemini));
+  app.use('/api/schools', schoolsRouter(db, schools));
   // Only the bounded AI router accepts public POSTs; no visitor accounts or uploads.
   app.use((req, res, next) => {
     if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method))

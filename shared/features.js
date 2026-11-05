@@ -29,7 +29,7 @@ export const FEATURE_HELP = {
   ],
   school: [
     'Conteúdo público',
-    'Oculta o Radar de Escolas e seus filtros. A base de instituições continua em preparação.',
+    'Oculta o Radar de Escolas, seus filtros e a consulta à base CNPJ. Os dados importados são preservados.',
   ],
   opportunity: [
     'Conteúdo público',

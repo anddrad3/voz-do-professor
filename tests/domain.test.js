@@ -145,7 +145,7 @@ test('valida URLs perigosas, datas invertidas e objetos com campos inesperados',
     db.close();
   }
 });
-test('importação do Radar foi removida e rejeita bases antigas', async () => {
+test('importador genérico rejeita bases escolares antigas; o novo Radar usa importação dedicada', async () => {
   const db = openDatabase(':memory:');
   try {
     for (const options of [
