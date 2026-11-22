@@ -311,9 +311,7 @@ export function createDailyAI(db, gemini, { fetcher = fetch, clock = () => Date.
         runKey,
       );
       if (process.env.NEWS_MEDIA === 'true') await pruneMedia(db);
-      db.prepare(
-        "DELETE FROM records WHERE id LIKE 'auto-%' AND json_extract(data,'$.aiGenerated')=1 AND id IN (SELECT id FROM records WHERE json_extract(data,'$.aiGenerated')=1 ORDER BY updated_at DESC LIMIT -1 OFFSET 500)",
-      ).run();
+      // Preserve publications; pagination bounds rendering as the archive grows.
       db.prepare('DELETE FROM ai_daily_runs WHERE day<?').run(
         new Date(clock() - 90 * 86400000).toISOString().slice(0, 10),
       );

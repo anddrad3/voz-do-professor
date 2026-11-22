@@ -7,12 +7,131 @@ import { settings, setFeatures } from './settings.js';
 import { FEATURES } from '../../shared/features.js';
 import { ownerProfile, saveOwnerProfile } from './owner-profile.js';
 import { adminReleaseInfo } from './releases.js';
-export function admin(db, { automation } = {}) {
+import {
+  activateInstagram,
+  pauseInstagram,
+  instagramSettings,
+  configureInstagram,
+} from './instagram-store.js';
+import { instagramDirectory } from './instagram.js';
+import { resolve } from 'node:path';
+export function admin(db, { automation, instagram } = {}) {
   const r = Router();
   r.use(requireAdmin);
   r.get('/profile', (req, res) => res.json(ownerProfile(db, req.user)));
   r.put('/profile', (req, res) => res.json(saveOwnerProfile(db, req.user, req.body)));
   r.get('/changelog', (req, res) => res.json(adminReleaseInfo()));
+  r.get('/dashboard', (req, res) =>
+    res.json({
+      release: adminReleaseInfo(),
+      records: db
+        .prepare('SELECT kind,status,COUNT(*) total FROM records WHERE demo=0 GROUP BY kind,status')
+        .all(),
+      ai: automation?.gemini?.status() || null,
+      instagram: instagram?.status() || null,
+      latest:
+        db
+          .prepare(
+            'SELECT day,status,finished_at FROM ai_daily_runs ORDER BY started_at DESC LIMIT 1',
+          )
+          .get() || null,
+    }),
+  );
+  r.get('/instagram', (req, res) => {
+    const page = Math.max(1, Math.min(10000, Number(req.query.page) || 1));
+    const status =
+      typeof req.query.status === 'string' && /^[a-z-]{1,30}$/.test(req.query.status)
+        ? req.query.status
+        : '';
+    const where = status ? 'WHERE status=?' : '';
+    const args = status ? [status] : [];
+    res.json({
+      state: instagram?.status() || { ...instagramSettings(db), configured: false },
+      page,
+      total: db.prepare(`SELECT COUNT(*) total FROM instagram_queue ${where}`).get(...args).total,
+      queue: db
+        .prepare(
+          `SELECT * FROM instagram_queue ${where} ORDER BY publication_seq DESC LIMIT 24 OFFSET ?`,
+        )
+        .all(...args, (page - 1) * 24)
+        .map((row) => ({ ...row, payload: JSON.parse(row.payload) })),
+      events: db
+        .prepare('SELECT action,at,detail FROM instagram_events ORDER BY id DESC LIMIT 20')
+        .all(),
+    });
+  });
+  r.post('/instagram/activate', async (req, res) => {
+    const data = z
+      .object({
+        confirmation: z.literal('SOMENTE NOVAS PUBLICACOES'),
+        mode: z.enum(['export', 'api']),
+        intervalMinutes: z.number().int().min(15).max(180).default(30),
+      })
+      .strict()
+      .parse(req.body);
+    if (data.mode === 'api') {
+      if (!instagram) return res.status(503).json({ error: 'Integração não configurada.' });
+      await instagram.verifyAccount();
+    }
+    res.json(activateInstagram(db, data));
+  });
+  r.post('/instagram/pause', (req, res) => res.json(pauseInstagram(db)));
+  r.put('/instagram/settings', (req, res) => {
+    const config = z
+      .object({
+        startHour: z.number().int().min(10).max(22),
+        endHour: z.number().int().min(11).max(23),
+        intervalMinutes: z.number().int().min(15).max(180),
+      })
+      .strict()
+      .refine((v) => v.endHour > v.startHour)
+      .parse(req.body);
+    res.json(configureInstagram(db, config));
+  });
+  r.get('/costs', (req, res) => {
+    const rows = db
+      .prepare(
+        "SELECT strftime('%Y-%m-%d',at/1000,'unixepoch','-3 hours') day,purpose,model,COUNT(*) calls,SUM(input_tokens) input,SUM(output_tokens) output,SUM(cost_microusd)/1000000.0 usd,SUM(CASE WHEN measured=0 THEN cost_microusd ELSE 0 END)/1000000.0 uncertainUsd FROM ai_usage WHERE billing_mode='paid' AND at>? GROUP BY day,purpose,model ORDER BY day DESC LIMIT 180",
+      )
+      .all(Date.now() - 90 * 86400000);
+    res.json({
+      rows,
+      instagramAiUsd: 0,
+      scope: 'Somente este portal. Não inclui outros projetos nem desenvolvimento com Codex.',
+    });
+  });
+  r.post('/instagram/check', async (req, res) => {
+    if (!instagram) return res.sendStatus(503);
+    void instagram.tick();
+    res.status(202).json({ ok: true });
+  });
+  r.post('/instagram/:id/retry', (req, res) => {
+    z.object({ confirmation: z.literal('REVISADO') })
+      .strict()
+      .parse(req.body);
+    // Ambiguous publish/container operations are never manually blindly retried.
+    const changed = db
+      .prepare(
+        "UPDATE instagram_queue SET status='identified',attempts=0,next_at=0,error=NULL WHERE id=? AND status IN ('review','failed') AND container_id IS NULL AND asset IS NULL",
+      )
+      .run(req.params.id).changes;
+    if (!changed)
+      return res
+        .status(409)
+        .json({
+          error:
+            'Este item exige conciliação ou já foi preparado. Reenvio bloqueado para evitar duplicata.',
+        });
+    res.json({ ok: true });
+  });
+  r.get('/instagram/:id/image', (req, res) => {
+    const row = db.prepare('SELECT asset FROM instagram_queue WHERE id=?').get(req.params.id);
+    if (!row?.asset || !/^[a-f0-9]{64}\.jpg$/.test(row.asset)) return res.sendStatus(404);
+    res.download(
+      resolve(instagramDirectory(), row.asset),
+      'voz-do-professor-' + req.params.id + '.jpg',
+    );
+  });
   r.delete('/stories/:id', (req, res) => {
     z.object({ confirmation: z.literal('EXCLUIR') })
       .strict()

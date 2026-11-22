@@ -19,26 +19,37 @@ export function validateBridgeRequest(request, basePath = '') {
   if (
     typeof url !== 'string' ||
     !url.startsWith(`${basePath}/`) ||
-    /[%?\\\r\n]/.test(url) ||
+    /[%\\\r\n]/.test(url) ||
     url.includes('..')
   )
     throw new Error('Invalid path');
-  const path = url.slice(basePath.length);
+  const relative = url.slice(basePath.length);
+  if (relative.includes('?') && !/^\/api\/admin\/instagram\?page=[1-9]\d{0,3}$/.test(relative))
+    throw new Error('Invalid query');
+  const path = relative.split('?')[0];
   const read = ['GET', 'HEAD'].includes(method);
   const allowed =
     (read &&
-      (/^\/$|^\/logo\.png$|^\/assets\/[A-Za-z0-9_-]+\.(?:js|css)$/.test(path) ||
-        /^\/api\/admin\/(?:auth\/session|settings|automation|quality|profile|changelog)$/.test(
+      (/^\/$|^\/logo\.png$|^\/theme-init\.js$|^\/instagram-profile\.(?:jpg|svg)$|^\/assets\/[A-Za-z0-9_-]+\.(?:js|css)$/.test(
+        path,
+      ) ||
+        /^\/api\/admin\/(?:auth\/session|settings|automation|quality|profile|changelog|dashboard|costs|instagram)$/.test(
           path,
         ) ||
-        new RegExp(`^/api/admin/records/${kinds}$`).test(path))) ||
+        new RegExp(`^/api/admin/records/${kinds}$`).test(path) ||
+        new RegExp(`^/api/admin/instagram/${recordId}/image$`).test(path))) ||
     (method === 'POST' &&
-      (/^\/api\/admin\/(?:auth\/(?:login|logout)|automation\/run)$/.test(path) ||
+      (/^\/api\/admin\/(?:auth\/(?:login|logout)|automation\/(?:run|pause)|instagram\/(?:activate|pause|check))$/.test(
+        path,
+      ) ||
+        new RegExp(`^/api/admin/instagram/${recordId}/retry$`).test(path) ||
         new RegExp(`^/api/admin/records/(?:${kinds}|${recordId}/(?:publish|archive))$`).test(
           path,
         ))) ||
     (method === 'PUT' &&
-      (['/api/admin/settings', '/api/admin/profile'].includes(path) ||
+      (['/api/admin/settings', '/api/admin/profile', '/api/admin/instagram/settings'].includes(
+        path,
+      ) ||
         new RegExp(`^/api/admin/records/${kinds}/${recordId}$`).test(path)));
   if (!allowed) throw new Error('Route not allowed');
   if (

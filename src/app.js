@@ -1,13 +1,15 @@
+import { applyTheme, resolvedTheme } from './modules/theme.js';
 import { installTermsGate } from './modules/terms-gate.js';
 import { installPhotoEditor } from './modules/photo-editor.js';
-import { versionsPage } from './modules/versions.js';
-import { termsPage } from './modules/transparency.js';
+const versionsPage = async () => (await import('./modules/versions.js')).versionsPage();
+const termsPage = async () => (await import('./modules/transparency.js')).termsPage();
 import { greeting } from './modules/personalization.js';
 import { installMotion, animateContent, leaveContent } from './modules/motion.js';
 import { enhanceNavigation, toggleMenu } from './modules/navigation.js';
 import { renderMobileNavigation } from './modules/mobile-navigation.js';
 import { locateForm } from './modules/location.js';
 import './styles.css';
+import './redesign.css';
 import {
   state,
   api,
@@ -27,11 +29,20 @@ import {
   submitSchoolSearch,
   schoolRegionSelected,
 } from './modules/schools.js';
-import { voice, survey, story, withdrawal } from './modules/voice.js';
-import { profile, notifications, submitProfile } from './modules/profile.js';
-import { transparency } from './modules/transparency.js';
+const voice = async () => (await import('./modules/voice.js')).voice();
+const survey = async (...a) => (await import('./modules/voice.js')).survey(...a);
+const story = async () => (await import('./modules/voice.js')).story();
+const withdrawal = async () => (await import('./modules/voice.js')).withdrawal();
+const profile = async () => (await import('./modules/profile.js')).profile();
+const notifications = profile;
+const submitProfile = async (...a) =>
+  a[0] === 'local-profile' && (await import('./modules/profile.js')).submitProfile(...a);
+const transparency = async () => (await import('./modules/transparency.js')).transparency();
 import { jobsPage, submitAssistant, chatAction, hydrateSavedChats } from './modules/assistant.js';
-import { statisticsPage, setStatisticsPeriod, exportStatistics } from './modules/statistics.js';
+const statisticsPage = async () => (await import('./modules/statistics.js')).statisticsPage();
+const setStatisticsPeriod = async (...a) =>
+  (await import('./modules/statistics.js')).setStatisticsPeriod(...a);
+const exportStatistics = async () => (await import('./modules/statistics.js')).exportStatistics();
 if (!location.hash || /^#\/?inicio$/.test(location.hash))
   history.replaceState(null, '', '#/direitos');
 const nav = [
@@ -50,7 +61,7 @@ let version = 0,
   speechId = null;
 const routeTrail = [location.hash || '#/direitos'];
 function theme(value) {
-  document.documentElement.dataset.theme = value;
+  value = applyTheme(value);
   const b = document.querySelector('#theme-toggle');
   b.setAttribute('aria-label', value === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro');
   b.innerHTML = icon(value === 'dark' ? 'sun' : 'moon');
@@ -59,11 +70,12 @@ function theme(value) {
   } catch {}
   refreshIcons();
 }
-try {
-  theme(localStorage.getItem('voz-theme') || 'dark');
-} catch {
-  theme('dark');
-}
+const initialTheme = resolvedTheme();
+document.documentElement.dataset.theme = initialTheme;
+document.querySelector('#theme-toggle').innerHTML = icon(initialTheme === 'dark' ? 'sun' : 'moon');
+document
+  .querySelector('#theme-toggle')
+  .setAttribute('aria-label', initialTheme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro');
 const route = () => {
   const [requested = 'direitos', raw = ''] = location.hash.replace(/^#\/?/, '').split('/');
   const area = requested === 'inicio' ? 'direitos' : requested;
@@ -163,10 +175,10 @@ async function render({ direction = 1, resetScroll = false } = {}) {
           output = await versionsPage();
           break;
         case 'termos':
-          output = termsPage();
+          output = await termsPage();
           break;
         case 'transparencia':
-          output = transparency();
+          output = await transparency();
           break;
         case 'detalhe':
           output = await detail(id);
@@ -247,6 +259,17 @@ document.addEventListener('click', async (e) => {
       document
         .querySelectorAll('.google-suggestions')
         .forEach((f) => (f.style.colorScheme = document.documentElement.dataset.theme));
+      return;
+    }
+    if (action === 'theme-system') {
+      applyTheme('system');
+      toast('Tema acompanha o sistema deste dispositivo.');
+      return;
+    }
+    if (action === 'catalog-page') {
+      state.catalogPage = Number(el.dataset.page);
+      await render();
+      document.querySelector('#main').scrollIntoView({ block: 'start' });
       return;
     }
     if (action === 'close-dialog') {
@@ -348,12 +371,14 @@ document.addEventListener('click', async (e) => {
       return;
     }
     if (action === 'content-category') {
+      state.catalogPage = 1;
       state.filters.content = { ...locationFilters('content'), type: el.dataset.value };
       if (route().area === 'direitos') await render();
       else location.hash = '#/direitos';
       return;
     }
     if (action === 'clear-filters') {
+      state.catalogPage = 1;
       state.filters[el.dataset.kind] = {
         country: '',
         state: '',
@@ -405,11 +430,11 @@ document.addEventListener('click', async (e) => {
       return;
     }
     if (action === 'new-story' || action === 'new-suggestion') {
-      story();
+      await story();
       return;
     }
     if (action === 'withdraw') {
-      withdrawal();
+      await withdrawal();
       return;
     }
   } catch (error) {
@@ -424,6 +449,7 @@ document.addEventListener('submit', async (e) => {
     v = Object.fromEntries(new FormData(form));
   try {
     if (type === 'assistant') {
+      state.catalogPage = 1;
       if (e.submitter?.value === 'catalog') {
         const allowed = ['country', 'state', 'city', 'q', 'level', 'network'];
         state.filters[form.dataset.kind] = {
@@ -438,10 +464,11 @@ document.addEventListener('submit', async (e) => {
       submitSchoolSearch(form);
       await render();
     } else if (type === 'statistics') {
-      setStatisticsPeriod(form);
+      await setStatisticsPeriod(form);
       await render();
       if (e.submitter?.value === 'pdf') await exportStatistics();
     } else if (type === 'filter') {
+      state.catalogPage = 1;
       state.filters[form.dataset.kind] = v;
       await render();
     } else if (type === 'global-search') {
@@ -482,6 +509,7 @@ document.addEventListener('change', (e) => {
   if (e.target.name === 'state') form.elements.city.value = '';
 });
 window.addEventListener('hashchange', () => {
+  state.catalogPage = 1;
   const current = location.hash || '#/direitos';
   const backwards = routeTrail.at(-2) === current;
   if (backwards) routeTrail.pop();

@@ -1,5 +1,11 @@
 import { photoField, editedPhoto, installPhotoEditor } from './photo-editor.js';
 import '../styles.css';
+import '../redesign.css';
+import './theme.js';
+import { releaseCard } from './release-view.js';
+import { instagramPanel } from './instagram-admin.js';
+let instagramPage = 1,
+  releaseState = null;
 import {
   h,
   heading,
@@ -14,6 +20,7 @@ import {
   confirmAction,
   empty,
   external,
+  icon,
 } from '../ui.js';
 import { avatar } from './personalization.js';
 import { installMotion, animateContent, leaveContent } from './motion.js';
@@ -22,7 +29,7 @@ import { FEATURES, FEATURE_HELP } from '../../shared/features.js';
 let session = null,
   secondFactorRequired = false,
   csrf = null,
-  tab = 'story',
+  tab = 'dashboard',
   items = [],
   editing = null,
   config = null,
@@ -43,14 +50,26 @@ async function request(path, body, method = 'POST') {
   return value;
 }
 const tabs = [
+  ['dashboard', 'Visão geral'],
   ['story', 'Relatos'],
   ['features', 'Ferramentas'],
   ['automation', 'Automação'],
+  ['instagram', 'Instagram Automático'],
   ['changelog', 'Versões e mudanças'],
   ['content', 'Notícias e direitos'],
   ['opportunity', 'Oportunidades'],
   ['profile', 'Meu perfil'],
 ];
+document.body.classList.add('owner-app');
+function mobileAdminNav() {
+  const links = [
+    ['dashboard', 'Visão geral', 'house'],
+    ['story', 'Relatos', 'messages-square'],
+    ['instagram', 'Instagram', 'newspaper'],
+    ['features', 'Ferramentas', 'settings-2'],
+  ];
+  return `<nav class="admin-mobile-nav" aria-label="Navegação da gestão no celular">${links.map(([key, label, symbol]) => `<button data-action="tab" data-tab="${key}" class="${tab === key ? 'active' : ''}" ${tab === key ? 'aria-current="page"' : ''}>${icon(symbol)}<span>${label}</span></button>`).join('')}<button data-action="admin-more" class="${links.some(([key]) => key === tab) ? '' : 'active'}" aria-label="Mais áreas da gestão">${icon('layout-grid')}<span>Mais</span></button></nav>`;
+}
 function editor(kind, r = {}) {
   if (kind === 'story')
     return `<article class="card"><h2>${r.id ? 'Editar' : 'Adicionar'} relato autorizado</h2>${notice('Copie apenas o texto que será público. Não cadastre e-mail, PDF recebido ou contato do professor. O nome é opcional; marque anônimo quando solicitado.')}<form data-form="story" class="stack">${field('title', 'Título', r.title || '', 'text', 'required maxlength="240"')}${textarea('body', 'Relato público', r.body || '', 'required maxlength="12000"')}${field('author', 'Nome público (opcional)', r.author || '')}${check('anonymous', 'Publicar como anônimo', r.anonymous !== false)}${check('consent', 'Recebi autorização explícita para publicar este relato', r.consent === true)}<div class="form-actions"><button class="button primary">Salvar rascunho</button><button type="button" class="button" data-action="cancel">Cancelar</button></div></form></article>`;
@@ -79,11 +98,36 @@ async function render() {
     return;
   }
   owner = await request('/profile');
+  releaseState = await request('/changelog');
   let body = '';
-  if (tab === 'profile') {
+  if (tab === 'dashboard') {
+    const d = await request('/dashboard');
+    const count = (kind) =>
+      d.records
+        .filter((r) => r.kind === kind && r.status === 'published')
+        .reduce((n, r) => n + r.total, 0);
+    body = `<div class="dashboard-greeting"><div class="meta">Painel de Gestão</div><h1>Seu projeto, em perspectiva.</h1><p>Acompanhe o que está publicado, os limites de IA e as próximas atualizações.</p></div><div class="metric-grid">${[
+      [count('content'), 'Notícias e direitos'],
+      [count('story'), 'Relatos publicados'],
+      [count('opportunity'), 'Oportunidades no catálogo'],
+      [
+        'R$ ' + Number(d.ai?.spending?.monthly?.estimatedBrl || 0).toFixed(2),
+        'Reserva utilizada neste mês',
+      ],
+    ]
+      .map(
+        ([v, l]) =>
+          `<article class="card metric"><strong>${h(v)}</strong><span>${h(l)}</span></article>`,
+      )
+      .join(
+        '',
+      )}</div><div class="grid"><article class="card"><div class="meta">Rotina editorial</div><h2>Informação, todos os dias.</h2><p>Atualização prevista às 08h, horário de Brasília.</p><p>Última execução: ${h(d.latest?.day || 'Ainda não registrada')} · ${h(d.latest?.status || 'Aguardando')}</p><button class="button" data-action="tab" data-tab="automation">Acompanhar automação</button></article><article class="card"><div class="meta">Instagram</div><h2>Uma nova voz, com referência.</h2><p>${d.instagram?.configured ? 'Integração configurada. Confira o estado da fila.' : 'API oficial aguardando cadastro e autorização no Meta for Developers. Nenhuma publicação histórica será enviada.'}</p><button class="button" data-action="tab" data-tab="instagram">Abrir Instagram Automático</button></article></div>${releaseCard(d.release, typeof __BUILD_INFO__ === 'undefined' ? null : __BUILD_INFO__)}`;
+  } else if (tab === 'instagram') {
+    body = await instagramPanel(request, instagramPage);
+  } else if (tab === 'profile') {
     body = `<article class="card reading"><h2>Perfil do proprietário</h2><p>O nome de exibição e a foto são guardados no servidor privado e acompanham seu acesso em outros dispositivos. Eles não alteram sua senha, o autenticador ou os créditos públicos do projeto.</p><form data-form="owner-profile" class="stack">${field('name', 'Nome de exibição', owner.name, 'text', 'required maxlength="60"')}${photoField(owner.avatar)}${check('removeAvatar', 'Remover foto', false)}<button class="button primary">Salvar perfil no servidor</button></form></article>`;
   } else if (tab === 'changelog') {
-    const release = await request('/changelog');
+    const release = releaseState;
     body = `<div class="publication-thread admin-release-thread"><article class="card accent-block"><div class="meta">Sua plataforma</div><h2>Versão ${h(release.version)}</h2><p>Esta é a versão do programa em execução. O modelo de IA e seu estado de ativação aparecem em Automação.</p><p>${release.commit ? external('https://github.com/anddrad3/voz-do-professor/commit/' + release.commit, 'Código desta publicação: ' + release.commit.slice(0, 7)) : 'Compilação local sem identificação de commit.'}</p></article>${release.history.map((v) => `<article class="card thread-reply"><div class="meta">${h(v.date)} · ${h(v.status)}</div><h2>${h(v.version)} · ${h(v.title)}</h2><ul>${v.changes.map((c) => `<li>${h(c)}</li>`).join('')}</ul><div class="form-actions">${v.commits.map((c) => external('https://github.com/anddrad3/voz-do-professor/commit/' + c, 'Ver alteração ' + c)).join('')}</div></article>`).join('')}</div><p class="muted">Os nomes de versão organizam retrospectivamente os marcos reais do GitHub; não representam tags antigas do repositório.</p>`;
     body += `<section class="card requirements-panel"><h2>Os ${release.requirements.length} requisitos do projeto original</h2><p>A matriz preserva o escopo inicial do PDF e explica as adaptações posteriores. Requisitos suspensos ou sem coleta online não são apresentados como funcionalidades completas.</p>${external('https://github.com/anddrad3/voz-do-professor/blob/main/docs/requisitos.md', 'Abrir a matriz original no GitHub')}<div class="stack">${release.requirements
       .map(
@@ -94,6 +138,10 @@ async function render() {
             .join('')}</div></details>`,
       )
       .join('')}</div></section>`;
+    body =
+      releaseCard(release, typeof __BUILD_INFO__ === 'undefined' ? null : __BUILD_INFO__) +
+      `<article class="card"><h2>Recuperação</h2><p>${release.previous?.version ? `Versão anterior registrada: ${h(release.previous.version)}. Restauração exige avaliação do banco e troca controlada do release.` : 'Sem versão anterior registrada neste manifesto.'}</p><p>Nenhum rollback de banco é feito automaticamente.</p></article>` +
+      body;
   } else if (tab === 'features') {
     config = await request('/settings');
     body = `<article class="card"><h2>Ferramentas disponíveis no site</h2><p>Desativar todas deixa o conteúdo e as ferramentas vazios, mantendo somente o cabeçalho. Os dados públicos permanecem guardados para reativação.</p><div class="form-actions"><button class="button" data-action="disable-all">Desabilitar todas</button><button class="button primary" data-action="enable-all">Habilitar todas</button></div>${[
@@ -113,7 +161,9 @@ async function render() {
   } else if (tab === 'automation') {
     const data = await request('/automation');
     const ai = data.ai;
-    body = `<article class="card accent-block"><h2>${ai?.enabled ? 'IA ativada' : 'IA aguardando ativação'}</h2><p>Plano: ${ai?.billingMode === 'paid' ? 'API paga com orçamento de teste' : 'Gratuito'}. Busca individual: ${ai?.interactiveEnabled ? 'habilitada' : 'aguardando ativação'}.</p><p>Modelo: ${h(ai?.model || 'Não configurado')}</p><p>Uso global: ${h(ai?.used || 0)} de ${h(ai?.limit || 0)} chamadas no período; ${h(ai?.reservedForDaily || 0)} reservadas para o catálogo. Cada conexão pode fazer ${h(ai?.perConnection || 0)} consultas em 24 horas; até ${h(ai?.perMinute || 0)} por minuto no site.</p><p>Estimativa em dólares americanos (USD), não reais: US$ ${Number(ai?.spending?.estimatedUsd || 0).toFixed(3)} de US$ ${Number(ai?.spending?.budgetUsd || 0).toFixed(2)} no orçamento acumulado de teste. Não é a fatura: inclui buscas que podem estar na franquia e US$ ${Number(ai?.spending?.uncertainUsd || 0).toFixed(3)} reservados para chamadas pendentes ou sem medição.</p><p>${h(ai?.spending?.inputTokens || 0)} tokens de entrada · ${h(ai?.spending?.outputTokens || 0)} de saída e raciocínio · ${h(ai?.spending?.searchQueries || 0)} buscas contabilizadas. O orçamento não renova mensalmente.</p><p>${ai?.ownerPaused ? 'Consultas pausadas pelo proprietário.' : 'Controle de consultas ativo.'}</p><p>Atualização diária às 08h00, horário de Brasília. O limite conta também falhas e tentativas em andamento, usa janela de 24 horas e respeita o dia do provedor.</p>${ai?.pausedUntil > Date.now() ? '<p>A IA está pausada após uma recusa do provedor. Não há repetição automática nem troca para plano pago.</p>' : ''}</article><div class="form-actions"><button class="button" data-action="ai-pause" data-paused="${!ai?.ownerPaused}">${ai?.ownerPaused ? 'Retomar IA' : 'Pausar IA'}</button><button class="button primary" data-action="sync">Verificar atualização diária</button><button class="button" data-action="refresh">Atualizar estado</button></div>${notice('O botão respeita a execução única por dia, após as 08h. Fontes públicas alimentam o catálogo; a busca Google é usada somente nas consultas individuais. A chave nunca aparece no painel. Falhas preservam o catálogo anterior.')}<div class="grid">${data.sources.map((s) => `<article class="card"><h3>${h(s.name)}</h3>${external(s.terms, 'Fonte / condições de uso')}</article>`).join('')}</div><h2>Atualizações diárias</h2><div class="stack">${(data.daily || []).map((j) => `<article class="card"><h3>${h(j.day)} · ${h(j.status)}</h3><p>${h(j.started_at)}</p><pre>${h(j.summary)}</pre></article>`).join('') || empty('Aguardando primeira atualização com IA')}</div><details><summary>Execuções da versão anterior</summary>${data.jobs.map((j) => `<p>${h(j.source)} · ${h(j.started_at)} · ${h(j.status)}</p>`).join('')}</details>`;
+    const costs = await request('/costs');
+    body = `<article class="card accent-block"><h2>${ai?.enabled ? 'IA ativada' : 'IA aguardando ativação'}</h2><p>Plano: ${ai?.billingMode === 'paid' ? 'API paga com orçamento de teste' : 'Gratuito'}. Busca individual: ${ai?.interactiveEnabled ? 'habilitada' : 'aguardando ativação'}.</p><p>Modelo: ${h(ai?.model || 'Não configurado')}</p><p>Uso deste portal: ${h(ai?.used || 0)} de ${h(ai?.limit || 0)} chamadas no período; ${h(ai?.reservedForDaily || 0)} reservadas para o catálogo. Cada conexão pode fazer ${h(ai?.perConnection || 0)} consultas em 24 horas; até ${h(ai?.perMinute || 0)} por minuto no site.</p><p>Estimativa em dólares americanos (USD), não reais: US$ ${Number(ai?.spending?.estimatedUsd || 0).toFixed(3)} de US$ ${Number(ai?.spending?.budgetUsd || 0).toFixed(2)} no orçamento acumulado de teste. Não é a fatura: inclui buscas que podem estar na franquia e US$ ${Number(ai?.spending?.uncertainUsd || 0).toFixed(3)} reservados para chamadas pendentes ou sem medição.</p><p>${h(ai?.spending?.inputTokens || 0)} tokens de entrada · ${h(ai?.spending?.outputTokens || 0)} de saída e raciocínio · ${h(ai?.spending?.searchQueries || 0)} buscas contabilizadas. O orçamento não renova mensalmente.</p><p>${ai?.ownerPaused ? 'Consultas pausadas pelo proprietário.' : 'Controle de consultas ativo.'}</p><p>Atualização diária às 08h00, horário de Brasília. O limite conta também falhas e tentativas em andamento, usa janela de 24 horas e respeita o dia do provedor.</p>${ai?.pausedUntil > Date.now() ? '<p>A IA está pausada após uma recusa do provedor. Não há repetição automática nem troca para plano pago.</p>' : ''}</article><div class="form-actions"><button class="button" data-action="ai-pause" data-paused="${!ai?.ownerPaused}">${ai?.ownerPaused ? 'Retomar IA' : 'Pausar IA'}</button><button class="button primary" data-action="sync">Verificar atualização diária</button><button class="button" data-action="refresh">Atualizar estado</button></div>${notice('O botão respeita a execução única por dia, após as 08h. Fontes públicas alimentam o catálogo; a busca Google é usada somente nas consultas individuais. A chave nunca aparece no painel. Falhas preservam o catálogo anterior.')}<div class="grid">${data.sources.map((s) => `<article class="card"><h3>${h(s.name)}</h3>${external(s.terms, 'Fonte / condições de uso')}</article>`).join('')}</div><h2>Atualizações diárias</h2><div class="stack">${(data.daily || []).map((j) => `<article class="card"><h3>${h(j.day)} · ${h(j.status)}</h3><p>${h(j.started_at)}</p><pre>${h(j.summary)}</pre></article>`).join('') || empty('Aguardando primeira atualização com IA')}</div><details><summary>Execuções da versão anterior</summary>${data.jobs.map((j) => `<p>${h(j.source)} · ${h(j.started_at)} · ${h(j.status)}</p>`).join('')}</details>`;
+    body += `<article class="card"><h2>Consumo por dia e funcionalidade</h2><p>${h(costs.scope)} Instagram: US$ 0 em IA adicional, por geração local.</p><div class="table-wrap"><table><thead><tr><th>Dia</th><th>Uso / modelo</th><th>Chamadas</th><th>Tokens entrada / saída</th><th>Estimativa USD</th></tr></thead><tbody>${costs.rows.map((r) => `<tr><td>${h(r.day)}</td><td>${h(r.purpose)} · ${h(r.model || 'Modelo não registrado em versões antigas')}</td><td>${r.calls}</td><td>${r.input} / ${r.output}</td><td>${r.usd.toFixed(4)}</td></tr>`).join('')}</tbody></table></div></article>`;
   } else {
     items = await request('/records/' + tab);
     if (editing !== null) body = editor(tab, items.find((r) => r.id === editing) || {});
@@ -121,11 +171,15 @@ async function render() {
       body = `<div class="section-title"><h2>${h(tabs.find((t) => t[0] === tab)[1])}</h2>${tab === 'story' ? '<button class="button primary" data-action="new">Adicionar relato</button>' : ''}</div><div class="stack">${items.map((r) => `<article class="card"><div class="meta">${h(r.status)} · ${r.automatic ? 'Automático' : h(r.author || 'Anônimo / curadoria')}</div><h3>${h(r.title)}</h3><p>${h((r.body || '').slice(0, 300))}</p><div class="form-actions"><button class="button small" data-action="edit" data-id="${h(r.id)}">Editar</button>${r.status !== 'published' ? `<button class="button small primary" data-action="publish" data-id="${h(r.id)}">Revisar e publicar</button>` : `<button class="button small" data-action="archive" data-id="${h(r.id)}">Retirar do site</button>`}${tab === 'story' ? `<button class="button small danger" data-action="delete-story" data-id="${h(r.id)}">Excluir relato</button>` : ''}</div></article>`).join('') || empty('Nenhum registro nesta área')}</div>`;
   }
   await leaveContent(main);
-  main.innerHTML =
-    `<div class="section-title"><div class="personal-greeting">${avatar(owner.avatar)}<strong>${h(owner.name)}</strong></div><button class="button" data-action="logout">Sair</button></div><nav class="tabs">${tabs.map(([key, label]) => `<button class="chip ${tab === key ? 'active' : ''}" data-action="tab" data-tab="${key}">${label}</button>`).join('')}</nav>` +
-    body;
+  if (tab === 'automation')
+    body =
+      `<article class="card"><div class="meta">Orçamento deste portal</div><h2>Até R$ 5 por mês</h2><p>Reserva contábil atual: R$ ${Number((await request('/automation')).ai?.spending?.monthly?.estimatedBrl || 0).toFixed(2)}. Conversão interna conservadora de R$ 8 por US$ 1; não é cotação nem fatura. Chamadas são reservadas antes do envio.</p><p>O teto acumulado anterior continua como proteção adicional. Outros projetos e a cobrança efetiva do Google não são medidos por este portal. Quantidade de buscas, câmbio e tributos podem diferir da estimativa; mantenha os controles do provedor.</p></article>` +
+      body;
+  main.innerHTML = `<div class="admin-topline"><div class="personal-greeting">${avatar(owner.avatar)}<strong>${h(owner.name)}</strong></div><button class="button" data-action="logout">Sair</button></div><div class="admin-layout"><nav class="admin-sidebar" aria-label="Gestão">${tabs.map(([key, label]) => `<button class="chip ${tab === key ? 'active' : ''}" ${tab === key ? 'aria-current="page"' : ''} data-action="tab" data-tab="${key}">${label}</button>`).join('')}</nav><section class="admin-content">${body}<footer class="admin-version-footer"><span>Voz do Professor ${h(releaseState.version || 'Build não identificada')}</span><span>${h(releaseState.environment)} · ${h(releaseState.deployedAt || 'Implantação não registrada')}</span></footer></section></div>`;
   refreshIcons();
   enhanceNavigation(main);
+  document.querySelector('.admin-mobile-nav')?.remove();
+  document.body.insertAdjacentHTML('beforeend', mobileAdminNav());
   refreshIcons();
   animateContent(main);
 }
@@ -138,13 +192,53 @@ document.addEventListener('click', async (e) => {
       document.querySelector('#dialog').close();
       return;
     }
+    if (action === 'admin-more') {
+      dialog(
+        'Sua gestão',
+        `<div class="admin-more-grid">${tabs.map(([key, label]) => `<button class="button ${tab === key ? 'primary' : ''}" data-action="tab" data-tab="${key}">${h(label)}</button>`).join('')}</div>`,
+      );
+      document.querySelector('#dialog').classList.add('admin-sheet');
+      return;
+    }
+    if (action === 'ig-page') instagramPage = Number(b.dataset.page);
+    else if (action === 'ig-export' || action === 'ig-api') {
+      if (
+        !(await confirmAction(
+          'Ativar somente novas publicações?',
+          `<p>O acervo atual será marcado como histórico e nunca será preparado. ${action === 'ig-api' ? 'Novas publicações serão enviadas automaticamente à conta profissional @voz.professor.' : 'Novas publicações terão imagens e legendas preparadas para baixar; nenhum post será enviado ao Instagram.'}</p>`,
+          'Ativar para publicações futuras',
+        ))
+      )
+        return;
+      await request('/instagram/activate', {
+        confirmation: 'SOMENTE NOVAS PUBLICACOES',
+        mode: action === 'ig-api' ? 'api' : 'export',
+        intervalMinutes: 30,
+      });
+    } else if (action === 'ig-pause') await request('/instagram/pause', {});
+    else if (action === 'ig-check') {
+      await request('/instagram/check', {});
+      toast('Verificação solicitada. Atualize o estado em alguns instantes.');
+    } else if (action === 'ig-retry') {
+      if (
+        !(await confirmAction(
+          'Reverificar publicação?',
+          '<p>A referência original e o conteúdo precisam estar corretos. Operações sem confirmação não são reenviadas.</p>',
+          'Reverificar',
+        ))
+      )
+        return;
+      await request('/instagram/' + b.dataset.id + '/retry', { confirmation: 'REVISADO' });
+    }
     if (action === 'tab') {
+      document.querySelector('#dialog').close();
       tab = b.dataset.tab;
       editing = null;
     } else if (action === 'logout') {
       await request('/auth/logout', {});
       session = null;
       csrf = null;
+      document.querySelector('.admin-mobile-nav')?.remove();
     } else if (action === 'new') editing = '';
     else if (action === 'edit') editing = b.dataset.id;
     else if (action === 'cancel') editing = null;
@@ -238,7 +332,14 @@ document.addEventListener('submit', async (e) => {
   e.preventDefault();
   const v = Object.fromEntries(new FormData(form));
   try {
-    if (form.dataset.form === 'login') {
+    if (form.dataset.form === 'ig-settings') {
+      await request(
+        '/instagram/settings',
+        Object.fromEntries(Object.entries(v).map(([k, n]) => [k, Number(n)])),
+        'PUT',
+      );
+      toast('Horários atualizados.');
+    } else if (form.dataset.form === 'login') {
       const data = await request('/auth/login', {
         password: v.password,
         ...(secondFactorRequired ? { code: v.code } : {}),

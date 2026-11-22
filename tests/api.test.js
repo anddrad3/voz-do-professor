@@ -79,7 +79,7 @@ test('changelog é privado e exclusão de relato exige sessão, CSRF e confirma�
     const versions = await (await fetch(f.publicUrl + '/api/versions')).json();
     assert.ok(versions.history.length > 0);
     assert.equal(versions.requirements, undefined);
-    assert.equal(versions.commit, undefined);
+    assert.ok(versions.commit === null || /^[a-f0-9]{12}$/.test(versions.commit));
     assert.ok(!JSON.stringify(versions).includes('github.com'));
     assert.ok(!JSON.stringify(versions).includes('Nome privado'));
     const pause = f.adminUrl + '/api/admin/automation/pause';

@@ -38,6 +38,12 @@ export const OPPORTUNITY_TYPES = [
   'Cadastro de reserva',
 ];
 const uniq = (items, key) => [...new Set(items.map((i) => i[key]).filter(Boolean))].sort();
+const catalogPages = new Map();
+export function catalogPagination(page, pages, kind) {
+  return pages > 1
+    ? `<nav class="pagination" aria-label="Páginas do catálogo"><button class="button" data-action="catalog-page" data-kind="${kind}" data-page="${page - 1}" ${page <= 1 ? 'disabled' : ''}>${icon('chevron-left')}Anterior</button><span>Página ${page} de ${pages}</span><button class="button" data-action="catalog-page" data-kind="${kind}" data-page="${page + 1}" ${page >= pages ? 'disabled' : ''}>Próxima${icon('chevron-right')}</button></nav>`
+    : '';
+}
 export async function globalSearch(query) {
   const groups = await Promise.all(
     ['content', 'school', 'opportunity', 'survey', 'story'].map((kind) =>
@@ -52,7 +58,14 @@ export async function globalSearch(query) {
       `${items.length} resultados em publicações, oportunidades e pesquisas.`,
     ) +
     assistantPanel('search', query) +
-    `<form data-form="global-search" class="filters"><div class="row">${field('q', 'Palavra-chave', query, 'search', 'required')}<button class="button primary">Pesquisar</button></div></form>${viewControls(state)}<div class="masonry">${items.length ? items.map((r) => card(r, state)).join('') : empty()}</div>`
+    `<form data-form="global-search" class="filters"><div class="row">${field('q', 'Palavra-chave', query, 'search', 'required')}<button class="button primary">Pesquisar</button></div></form>${viewControls(state)}<div class="masonry">${
+      items.length
+        ? items
+            .slice(((state.catalogPage || 1) - 1) * 24, (state.catalogPage || 1) * 24)
+            .map((r) => card(r, state))
+            .join('')
+        : empty()
+    }</div>${catalogPagination(state.catalogPage || 1, Math.ceil(items.length / 24), 'search')}`
   );
 }
 const countryNames = {
@@ -153,10 +166,38 @@ export async function home() {
   );
 }
 export async function catalog(kind) {
-  const all = await loadRecords(kind);
+  const all = kind === 'content' ? [] : await loadRecords(kind);
   const { network, ...catalogFilters } = locationFilters(kind);
   if (catalogFilters.level === 'Todos') catalogFilters.level = '';
-  const filtered = await loadRecords(kind, catalogFilters);
+  let filtered, total, page, pages;
+  if (kind === 'content') {
+    const params = new URLSearchParams(
+      Object.entries(catalogFilters).filter(
+        ([k, v]) => ['q', 'country', 'state', 'city', 'type', 'scope', 'level'].includes(k) && v,
+      ),
+    );
+    params.set('page', String(state.catalogPage || 1));
+    const key = params.toString();
+    let cached = catalogPages.get(key);
+    if (!cached || cached.until < Date.now()) {
+      cached = { until: Date.now() + 60000, promise: api('/catalog/content?' + key) };
+      if (catalogPages.size > 10) catalogPages.clear();
+      catalogPages.set(key, cached);
+      cached.promise.catch(() => catalogPages.delete(key));
+    }
+    const result = await cached.promise;
+    filtered = result.items;
+    total = result.total;
+    page = result.page;
+    pages = result.pages;
+    filtered.forEach((r) => state.records.set(r.id, r));
+  } else {
+    const result = await loadRecords(kind, catalogFilters);
+    total = result.length;
+    pages = Math.ceil(total / 24);
+    page = Math.min(state.catalogPage || 1, Math.max(1, pages));
+    filtered = result.slice((page - 1) * 24, page * 24);
+  }
   state.currentItems = filtered;
   const titles = {
     content: [
@@ -203,7 +244,7 @@ export async function catalog(kind) {
   } else out += filters(kind, all);
   if (kind === 'opportunity' && enabled('calendar') && state.showCalendar)
     out += calendar(filtered);
-  out += `<div class="section-title"><span class="small-text muted">${filtered.length} ${filtered.length === 1 ? 'resultado' : 'resultados'}</span>${kind === 'opportunity' && enabled('calendar') ? '<button class="button small" data-action="export-calendar">Exportar calendário (.ics)</button>' : ''}</div>${viewControls(state)}<div class="masonry">${filtered.length ? filtered.map((r) => card(r, state)).join('') : empty()}</div>`;
+  out += `<div class="section-title"><span class="small-text muted">${total} ${total === 1 ? 'resultado' : 'resultados'} · ${filtered.length} nesta página</span>${kind === 'opportunity' && enabled('calendar') ? '<button class="button small" data-action="export-calendar">Exportar calendário (.ics)</button>' : ''}</div>${viewControls(state)}<div class="masonry">${filtered.length ? filtered.map((r) => card(r, state)).join('') : empty()}</div>${catalogPagination(page, pages, kind)}`;
   return out;
 }
 function calendar(items) {

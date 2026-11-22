@@ -4,6 +4,12 @@ Site publicado: [Voz do Professor](https://amerindia.alwaysdata.net/voz-do-profe
 
 Plataforma de informação docente com cards adaptativos, temas claro/escuro, catálogo público e administração privada. Versão 3: **sem contas de visitantes, sem upload e sem coleta de relatos ou respostas no servidor**.
 
+## Versão 3.6
+
+Portal e gestão redesenhados, com navegação inferior própria no painel mobile. Catálogo de 24 cards por página, cache, compressão, logo otimizada e módulos carregados sob demanda. O acervo é preservado. Painel e Estatísticas para Nerds compartilham o manifesto real de build/deploy e mostram divergências.
+
+Orçamento reservado deste projeto: até R$ 5/mês, adicional ao teto acumulado anterior, com contabilização conservadora. Instagram Automático usa templates locais, fila persistente e somente conteúdo posterior à ativação. Fotos autorizadas acompanham os posts com crédito. A conta foi convertida para Criador; a conexão oficial ainda depende do cadastro e autorização no Meta for Developers. Veja [operação, testes e limites da versão 3.6](docs/release-3.6.md).
+
 ## Versão 3.5
 
 Radar de Escolas reativado com 184.719 estabelecimentos de educação no Brasil, em base CNPJ fornecida pelo responsável. Busca paginada por cidade, estado ou país; preenchimento por CEP ou localização aproximada. Somente nome, telefone, e-mail e endereço são exibidos. Veja [importação, fontes e limites](docs/escolas.md).
@@ -30,7 +36,7 @@ Node.js 24+. `npm ci`, `npm run build`, `npm run dev`. Abra http://127.0.0.1:517
 
 ## O que fica no navegador
 
-Nome e foto opcionais, preferências, região, favoritos e alertas lidos ficam no localStorage, com fallback em memória se estiver bloqueado. Na navegação normal não são enviados ao servidor. Ao solicitar uma consulta de IA, apenas os filtros informados e o assunto são enviados ao servidor e ao Google mediante consentimento. Busca local, filtros e comparação de alertas são processados no navegador. Geolocalização só é solicitada depois de um clique e suas coordenadas ficam no aparelho. Não há envio de e-mail, SMS ou push. Limpar o navegador perde essas preferências. Usuários do mesmo perfil de navegador podem vê-las.
+Nome e foto opcionais, preferências, região, favoritos e alertas lidos ficam no localStorage, com fallback em memória se estiver bloqueado. Nome, foto e favoritos não são enviados ao servidor. O catálogo paginado envia assunto e região selecionados para buscar os resultados; a aplicação não grava esse histórico. Ao solicitar uma consulta de IA, os filtros informados e o assunto são enviados ao servidor e ao Google mediante consentimento. Comparação de alertas permanece local. Geolocalização só é solicitada depois de um clique e suas coordenadas ficam no aparelho. Não há envio de e-mail, SMS ou push. Limpar o navegador perde essas preferências. Usuários do mesmo perfil de navegador podem vê-las.
 
 ## Participação por PDF
 

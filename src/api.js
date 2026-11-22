@@ -1,4 +1,6 @@
 import { filterRecords, normalize } from '../shared/filter.js';
+import { recordRequest } from './modules/performance.js';
+const recordCache = new Map();
 export const state = {
   config: { features: {} },
   favorites: new Set(),
@@ -76,16 +78,26 @@ export function clearLocal() {
 }
 export const enabled = (k) => state.config.features?.[k] === true;
 export async function api(path) {
+  const started = performance.now();
   const r = await fetch(`${import.meta.env?.BASE_URL || '/'}api${path}`, {
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
   });
+  recordRequest(path, performance.now() - started, r.status);
   if (!r.ok) throw new Error('Conteúdo indisponível. Tente novamente mais tarde.');
   return r.json();
 }
 export async function loadRecords(kind, query = {}) {
   if (!enabled(kind === 'story' ? 'voice' : kind)) return [];
-  const result = await api(`/records/${kind}`);
+  let entry = recordCache.get(kind);
+  if (!entry || entry.until < Date.now()) {
+    entry = { until: Date.now() + 60000, promise: api(`/records/${kind}`) };
+    recordCache.set(kind, entry);
+    entry.promise.catch(() => {
+      if (recordCache.get(kind) === entry) recordCache.delete(kind);
+    });
+  }
+  const result = await entry.promise;
   result.forEach((r) => state.records.set(r.id, r));
   const filtered = filterRecords(result, query);
   if (kind === 'content')

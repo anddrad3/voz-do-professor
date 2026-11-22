@@ -26,6 +26,9 @@ export function aiConfig() {
     billingMode: process.env.AI_BILLING_MODE === 'paid' ? 'paid' : 'free',
     paidConfirmed: process.env.GEMINI_PAID_TIER_CONFIRMED === 'true',
     budgetUsd: Math.min(4.5, Math.max(0, Number(process.env.AI_TOTAL_BUDGET_USD) || 4.5)),
+    monthlyBudgetBrl: Math.min(5, Math.max(0, Number(process.env.AI_MONTHLY_BUDGET_BRL ?? 5))),
+    // Accounting reserve, not a market exchange-rate quote. Includes a conversion cushion.
+    accountingBrlPerUsd: Math.max(8, Number(process.env.AI_ACCOUNTING_BRL_PER_USD) || 8),
     interactiveEnabled: process.env.AI_INTERACTIVE_ENABLED === 'true',
     key: process.env.GEMINI_API_KEY || '',
     model: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
@@ -60,6 +63,30 @@ export function spending(db) {
     FROM ai_usage WHERE billing_mode='paid'`,
     )
     .get();
+}
+export function monthlySpending(db, config, at = Date.now()) {
+  const month = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo',
+    year: 'numeric',
+    month: '2-digit',
+  }).format(new Date(at));
+  const start = Date.parse(`${month}-01T00:00:00-03:00`);
+  const cost = db
+    .prepare(
+      "SELECT COALESCE(SUM(cost_microusd),0) cost FROM ai_usage WHERE billing_mode='paid' AND at>=?",
+    )
+    .get(start).cost;
+  const rate = Math.max(8, Number(config.accountingBrlPerUsd) || 8);
+  const rawLimit = Number(config.monthlyBudgetBrl ?? 5);
+  const limit = Number.isFinite(rawLimit) ? Math.min(5, Math.max(0, rawLimit)) : 0;
+  return {
+    month,
+    estimatedBrl: (cost / 1e6) * rate,
+    budgetBrl: limit,
+    accountingBrlPerUsd: rate,
+    costMicrousd: cost,
+    limitMicrousd: Math.floor((limit / rate) * 1e6),
+  };
 }
 export function providerDay(at = Date.now()) {
   return new Intl.DateTimeFormat('en-CA', {
@@ -144,6 +171,12 @@ export function reserveRequest(db, config, purpose, client = '', at = Date.now()
     // Reserve before network I/O. Failed/ambiguous calls retain their allowance.
     // Search count is provider-controlled, so this is a conservative application estimate, not a billing guarantee.
     const allowance = paid(config) ? (purpose === 'daily' ? 40000 : 150000) : 0;
+    const monthly = monthlySpending(db, config, at);
+    if (paid(config) && monthly.costMicrousd + allowance > monthly.limitMicrousd)
+      throw new AiError(
+        'O orçamento mensal de R$ 5 deste portal foi reservado. O catálogo continua disponível; novas consultas voltam no próximo mês, se o limite acumulado permitir.',
+        429,
+      );
     if (paid(config) && spending(db).cost + allowance > budget(config))
       throw new AiError(
         'O orçamento de teste da IA foi atingido. Novas consultas estão pausadas.',
@@ -181,8 +214,18 @@ export function reserveRequest(db, config, purpose, client = '', at = Date.now()
         429,
       );
     db.prepare(
-      'INSERT INTO ai_usage(id,day,at,purpose,client,status,billing_mode,cost_microusd) VALUES(?,?,?,?,?,?,?,?)',
-    ).run(id, day, at, purpose, client, 'reserved', paid(config) ? 'paid' : 'free', allowance);
+      'INSERT INTO ai_usage(id,day,at,purpose,client,status,billing_mode,cost_microusd,model) VALUES(?,?,?,?,?,?,?,?,?)',
+    ).run(
+      id,
+      day,
+      at,
+      purpose,
+      client,
+      'reserved',
+      paid(config) ? 'paid' : 'free',
+      allowance,
+      config.model,
+    );
     // Retain paid accounting across restarts and month changes; do not replenish the test budget automatically.
     db.prepare("UPDATE ai_usage SET client='' WHERE at<?").run(at - 8 * 86400000);
     db.prepare("DELETE FROM ai_usage WHERE at<? AND billing_mode='free'").run(at - 8 * 86400000);
@@ -328,6 +371,7 @@ export function createGemini(
           db.prepare("SELECT value FROM metadata WHERE key='ai-owner-paused'").get()?.value ===
           'true',
         spending: {
+          monthly: monthlySpending(db, config, at),
           estimatedUsd: ledger.cost / 1e6,
           uncertainUsd: ledger.uncertain / 1e6,
           budgetUsd: budget(config) / 1e6,

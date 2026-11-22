@@ -1,6 +1,12 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
+let buildInfo = null;
+try {
+  buildInfo = JSON.parse(readFileSync('server/build-info.json', 'utf8'));
+} catch {}
 export default defineConfig({
+  define: { __BUILD_INFO__: JSON.stringify(buildInfo) },
   base: process.env.VITE_BASE_PATH || '/',
   server: {
     host: '127.0.0.1',

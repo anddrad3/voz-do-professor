@@ -19,7 +19,11 @@ import { createDailyAI } from '../server/modules/daily-ai.js';
 
 test('piso e concursos têm um único formulário, geolocalização e região herdada editável', async () => {
   const oldFetch = globalThis.fetch;
-  globalThis.fetch = async () => ({ ok: true, json: async () => [] });
+  globalThis.fetch = async (url) => ({
+    ok: true,
+    json: async () =>
+      String(url).includes('/catalog/') ? { items: [], total: 0, page: 1, pages: 0 } : [],
+  });
   try {
     state.config = {
       features: { content: true, contests: true, opportunity: true },

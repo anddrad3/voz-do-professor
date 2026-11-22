@@ -1,8 +1,23 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '3.5.0';
+export const PLATFORM_VERSION = '3.6.0';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-11-22',
+    status: 'Publicada',
+    commits: [],
+    title: 'Nova experiência, desempenho e preparação do Instagram',
+    changes: [
+      'Portal e painel redesenhados com tipografia mais legível, navegação mobile preservada, tema automático e movimento reduzido. Nenhuma ferramenta do projeto foi retirada.',
+      'Catálogo paginado de 24 publicações, consultas indexadas, cache temporário, requisições deduplicadas e compressão pública. O acervo deixa de ser apagado pelo limite antigo de 500 registros.',
+      'Manifesto automático de build e implantação compartilhado pelo painel e Estatísticas para Nerds, com identificação de divergências e métricas locais sem rastreamento.',
+      'Reserva mensal de até R$ 5 para este portal, adicional ao teto acumulado anterior; contabilização conservadora e bloqueio antes de chamadas. Não representa fatura nem gastos dos outros projetos.',
+      'Instagram Automático: fila persistente somente após ativação, proteção do histórico, imagens JPEG 1080 × 1350 sem IA adicional e conciliação de envios ambíguos. API permanece desativada até a autorização Meta; conta de Criador informada pelo proprietário. Fotos autorizadas acompanham os posts com crédito.',
+      'Painel com visão geral, histórico em cascata, estado editorial, fila de Instagram e barra inferior própria no celular. Os 66 requisitos originais e todas as publicações permanecem preservados.',
+    ],
+  },
+  {
+    version: '3.5.0',
     date: '2026-11-04',
     status: 'Publicada',
     commits: [],

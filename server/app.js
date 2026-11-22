@@ -1,5 +1,6 @@
 import express from 'express';
 import helmet from 'helmet';
+import compression from 'compression';
 import { resolve } from 'node:path';
 import { ZodError } from 'zod';
 import { sessionMiddleware, csrf, limiter } from './security.js';
@@ -14,9 +15,21 @@ import { adminAuth } from './modules/admin-auth.js';
 import { mediaDirectory } from './modules/news-media.js';
 import { assistantRouter } from './modules/assistant.js';
 import { statistics, defaultPeriod, periodSchema } from './modules/statistics.js';
+import { instagramDirectory } from './modules/instagram.js';
+import { catalogPage } from './modules/catalog.js';
 function foundation() {
   const app = express();
   app.disable('x-powered-by');
+  // Compress public content only. Authenticated responses keep compression disabled.
+  app.use(
+    compression({
+      threshold: 1024,
+      filter: (req, res) =>
+        !req.path.includes('/admin') &&
+        !req.path.includes('/painel') &&
+        compression.filter(req, res),
+    }),
+  );
   app.use((req, res, next) => {
     res.set(
       'Permissions-Policy',
@@ -82,7 +95,10 @@ function errors(app) {
   });
   return app;
 }
-export function createApp(db, { staticDir = resolve('dist'), automation, gemini, schools } = {}) {
+export function createApp(
+  db,
+  { staticDir = resolve('dist'), automation, gemini, schools, instagram } = {},
+) {
   const app = foundation();
   if (process.env.ADMIN_WEB_ENABLED === 'true') {
     if (
@@ -91,7 +107,7 @@ export function createApp(db, { staticDir = resolve('dist'), automation, gemini,
       !db.prepare('SELECT 1 FROM admin_factors LIMIT 1').get()
     )
       throw new Error('Painel web exige HTTPS, ADMIN_ORIGIN e segundo fator provisionado.');
-    const management = createAdminApp(db, { staticDir, automation });
+    const management = createAdminApp(db, { staticDir, automation, instagram });
     app.use((req, res, next) => {
       if (
         req.path === '/painel' ||
@@ -128,6 +144,44 @@ export function createApp(db, { staticDir = resolve('dist'), automation, gemini,
     settings(db).features.versions ? res.json(publicReleaseInfo()) : res.sendStatus(404),
   );
   app.get('/api/health', (req, res) => res.json({ ok: true }));
+  app.get('/api/catalog/content', limiter(120), (req, res) =>
+    res.json(
+      settings(db).features.content
+        ? catalogPage(db, req.query)
+        : { items: [], total: 0, page: 1, pages: 0, pageSize: 24 },
+    ),
+  );
+  app.get('/api/diagnostics', (req, res) => {
+    if (!settings(db).features.versions) return res.sendStatus(404);
+    const latest =
+      db
+        .prepare(
+          'SELECT started_at,finished_at,status FROM ai_daily_runs ORDER BY started_at DESC LIMIT 1',
+        )
+        .get() || null;
+    const ig = instagram?.status();
+    res.json({
+      status: 'operational',
+      editorial: latest,
+      schedule: '08:00 America/Sao_Paulo',
+      instagram: ig ? { enabled: ig.enabled, mode: ig.mode, configured: ig.configured } : null,
+    });
+  });
+  app.get('/instagram-media/:file', (req, res) => {
+    if (
+      !settings(db).features.content ||
+      !/^[a-f0-9]{64}\.jpg$/.test(req.params.file) ||
+      !db
+        .prepare(
+          "SELECT 1 FROM instagram_queue q JOIN records r ON r.id=q.record_id WHERE q.asset=? AND r.status='published' AND r.demo=0",
+        )
+        .get(req.params.file)
+    )
+      return res.sendStatus(404);
+    res
+      .set('Cache-Control', 'public, max-age=3600')
+      .sendFile(resolve(instagramDirectory(), req.params.file));
+  });
   app.get('/api/statistics', (req, res) => {
     if (!settings(db).features.statistics) return res.sendStatus(404);
     const period = Object.keys(req.query).length ? periodSchema.parse(req.query) : defaultPeriod();
@@ -224,23 +278,28 @@ export function createApp(db, { staticDir = resolve('dist'), automation, gemini,
       /^\/assets\/[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:js|css|woff2?)$/.test(req.path) ||
       [
         '/logo.png',
+        '/theme-init.js',
+        '/instagram-profile.jpg',
+        '/instagram-profile.svg',
         '/data/municipios.json',
         '/data/LICENSE-municipios.txt',
         '/formularios/voz-do-professor.pdf',
         '/guias/guia-voz-do-professor.pdf',
       ].includes(req.path);
     if (safe)
-      return express.static(staticDir, { index: false, dotfiles: 'deny', fallthrough: false })(
-        req,
-        res,
-        next,
-      );
+      return express.static(staticDir, {
+        index: false,
+        dotfiles: 'deny',
+        fallthrough: false,
+        maxAge: req.path.startsWith('/assets/') ? '1y' : 0,
+        immutable: req.path.startsWith('/assets/'),
+      })(req, res, next);
     if (req.path !== '/') return res.sendStatus(404);
     res.set('Cache-Control', 'no-cache').sendFile(resolve(staticDir, 'index.html'));
   });
   return errors(app);
 }
-export function createAdminApp(db, { staticDir = resolve('dist'), automation } = {}) {
+export function createAdminApp(db, { staticDir = resolve('dist'), automation, instagram } = {}) {
   const app = foundation();
   app.use((req, res, next) => {
     res.set({
@@ -265,7 +324,7 @@ export function createAdminApp(db, { staticDir = resolve('dist'), automation } =
   });
   app.use(express.json({ limit: '100kb' }), sessionMiddleware(db), csrf);
   app.use('/api/admin/auth', adminAuth(db));
-  app.use('/api/admin', admin(db, { automation }));
+  app.use('/api/admin', admin(db, { automation, instagram }));
   app.use('/api', (req, res) => res.sendStatus(404));
   app.use(
     '/assets',
@@ -277,6 +336,8 @@ export function createAdminApp(db, { staticDir = resolve('dist'), automation } =
     express.static(resolve(staticDir, 'assets'), { dotfiles: 'deny' }),
   );
   app.get('/logo.png', (req, res) => res.sendFile(resolve(staticDir, 'logo.png')));
+  app.get('/instagram-profile.jpg',(req,res)=>res.sendFile(resolve(staticDir,'instagram-profile.jpg')));
+  app.get('/theme-init.js', (req, res) => res.sendFile(resolve(staticDir, 'theme-init.js')));
   app.get('/', (req, res) => res.sendFile(resolve(staticDir, 'admin.html')));
   app.get(['/painel', '/painel/'], (req, res) => res.sendFile(resolve(staticDir, 'admin.html')));
   return errors(app);

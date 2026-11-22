@@ -1,9 +1,18 @@
 import { DatabaseSync } from 'node:sqlite';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, existsSync, chmodSync } from 'node:fs';
+import { migrateInstagram } from './modules/instagram-store.js';
+import { normalize } from '../shared/filter.js';
 import { dirname } from 'node:path';
 export function openDatabase(path = process.env.DATABASE_PATH || 'data/public-v2.sqlite') {
   if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
   const db = new DatabaseSync(path);
+  db.function('search_normalize', { deterministic: true }, normalize);
+  const backup = process.env.PRE_MIGRATION_BACKUP;
+  if (backup && path !== ':memory:' && !existsSync(backup)) {
+    mkdirSync(dirname(backup), { recursive: true, mode: 0o700 });
+    db.prepare('VACUUM INTO ?').run(backup);
+    chmodSync(backup, 0o600);
+  }
   db.exec(`PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;
   CREATE TABLE IF NOT EXISTS records(id TEXT PRIMARY KEY,kind TEXT NOT NULL,data TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'draft',reviewer TEXT,reviewed_at TEXT,updated_at TEXT NOT NULL,revision INTEGER NOT NULL DEFAULT 1,demo INTEGER NOT NULL DEFAULT 0);
   CREATE INDEX IF NOT EXISTS records_kind ON records(kind,status);
@@ -31,6 +40,7 @@ export function openDatabase(path = process.env.DATABASE_PATH || 'data/public-v2
     output_tokens: 'INTEGER NOT NULL DEFAULT 0',
     search_queries: 'INTEGER NOT NULL DEFAULT 0',
     measured: 'INTEGER NOT NULL DEFAULT 0',
+    model: "TEXT NOT NULL DEFAULT ''",
   })) {
     if (!usageColumns.includes(name)) db.exec(`ALTER TABLE ai_usage ADD COLUMN ${name} ${type}`);
   }
@@ -45,6 +55,10 @@ export function openDatabase(path = process.env.DATABASE_PATH || 'data/public-v2
   }
   db.exec(`CREATE TRIGGER IF NOT EXISTS record_first_publication_insert AFTER INSERT ON records WHEN NEW.status='published' AND NEW.first_published_at IS NULL BEGIN UPDATE records SET first_published_at=NEW.updated_at WHERE id=NEW.id; END;
   CREATE TRIGGER IF NOT EXISTS record_first_publication_update AFTER UPDATE OF status ON records WHEN NEW.status='published' AND NEW.first_published_at IS NULL BEGIN UPDATE records SET first_published_at=NEW.updated_at WHERE id=NEW.id; END;`);
+  migrateInstagram(db);
+  db.exec(
+    "CREATE INDEX IF NOT EXISTS records_catalog_publication ON records(kind,status,substr(COALESCE(first_published_at,updated_at),1,10) DESC,COALESCE(json_extract(data,'$.editorialPriority'),2),updated_at DESC,id)",
+  );
   return db;
 }
 export const now = () => new Date().toISOString();
