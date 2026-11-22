@@ -88,4 +88,36 @@ Ponto de recuperação local `recovery/pre-redesign-20261121-85e41fd`; bundle Gi
 
 ## Limites que exigem validação externa
 
-Publicação real, renovação do token e métricas reais Meta exigem conta de desenvolvedor e autorização. Não ativar a fila antes de completar essa etapa e confirmar a conta correta. Não usar conteúdo histórico para um teste de postagem. Dispositivos físicos antigos, dados p75 e Lighthouse não foram medidos neste ambiente; responsividade em viewport não equivale a teste em hardware real.
+Publicação real, renovação do token e métricas reais Meta exigem conta de desenvolvedor e autorização. Não ativar a fila antes de completar essa etapa e confirmar a conta correta. Não usar conteúdo histórico para um teste de postagem. Dispositivos físicos antigos e dados p75 não foram medidos neste ambiente; responsividade em viewport e Lighthouse emulado não equivalem a teste em hardware real.
+
+
+## Validação da publicação — 22/11/2026
+
+Versão online **3.6.0**, commit de aplicação `51f777d682bd3c453d5570c46ee844ddaa3b6585`, build `3.6.0-51f777d6-17b6e519`. Manifestos público e privado confirmaram `deployed` e `synchronized: true`. Este relatório foi registrado após a publicação; seu commit documental não recompila nem altera o código da versão.
+
+- Suíte final: 73 testes aprovados, zero falhas. Auditoria de dependências: zero vulnerabilidades conhecidas no momento da revisão.
+- Horário de ativação registrado a partir da conclusão do backup no primeiro início HTTP: `2026-11-22T20:07:55.230Z` (17:07:55 em Brasília). O manifesto preserva separadamente o horário de preparação.
+- Backup SQLite anterior às migrações criado pelo processo HTTP, permissão 0600; `PRAGMA quick_check` no backup retornou `ok`. Release 3.5.0 preservado para retorno.
+- 161 IDs anteriores preservados. A rotina editorial já havia elevado o catálogo para 167 itens na conferência. Paginação retorna 24 por página.
+- Radar: 184.719 registros, zero nomes ausentes, Franca 378 e SP 51.260. Resposta pública contém somente nome, telefones, e-mail e endereço.
+- Painel autenticado confirmou 66 requisitos, build correta, IA habilitada, orçamento mensal estimado de R$ 5 e limite acumulado adicional de US$ 4,50.
+- Instagram sem credenciais, desativado e fila vazia: nenhum conteúdo histórico enviado. Imagem com foto e crédito foi validada por teste local; publicação Meta real ainda depende de autorização.
+- Assets e PDFs respondem e correspondem ao build. Caminhos de configuração privada, Git, banco e source maps retornam 404. Ameríndia responde 200.
+- Dependências Linux foram preparadas com o lockfile fora da hospedagem após o instalador exceder a memória disponível. O renderizador Sharp foi executado e validado no Linux antes da ativação. Nenhum plano foi alterado.
+
+### Lighthouse mobile — comparação pontual
+
+Lighthouse 13.6.0, mesma máquina, URL pública e parâmetros, emulação mobile. Uma execução antes e uma depois; resultados sujeitos a rede, conteúdo e variação de execução, sem representar p75 dos visitantes.
+
+| Indicador | 3.5.0 | 3.6.0 |
+| --- | ---: | ---: |
+| Desempenho | 52/100 | 92/100 |
+| Acessibilidade | 100/100 | 100/100 |
+| Boas práticas | 100/100 | 100/100 |
+| FCP | 1,1 s | 1,1 s |
+| LCP | 4,5 s | 1,6 s |
+| Bloqueio total (TBT) | 1.860 ms | 110 ms |
+| CLS | 0 | 0,136 |
+| Speed Index | 5,7 s | 4,0 s |
+
+O deslocamento visual CLS desta execução aumentou e ainda tem margem de melhoria; a melhora da nota não significa ausência de problemas. Evidências integrais locais: `tmp/redesign-audit/lighthouse-before.json`, `lighthouse-after.json`, `verify-v360.mjs` e capturas mobile. Nenhuma chamada paga de teste foi feita durante esta validação.
