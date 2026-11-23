@@ -9,12 +9,15 @@ export function createMeta({
   token = process.env.INSTAGRAM_ACCESS_TOKEN,
   userId = process.env.INSTAGRAM_USER_ID,
   version = process.env.INSTAGRAM_API_VERSION || 'v27.0',
+  credentials,
   fetcher = fetch,
 } = {}) {
   if (!/^v\d+\.0$/.test(version)) throw new Error('Versão inválida da API Meta.');
-  const configured = !!token && /^\d+$/.test(userId || '');
+  const current = () => (credentials ? credentials.get() : { token, userId });
+  const configured = () => !!current()?.token && /^\d+$/.test(current()?.userId || '');
+  const accountId = () => current()?.userId || '';
   async function call(path, body) {
-    if (!configured)
+    if (!configured())
       throw new MetaError('API oficial não configurada. A conta precisa ser profissional.');
     let response;
     try {
@@ -23,7 +26,7 @@ export function createMeta({
         redirect: 'error',
         signal: AbortSignal.timeout(20000),
         headers: {
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${current().token}`,
           ...(body ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {}),
         },
         body: body ? new URLSearchParams(body) : undefined,
@@ -58,19 +61,24 @@ export function createMeta({
     return data;
   }
   return {
-    configured,
-    account: () => call(`${userId}?fields=id,username,account_type`),
-    followers: () => call(`${userId}?fields=followers_count`),
+    get configured() {
+      return configured();
+    },
+    credentialsStatus: () =>
+      credentials?.status() || { managed: false, state: configured() ? 'external' : 'missing' },
+    refreshCredentials: () => credentials?.refresh(),
+    account: () => call(`${accountId()}?fields=id,username,account_type`),
+    followers: () => call(`${accountId()}?fields=followers_count`),
     insights: (id) =>
       call(
         `${encodeURIComponent(id)}/insights?metric=reach,views,shares,saved,profile_visits,total_interactions`,
       ),
-    limit: () => call(`${userId}/content_publishing_limit?fields=config,quota_usage`),
+    limit: () => call(`${accountId()}/content_publishing_limit?fields=config,quota_usage`),
     create: (imageUrl, caption, altText) =>
-      call(`${userId}/media`, { image_url: imageUrl, caption, alt_text: altText }),
+      call(`${accountId()}/media`, { image_url: imageUrl, caption, alt_text: altText }),
     status: (id) => call(`${encodeURIComponent(id)}?fields=status_code`),
-    publish: (id) => call(`${userId}/media_publish`, { creation_id: id }),
+    publish: (id) => call(`${accountId()}/media_publish`, { creation_id: id }),
     media: (id) => call(`${encodeURIComponent(id)}?fields=id,permalink,timestamp`),
-    recent: () => call(`${userId}/media?fields=id,caption,permalink,timestamp&limit=25`),
+    recent: () => call(`${accountId()}/media?fields=id,caption,permalink,timestamp&limit=25`),
   };
 }

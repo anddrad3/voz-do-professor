@@ -1,8 +1,20 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '3.6.0';
+export const PLATFORM_VERSION = '3.6.1';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-11-22',
+    status: 'Publicada',
+    commits: [],
+    title: 'Conexão durável com o Instagram',
+    changes: [
+      'Preparação da renovação automática da autorização Meta, com validade e estado visíveis na gestão privada. Publicação depende da conexão oficial e ativação.',
+      'Credencial em arquivo privado fora das releases, gravação atômica, renovação antes do vencimento e intervalo persistente após falhas. Tokens não aparecem em respostas ou logs.',
+      'Conexão valida exclusivamente a conta profissional @voz.professor. A fila continua protegendo todo o histórico anterior à ativação; a renovação não usa IA nem ativa publicações por conta própria.',
+    ],
+  },
+  {
+    version: '3.6.0',
     date: '2026-11-22',
     status: 'Publicada',
     commits: [],

@@ -3,6 +3,7 @@ import { mkdir, stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createMeta } from './instagram-meta.js';
+import { createInstagramCredentials } from './instagram-credentials.js';
 import {
   instagramSettings,
   enqueueNew,
@@ -73,7 +74,15 @@ async function generate(record, path) {
 }
 export function createInstagram(
   db,
-  { meta = createMeta(), clock = () => Date.now(), renderImage = generate } = {},
+  {
+    meta = createMeta({
+      credentials: process.env.INSTAGRAM_CREDENTIALS_PATH
+        ? createInstagramCredentials()
+        : undefined,
+    }),
+    clock = () => Date.now(),
+    renderImage = generate,
+  } = {},
 ) {
   let busy = false,
     timer;
@@ -141,9 +150,11 @@ export function createInstagram(
     const config = instagramSettings(db),
       at = clock(),
       time = brasiliaTime(at);
-    if (!config.enabled || !settings(db).features.content) return;
     busy = true;
     try {
+      // Keep an authorized connection healthy even while publishing is paused.
+      await meta.refreshCredentials?.();
+      if (!config.enabled || !settings(db).features.content) return;
       enqueueNew(db);
       if (time.hour < config.startHour || time.hour >= config.endHour) return;
       const editorial = db.prepare('SELECT status FROM ai_daily_runs WHERE day=?').get(time.day);
@@ -306,6 +317,7 @@ export function createInstagram(
     status: () => ({
       ...instagramSettings(db),
       configured: meta.configured,
+      credentials: meta.credentialsStatus?.() || null,
       busy,
       counts: db.prepare('SELECT status,COUNT(*) total FROM instagram_queue GROUP BY status').all(),
       historical: db.prepare('SELECT COUNT(*) total FROM instagram_history').get().total,
