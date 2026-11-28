@@ -26,7 +26,8 @@ export function aiConfig() {
     billingMode: process.env.AI_BILLING_MODE === 'paid' ? 'paid' : 'free',
     paidConfirmed: process.env.GEMINI_PAID_TIER_CONFIRMED === 'true',
     budgetUsd: Math.min(4.5, Math.max(0, Number(process.env.AI_TOTAL_BUDGET_USD) || 4.5)),
-    monthlyBudgetBrl: Math.min(5, Math.max(0, Number(process.env.AI_MONTHLY_BUDGET_BRL ?? 5))),
+    budgetPeriod: process.env.AI_BUDGET_PERIOD === 'monthly' ? 'monthly' : 'cumulative',
+    monthlyBudgetBrl: Math.min(25, Math.max(0, Number(process.env.AI_MONTHLY_BUDGET_BRL ?? 25))),
     // Accounting reserve, not a market exchange-rate quote. Includes a conversion cushion.
     accountingBrlPerUsd: Math.max(8, Number(process.env.AI_ACCOUNTING_BRL_PER_USD) || 8),
     interactiveEnabled: process.env.AI_INTERACTIVE_ENABLED === 'true',
@@ -77,8 +78,8 @@ export function monthlySpending(db, config, at = Date.now()) {
     )
     .get(start).cost;
   const rate = Math.max(8, Number(config.accountingBrlPerUsd) || 8);
-  const rawLimit = Number(config.monthlyBudgetBrl ?? 5);
-  const limit = Number.isFinite(rawLimit) ? Math.min(5, Math.max(0, rawLimit)) : 0;
+  const rawLimit = Number(config.monthlyBudgetBrl ?? 25);
+  const limit = Number.isFinite(rawLimit) ? Math.min(25, Math.max(0, rawLimit)) : 0;
   return {
     month,
     estimatedBrl: (cost / 1e6) * rate,
@@ -174,10 +175,14 @@ export function reserveRequest(db, config, purpose, client = '', at = Date.now()
     const monthly = monthlySpending(db, config, at);
     if (paid(config) && monthly.costMicrousd + allowance > monthly.limitMicrousd)
       throw new AiError(
-        'O orçamento mensal de R$ 5 deste portal foi reservado. O catálogo continua disponível; novas consultas voltam no próximo mês, se o limite acumulado permitir.',
+        `O orçamento mensal de R$ ${monthly.budgetBrl} deste portal foi reservado. O catálogo continua disponível; novas consultas dependem do saldo no próximo mês e dos controles do provedor.`,
         429,
       );
-    if (paid(config) && spending(db).cost + allowance > budget(config))
+    if (
+      paid(config) &&
+      config.budgetPeriod !== 'monthly' &&
+      spending(db).cost + allowance > budget(config)
+    )
       throw new AiError(
         'O orçamento de teste da IA foi atingido. Novas consultas estão pausadas.',
         429,
@@ -374,7 +379,8 @@ export function createGemini(
           monthly: monthlySpending(db, config, at),
           estimatedUsd: ledger.cost / 1e6,
           uncertainUsd: ledger.uncertain / 1e6,
-          budgetUsd: budget(config) / 1e6,
+          budgetPeriod: config.budgetPeriod === 'monthly' ? 'monthly' : 'cumulative',
+          budgetUsd: config.budgetPeriod === 'monthly' ? null : budget(config) / 1e6,
           inputTokens: ledger.input,
           outputTokens: ledger.output,
           searchQueries: ledger.searches,

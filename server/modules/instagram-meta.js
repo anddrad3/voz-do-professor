@@ -8,12 +8,15 @@ export class MetaError extends Error {
 export function createMeta({
   token = process.env.INSTAGRAM_ACCESS_TOKEN,
   userId = process.env.INSTAGRAM_USER_ID,
+  mode = process.env.INSTAGRAM_LOGIN_MODE || 'instagram',
   version = process.env.INSTAGRAM_API_VERSION || 'v27.0',
   credentials,
   fetcher = fetch,
 } = {}) {
   if (!/^v\d+\.0$/.test(version)) throw new Error('Versão inválida da API Meta.');
-  const current = () => (credentials ? credentials.get() : { token, userId });
+  if (!['instagram', 'unified'].includes(mode)) throw new Error('Fluxo Meta inválido.');
+  const current = () => (credentials ? credentials.get() : { token, userId, mode });
+  const unified = () => current()?.mode === 'unified';
   const configured = () => !!current()?.token && /^\d+$/.test(current()?.userId || '');
   const accountId = () => current()?.userId || '';
   async function call(path, body) {
@@ -21,7 +24,8 @@ export function createMeta({
       throw new MetaError('API oficial não configurada. A conta precisa ser profissional.');
     let response;
     try {
-      response = await fetcher(`https://graph.instagram.com/${version}/${path}`, {
+      const host = unified() ? 'graph.facebook.com' : 'graph.instagram.com';
+      response = await fetcher(`https://${host}/${version}/${path}`, {
         method: body ? 'POST' : 'GET',
         redirect: 'error',
         signal: AbortSignal.timeout(20000),
@@ -50,6 +54,7 @@ export function createMeta({
     } catch {
       throw new MetaError('Resposta da Meta não pôde ser validada.', { ambiguous: !!body });
     }
+    if (Number(data.error?.code) === 190) credentials?.revoke();
     if (!response.ok || data.error)
       throw new MetaError(
         `Meta recusou a operação (${response.status}; código ${Number(data.error?.code) || 0}). Verifique permissões, token e cota.`,
@@ -67,7 +72,16 @@ export function createMeta({
     credentialsStatus: () =>
       credentials?.status() || { managed: false, state: configured() ? 'external' : 'missing' },
     refreshCredentials: () => credentials?.refresh(),
-    account: () => call(`${accountId()}?fields=id,username,account_type`),
+    account: async () => {
+      if (!unified()) return call(`${accountId()}?fields=id,username,account_type`);
+      const result = await call('me/assigned_instagram_accounts?fields=id,username&limit=100');
+      const account = result.data?.find((item) => item.id === accountId());
+      if (!account) throw new MetaError('Conta profissional não atribuída a esta autorização.');
+      // This endpoint only returns professional accounts shared with the business integration.
+      return { ...account, account_type: 'PROFESSIONAL' };
+    },
+    assignedAccounts: () => call('me/assigned_instagram_accounts?fields=id,username&limit=100'),
+    business: () => call('me?fields=client_business_id'),
     followers: () => call(`${accountId()}?fields=followers_count`),
     insights: (id) =>
       call(

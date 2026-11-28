@@ -19,12 +19,13 @@ export async function instagramPanel(request, page = 1) {
     missing: 'Aguardando conexão',
     invalid: 'Arquivo de conexão inválido',
     expired: 'Autorização vencida: reconecte a conta',
+    revoked: 'Autorização revogada: reconecte a conta',
     'refresh-failed': 'Renovação pendente; nova tentativa automática',
     valid: 'Autorização válida',
     external: 'Token externo sem renovação automática',
   };
   const credentialView = s.credentials
-    ? `<article class="card"><h2>Autorização da conta</h2><p>${h(credentialNames[s.credentials.state] || 'Aguardando confirmação')}</p>${s.credentials.expiresAt ? `<p>Validade: ${h(new Date(s.credentials.expiresAt).toLocaleString('pt-BR'))}</p>` : ''}<p>${s.credentials.managed ? 'Renovação automática nos últimos sete dias da validade. Se a Meta revogar a permissão ou o token vencer, será necessário reconectar.' : 'A renovação automática ficará disponível após concluir a conexão privada.'}</p>${s.credentials.lastRefreshedAt ? `<p>Última renovação: ${h(new Date(s.credentials.lastRefreshedAt).toLocaleString('pt-BR'))}</p>` : ''}</article>`
+    ? `<article class="card"><h2>Autorização da conta</h2><p>${h(credentialNames[s.credentials.state] || 'Aguardando confirmação')}</p>${s.credentials.expiresAt ? `<p>Validade: ${h(new Date(s.credentials.expiresAt).toLocaleString('pt-BR'))}</p>` : ''}<p>${s.credentials.mode === 'unified' ? 'Login unificado: a validade segue a configuração autorizada na Meta. Uma revogação interrompe as chamadas e exige reconectar a conta.' : s.credentials.managed ? 'Renovação automática nos últimos sete dias da validade. Se a Meta revogar a permissão ou o token vencer, será necessário reconectar.' : 'A renovação automática ficará disponível após concluir a conexão privada.'}</p>${s.credentials.lastRefreshedAt ? `<p>Última renovação: ${h(new Date(s.credentials.lastRefreshedAt).toLocaleString('pt-BR'))}</p>` : ''}</article>`
     : '';
   const metrics = s.metrics;
   const metricsView = metrics?.available

@@ -120,7 +120,7 @@ export function createInstagram(
     const account = await meta.account();
     if (
       account.username !== 'voz.professor' ||
-      !['BUSINESS', 'MEDIA_CREATOR', 'CREATOR'].includes(account.account_type)
+      !['BUSINESS', 'MEDIA_CREATOR', 'CREATOR', 'PROFESSIONAL'].includes(account.account_type)
     )
       throw new Error('Conecte somente a conta profissional @voz.professor.');
     return { username: account.username, type: account.account_type };

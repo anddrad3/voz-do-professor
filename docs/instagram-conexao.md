@@ -1,35 +1,37 @@
-# Conexão oficial do Instagram — versão 3.6.1
+# Conexão oficial do Instagram — versão 3.6.2
 
-O site possui fila, composição JPEG com fotos autorizadas e créditos, publicação e conciliação. Isso não significa que a Meta esteja conectada. A API permanece desativada até validar as credenciais e a conta profissional `@voz.professor`.
+O site possui fila, JPEG 1080 × 1350, fotos autorizadas com créditos, legenda com fonte, publicação e conciliação. Isso não significa que a Meta esteja conectada: a automação permanece desativada até validar a autorização de `@voz.professor` e ativar a fila.
 
-## Etapas externas
+## Fluxo atual para aplicativos novos
 
-1. Criar a conta pessoal Facebook e concluir o cadastro no Meta for Developers. Senha, verificações e aceite dos contratos são feitos pelo proprietário.
-2. Criar um aplicativo para Instagram, com contato do projeto. Usar a configuração **Instagram Login**. O cadastro de desenvolvedor usa Facebook; este fluxo de integração não exige vincular uma Página Facebook ao Instagram.
-3. Adicionar a própria conta profissional ao aplicativo. A documentação permite acesso padrão para contas que o responsável administra e adicionou ao aplicativo; atendimento a contas de terceiros exige acesso avançado e análise. Restrições de conta nova e verificações adicionais são determinadas pela Meta.
-4. Autorizar `instagram_business_basic` e `instagram_business_content_publish`; para métricas, `instagram_business_manage_insights`. Não solicitar mensagens, comentários ou anúncios para esta finalidade.
-5. Obter o token de longa duração e sua validade real. Guardar somente no servidor privado. Não enviar tokens pelo chat, repositório, URL pública ou comandos de shell gravados no histórico.
-6. Confirmar identidade, permissões, leitura da cota e acesso da Meta à imagem pública. Só então ativar a fila no painel. A ativação estabelece o marco inicial: o acervo anterior não é republicado.
-7. Conferir a primeira publicação realmente elegível, seu link, foto, crédito e legenda. Se não houver publicação nova após o marco, aguardar a rotina editorial, sem alterar datas para forçar conteúdo histórico.
+Em novembro de 2026, a tela da Meta passou a exigir **Login unificado** para este aplicativo, substituindo a orientação de Instagram Login da versão 3.6.1. O aplicativo Voz do Professor e o portfólio foram criados pelo proprietário. A configuração e autorização da conta ainda precisam ser concluídas.
 
-## Instalação privada e renovação
+1. Usar o aplicativo Meta com o caso de uso de Instagram e seu portfólio empresarial. Não contratar anúncios.
+2. Preparar configuração com conta Instagram e acesso de usuário do sistema. Solicitar publicação (`instagram_content_publish`), identificação (`instagram_basic`) e, para estatísticas, `instagram_manage_insights`. A Meta documenta `instagram_manage_messages` como dependência do fluxo unificado; revisar a tela antes de autorizar. O portal não implementa leitura de mensagens. Remover anúncios e comentários opcionais.
+3. A configuração define a validade. Para execução contínua pode ser selecionada a opção Nunca, com confirmação do proprietário. Isso não impede revogação pela Meta ou pelo titular.
+4. Adicionar a conta profissional como testador e aceitar o convite no Instagram. Concluir a autorização oficial. Senha, verificações, termos e concessão final de acesso ficam com o proprietário. Acesso padrão permite contas próprias atribuídas ao aplicativo; contas de terceiros exigem análise e acesso avançado.
+5. Confirmar a validade real, os identificadores e as permissões. Instalar o token somente no servidor privado; nunca no chat, GitHub, frontend ou histórico de comandos.
+6. Conferir conta e cota, reiniciar o serviço e ativar a fila. A ativação cria o marco inicial: publicações anteriores não serão enviadas. A primeira postagem real precisa ser conferida após chegar conteúdo novo elegível.
 
-`INSTAGRAM_CREDENTIALS_PATH` aponta para arquivo privado compartilhado, fora de `dist`, `public` e das pastas de release. A configuração gerenciada prevalece sobre o token antigo em variáveis; arquivo ausente, inválido ou vencido não usa silenciosamente uma credencial alternativa.
+## Instalação privada
 
-O utilitário `scripts/instagram-connect.mjs` recebe por **stdin** um JSON com `token`, `userId` e `expiresIn`. Executar na pasta da release, com a configuração privada carregada. Ele verifica pela API que a credencial pertence à conta profissional correta antes de gravar. Não imprime a credencial, não ativa a fila e não publica. Reiniciar o serviço após a primeira instalação para carregar a conexão.
+`INSTAGRAM_CREDENTIALS_PATH` deve apontar para arquivo fora de `public`, `dist` e releases, com permissão 0600. O utilitário `scripts/instagram-connect.mjs` recebe JSON por stdin, nunca argumento de linha de comando: `token`, `userId`, `expiresIn`, `mode`, `businessId` e `configId`. Não imprime credenciais nem ativa a fila.
 
-A renovação ocorre nos últimos sete dias de validade, somente com token válido e com pelo menos 24 horas. Salva a credencial atomicamente com permissão 0600. A nova credencial é usada imediatamente e persiste após reinícios e deploys. Em caso de falha, a nova tentativa ocorre após seis horas, com intervalo gravado antes da chamada; a mensagem do provedor não é registrada. Uma autorização revogada ou já vencida exige reconexão humana.
+Para `mode: unified`, o token é enviado a `graph.facebook.com/v27.0`. A instalação verifica a conta em `/me/assigned_instagram_accounts`, compara `client_business_id` e consulta a cota. `expiresIn: 0` é permitido exclusivamente para configuração unificada cuja validade Nunca foi efetivamente confirmada na Meta; não inventar uma validade para token de teste. O identificador da configuração não é segredo. Se houver expiração, informar o prazo real.
 
-A rotina de renovação também funciona quando o envio está pausado: pausar publicações não equivale a revogar a conexão. Não há chamadas Gemini nesse processo. O painel exibe estado e validade, sem expor o token.
+A credencial unificada não usa a renovação antiga de Instagram Login. Erro OAuth 190 marca a conexão revogada, persiste o bloqueio e interrompe chamadas até nova autorização. O painel exibe estado e validade sem o segredo. Tokens legados com prazo continuam renovados nos sete dias finais, com intervalo persistente de seis horas após falha.
 
-## Validação
+## Custos e limites
 
-Testes locais cobrem rotação e reinício, uso imediato pelo cliente Meta, expiração com bloqueio antes da rede, falha de renovação com intervalo persistente, arquivo inválido e ausência de token nas respostas de estado. A validação real com a Meta continua dependente das etapas externas acima.
+O portal foi autorizado a usar até R$ 25 mensais de IA. `AI_BUDGET_PERIOD=monthly` substitui o teto acumulado anterior de teste; configurações antigas continuam com proteção acumulada. A reserva mensal usa margem contábil de R$ 8/US$ e bloqueia antes das chamadas. Não é fatura, garantia cambial ou medição de outros projetos. Os controles e saldo do Google continuam necessários. Não habilitar recarga automática.
 
-## Documentação consultada
+Instagram reutiliza resumos e fotos autorizadas, sem chamada adicional de IA, anúncios ou assinatura de agendador. Usa a hospedagem já existente; não há contratação adicional nesta implementação. Quotas e condições de acesso da Meta continuam aplicáveis.
 
-- [Criar aplicativo Instagram](https://developers.facebook.com/documentation/instagram-platform/create-an-instagram-app)
-- [Instagram Login, acesso padrão e renovação](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login/business-login)
-- [Publicação de conteúdo](https://developers.facebook.com/documentation/instagram-platform/content-publishing)
+## Documentação oficial
 
-Conferido em 22/11/2026. As telas e exigências de verificação podem variar por conta; seguir o fluxo oficial apresentado, sem prometer aprovação.
+- [Configuração com Login unificado](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login/get-started)
+- [Autenticação e armazenamento](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login/authentication)
+- [Permissões](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login/permissions)
+- [Publicação](https://developers.facebook.com/documentation/instagram-platform/content-publishing)
+
+Testes cobrem conta atribuída, host correto, expiração, revogação persistente, proteção de segredo, orçamento mensal e histórico da fila. Testes simulados não substituem autorização e publicação real na Meta.

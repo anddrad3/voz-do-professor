@@ -9,8 +9,12 @@ const valid = (v) =>
   /^[A-Za-z0-9_.|-]{20,4096}$/.test(v.token) &&
   /^\d{1,40}$/.test(v.userId) &&
   Number.isFinite(v.issuedAt) &&
-  Number.isFinite(v.expiresAt) &&
-  v.expiresAt > v.issuedAt;
+  (!v.mode || ['instagram', 'unified'].includes(v.mode)) &&
+  ((v.mode === 'unified' &&
+    v.expiresAt === null &&
+    /^\d{1,40}$/.test(v.businessId) &&
+    /^\d{1,40}$/.test(v.configId)) ||
+    (Number.isFinite(v.expiresAt) && v.expiresAt > v.issuedAt));
 
 // This file must live outside the static tree and the release folders, so rotation survives deploys.
 export function createInstagramCredentials({
@@ -54,6 +58,8 @@ export function createInstagramCredentials({
     if (
       busy ||
       !value ||
+      value.revoked ||
+      value.mode === 'unified' ||
       value.expiresAt <= at ||
       value.issuedAt + DAY > at ||
       value.expiresAt - at > 7 * DAY ||
@@ -113,12 +119,30 @@ export function createInstagramCredentials({
   }
   return {
     get: () =>
-      value && value.expiresAt > clock() ? { token: value.token, userId: value.userId } : null,
-    install: ({ token, userId, expiresIn }) => {
+      value && !value.revoked && (value.expiresAt === null || value.expiresAt > clock())
+        ? { token: value.token, userId: value.userId, mode: value.mode || 'instagram' }
+        : null,
+    install: ({ token, userId, expiresIn, mode = 'instagram', businessId, configId }) => {
       const duration = Number(expiresIn);
-      if (!Number.isFinite(duration) || duration < 86400 || duration > 90 * 86400)
+      const permanent = mode === 'unified' && expiresIn === 0;
+      if (!permanent && (!Number.isFinite(duration) || duration < 86400 || duration > 90 * 86400))
         throw new Error('Informe a validade real do token de longa duração.');
-      save({ token, userId, issuedAt: clock(), expiresAt: clock() + duration * 1000 });
+      save({
+        token,
+        userId,
+        mode,
+        businessId,
+        configId,
+        issuedAt: clock(),
+        expiresAt: permanent ? null : clock() + duration * 1000,
+      });
+    },
+    revoke: () => {
+      if (value) {
+        // Stop this process even if the private filesystem cannot persist the revocation.
+        value = { ...value, revoked: true };
+        save(value);
+      }
     },
     refresh,
     status: () => ({
@@ -127,12 +151,15 @@ export function createInstagramCredentials({
         ? 'invalid'
         : !value
           ? 'missing'
-          : value.expiresAt <= clock()
-            ? 'expired'
-            : value.refreshFailed
-              ? 'refresh-failed'
-              : 'valid',
-      expiresAt: value ? new Date(value.expiresAt).toISOString() : null,
+          : value.revoked
+            ? 'revoked'
+            : value.expiresAt !== null && value.expiresAt <= clock()
+              ? 'expired'
+              : value.refreshFailed
+                ? 'refresh-failed'
+                : 'valid',
+      mode: value?.mode || 'instagram',
+      expiresAt: value?.expiresAt ? new Date(value.expiresAt).toISOString() : null,
       lastRefreshedAt: value?.lastRefreshedAt
         ? new Date(value.lastRefreshedAt).toISOString()
         : null,

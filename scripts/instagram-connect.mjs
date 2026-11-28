@@ -10,25 +10,34 @@ try {
     input += chunk;
     if (input.length > 12000) throw new Error('Entrada inválida.');
   }
-  const { token, userId, expiresIn } = JSON.parse(input);
+  const { token, userId, expiresIn, mode = 'instagram', businessId, configId } = JSON.parse(input);
   if (
     typeof token !== 'string' ||
     !/^[A-Za-z0-9_.|-]{20,4096}$/.test(token) ||
     typeof userId !== 'string' ||
     !/^\d{1,40}$/.test(userId) ||
-    !Number.isFinite(Number(expiresIn)) ||
-    Number(expiresIn) < 86400 ||
-    Number(expiresIn) > 90 * 86400
+    !['instagram', 'unified'].includes(mode) ||
+    (!(mode === 'unified' && expiresIn === 0) &&
+      (!Number.isFinite(Number(expiresIn)) ||
+        Number(expiresIn) < 86400 ||
+        Number(expiresIn) > 90 * 86400))
   )
     throw new Error('Entrada inválida.');
-  const account = await createMeta({ token, userId }).account();
+  const meta = createMeta({ token, userId, mode });
+  const account = await meta.account();
   if (
     account.username !== 'voz.professor' ||
-    !['BUSINESS', 'MEDIA_CREATOR', 'CREATOR'].includes(account.account_type)
+    !['BUSINESS', 'MEDIA_CREATOR', 'CREATOR', 'PROFESSIONAL'].includes(account.account_type)
   )
     throw new Error('Conta diferente da autorizada.');
   const credentials = createInstagramCredentials();
-  credentials.install({ token, userId, expiresIn });
+  if (mode === 'unified') {
+    const business = await meta.business();
+    if (business.client_business_id !== businessId || !/^\d{1,40}$/.test(configId))
+      throw new Error('Portfólio ou configuração diferente da autorização.');
+  }
+  await meta.limit();
+  credentials.install({ token, userId, expiresIn, mode, businessId, configId });
   console.log(
     JSON.stringify({
       connected: true,

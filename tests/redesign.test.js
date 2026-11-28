@@ -231,6 +231,44 @@ test('Manifesto distingue versão desconhecida, divergente e implantação confi
     'divergent',
   );
 });
+test('orçamento de 25 reais renova por mês e bloqueia antes da rede', () => {
+  const db = openDatabase(':memory:');
+  const config = {
+    enabled: true,
+    key: 'test',
+    model: 'gemini-3.5-flash-lite',
+    billingMode: 'paid',
+    paidConfirmed: true,
+    daily: 60,
+    reserve: 3,
+    perMinute: 6,
+    monthlyBudgetBrl: 25,
+    accountingBrlPerUsd: 8,
+    budgetUsd: 4.5,
+    budgetPeriod: 'monthly',
+  };
+  const november = Date.parse('2026-11-01T04:00:00Z');
+  const december = Date.parse('2026-12-01T04:00:00Z');
+  for (const start of [november, december]) {
+    for (let i = 0; i < 20; i++) reserveRequest(db, config, 'interactive', '', start + i * 61000);
+    assert.equal(monthlySpending(db, config, start + 20 * 61000).estimatedBrl, 24);
+    assert.throws(
+      () => reserveRequest(db, config, 'interactive', '', start + 21 * 61000),
+      /mensal/,
+    );
+  }
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM ai_usage').get().n, 40);
+  assert.equal(
+    monthlySpending(db, { ...config, monthlyBudgetBrl: 100 }, december + 22 * 61000).budgetBrl,
+    25,
+  );
+  assert.equal(
+    monthlySpending(db, { ...config, monthlyBudgetBrl: NaN }, december + 22 * 61000).budgetBrl,
+    0,
+  );
+  db.close();
+});
+
 test('Reserva mensal bloqueia antes da rede e preserva teto acumulado após virada do mês', () => {
   const db = openDatabase(':memory:');
   const config = {

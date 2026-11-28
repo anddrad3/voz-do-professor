@@ -1,8 +1,20 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '3.6.1';
+export const PLATFORM_VERSION = '3.6.2';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-11-28',
+    status: 'Publicada',
+    commits: [],
+    title: 'Orçamento mensal corrigido e login unificado do Instagram',
+    changes: [
+      'IA do portal com limite mensal de R$ 25 autorizado pelo proprietário, substituindo o teto acumulado de teste quando o modo mensal está configurado. Reserva antes das chamadas e reinício contábil no mês de Brasília, sem recarregar créditos do Google.',
+      'Compatibilidade com o login unificado exigido pela Meta para aplicativos novos: conta profissional atribuída ao portfólio, credencial privada e interrupção persistente após revogação.',
+      'Instagram sem novas chamadas de IA: mantém fotos autorizadas, créditos, fontes e proteção contra republicar o acervo anterior. A conexão e ativação reais continuam dependendo da autorização oficial da conta.',
+    ],
+  },
+  {
+    version: '3.6.1',
     date: '2026-11-22',
     status: 'Publicada',
     commits: [],
