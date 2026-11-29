@@ -1,8 +1,19 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '3.6.2';
+export const PLATFORM_VERSION = '3.6.3';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-11-28',
+    status: 'Publicada',
+    commits: [],
+    title: 'Controles mais claros na gestão de ferramentas',
+    changes: [
+      'Interruptores redesenhados com estado textual, indicador de confirmação, contraste nos temas claro e escuro e área de toque de 44 pixels para celular.',
+      'Animação suave com respeito à preferência por movimento reduzido, foco visível no teclado e descrição acessível. Alterações continuam exigindo confirmação e só são exibidas como aplicadas após o servidor responder.',
+    ],
+  },
+  {
+    version: '3.6.2',
     date: '2026-11-28',
     status: 'Publicada',
     commits: [],

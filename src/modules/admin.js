@@ -153,7 +153,7 @@ async function render() {
             .filter(([key]) => FEATURE_HELP[key][0] === group)
             .map(
               ([key, label]) =>
-                `<div class="feature-row"><label class="tool-switch"><span>${h(label)}</span><span class="switch-connector" aria-hidden="true"></span><input type="checkbox" role="switch" aria-label="${h(label)}" data-feature="${key}" ${config.features[key] ? 'checked' : ''}></label><details><summary>O que este controle altera</summary><p>${h(FEATURE_HELP[key][1])}</p></details></div>`,
+                `<div class="feature-row"><label class="tool-switch"><span class="feature-label">${h(label)}</span><span class="feature-control"><span class="feature-state" aria-hidden="true"><span class="state-on">Ativada</span><span class="state-off">Desativada</span></span><span class="feature-toggle"><input type="checkbox" role="switch" aria-label="${h(label)}" aria-describedby="feature-help-${key}" data-feature="${key}" ${config.features[key] ? 'checked' : ''}><span class="feature-track" aria-hidden="true"><span class="feature-thumb"></span></span></span></span></label><details><summary>O que este controle altera</summary><p id="feature-help-${key}">${h(FEATURE_HELP[key][1])}</p></details></div>`,
             )
             .join('')}</section>`,
       )
