@@ -1,10 +1,14 @@
-# Conexão oficial do Instagram — versão 3.6.2
+# Conexão oficial do Instagram — versão 3.6.4
 
-O site possui fila, JPEG 1080 × 1350, fotos autorizadas com créditos, legenda com fonte, publicação e conciliação. Isso não significa que a Meta esteja conectada: a automação permanece desativada até validar a autorização de `@voz.professor` e ativar a fila.
+Conexão oficial de `@voz.professor` validada em produção e fila ativada em **29/11/2026 às 09h33 de Brasília**. A API confirmou a conta profissional atribuída e a cota de publicação. A credencial fica somente no arquivo privado do servidor, fora das releases e da raiz pública. Não há vencimento programado na configuração SUAT selecionada; a Meta e o titular continuam podendo revogar o acesso.
+
+A ativação começou com fila vazia e protegeu 1.246 registros anteriores. Somente novas notícias e legislações elegíveis entram na fila. Publicação entre 10h e 20h, com intervalo de 30 minutos; métricas oficiais a partir das 19h. Não foi publicado post de teste nem reutilizado conteúdo antigo. A primeira postagem real depende da chegada de material novo elegível e deve ser conferida pelo seu permalink na fila.
+
+O site possui JPEG 1080 × 1350, fotos autorizadas com créditos, legenda com fonte e conciliação de respostas ambíguas. A autorização inclui acesso a mensagens exigido pelo fluxo da Meta; o portal não lê, envia nem responde mensagens.
 
 ## Fluxo atual para aplicativos novos
 
-Em novembro de 2026, a tela da Meta passou a exigir **Login unificado** para este aplicativo, substituindo a orientação de Instagram Login da versão 3.6.1. O aplicativo Voz do Professor e o portfólio foram criados pelo proprietário. A configuração e autorização da conta ainda precisam ser concluídas.
+Em novembro de 2026, a tela da Meta passou a exigir **Login unificado** para este aplicativo, substituindo a orientação de Instagram Login da versão 3.6.1. O aplicativo Voz do Professor, o convite de testador, a configuração e a autorização da conta foram concluídos com as confirmações do proprietário. Os passos abaixo documentam uma eventual reconexão.
 
 1. Usar o aplicativo Meta com o caso de uso de Instagram e seu portfólio empresarial. Não contratar anúncios.
 2. Preparar configuração com conta Instagram e acesso de usuário do sistema. Solicitar publicação (`instagram_content_publish`), identificação (`instagram_basic`) e, para estatísticas, `instagram_manage_insights`. A Meta documenta `instagram_manage_messages` como dependência do fluxo unificado; revisar a tela antes de autorizar. O portal não implementa leitura de mensagens. Remover anúncios e comentários opcionais.

@@ -38,7 +38,7 @@ export async function collectInstagramMetrics(db, meta, day) {
       });
     } catch {
       error =
-        'Algumas métricas estão indisponíveis. Confira a permissão instagram_business_manage_insights; dados podem atrasar até 48h.';
+        'Algumas métricas estão indisponíveis. Confira a permissão de insights da conexão utilizada; dados podem atrasar até 48h.';
       break;
     }
   }
@@ -71,7 +71,9 @@ export function instagramMetrics(db) {
     available: !!latest && (latest.followers !== null || !!detail.posts?.length),
     reason:
       detail.error ||
-      'Métricas oficiais de até 20 posts recentes. Sem conta profissional autorizada, nenhum dado é estimado.',
+      (latest
+        ? 'Métricas oficiais de até 20 posts recentes. Dados indisponíveis não são estimados.'
+        : 'A primeira coleta de métricas oficiais ainda não foi concluída. Nenhum dado é estimado.'),
     day: latest?.day || null,
     followers: latest?.followers ?? null,
     growth: latest?.followers != null && previous ? latest.followers - previous.followers : null,

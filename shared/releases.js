@@ -1,8 +1,21 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '3.6.3';
+export const PLATFORM_VERSION = '3.6.4';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-11-29',
+    status: 'Publicada',
+    commits: [],
+    title: 'Instagram conectado e publicação automática ativada',
+    changes: [
+      'Conexão oficial do @voz.professor validada e automação ativada para novas notícias e legislações elegíveis, preservando o acervo anterior sem republicações.',
+      'Autorização de publicação e métricas instalada somente no servidor privado pelo login unificado da Meta. Configuração sem vencimento programado, sujeita a revogação; nenhum segredo integra o código público ou o GitHub.',
+      'Ativação em 29/11/2026, às 09h33 de Brasília, com fila inicialmente vazia e 1.246 registros anteriores protegidos. Publicações entre 10h e 20h, intervalo mínimo de 30 minutos e coleta de métricas a partir das 19h. A primeira postagem depende de conteúdo novo elegível.',
+      'Mantidas fotos autorizadas com créditos, referência à fonte, deduplicação e conciliação de envios. Instagram não usa chamadas adicionais de IA; orçamento do portal permanece em R$ 25 por mês.',
+    ],
+  },
+  {
+    version: '3.6.3',
     date: '2026-11-28',
     status: 'Publicada',
     commits: [],
