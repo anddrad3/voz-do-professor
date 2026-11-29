@@ -1,8 +1,18 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '3.7.0';
+export const PLATFORM_VERSION = '3.7.1';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-11-29',
+    status: 'Publicada',
+    commits: [],
+    title: 'Setas compactas e categorias alinhadas no celular',
+    changes: [
+      'Corrigida a margem superior das categorias no mobile, alinhando as pílulas e as setas pelo centro. Botões laterais reduzidos de 42 para 28 pixels, com ícones de 14 pixels e colunas proporcionais; navegação por toque e rolagem contínua preservadas.',
+    ],
+  },
+  {
+    version: '3.7.0',
     date: '2026-11-29',
     status: 'Publicada',
     commits: [],

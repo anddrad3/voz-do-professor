@@ -922,6 +922,32 @@ main {
   margin: 0;
 }
 @media (max-width: 700px) {
+  .nav-rail {
+    grid-template-columns: 28px minmax(0, 1fr) 28px;
+    gap: 6px;
+    align-items: center;
+  }
+  .nav-rail > .tabs,
+  .nav-rail > .navigation {
+    margin-block: 0;
+    padding-block: 4px;
+    align-items: center;
+  }
+  .nav-rail > .nav-arrow {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    min-height: 28px;
+    padding: 0;
+    border-radius: 9px;
+    justify-self: center;
+    align-self: center;
+    line-height: 1;
+  }
+  .nav-rail > .nav-arrow svg {
+    width: 14px;
+    height: 14px;
+  }
   body.has-mobile-navigation {
     padding-bottom: calc(var(--mobile-nav-height, 82px) + 12px);
   }
