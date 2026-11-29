@@ -6,6 +6,7 @@ import { releaseCard } from './release-view.js';
 import { instagramPanel } from './instagram-admin.js';
 import { createIdleGuard } from './admin-idle.js';
 import { IDLE_MINUTES } from '../../shared/admin-session.js';
+let adminExpanded = false;
 let instagramPage = 1,
   releaseState = null;
 import {
@@ -93,7 +94,8 @@ function mobileAdminNav() {
     ['instagram', 'Instagram', 'newspaper'],
     ['features', 'Ferramentas', 'settings-2'],
   ];
-  return `<nav class="admin-mobile-nav" aria-label="Navegação da gestão no celular">${links.map(([key, label, symbol]) => `<button data-action="tab" data-tab="${key}" class="${tab === key ? 'active' : ''}" ${tab === key ? 'aria-current="page"' : ''}>${icon(symbol)}<span>${label}</span></button>`).join('')}<button data-action="admin-more" class="${links.some(([key]) => key === tab) ? '' : 'active'}" aria-label="Mais áreas da gestão">${icon('layout-grid')}<span>Mais</span></button></nav>`;
+  const extra = tabs.filter(([key]) => !links.some(([k]) => k === key));
+  return `<nav class="admin-mobile-nav" aria-label="Navegação da gestão no celular"><div class="admin-nav-extra" ${adminExpanded ? '' : 'hidden'}>${extra.map(([key, label]) => `<button data-action="tab" data-tab="${key}" class="${tab === key ? 'active' : ''}">${icon(key === 'profile' ? 'user-round' : key === 'changelog' ? 'clock' : 'layout-grid')}<span>${h(label)}</span></button>`).join('')}</div><div class="admin-nav-main">${links.map(([key, label, symbol]) => `<button data-action="tab" data-tab="${key}" class="${tab === key ? 'active' : ''}" ${tab === key ? 'aria-current="page"' : ''}>${icon(symbol)}<span>${label}</span></button>`).join('')}<button data-action="admin-more" aria-expanded="${adminExpanded}" aria-label="${adminExpanded ? 'Fechar áreas da gestão' : 'Mais áreas da gestão'}">${icon(adminExpanded ? 'x' : 'layout-grid')}<span>${adminExpanded ? 'Fechar' : 'Mais'}</span></button></div></nav>`;
 }
 function editor(kind, r = {}) {
   if (kind === 'story')
@@ -147,7 +149,7 @@ async function render() {
       )
       .join(
         '',
-      )}</div><div class="grid"><article class="card"><div class="meta">Rotina editorial</div><h2>Informação, todos os dias.</h2><p>Atualização prevista às 08h, horário de Brasília.</p><p>Última execução: ${h(d.latest?.day || 'Ainda não registrada')} · ${h(d.latest?.status || 'Aguardando')}</p><button class="button" data-action="tab" data-tab="automation">Acompanhar automação</button></article><article class="card"><div class="meta">Instagram</div><h2>Uma nova voz, com referência.</h2><p>${d.instagram?.configured ? 'Integração configurada. Confira o estado da fila.' : 'API oficial aguardando cadastro e autorização no Meta for Developers. Nenhuma publicação histórica será enviada.'}</p><button class="button" data-action="tab" data-tab="instagram">Abrir Instagram Automático</button></article></div>${releaseCard(d.release, typeof __BUILD_INFO__ === 'undefined' ? null : __BUILD_INFO__)}`;
+      )}</div><div class="grid"><article class="card"><div class="meta">Rotina editorial</div><h2>Informação, todos os dias.</h2><p>Atualização prevista às 08h, horário de Brasília.</p><p>Última execução: ${h(d.latest?.day || 'Ainda não registrada')} · ${h(d.latest?.status || 'Aguardando')}</p><button class="button" data-action="tab" data-tab="automation">Acompanhar automação</button></article><article class="card"><div class="meta">Instagram</div><h2>Uma nova voz, com referência.</h2><p>${d.instagram?.configured ? 'Integração configurada. Confira o estado da fila.' : 'API oficial aguardando cadastro e autorização no Meta for Developers. Nenhuma publicação histórica será enviada.'}</p><button class="button" data-action="tab" data-tab="instagram">Abrir Instagram Automático</button></article></div><article class="card"><h2>Backup de recuperação cifrado</h2><p>${d.encryptedBackup?.status === 'ok' ? 'Última cópia concluída: ' + h(new Date(d.encryptedBackup.at).toLocaleString('pt-BR')) : d.encryptedBackup?.status === 'failed' ? 'A última cópia falhou. Verifique a hospedagem.' : 'Aguardando a primeira cópia.'}</p><p class="muted">X25519 + AES-256-GCM. Recuperação exige a chave privada guardada fora da hospedagem; a cópia não inclui fotos ou arquivos de configuração.</p></article>${releaseCard(d.release, typeof __BUILD_INFO__ === 'undefined' ? null : __BUILD_INFO__)}`;
   } else if (tab === 'instagram') {
     body = await instagramPanel(request, instagramPage);
   } else if (tab === 'profile') {
@@ -225,11 +227,9 @@ document.addEventListener('click', async (e) => {
       return;
     }
     if (action === 'admin-more') {
-      dialog(
-        'Sua gestão',
-        `<div class="admin-more-grid">${tabs.map(([key, label]) => `<button class="button ${tab === key ? 'primary' : ''}" data-action="tab" data-tab="${key}">${h(label)}</button>`).join('')}</div>`,
-      );
-      document.querySelector('#dialog').classList.add('admin-sheet');
+      adminExpanded = !adminExpanded;
+      document.querySelector('.admin-mobile-nav').outerHTML = mobileAdminNav();
+      refreshIcons();
       return;
     }
     if (action === 'ig-page') instagramPage = Number(b.dataset.page);
@@ -263,6 +263,7 @@ document.addEventListener('click', async (e) => {
       await request('/instagram/' + b.dataset.id + '/retry', { confirmation: 'REVISADO' });
     }
     if (action === 'tab') {
+      adminExpanded = false;
       document.querySelector('#dialog').close();
       tab = b.dataset.tab;
       editing = null;

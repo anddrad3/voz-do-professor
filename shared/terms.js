@@ -1,5 +1,9 @@
-export const TERMS_VERSION = '2026-10-29';
+export const TERMS_VERSION = '2026-11-29';
 export const TERMS = [
+  [
+    'Origem dos acessos',
+    'Após aceitar estes termos, com estatísticas habilitadas, o site conta entradas por mês e categoria de origem (Instagram, busca, referência ou direto/não identificado). Envia apenas essa categoria e a versão dos termos, nunca a URL completa, fbclid, nome, GPS ou identificador do visitante. Evita repetir a contagem na mesma aba por 30 minutos; não mede pessoas únicas. Guarda totais por até 24 meses e respeita os sinais Do Not Track e Global Privacy Control. Bloqueios de rastreamento e links sem referência limitam a atribuição. A hospedagem mantém registros técnicos próprios.',
+  ],
   [
     'Finalidade e acesso',
     'O Voz do Professor é uma plataforma informativa de pesquisa, idealizada por Matheus da Silva Andrade. O acesso público é gratuito e não exige conta. As consultas com IA se destinam a profissionais da educação maiores de 18 anos no Brasil.',

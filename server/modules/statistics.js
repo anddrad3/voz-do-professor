@@ -144,6 +144,13 @@ export function statistics(db, period = defaultPeriod()) {
       .sort()
       .map(([label, value]) => ({ label, value })),
     minimumQueryCount: 5,
+    trafficSources: features.statistics
+      ? db
+          .prepare(
+            'SELECT source AS label,SUM(total) AS value FROM traffic_monthly WHERE month>=? AND month<=? GROUP BY source ORDER BY value DESC,source',
+          )
+          .all(from, to)
+      : [],
   };
   const digest = createHash('sha256').update(JSON.stringify(report)).digest('hex');
   let insight = null;

@@ -1,8 +1,22 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '3.6.5';
+export const PLATFORM_VERSION = '3.7.0';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-11-29',
+    status: 'Publicada',
+    commits: [],
+    title: 'Navegação personalizável, origens dos acessos e revisão de segurança',
+    changes: [
+      'No celular, Mais expande as áreas dentro da barra, com Fechar no mesmo lugar. Itens do portal podem ser reorganizados segurando e arrastando, com ordem salva localmente e alternativa por Alt + setas; ícones e setas foram compactados e centralizados. Gestão também expande suas áreas na barra, sem modal.',
+      'Estatísticas passam a mostrar origem agregada das entradas por mês, incluindo Instagram, busca e direto/não identificado. Coleta após aceite dos termos, sem URL completa, fbclid ou identificador pessoal; respeita DNT/GPC. Referências bloqueadas e manipulação de parâmetros limitam a atribuição. Gráfico e exportação em PDF explicam que não são visitantes únicos.',
+      'Auditoria de controles de acesso, MFA, sessões, IDOR/BOLA, injeções, limites, arquivos privados e gastos. Fotos administrativas são decodificadas e recodificadas pelo backend. Instruções privilegiadas da IA separam conteúdo externo de comandos; não há ferramenta de escrita ou acesso a segredos para o modelo.',
+      'Backups consistentes do SQLite cifrados com X25519, HKDF-SHA256 e AES-256-GCM, mantendo somente a chave pública na hospedagem e duas cópias rotativas. Chave privada de recuperação externa ao servidor. Isso não equivale a criptografia ponta a ponta do banco ativo; relatório documenta limites e superfícies inexistentes.',
+      'CI corrigida para compilar antes do teste HTTP do painel e executar a suíte Python correta; actions fixadas por commit. Relatório em docs/auditoria-seguranca-2026-11-29.md com achados, evidências, retestes e referência OWASP.',
+    ],
+  },
+  {
+    version: '3.6.5',
     date: '2026-11-29',
     status: 'Publicada',
     commits: [],

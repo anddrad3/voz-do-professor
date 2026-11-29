@@ -5,7 +5,7 @@ import { records, unpack, now } from '../db.js';
 import { saveRecord, publishRecord, audit, qualityReport } from '../domain.js';
 import { settings, setFeatures } from './settings.js';
 import { FEATURES } from '../../shared/features.js';
-import { ownerProfile, saveOwnerProfile } from './owner-profile.js';
+import { ownerProfile, saveOwnerProfile, sanitizeOwnerProfile } from './owner-profile.js';
 import { adminReleaseInfo } from './releases.js';
 import {
   activateInstagram,
@@ -19,7 +19,9 @@ export function admin(db, { automation, instagram } = {}) {
   const r = Router();
   r.use(requireAdmin);
   r.get('/profile', (req, res) => res.json(ownerProfile(db, req.user)));
-  r.put('/profile', (req, res) => res.json(saveOwnerProfile(db, req.user, req.body)));
+  r.put('/profile', async (req, res) =>
+    res.json(saveOwnerProfile(db, req.user, await sanitizeOwnerProfile(req.body))),
+  );
   r.get('/changelog', (req, res) => res.json(adminReleaseInfo()));
   r.get('/dashboard', (req, res) =>
     res.json({
@@ -29,6 +31,10 @@ export function admin(db, { automation, instagram } = {}) {
         .all(),
       ai: automation?.gemini?.status() || null,
       instagram: instagram?.status() || null,
+      encryptedBackup: JSON.parse(
+        db.prepare("SELECT value FROM metadata WHERE key='encrypted-backup-status'").get()?.value ||
+          'null',
+      ),
       latest:
         db
           .prepare(
@@ -116,12 +122,10 @@ export function admin(db, { automation, instagram } = {}) {
       )
       .run(req.params.id).changes;
     if (!changed)
-      return res
-        .status(409)
-        .json({
-          error:
-            'Este item exige conciliação ou já foi preparado. Reenvio bloqueado para evitar duplicata.',
-        });
+      return res.status(409).json({
+        error:
+          'Este item exige conciliação ou já foi preparado. Reenvio bloqueado para evitar duplicata.',
+      });
     res.json({ ok: true });
   });
   r.get('/instagram/:id/image', (req, res) => {

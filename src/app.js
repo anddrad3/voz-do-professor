@@ -1,5 +1,6 @@
 import { applyTheme, resolvedTheme } from './modules/theme.js';
 import { installTermsGate } from './modules/terms-gate.js';
+import { collectTraffic } from './modules/traffic.js';
 import { installPhotoEditor } from './modules/photo-editor.js';
 const versionsPage = async () => (await import('./modules/versions.js')).versionsPage();
 const termsPage = async () => (await import('./modules/transparency.js')).termsPage();
@@ -523,6 +524,7 @@ window.addEventListener('storage', (e) => {
   if (e.key === 'voz-local-v2') location.reload();
 });
 installTermsGate();
+collectTraffic();
 installPhotoEditor();
 installMotion();
 void render().catch((e) => {

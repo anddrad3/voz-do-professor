@@ -17,6 +17,7 @@ import { assistantRouter } from './modules/assistant.js';
 import { statistics, defaultPeriod, periodSchema } from './modules/statistics.js';
 import { instagramDirectory } from './modules/instagram.js';
 import { catalogPage } from './modules/catalog.js';
+import { trafficRouter } from './modules/traffic.js';
 function foundation() {
   const app = express();
   app.disable('x-powered-by');
@@ -120,6 +121,7 @@ export function createApp(
     });
   }
   if (gemini) app.use('/api/assistant', assistantRouter(db, gemini));
+  app.use('/api/traffic', trafficRouter(db));
   app.use('/api/schools', schoolsRouter(db, schools));
   // Only the bounded AI router accepts public POSTs; no visitor accounts or uploads.
   app.use((req, res, next) => {
@@ -182,7 +184,7 @@ export function createApp(
       .set('Cache-Control', 'public, max-age=3600')
       .sendFile(resolve(instagramDirectory(), req.params.file));
   });
-  app.get('/api/statistics', (req, res) => {
+  app.get('/api/statistics', limiter(60), (req, res) => {
     if (!settings(db).features.statistics) return res.sendStatus(404);
     const period = Object.keys(req.query).length ? periodSchema.parse(req.query) : defaultPeriod();
     const { digest, ...report } = statistics(db, period);
@@ -336,7 +338,9 @@ export function createAdminApp(db, { staticDir = resolve('dist'), automation, in
     express.static(resolve(staticDir, 'assets'), { dotfiles: 'deny' }),
   );
   app.get('/logo.png', (req, res) => res.sendFile(resolve(staticDir, 'logo.png')));
-  app.get('/instagram-profile.jpg',(req,res)=>res.sendFile(resolve(staticDir,'instagram-profile.jpg')));
+  app.get('/instagram-profile.jpg', (req, res) =>
+    res.sendFile(resolve(staticDir, 'instagram-profile.jpg')),
+  );
   app.get('/theme-init.js', (req, res) => res.sendFile(resolve(staticDir, 'theme-init.js')));
   app.get('/', (req, res) => res.sendFile(resolve(staticDir, 'admin.html')));
   app.get(['/painel', '/painel/'], (req, res) => res.sendFile(resolve(staticDir, 'admin.html')));

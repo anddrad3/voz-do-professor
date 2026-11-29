@@ -6,6 +6,7 @@ import { dirname } from 'node:path';
 export function openDatabase(path = process.env.DATABASE_PATH || 'data/public-v2.sqlite') {
   if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
   const db = new DatabaseSync(path);
+  if (path !== ':memory:') chmodSync(path, 0o600);
   db.function('search_normalize', { deterministic: true }, normalize);
   const backup = process.env.PRE_MIGRATION_BACKUP;
   if (backup && path !== ':memory:' && !existsSync(backup)) {
@@ -29,6 +30,7 @@ export function openDatabase(path = process.env.DATABASE_PATH || 'data/public-v2
   CREATE INDEX IF NOT EXISTS ai_usage_at ON ai_usage(at);
   CREATE TABLE IF NOT EXISTS ai_daily_runs(day TEXT PRIMARY KEY,started_at TEXT NOT NULL,finished_at TEXT,status TEXT NOT NULL,summary TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS statistics_queries(month TEXT NOT NULL,topic TEXT NOT NULL,state TEXT NOT NULL,total INTEGER NOT NULL,PRIMARY KEY(month,topic,state));
+  CREATE TABLE IF NOT EXISTS traffic_monthly(month TEXT NOT NULL,source TEXT NOT NULL,total INTEGER NOT NULL,PRIMARY KEY(month,source));
   `);
   const usageColumns = db
     .prepare('PRAGMA table_info(ai_usage)')

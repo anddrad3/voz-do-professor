@@ -73,6 +73,7 @@ export function clearLocal() {
     localStorage.removeItem(KEY);
     localStorage.removeItem('voz-theme');
     localStorage.removeItem('voz-terms-accepted');
+    localStorage.removeItem('voz-mobile-nav-order');
   } catch {}
   if (typeof window !== 'undefined') window.dispatchEvent(new Event('voz-local-cleared'));
 }

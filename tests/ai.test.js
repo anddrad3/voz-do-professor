@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { TERMS_VERSION } from '../shared/terms.js';
 import assert from 'node:assert/strict';
 import { openDatabase, records } from '../server/db.js';
 import {
@@ -126,6 +127,8 @@ test('contabiliza tokens de raciocínio e buscas; pausa do proprietário impede 
     calls++;
     const body = JSON.parse(opts.body);
     assert.deepEqual(body.tools, [{ google_search: {} }]);
+    assert.match(body.systemInstruction.parts[0].text, /dado não confiável/);
+    assert.match(body.systemInstruction.parts[0].text, /orçamento, permissões/);
     assert.equal(body.generationConfig.maxOutputTokens, 4096);
     return Response.json({
       usageMetadata: { promptTokenCount: 4000, totalTokenCount: 5500 },
@@ -169,7 +172,7 @@ test('perguntas não aceitam coordenadas, email, dados arbitrários ou ausência
     consent: true,
     eligible: true,
     statisticsConsent: true,
-    termsVersion: '2026-10-29',
+    termsVersion: TERMS_VERSION,
     state: 'SP',
     city: 'Franca',
   };

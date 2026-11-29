@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import sharp from 'sharp';
 import { idleMinutes } from './admin-session.js';
 import { IDLE_MINUTES, DEFAULT_IDLE_MINUTES } from '../../shared/admin-session.js';
 export const ownerProfileSchema = z
@@ -34,6 +35,27 @@ export function ownerProfile(db, user) {
       db.prepare('SELECT value FROM metadata WHERE key=?').get('owner-avatar:' + user.id)?.value ||
       '',
   };
+}
+export async function sanitizeOwnerProfile(input) {
+  const profile = ownerProfileSchema.parse(input);
+  if (!profile.avatar) return profile;
+  try {
+    const bytes = Buffer.from(profile.avatar.split(',')[1], 'base64');
+    const image = sharp(bytes, { limitInputPixels: 1000000, failOn: 'warning' });
+    const info = await image.metadata();
+    if (info.format !== 'jpeg' || !info.width || !info.height) throw new Error();
+    const clean = await image
+      .rotate()
+      .resize({ width: 256, height: 256, fit: 'inside', withoutEnlargement: true })
+      .jpeg({ quality: 80 })
+      .toBuffer();
+    profile.avatar = 'data:image/jpeg;base64,' + clean.toString('base64');
+    return ownerProfileSchema.parse(profile);
+  } catch {
+    throw Object.assign(new Error('Foto inválida. Selecione uma imagem JPEG válida.'), {
+      status: 400,
+    });
+  }
 }
 export function saveOwnerProfile(db, user, data) {
   const profile = ownerProfileSchema.parse(data);

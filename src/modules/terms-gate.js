@@ -19,6 +19,7 @@ export function installTermsGate() {
       localStorage.setItem(KEY, TERMS_VERSION);
     } catch {}
     gate.close();
+    window.dispatchEvent(new Event('voz-terms-accepted'));
   });
   const intercept = (event) => {
     if (accepted || gate.contains(event.target)) return;

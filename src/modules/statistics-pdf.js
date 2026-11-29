@@ -63,6 +63,7 @@ export async function buildStatisticsPdf(report) {
     ['Assuntos mais consultados com IA', report.queryTopics],
     ['Estados informados nas consultas', report.queryPlaces],
     ['Consultas por mês', report.queryTimeline],
+    ['Origem das entradas (sem filtro de estado ou categoria)', report.trafficSources || []],
   ];
   for (const [title, values] of groups) {
     room(35);
