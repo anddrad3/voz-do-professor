@@ -1,7 +1,14 @@
 import { z } from 'zod';
+import { idleMinutes } from './admin-session.js';
+import { IDLE_MINUTES, DEFAULT_IDLE_MINUTES } from '../../shared/admin-session.js';
 export const ownerProfileSchema = z
   .object({
     name: z.string().trim().min(1).max(60),
+    idleMinutes: z
+      .number()
+      .int()
+      .refine((value) => IDLE_MINUTES.includes(value), 'Escolha um prazo disponível.')
+      .default(DEFAULT_IDLE_MINUTES),
     avatar: z
       .string()
       .max(90000)
@@ -22,6 +29,7 @@ export const ownerProfileSchema = z
 export function ownerProfile(db, user) {
   return {
     name: user.name,
+    idleMinutes: idleMinutes(db, user.id),
     avatar:
       db.prepare('SELECT value FROM metadata WHERE key=?').get('owner-avatar:' + user.id)?.value ||
       '',
@@ -35,6 +43,9 @@ export function saveOwnerProfile(db, user, data) {
     db.prepare(
       'INSERT INTO metadata VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',
     ).run('owner-avatar:' + user.id, profile.avatar);
+    db.prepare(
+      'INSERT INTO metadata VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',
+    ).run('owner-idle:' + user.id, String(profile.idleMinutes));
     db.exec('COMMIT');
   } catch (e) {
     db.exec('ROLLBACK');

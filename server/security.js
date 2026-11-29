@@ -1,6 +1,7 @@
 import { isIP } from 'node:net';
 import { randomBytes, scrypt as scryptCallback, timingSafeEqual, createHash } from 'node:crypto';
 import { promisify } from 'node:util';
+import { sessionTiming } from './modules/admin-session.js';
 const scrypt = promisify(scryptCallback);
 export const token = () => randomBytes(32).toString('hex');
 export const hash = (value) => createHash('sha256').update(value).digest('hex');
@@ -26,6 +27,14 @@ export function sessionMiddleware(db) {
         .prepare('SELECT * FROM admin_sessions WHERE token=? AND expires>?')
         .get(hash(raw), Date.now());
       if (session) {
+        db.prepare(
+          'INSERT OR IGNORE INTO admin_session_activity(token,last_activity) VALUES(?,?)',
+        ).run(session.token, Date.now());
+        if (sessionTiming(db, session).idleDeadline <= Date.now()) {
+          db.prepare('DELETE FROM admin_sessions WHERE token=?').run(session.token);
+          req.sessionExpired = true;
+          return next();
+        }
         req.session = session;
         req.user = db
           .prepare("SELECT *, 'admin' AS role FROM admin_users WHERE id=?")
@@ -37,7 +46,9 @@ export function sessionMiddleware(db) {
 }
 export function requireAdmin(req, res, next) {
   if (req.user?.role !== 'admin')
-    return res.status(403).json({ error: 'Acesso exclusivo da administração.' });
+    return res
+      .status(403)
+      .json({ error: 'Sessão encerrada. Entre novamente no painel.', code: 'SESSION_EXPIRED' });
   next();
 }
 export function csrf(req, res, next) {

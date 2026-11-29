@@ -1,8 +1,20 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '3.6.4';
+export const PLATFORM_VERSION = '3.6.5';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-11-29',
+    status: 'Publicada',
+    commits: [],
+    title: 'Painel restaurado e saída por inatividade',
+    changes: [
+      'Corrigidos os caminhos de CSS e JavaScript da implantação em subpasta, restaurando o painel e o portal. A compilação verifica os caminhos dos dois documentos antes de liberar o build.',
+      'Sessão administrativa encerrada após 15 minutos sem atividade, com opções de 5, 15, 30 ou 60 minutos em Meu perfil. Validação persistente no servidor, limpeza da tela, sincronização entre abas e limite absoluto de oito horas; consultas em segundo plano não renovam a sessão.',
+      'Perfil @voz.professor atualizado com o nome Voz do Professor | Notícias, a biografia solicitada e o símbolo original de livro e voz. O campo de link externo depende do aplicativo móvel do Instagram; o proprietário fará esse ajuste.',
+    ],
+  },
+  {
+    version: '3.6.4',
     date: '2026-11-29',
     status: 'Publicada',
     commits: [],

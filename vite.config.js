@@ -5,9 +5,9 @@ let buildInfo = null;
 try {
   buildInfo = JSON.parse(readFileSync('server/build-info.json', 'utf8'));
 } catch {}
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   define: { __BUILD_INFO__: JSON.stringify(buildInfo) },
-  base: process.env.VITE_BASE_PATH || '/',
+  base: process.env.VITE_BASE_PATH || (command === 'build' ? '/voz-do-professor/' : '/'),
   server: {
     host: '127.0.0.1',
     port: 5173,
@@ -18,4 +18,4 @@ export default defineConfig({
     target: 'es2022',
     rollupOptions: { input: { main: resolve('index.html'), admin: resolve('admin.html') } },
   },
-});
+}));

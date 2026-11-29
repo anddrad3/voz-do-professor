@@ -4,6 +4,8 @@ import '../redesign.css';
 import './theme.js';
 import { releaseCard } from './release-view.js';
 import { instagramPanel } from './instagram-admin.js';
+import { createIdleGuard } from './admin-idle.js';
+import { IDLE_MINUTES } from '../../shared/admin-session.js';
 let instagramPage = 1,
   releaseState = null;
 import {
@@ -34,7 +36,27 @@ let session = null,
   editing = null,
   config = null,
   owner = null;
+let logoutMessage = '';
+function clearSession(message = '') {
+  idleGuard.stop(true);
+  session = csrf = owner = config = editing = releaseState = null;
+  items = [];
+  logoutMessage = message;
+  document.querySelector('#dialog')?.close();
+  document.querySelector('#dialog-content').replaceChildren();
+  document.querySelector('.admin-mobile-nav')?.remove();
+  void render();
+}
+const idleGuard = createIdleGuard({
+  ping: () => request('/auth/activity', {}),
+  expire: () => {
+    const logout = request('/auth/logout', {}).catch(() => {});
+    clearSession('Sua sessão foi encerrada por inatividade. Entre novamente para continuar.');
+    return logout;
+  },
+});
 async function request(path, body, method = 'POST') {
+  const startedSession = session;
   const r = await fetch(`${import.meta.env.BASE_URL}api/admin${path}`, {
     method: body === undefined ? 'GET' : method,
     headers: { 'Content-Type': 'application/json', ...(csrf ? { 'X-CSRF-Token': csrf } : {}) },
@@ -46,7 +68,10 @@ async function request(path, body, method = 'POST') {
   } catch {
     throw new Error('Painel indisponível. Confira sua conexão e tente novamente.');
   }
+  if (value.code === 'SESSION_EXPIRED' && session)
+    clearSession('Sua sessão expirou. Entre novamente para continuar.');
   if (!r.ok) throw new Error(value.error || 'Operação recusada.');
+  if (startedSession && startedSession !== session) throw new Error('Sessão encerrada.');
   return value;
 }
 const tabs = [
@@ -94,10 +119,11 @@ function editor(kind, r = {}) {
 async function render() {
   const main = document.querySelector('#main');
   if (!session) {
-    main.innerHTML = `<article class="card reading"><h2>Acesso do proprietário</h2><p>${secondFactorRequired ? 'Entre com sua senha e o código de seis dígitos do aplicativo autenticador.' : 'Entre com sua senha de proprietário.'}</p><form data-form="login" class="stack">${field('password', 'Senha do painel', '', 'password', 'required autocomplete="current-password"')}${secondFactorRequired ? field('code', 'Código do autenticador ou de recuperação', '', 'text', 'required autocomplete="one-time-code" autocapitalize="off" spellcheck="false" maxlength="64"') + '<p class="muted">Sem acesso ao autenticador? Use um dos códigos de recuperação que você guardou. Cada código de recuperação funciona uma única vez.</p>' : ''}<button class="button primary">Entrar no painel</button></form></article>`;
+    main.innerHTML = `<article class="card reading"><h2>Acesso do proprietário</h2>${logoutMessage ? notice(logoutMessage) : ''}<p>${secondFactorRequired ? 'Entre com sua senha e o código de seis dígitos do aplicativo autenticador.' : 'Entre com sua senha de proprietário.'}</p><form data-form="login" class="stack">${field('password', 'Senha do painel', '', 'password', 'required autocomplete="current-password"')}${secondFactorRequired ? field('code', 'Código do autenticador ou de recuperação', '', 'text', 'required autocomplete="one-time-code" autocapitalize="off" spellcheck="false" maxlength="64"') + '<p class="muted">Sem acesso ao autenticador? Use um dos códigos de recuperação que você guardou. Cada código de recuperação funciona uma única vez.</p>' : ''}<button class="button primary">Entrar no painel</button></form></article>`;
     return;
   }
   owner = await request('/profile');
+  idleGuard.configure(owner.idleMinutes);
   releaseState = await request('/changelog');
   let body = '';
   if (tab === 'dashboard') {
@@ -125,7 +151,13 @@ async function render() {
   } else if (tab === 'instagram') {
     body = await instagramPanel(request, instagramPage);
   } else if (tab === 'profile') {
-    body = `<article class="card reading"><h2>Perfil do proprietário</h2><p>O nome de exibição e a foto são guardados no servidor privado e acompanham seu acesso em outros dispositivos. Eles não alteram sua senha, o autenticador ou os créditos públicos do projeto.</p><form data-form="owner-profile" class="stack">${field('name', 'Nome de exibição', owner.name, 'text', 'required maxlength="60"')}${photoField(owner.avatar)}${check('removeAvatar', 'Remover foto', false)}<button class="button primary">Salvar perfil no servidor</button></form></article>`;
+    body = `<article class="card reading"><h2>Perfil do proprietário</h2><p>O nome de exibição e a foto são guardados no servidor privado e acompanham seu acesso em outros dispositivos. Eles não alteram sua senha, o autenticador ou os créditos públicos do projeto.</p><form data-form="owner-profile" class="stack">${field('name', 'Nome de exibição', owner.name, 'text', 'required maxlength="60"')}${photoField(owner.avatar)}${check('removeAvatar', 'Remover foto', false)}${select(
+      'idleMinutes',
+      'Sair após ficar sem atividade',
+      IDLE_MINUTES.map((n) => [n, n + ' minutos' + (n === 15 ? ' (padrão)' : '')]),
+      owner.idleMinutes,
+      false,
+    )}<p class="muted">A sessão é encerrada no navegador e no servidor. Consultas automáticas não prolongam seu acesso. O limite máximo de cada login continua em 8 horas.</p><button class="button primary">Salvar perfil no servidor</button></form></article>`;
   } else if (tab === 'changelog') {
     const release = releaseState;
     body = `<div class="publication-thread admin-release-thread"><article class="card accent-block"><div class="meta">Sua plataforma</div><h2>Versão ${h(release.version)}</h2><p>Esta é a versão do programa em execução. O modelo de IA e seu estado de ativação aparecem em Automação.</p><p>${release.commit ? external('https://github.com/anddrad3/voz-do-professor/commit/' + release.commit, 'Código desta publicação: ' + release.commit.slice(0, 7)) : 'Compilação local sem identificação de commit.'}</p></article>${release.history.map((v) => `<article class="card thread-reply"><div class="meta">${h(v.date)} · ${h(v.status)}</div><h2>${h(v.version)} · ${h(v.title)}</h2><ul>${v.changes.map((c) => `<li>${h(c)}</li>`).join('')}</ul><div class="form-actions">${v.commits.map((c) => external('https://github.com/anddrad3/voz-do-professor/commit/' + c, 'Ver alteração ' + c)).join('')}</div></article>`).join('')}</div><p class="muted">Os nomes de versão organizam retrospectivamente os marcos reais do GitHub; não representam tags antigas do repositório.</p>`;
@@ -236,9 +268,7 @@ document.addEventListener('click', async (e) => {
       editing = null;
     } else if (action === 'logout') {
       await request('/auth/logout', {});
-      session = null;
-      csrf = null;
-      document.querySelector('.admin-mobile-nav')?.remove();
+      clearSession();
     } else if (action === 'new') editing = '';
     else if (action === 'edit') editing = b.dataset.id;
     else if (action === 'cancel') editing = null;
@@ -346,14 +376,21 @@ document.addEventListener('submit', async (e) => {
       });
       session = data.user;
       csrf = data.csrf;
+      logoutMessage = '';
+      idleGuard.start(data);
     } else if (form.dataset.form === 'owner-profile') {
       const photo = editedPhoto(form);
       owner = await request(
         '/profile',
-        { name: v.name, avatar: v.removeAvatar ? '' : photo || owner.avatar || '' },
+        {
+          name: v.name,
+          avatar: v.removeAvatar ? '' : photo || owner.avatar || '',
+          idleMinutes: Number(v.idleMinutes),
+        },
         'PUT',
       );
       session.name = owner.name;
+      idleGuard.configure(owner.idleMinutes);
       toast('Perfil salvo no servidor privado.');
     } else if (form.dataset.form === 'delete-story') {
       await request(
@@ -403,6 +440,7 @@ request('/auth/session')
     session = data.user;
     csrf = data.csrf;
     secondFactorRequired = data.secondFactorRequired;
+    if (session) idleGuard.start(data);
     return render();
   })
   .catch((e) => {

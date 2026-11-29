@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { token, hash, passwordMatches } from '../security.js';
+import { token, hash, passwordMatches, requireAdmin } from '../security.js';
+import { sessionTiming } from './admin-session.js';
 import { consumeSecondFactor, loginBudget } from './totp.js';
 export function adminAuth(db) {
   const r = Router();
@@ -9,6 +10,7 @@ export function adminAuth(db) {
     res.json({
       user: req.user ? { id: req.user.id, name: req.user.name, role: 'admin' } : null,
       csrf: req.session?.csrf || null,
+      ...sessionTiming(db, req.session),
       secondFactorRequired:
         process.env.ADMIN_WEB_ENABLED === 'true' ||
         !!db.prepare('SELECT 1 FROM admin_factors LIMIT 1').get(),
@@ -54,7 +56,24 @@ export function adminAuth(db) {
       path: cookiePath,
       maxAge: 8 * 3600000,
     });
-    res.json({ user: { id: user.id, name: user.name, role: 'admin' }, csrf });
+    db.prepare('INSERT INTO admin_session_activity(token,last_activity) VALUES(?,?)').run(
+      hash(raw),
+      Date.now(),
+    );
+    const active = db.prepare('SELECT * FROM admin_sessions WHERE token=?').get(hash(raw));
+    res.json({
+      user: { id: user.id, name: user.name, role: 'admin' },
+      csrf,
+      ...sessionTiming(db, active),
+    });
+  });
+  r.post('/activity', requireAdmin, (req, res) => {
+    // Only explicit user activity renews idle time. Background reads never keep a session alive.
+    db.prepare('UPDATE admin_session_activity SET last_activity=? WHERE token=?').run(
+      Date.now(),
+      req.session.token,
+    );
+    res.json(sessionTiming(db, req.session));
   });
   r.post('/logout', (req, res) => {
     if (req.session) db.prepare('DELETE FROM admin_sessions WHERE token=?').run(req.session.token);
