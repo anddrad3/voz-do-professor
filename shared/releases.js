@@ -1,8 +1,19 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '3.8.2';
+export const PLATFORM_VERSION = '3.8.3';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-03',
+    status: 'Publicada',
+    commits: [],
+    title: 'Prévia centralizada, navegação e categorias no formulário',
+    changes: [
+      'Prévia do Instagram centralizada no painel em desktop e celular. Dois cliques ou dois toques na imagem curtem a publicação apenas na demonstração, com coração animado e respeito à preferência de movimento reduzido. O botão de coração continua permitindo curtir e descurtir; sair da prévia limpa as interações locais.',
+      'Foto e nome do usuário nas publicações voltam ao perfil dentro da prévia. Formulário offline ampliado para duas páginas, com 50 categorias preenchíveis iguais às do painel e orientação para selecionar até cinco.',
+    ],
+  },
+  {
+    version: '3.8.2',
     date: '2026-12-03',
     status: 'Publicada',
     commits: [],

@@ -2,6 +2,8 @@
 
 import argparse
 import re
+import json
+import subprocess
 from pathlib import Path
 
 from reportlab.lib import colors
@@ -16,7 +18,12 @@ INK = colors.HexColor("#18181b")
 MUTED = colors.HexColor("#52525b")
 LINE = colors.HexColor("#d4d4d8")
 PALE = colors.HexColor("#fafafa")
-EXPECTED = {"tipo_pedido", "nome_opcional", "publicar_anonimamente", "mensagem", "publicacao_referencia", "autorizacao_relato"}
+CATEGORIES = json.loads(subprocess.run(
+    ["node", "--input-type=module", "-e", "import {STORY_CATEGORIES} from './shared/story-categories.js'; console.log(JSON.stringify(STORY_CATEGORIES))"],
+    cwd=ROOT, check=True, capture_output=True, text=True, encoding="utf-8",
+).stdout)
+CATEGORY_FIELDS = {f"categoria_{i:02d}" for i in range(1, len(CATEGORIES) + 1)}
+EXPECTED = {"tipo_pedido", "nome_opcional", "publicar_anonimamente", "mensagem", "publicacao_referencia", "autorizacao_relato"} | CATEGORY_FIELDS
 
 
 def generate(output: Path, email: str) -> None:
@@ -92,7 +99,7 @@ def generate(output: Path, email: str) -> None:
     text(42, 463, "Sem nome informado, a publicação também será anônima.", 8.5, color=MUTED)
 
     label(442, "03", "Sua mensagem")
-    text(42, 426, "Escreva o relato, a sugestão ou o que deseja remover/corrigir. Até 1.500 caracteres.", 8.5, color=MUTED)
+    text(42, 426, "Até 1.500 caracteres. Para relatos, marque também as categorias na página 2.", 8.5, color=MUTED)
     field("mensagem", "Sua mensagem (até 1500 caracteres)", 247, 169, 1500, True)
 
     label(226, "04", "Link ou código da publicação (para remoção/correção)")
@@ -111,7 +118,28 @@ def generate(output: Path, email: str) -> None:
     text(42, 68, "Fotos podem ser anexadas ao mesmo e-mail. Informe se autoriza sua publicação.", 8.5)
     text(42, 55, "Envie apenas fotos próprias ou autorizadas, sem identificar alunos ou terceiros.", 8.5)
     text(42, 41, "Preencha localmente. Confira o arquivo salvo antes de anexar. Guarde uma cópia do envio.", 8, color=MUTED)
-    text(539, 41, "1/1", 8, color=MUTED)
+    text(539, 41, "1/2", 8, color=MUTED)
+    c.showPage()
+    c.setFillColor(RED)
+    c.rect(42, 789, 32, 4, stroke=0, fill=1)
+    text(84, 786, "FORMULÁRIO OFFLINE / RELATO", 10, "Helvetica-Bold", RED)
+    text(42, 751, "Categorias do seu relato", 24, "Helvetica-Bold")
+    text(42, 727, "Marque até 5 temas que melhor descrevem sua experiência.", 11, color=MUTED)
+    text(42, 705, "Esta seleção é opcional e vale somente para relatos. Não é um diagnóstico.", 9, color=MUTED)
+    text(42, 689, "Os temas selecionados acompanham o texto enviado e orientam sua catalogação.", 9, color=MUTED)
+    for index, caption in enumerate(CATEGORIES):
+        x = 42 if index < 25 else 305
+        y = 651 - (index % 25) * 20
+        check(f"categoria_{index+1:02d}", caption, x, y)
+        text(x+18, y+2, caption, 8.8)
+    c.setStrokeColor(LINE)
+    c.line(42, 136, 553, 136)
+    text(42, 117, "SALVE E ENVIE AS DUAS PÁGINAS", 9, "Helvetica-Bold", RED)
+    text(42, 98, "Confira se o texto e as marcações foram salvos antes de anexar o PDF ao e-mail.", 9)
+    text(42, 81, "Fotos podem acompanhar o mesmo e-mail, conforme as orientações da página 1.", 9)
+    text(42, 61, "Destino: " + email, 9, "Helvetica-Bold")
+    text(42, 41, "Nenhuma informação deste formulário é enviada automaticamente ao site.", 8, color=MUTED)
+    text(539, 41, "2/2", 8, color=MUTED)
     c.save()
     validate(output)
 
@@ -121,11 +149,17 @@ def validate(output: Path) -> None:
     fields = reader.get_fields() or {}
     if set(fields) != EXPECTED:
         raise AssertionError(f"Campos inesperados: {set(fields) ^ EXPECTED}")
+    if len(CATEGORIES) != 50 or len(set(CATEGORIES)) != 50 or len(reader.pages) != 2:
+        raise AssertionError("Esperadas 50 categorias únicas em um formulário de duas páginas")
+    for index, category in enumerate(CATEGORIES, 1):
+        field = fields[f"categoria_{index:02d}"]
+        if field.get("/FT") != "/Btn" or field.get("/TU") != category or field.get("/V") != "/Off":
+            raise AssertionError("Categoria sem checkbox vazio e rótulo correspondente")
     widgets = [annotation.get_object() for page in reader.pages
                for annotation in page.get("/Annots", [])
                if annotation.get_object().get("/Subtype") == "/Widget"]
-    if len(widgets) != 9:
-        raise AssertionError(f"Esperados 9 widgets; recebidos {len(widgets)}")
+    if len(widgets) != 9 + len(CATEGORIES):
+        raise AssertionError(f"Esperados {9 + len(CATEGORIES)} widgets; recebidos {len(widgets)}")
     for widget in widgets:
         parent = widget.get("/Parent")
         field = parent.get_object() if parent else widget

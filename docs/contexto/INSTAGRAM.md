@@ -12,3 +12,6 @@
 Referências: https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media e https://developers.facebook.com/docs/graph-api/reference/shadow-ig-user/ (conferir novamente se API mudar). Links nas legendas são texto; sua clicabilidade depende do Instagram, não do portal. Não apagar posts para simular arquivamento.
 
 Em 3.8.2, cada tick pode preparar um JPEG local fora da janela, sem criar container ou publicar na Meta. Busca somente itens sem asset nesse período, uma imagem por ciclo. planned_at considera o último slot anterior; download privado disponível após preparo. Janela, intervalo, deduplicação e conciliação continuam obrigatórios.
+
+Em 3.8.3, a prévia ocupa uma coluna centralizada. Clique/toque duplo na foto (até400ms, até24px de distância, mesmo post) adiciona like local; repetir não descurte. O botão alterna o estado. Nenhuma requisição Meta; estados limpos ao voltar ao perfil.
+Foto e nome do autor (cabeçalho e legenda) usam a ação home para voltar ao perfil simulado, sem abrir o Instagram real.

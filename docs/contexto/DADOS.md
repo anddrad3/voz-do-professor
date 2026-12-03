@@ -15,3 +15,5 @@
 Página estatísticas/painel/detalhe atualiza15s apenas visível; polling não incrementa views. Filtros de período aplicam views/Instagram; estado/categoria do conteúdo não inferem localidade do visitante. Relatos podem ter várias categorias, soma pode exceder número de relatos. Classificação não diagnostica autores nem representa população.
 
 Frontend: `statistics.js` gráficos e filtros; `statistics-pdf.js` exportação local; `transparency.js`, `shared/terms.js` explicações. `admin.js` seleção editorial. Nunca enviar relato/contato privado à IA para categorizar.
+
+Formulário de relato: scripts/generate-forms.py lê as 50 categorias de shared/story-categories.js via Node; gera duas páginas AcroForm com checkboxes categoria_01 a categoria_50, até cinco escolhas orientadas no texto. Nada é transmitido pelo PDF. Saída publicada em public/formularios/voz-do-professor.pdf; gerar com --email vozdoprofessoroficial@gmail.com.

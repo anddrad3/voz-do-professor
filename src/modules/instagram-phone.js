@@ -31,7 +31,7 @@ export async function mountInstagramPhone(request) {
     scroll = 0;
   const likes = new Set(),
     saves = new Set();
-  let clockTimer, refreshTimer;
+  let clockTimer, refreshTimer, lastPhotoTap;
   cleanup = () => {
     disposed = true;
     clearInterval(clockTimer);
@@ -104,10 +104,11 @@ export async function mountInstagramPhone(request) {
           ? `${api}${encodeURIComponent(p.id)}/image`
           : null
         : `${api}media/${encodeURIComponent(p.id)}/image?download=1`;
-    return `<article class="ig-post" data-post="${h(p.id)}"><header><img src="${avatar()}" alt="" width="32" height="32"><strong>voz.professor</strong><span class="ig-spacer"></span><button data-phone="options" data-id="${h(p.id)}" aria-label="Opções da publicação">${icon('ellipsis-vertical')}</button></header>${image ? `<div class="ig-photo-wrap"><img class="ig-post-photo" src="${h(image)}" loading="lazy" alt="${h(p.title)}"><span class="ig-like-burst" aria-hidden="true">♥</span></div>` : '<div class="ig-pending-image">Imagem será gerada pela automação</div>'}${controls(p)}${p.queued ? `<div class="ig-queue-meta"><strong>${h(p.status)}</strong><p>${p.attempts} tentativas · Previsto: ${h(planned(p))}</p>${p.error ? `<p>${h(p.error)}</p>` : ''}</div>` : `<p class="ig-counts"><strong>${number(p.like_count)} curtidas</strong> · ${number(p.views)} visualizações<br>${number(p.saved)} salvamentos · Republicações: indisponíveis</p>`}<p class="ig-caption"><strong>voz.professor</strong> ${h(p.caption || p.payload?.summary || p.title)}</p><div class="ig-post-detail"><p>${p.queued ? `Criado na fila: ${h(date(p.created_at))}` : `Publicado: ${h(date(p.timestamp || p.job?.updated_at))}`}</p>${!p.queued && p.job ? `<p>Entrou na fila: ${h(date(p.job.created_at))}</p><p>Planejado: ${p.job.planned_at ? h(date(p.job.planned_at)) : 'Não registrado nesta versão anterior'}</p>` : ''}${p.queued ? `<p>Próxima tentativa mínima: ${p.next_at ? h(date(p.next_at)) : 'Quando chegar sua vez na janela'}</p>` : ''}<div class="ig-links">${download ? `<a href="${h(download)}" download>Baixar JPEG</a>` : ''}${link(p.permalink, 'Abrir publicação original')}</div><div class="ig-post-options" hidden><p>Para editar a legenda ou arquivar este post, use o Instagram. A API oficial desta conexão não oferece essas operações.</p>${link(p.permalink || profileUrl, 'Gerenciar no Instagram')}</div></div></article>`;
+    return `<article class="ig-post" data-post="${h(p.id)}"><header><button class="ig-post-author" data-phone="home" aria-label="Ver perfil de voz.professor"><img src="${avatar()}" alt="" width="32" height="32"><strong>voz.professor</strong></button><span class="ig-spacer"></span><button data-phone="options" data-id="${h(p.id)}" aria-label="Opções da publicação">${icon('ellipsis-vertical')}</button></header>${image ? `<div class="ig-photo-wrap"><img class="ig-post-photo" src="${h(image)}" loading="lazy" alt="${h(p.title)}"><span class="ig-like-burst" aria-hidden="true">♥</span></div>` : '<div class="ig-pending-image">Imagem será gerada pela automação</div>'}${controls(p)}${p.queued ? `<div class="ig-queue-meta"><strong>${h(p.status)}</strong><p>${p.attempts} tentativas · Previsto: ${h(planned(p))}</p>${p.error ? `<p>${h(p.error)}</p>` : ''}</div>` : `<p class="ig-counts"><strong>${number(p.like_count)} curtidas</strong> · ${number(p.views)} visualizações<br>${number(p.saved)} salvamentos · Republicações: indisponíveis</p>`}<p class="ig-caption"><button class="ig-caption-author" data-phone="home"><strong>voz.professor</strong></button> ${h(p.caption || p.payload?.summary || p.title)}</p><div class="ig-post-detail"><p>${p.queued ? `Criado na fila: ${h(date(p.created_at))}` : `Publicado: ${h(date(p.timestamp || p.job?.updated_at))}`}</p>${!p.queued && p.job ? `<p>Entrou na fila: ${h(date(p.job.created_at))}</p><p>Planejado: ${p.job.planned_at ? h(date(p.job.planned_at)) : 'Não registrado nesta versão anterior'}</p>` : ''}${p.queued ? `<p>Próxima tentativa mínima: ${p.next_at ? h(date(p.next_at)) : 'Quando chegar sua vez na janela'}</p>` : ''}<div class="ig-links">${download ? `<a href="${h(download)}" download>Baixar JPEG</a>` : ''}${link(p.permalink, 'Abrir publicação original')}</div><div class="ig-post-options" hidden><p>Para editar a legenda ou arquivar este post, use o Instagram. A API oficial desta conexão não oferece essas operações.</p>${link(p.permalink || profileUrl, 'Gerenciar no Instagram')}</div></div></article>`;
   }
   function paint() {
     if (disposed || !root.isConnected) return;
+    lastPhotoTap = null;
     const p = profile(),
       items = posts();
     root.innerHTML = `<div class="ig-status"><time data-device-clock></time><div class="ig-island" aria-hidden="true"></div><span aria-hidden="true">▂▄▆ ${icon('wifi')} <b class="ig-battery">100</b></span></div><header class="ig-top">${feed ? `<button data-phone="back" aria-label="Voltar ao perfil">${icon('arrow-left')}</button>` : `<button class="ig-decorative" aria-label="Adicionar (ilustrativo)" aria-disabled="true">${icon('plus')}</button>`}<strong>${feed ? (mode === 'queue' ? 'Fila de publicações' : 'Publicações') : link(profileUrl, 'voz.professor ' + icon('chevron-down'))}</strong><button aria-label="Menu ilustrativo" aria-disabled="true" class="ig-decorative">${icon('ellipsis-vertical')}</button></header><div class="ig-screen">${feed ? items.map(postCard).join('') : `<div class="ig-profile"><div class="ig-profile-top"><div class="ig-avatar"><img src="${avatar()}" width="84" height="84" alt="Foto de perfil do Instagram"><span aria-hidden="true">+</span></div><div><strong>${number(p.media_count)}</strong><span>posts</span></div><div><strong>${number(p.followers_count)}</strong><span>seguidores</span></div><div><strong>1</strong><span>seguindo</span></div></div><strong>${h(p.name || 'Voz do Professor | Notícias')}</strong><p class="ig-bio">${h(p.biography || 'Aguardando leitura da bio oficial.')}</p><a class="ig-site-link" href="${import.meta.env.BASE_URL}" target="_blank" rel="noopener">Voz do Professor · acessar portal</a><div class="ig-profile-buttons"><button data-phone="edit">Editar perfil</button><button data-phone="archives">Ver arquivados</button></div><div class="ig-story" aria-label="Novo story (ilustrativo)"><span>${icon('plus')}</span><small>Novo</small></div></div><div class="ig-tabs" role="tablist"><button role="tab" aria-selected="${mode === 'published'}" data-phone="published">${icon('layout-grid')}<span>Publicados</span></button><button role="tab" aria-selected="${mode === 'queue'}" data-phone="queue">${icon('clock')}<span>Fila de publicações</span></button></div>${mode === 'archives' ? `<div class="ig-note"><h3>Itens arquivados</h3><p>A Meta não disponibiliza os arquivados nesta API. Um post ausente da lista não significa que foi arquivado.</p>${link(profileUrl, 'Abrir o perfil no Instagram')}</div>` : `<div class="ig-photo-grid">${items.map((p) => `<button data-phone="open" data-id="${h(p.id)}" aria-label="Abrir ${h(p.title)}">${photo(p) ? `<img src="${h(photo(p))}" alt="${h(p.title)}" loading="lazy">` : `<span>${h(p.title)}</span>`}${p.queued ? `<small>${h(p.status)}</small>` : ''}</button>`).join('') || '<p class="ig-note">Nenhum item disponível nesta lista.</p>'}</div>`}`}</div><nav class="ig-bottom" aria-label="Perfil na prévia"><button data-phone="home" aria-label="Voltar ao perfil"><img src="${import.meta.env.BASE_URL}logo.png" width="28" height="28" alt="Voz do Professor"></button></nav><p class="ig-phone-notice" role="status">${h(error || (snapshot?.updatedAt ? `Leitura oficial: ${date(snapshot.updatedAt)}${snapshot.hasMore ? ' · 50 posts recentes' : ''}` : 'Aguardando leitura oficial'))}</p>`;
@@ -130,28 +131,59 @@ export async function mountInstagramPhone(request) {
         minute: '2-digit',
       });
   }
+  function setLike(article, liked) {
+    const id = article.dataset.post;
+    liked ? likes.add(id) : likes.delete(id);
+    const button = article.querySelector('[data-phone="like"]');
+    button.classList.toggle('liked', liked);
+    button.setAttribute('aria-pressed', String(liked));
+    if (!liked) return;
+    const heart = article.querySelector('.ig-like-burst');
+    if (!heart) return;
+    heart.getAnimations().forEach((animation) => animation.cancel());
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    heart.animate(
+      reduced
+        ? [{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }]
+        : [
+            { opacity: 0, transform: 'translate(-50%,-50%) scale(.3)' },
+            { opacity: 1, transform: 'translate(-50%,-50%) scale(1.2)' },
+            { opacity: 0, transform: 'translate(-50%,-50%) scale(1)' },
+          ],
+      { duration: reduced ? 180 : 650 },
+    );
+  }
   async function click(e) {
+    const photo = e.target.closest('.ig-photo-wrap');
+    if (photo) {
+      const article = photo.closest('[data-post]');
+      const now = performance.now();
+      // Clicks are also emitted for taps, but not for a touch scrolling gesture.
+      if (
+        lastPhotoTap?.article === article &&
+        now - lastPhotoTap.at <= 400 &&
+        Math.hypot(e.clientX - lastPhotoTap.x, e.clientY - lastPhotoTap.y) <= 24
+      ) {
+        setLike(article, true); // A double tap likes; it never removes the like.
+        lastPhotoTap = null;
+      } else lastPhotoTap = { article, at: now, x: e.clientX, y: e.clientY };
+      return;
+    }
+    lastPhotoTap = null;
     const b = e.target.closest('[data-phone]');
     if (!b) return;
     const action = b.dataset.phone,
       id = b.dataset.id;
     scroll = root.querySelector('.ig-screen')?.scrollTop || 0;
-    if (action === 'like' || action === 'save') {
-      const set = action === 'like' ? likes : saves;
+    if (action === 'like') {
+      setLike(b.closest('[data-post]'), !likes.has(id));
+      return;
+    }
+    if (action === 'save') {
+      const set = saves;
       set.has(id) ? set.delete(id) : set.add(id);
-      b.classList.toggle(action === 'like' ? 'liked' : 'saved', set.has(id));
+      b.classList.toggle('saved', set.has(id));
       b.setAttribute('aria-pressed', String(set.has(id)));
-      if (action === 'like' && set.has(id))
-        b.closest('article')
-          .querySelector('.ig-like-burst')
-          ?.animate(
-            [
-              { opacity: 0, transform: 'translate(-50%,-50%) scale(.3)' },
-              { opacity: 1, transform: 'translate(-50%,-50%) scale(1.2)' },
-              { opacity: 0, transform: 'translate(-50%,-50%) scale(1)' },
-            ],
-            { duration: 650 },
-          );
       return;
     }
     if (action === 'options') {

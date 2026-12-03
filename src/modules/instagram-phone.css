@@ -1,8 +1,13 @@
 .ig-preview-section {
   display: grid;
-  grid-template-columns: minmax(180px, 1fr) minmax(0, 420px);
-  gap: 36px;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 24px;
   align-items: start;
+}
+.ig-preview-section > div:first-child {
+  max-width: 60ch;
+  text-align: center;
 }
 .ig-phone {
   --ig-bg: #fff;
@@ -306,6 +311,14 @@
   gap: 8px;
   padding: 8px 10px;
 }
+.ig-phone .ig-post-author {
+  padding: 0;
+  gap: 8px;
+}
+.ig-phone .ig-caption-author {
+  display: inline;
+  padding: 0;
+}
 .ig-post header img {
   border-radius: 50%;
   object-fit: cover;
@@ -315,6 +328,8 @@
 }
 .ig-photo-wrap {
   position: relative;
+  touch-action: manipulation;
+  user-select: none;
 }
 .ig-post-photo {
   width: 100%;
@@ -329,6 +344,7 @@
   top: 50%;
   color: #fff;
   font-size: 90px;
+  transform: translate(-50%, -50%);
   text-shadow: 0 3px 12px #0008;
   opacity: 0;
   pointer-events: none;
