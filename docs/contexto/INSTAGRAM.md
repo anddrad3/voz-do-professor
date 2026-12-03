@@ -3,7 +3,7 @@
 - `instagram-store.js`: migra tabelas, marco de ativação, histórico protegido, deduplicação, fila, legenda/link portal+fonte.
 - `instagram.js`: máquina de estados; timer60s; janela10–20 Brasília/intervalo30min configuráveis. Uma falha ambígua vira uncertain e exige conciliação; nunca repetir POST cegamente.
 - `instagram-meta.js`: cliente Bearer privado, hosts fixos, timeout/limite. Login unificado; credencial em arquivo privado, gerenciada por `instagram-credentials.js`.
-- `instagram-image.js` + worker: Sharp local 1080x1350; manchete medida, subtítulo extraído da primeira frase até150caracteres, foto/crédito/fonte. Nenhuma geração por IA adicional.
+- `instagram-image.js` + worker: Sharp local 1080x1350; manchete medida, subtítulo extraído de uma frase completa de até240caracteres, foto/crédito/fonte. Nenhuma geração por IA adicional.
 - `instagram-metrics.js`: snapshot diário após19h, até20 posts, null para métrica indisponível. História de seguidores e soma de views acumuladas da amostra: não somar dias, não chamar de novas views diárias.
 - `instagram-profile.js`: snapshot oficial perfil/posts (50recentes), atualização mínima15min; falha preserva última leitura. Proxy de imagens privado só aceita URL de CDN Meta previamente retornada, limite8MB/16Mpx, recodifica JPEG, cache80arquivos. Não recebe URL arbitrária do cliente.
 - `src/modules/instagram-admin.js`: controles operacionais existentes. `instagram-phone.js/css`: mockphone acima dos controles, relógio local, contagens oficiais, fila/horários estimados, modal interno em feed, download. Timer de UI não prolonga sessão.
@@ -15,3 +15,6 @@ Em 3.8.2, cada tick pode preparar um JPEG local fora da janela, sem criar contai
 
 Em 3.8.3, a prévia ocupa uma coluna centralizada. Clique/toque duplo na foto (até400ms, até24px de distância, mesmo post) adiciona like local; repetir não descurte. O botão alterna o estado. Nenhuma requisição Meta; estados limpos ao voltar ao perfil.
 Foto e nome do autor (cabeçalho e legenda) usam a ação home para voltar ao perfil simulado, sem abrir o Instagram real.
+
+Em 3.9.0, instagram-image usa dois layouts alternados por publication_seq (persistidos no payload) e subtítulo completo medido. instagram-free-images busca três temas neutros no Commons, somente CC0, até três downloads, limite de 16Mpx e 4MB por download. Cache 7 dias, falha 6h, máximo 40 arquivos imutáveis. Ativar INSTAGRAM_FREE_IMAGES=true. Imagens alternativas são ilustrativas com créditos na legenda; não alteram a foto pública da matéria. Sem foto permitida, texto centralizado. Jobs já preparados/publicados não são modificados.
+

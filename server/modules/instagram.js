@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createMeta } from './instagram-meta.js';
 import { createProfileSync } from './instagram-profile.js';
+import { createFreeImageSource } from './instagram-free-images.js';
 import { createInstagramCredentials } from './instagram-credentials.js';
 import {
   instagramSettings,
@@ -53,6 +54,7 @@ async function generate(record, path) {
           LANG: 'C.UTF-8',
           VIPS_CONCURRENCY: '1',
           MEDIA_PATH: process.env.MEDIA_PATH,
+          INSTAGRAM_MEDIA_PATH: process.env.INSTAGRAM_MEDIA_PATH,
         },
       },
     );
@@ -83,6 +85,7 @@ export function createInstagram(
     }),
     clock = () => Date.now(),
     renderImage = generate,
+    freeImage = createFreeImageSource(),
   } = {},
 ) {
   let busy = false,
@@ -203,6 +206,15 @@ export function createInstagram(
             error: 'Confirme a referência na revisão editorial do portal.',
           });
           return;
+        }
+        if (!item.asset && !record.instagramTemplate) {
+          // Persist before rendering: retries keep the same layout and source photograph.
+          record.instagramTemplate =
+            Number(item.publication_seq) % 2 ? 'photo-overlay' : 'editorial-frame';
+          if (!record.image && process.env.INSTAGRAM_FREE_IMAGES === 'true')
+            record.illustration = await freeImage(record);
+          item.payload = JSON.stringify(record);
+          db.prepare('UPDATE instagram_queue SET payload=? WHERE id=?').run(item.payload, item.id);
         }
         const name = item.asset || assetName(item);
         if (!item.asset) {

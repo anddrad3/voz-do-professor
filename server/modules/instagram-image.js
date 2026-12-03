@@ -1,4 +1,5 @@
 import sharp from 'sharp';
+import { readFile } from 'node:fs/promises';
 sharp.concurrency(1);
 sharp.cache(false);
 const escape = (value) =>
@@ -6,82 +7,113 @@ const escape = (value) =>
     /[&<>"']/g,
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c],
   );
-function lines(text, max) {
-  const output = [''];
-  for (const word of String(text).split(/\s+/)) {
-    if ((output.at(-1) + ' ' + word).trim().length > max) output.push(word);
-    else output[output.length - 1] = (output.at(-1) + ' ' + word).trim();
-  }
-  return output.filter(Boolean);
-}
 export function subtitle(record) {
   const text = String(record.summary || record.excerpt || record.body || '')
     .replace(/<[^>]*>/g, '')
     .replace(/\s+/g, ' ')
     .trim();
-  const first = text.match(/^.*?[.!?](?:\s|$)/)?.[0]?.trim() || text;
-  return first.length > 150 ? first.slice(0, 147).replace(/\s+\S*$/, '') + '…' : first;
+  const sentences = text.match(/[^.!?…]+[.!?](?=\s|$)/g) || [];
+  return (
+    sentences.map((s) => s.trim()).find((s) => s.length <= 240 && s.length > 15) ||
+    (text.length <= 240 && text && !/[.…]$/.test(text)
+      ? text + '.'
+      : 'Confira os detalhes e a referência na fonte original.')
+  );
 }
-export function postSvg(record, measured, withPhoto = false) {
-  const titleEnd = 285 + measured.height;
-  const summary = lines(subtitle(record), 46);
-  const shown = summary.slice(
-    0,
-    withPhoto ? 4 : Math.min(4, Math.max(0, Math.floor((1040 - titleEnd) / 38))),
-  );
-  if (summary.length > shown.length && shown.length)
-    shown[shown.length - 1] = shown.at(-1).replace(/\s+\S*$/, '') + '…';
-  const rawDate = record.sourceDate || record.firstPublishedAt || record.updatedAt;
-  const date = new Date(
-    /^\d{4}-\d{2}-\d{2}$/.test(rawDate || '') ? rawDate + 'T12:00:00Z' : rawDate,
-  );
-  const dateText = Number.isFinite(date.getTime())
-    ? date.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })
-    : 'Consulte a fonte';
-  const source = lines(record.sourceName || record.source || 'Fonte original', 48).slice(
-    0,
-    withPhoto ? 1 : 2,
-  );
-  const credit = withPhoto ? lines('Foto: ' + record.imageCredit, 65).slice(0, 2) : [];
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350"><rect width="1080" height="1350" fill="#f7f6f2"/><rect x="48" y="48" width="984" height="1254" rx="36" fill="#fff"/><rect x="96" y="108" width="64" height="64" rx="18" fill="#b82c36"/><path d="M112 126h32v22h-20l-10 8v-8h-2z" fill="none" stroke="white" stroke-width="3"/><g fill="#171c28" font-family="DejaVu Sans,Arial,sans-serif"><text x="184" y="150" font-size="34" font-weight="700">Voz do Professor</text><text x="96" y="250" font-size="25" letter-spacing="2" fill="#b82c36">${escape(record.type?.toUpperCase())}</text>${shown.map((line, i) => `<text x="96" y="${titleEnd + 50 + i * 38}" font-size="28" fill="#555e6a">${escape(line)}</text>`).join('')}<path d="M96 1090h888" stroke="#dedfe3"/><text x="96" y="1140" font-size="23" fill="#555e6a">${escape(dateText)} · Fonte original</text>${source.map((line, i) => `<text x="96" y="${1180 + i * 28}" font-size="24">${escape(line)}</text>`).join('')}${credit.map((line, i) => `<text x="96" y="${1215 + i * 24}" font-size="21" fill="#555e6a">${escape(line)}</text>`).join('')}<text x="96" y="1280" font-size="24" fill="#b82c36">@voz.professor · Informação com referência</text></g></svg>`;
-}
-export async function renderPost(record, destination, { photoPath } = {}) {
-  if (record.image && (!photoPath || !record.imageCredit))
-    throw new Error('Foto ou crédito indisponível; publicação aguarda correção.');
-  const withPhoto = !!photoPath;
-  let title;
-  for (const size of [56, 50, 44, 38, 34]) {
-    title = await sharp({
+async function textLayer(
+  text,
+  {
+    width = 888,
+    height,
+    color = '#202321',
+    bold = false,
+    align = 'left',
+    sizes = [64, 58, 52, 46, 40, 36, 32],
+  },
+) {
+  for (const size of sizes) {
+    const out = await sharp({
       text: {
-        text: `<span foreground="#171c28">${escape(record.title)}</span>`,
-        font: `DejaVu Sans Bold ${size}`,
-        width: 888,
+        text: `<span foreground="${color}">${escape(text)}</span>`,
+        font: `DejaVu Sans${bold ? ' Bold' : ''} ${size}`,
+        width,
+        align,
         rgba: true,
         wrap: 'word-char',
-        spacing: 8,
+        spacing: 5,
       },
     })
       .png()
       .toBuffer({ resolveWithObject: true });
-    if (title.info.height <= (withPhoto ? 350 : 650)) break;
+    if (out.info.height <= height) return out;
   }
-  if (title.info.height > (withPhoto ? 350 : 650))
-    throw new Error('Manchete não cabe com legibilidade; revisão necessária.');
-  const layers = [{ input: title.data, left: 96, top: 285 }];
-  if (withPhoto) {
-    const top = 285 + title.info.height + 65 + Math.min(4, lines(subtitle(record), 46).length) * 38,
-      height = Math.min(420, 1050 - top);
-    const photo = await sharp(photoPath, { limitInputPixels: 16000000 })
-      .rotate()
-      .resize({ width: 888, height, fit: 'contain', background: '#f0f2f5' })
-      .jpeg({ quality: 88 })
-      .toBuffer();
-    layers.push({ input: photo, left: 96, top });
+  throw new Error('Texto não cabe com legibilidade; revisão necessária.');
+}
+export function postSvg(record, measured, withPhoto = false) {
+  const dark = withPhoto && record.instagramTemplate === 'photo-overlay';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350"><defs><linearGradient id="shade" x2="0" y2="1"><stop stop-color="#071417" stop-opacity=".25"/><stop offset=".45" stop-color="#071417" stop-opacity=".3"/><stop offset="1" stop-color="#071417" stop-opacity=".98"/></linearGradient></defs>${dark ? '<rect width="1080" height="1350" fill="url(#shade)"/>' : '<rect width="1080" height="1350" fill="#eeede7"/><rect x="0" y="85" width="155" height="58" rx="15" fill="#343b39"/><rect x="945" y="600" width="135" height="60" rx="15" fill="#b82c36"/><rect x="-30" y="670" width="105" height="45" rx="12" fill="#c6c7c2"/><rect x="1010" y="880" width="100" height="65" rx="14" fill="#343b39"/>'}<g font-family="DejaVu Sans,Arial,sans-serif" fill="${dark ? '#fff' : '#202321'}"><text x="178" y="99" font-size="30" font-weight="bold">Voz do Professor</text><text x="178" y="135" font-size="22">@voz.professor · ${escape(record.type || 'Educação')}</text><text x="96" y="1235" font-size="22">${escape((record.sourceName || record.source || 'Fonte original').slice(0, 65))}</text><text x="96" y="1270" font-size="18">${escape(withPhoto ? (record.image ? 'Foto: ' + String(record.imageCredit).slice(0, 85) : 'Imagem ilustrativa · Wikimedia Commons · CC0') : 'Informação com referência · Leia a legenda')}</text><text x="96" y="1300" font-size="18">Fonte e créditos completos na legenda · ${escape(record.sourceDate || '')}</text></g><desc>${escape(subtitle(record))}</desc></svg>`;
+}
+export async function renderPost(record, destination, { photoPath } = {}) {
+  if (record.image && (!photoPath || !record.imageCredit))
+    throw new Error('Foto ou crédito indisponível; publicação aguarda correção.');
+  const photo = !!photoPath,
+    overlay = photo && record.instagramTemplate === 'photo-overlay',
+    color = overlay ? '#ffffff' : '#202321';
+  const title = await textLayer(record.title, {
+    height: photo ? 340 : 600,
+    color,
+    bold: true,
+    align: photo ? 'left' : 'center',
+  });
+  const summary = await textLayer(subtitle(record), {
+    height: 160,
+    color: overlay ? '#eeeeee' : '#505955',
+    align: photo ? 'left' : 'center',
+    sizes: [29, 27, 25, 23],
+  });
+  const layers = [];
+  if (photo && overlay)
+    layers.push({
+      input: await sharp(photoPath, { limitInputPixels: 16000000 })
+        .rotate()
+        .resize(1080, 1350, { fit: 'cover' })
+        .toBuffer(),
+      left: 0,
+      top: 0,
+    });
+  layers.push({ input: Buffer.from(postSvg(record, title.info, photo)), left: 0, top: 0 });
+  if (photo && !overlay)
+    layers.push({
+      input: await sharp(photoPath, { limitInputPixels: 16000000 })
+        .rotate()
+        .resize(936, 440, { fit: 'cover' })
+        .toBuffer(),
+      left: 72,
+      top: 184,
+    });
+  let logo;
+  for (const path of ['dist/instagram-profile.svg', 'public/instagram-profile.svg']) {
+    try {
+      logo = await readFile(path);
+      break;
+    } catch {
+      /* source or built runtime */
+    }
   }
-  return sharp(Buffer.from(postSvg(record, title.info, withPhoto)), {
-    limitInputPixels: 1080 * 1350,
-  })
+  if (logo)
+    layers.push({
+      input: await sharp(logo).resize(80, 80, { fit: 'contain' }).png().toBuffer(),
+      left: 78,
+      top: 65,
+    });
+  const total = title.info.height + 36 + summary.info.height;
+  const top = photo ? (overlay ? 1180 - total : 690) : Math.round((1350 - total) / 2);
+  layers.push(
+    { input: title.data, left: 96, top },
+    { input: summary.data, left: 96, top: top + title.info.height + 36 },
+  );
+  return sharp({ create: { width: 1080, height: 1350, channels: 3, background: '#eeede7' } })
     .composite(layers)
-    .jpeg({ quality: 86, mozjpeg: true })
+    .jpeg({ quality: 87, mozjpeg: true })
     .toFile(destination);
 }

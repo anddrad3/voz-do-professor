@@ -9,5 +9,12 @@ const record = JSON.parse(text);
 const photoPath =
   /^[a-f0-9]{40}\.jpg$/.test(record.image || '') && record.imageCredit
     ? resolve(process.env.MEDIA_PATH || 'data/media', record.image)
-    : undefined;
+    : /^[a-f0-9]{64}\.jpg$/.test(record.illustration?.file || '') &&
+        record.illustration?.license === 'CC0 1.0'
+      ? resolve(
+          process.env.INSTAGRAM_MEDIA_PATH || 'data/instagram',
+          'sources',
+          record.illustration.file,
+        )
+      : undefined;
 await renderPost(record, process.argv[2], { photoPath });

@@ -145,7 +145,7 @@ test('Foto integra o card e conserva crédito e origem; imagem ausente impede en
     });
     await renderPost(record, out, { photoPath: photo });
     const pixel = await sharp(out)
-      .extract({ left: 500, top: 750, width: 1, height: 1 })
+      .extract({ left: 500, top: 350, width: 1, height: 1 })
       .raw()
       .toBuffer();
     assert.ok(pixel[2] > pixel[0] + 70, 'A foto azul precisa estar visível no post');

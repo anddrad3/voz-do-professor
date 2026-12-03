@@ -1,8 +1,19 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '3.8.3';
+export const PLATFORM_VERSION = '3.9.0';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-03',
+    status: 'Publicada',
+    commits: [],
+    title: 'Dois modelos editoriais e fotografias gratuitas no Instagram',
+    changes: [
+      'Posts alternam fotografia com degradê e manchete branca ou composição clara com foto superior. Arte local em Sharp, com a identidade do Voz do Professor, subtítulo em frase completa e nenhuma geração adicional por IA. Sem fotografia válida, texto centralizado.',
+      'Fotografia autorizada da matéria tem prioridade. Alternativa ilustrativa no Wikimedia Commons exige licença CC0 identificada e registra autor, origem e licença na legenda. Busca limitada, cache privado e validação de URLs/tamanho; falha de rede ou ausência de foto compatível mantém alternativa textual. Publicações e envios ambíguos anteriores não são reenviados.',
+    ],
+  },
+  {
+    version: '3.8.3',
     date: '2026-12-03',
     status: 'Publicada',
     commits: [],
