@@ -10,3 +10,5 @@
 - Likes/saves da prévia são efêmeros e nunca mutações Meta. Stories/plus/dots são decorativos. Editar bio/legenda publicada, listar arquivados e arquivar NÃO estão disponíveis nesta conexão oficial: links encaminham ao Instagram, sem simulação de sucesso.
 
 Referências: https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media e https://developers.facebook.com/docs/graph-api/reference/shadow-ig-user/ (conferir novamente se API mudar). Links nas legendas são texto; sua clicabilidade depende do Instagram, não do portal. Não apagar posts para simular arquivamento.
+
+Em 3.8.2, cada tick pode preparar um JPEG local fora da janela, sem criar container ou publicar na Meta. Busca somente itens sem asset nesse período, uma imagem por ciclo. planned_at considera o último slot anterior; download privado disponível após preparo. Janela, intervalo, deduplicação e conciliação continuam obrigatórios.

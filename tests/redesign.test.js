@@ -292,3 +292,63 @@ test('Reserva mensal bloqueia antes da rede e preserva teto acumulado após vira
   assert.equal(db.prepare('SELECT COUNT(*) n FROM ai_usage').get().n, 5);
   db.close();
 });
+
+test('fila prepara JPEG antes da janela sem publicar e agenda posições distintas', async () => {
+  const db = openDatabase(':memory:');
+  activateInstagram(db, { mode: 'api' });
+  put(db, 'first');
+  put(db, 'second');
+  const dir = mkdtempSync(join(tmpdir(), 'voz-ig-preview-')),
+    saved = { ...process.env };
+  process.env.INSTAGRAM_MEDIA_PATH = dir;
+  process.env.AUTO_SYNC = 'false';
+  process.env.PUBLIC_ORIGIN = 'https://example.org';
+  let at = Date.parse('2026-12-03T07:00:00Z'),
+    creates = 0,
+    publishes = 0;
+  const meta = {
+    configured: true,
+    account: async () => ({ username: 'voz.professor', account_type: 'BUSINESS' }),
+    limit: async () => ({ data: [{ quota_usage: 0, config: { quota_total: 100 } }] }),
+    create: async () => {
+      creates++;
+      return { id: '123' };
+    },
+    status: async () => ({ status_code: 'FINISHED' }),
+    publish: async () => {
+      publishes++;
+      return { id: '456' };
+    },
+    media: async () => ({ permalink: 'https://www.instagram.com/p/example/' }),
+  };
+  const runner = createInstagram(db, { meta, clock: () => at, renderImage: renderPost });
+  try {
+    await runner.tick();
+    await runner.tick();
+    await runner.tick();
+    const queue = db.prepare('SELECT * FROM instagram_queue ORDER BY publication_seq').all();
+    assert.equal(creates, 0);
+    assert.equal(publishes, 0);
+    assert.deepEqual(
+      queue.map((q) => q.status),
+      ['scheduled', 'scheduled'],
+    );
+    assert.deepEqual(
+      queue.map((q) => q.planned_at),
+      ['2026-12-03T13:00:00.000Z', '2026-12-03T13:30:00.000Z'],
+    );
+    for (const q of queue) {
+      assert.equal((await sharp(join(dir, q.asset)).metadata()).format, 'jpeg');
+      assert.ok(q.caption.includes('#/detalhe/'));
+    }
+    at = Date.parse('2026-12-03T13:00Z');
+    await runner.tick();
+    assert.equal(publishes, 1);
+    await runner.tick();
+    assert.equal(publishes, 1); // interval still applies to pre-generated cards
+  } finally {
+    db.close();
+    process.env = saved;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

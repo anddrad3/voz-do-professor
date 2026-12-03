@@ -160,19 +160,23 @@ export function createInstagram(
       void profile.refresh();
       if (!config.enabled || !settings(db).features.content) return;
       enqueueNew(db);
-      if (time.hour < config.startHour || time.hour >= config.endHour) return;
+      const inWindow = time.hour >= config.startHour && time.hour < config.endHour;
       const editorial = db.prepare('SELECT status FROM ai_daily_runs WHERE day=?').get(time.day);
-      if (process.env.AUTO_SYNC !== 'false' && (!editorial || editorial.status === 'running'))
+      if (
+        inWindow &&
+        process.env.AUTO_SYNC !== 'false' &&
+        (!editorial || editorial.status === 'running')
+      )
         return;
       if (config.mode === 'api' && !meta.configured) return;
-      if (config.mode === 'api' && time.hour >= 19)
+      if (inWindow && config.mode === 'api' && time.hour >= 19)
         await collectInstagramMetrics(db, meta, time.day);
       const uncertain = db
         .prepare(
           "SELECT * FROM instagram_queue WHERE status='uncertain' AND container_id IS NOT NULL AND next_at<=? ORDER BY created_at LIMIT 1",
         )
         .get(at);
-      if (uncertain && config.mode === 'api') {
+      if (inWindow && uncertain && config.mode === 'api') {
         await reconcile(uncertain);
         db.prepare('UPDATE instagram_queue SET next_at=? WHERE id=?').run(
           at + 3600000,
@@ -182,9 +186,9 @@ export function createInstagram(
       }
       const item = db
         .prepare(
-          "SELECT q.* FROM instagram_queue q JOIN records r ON r.id=q.record_id WHERE q.status IN ('identified','scheduled','failed') AND q.next_at<=? AND q.attempts<5 AND r.status='published' AND r.demo=0 ORDER BY q.publication_seq LIMIT 1",
+          "SELECT q.* FROM instagram_queue q JOIN records r ON r.id=q.record_id WHERE q.status IN ('identified','scheduled','failed') AND q.next_at<=? AND q.attempts<5 AND (?=1 OR q.asset IS NULL) AND r.status='published' AND r.demo=0 ORDER BY q.publication_seq LIMIT 1",
         )
-        .get(at);
+        .get(at, Number(inWindow));
       if (!item) return;
       try {
         const record = JSON.parse(item.payload);
@@ -207,9 +211,15 @@ export function createInstagram(
               "SELECT MAX(updated_at) at FROM instagram_queue WHERE status IN ('published','confirmed-unresolved')",
             )
             .get().at;
+          const ahead = db
+            .prepare(
+              "SELECT MAX(planned_at) at FROM instagram_queue WHERE publication_seq<? AND status IN ('scheduled','preparing','identified','failed')",
+            )
+            .get(item.publication_seq).at;
           let planned = Math.max(
             at,
             latest ? Date.parse(latest) + config.intervalMinutes * 60000 : at,
+            ahead ? Date.parse(ahead) + config.intervalMinutes * 60000 : at,
           );
           const local = new Date(planned - 3 * 3600000);
           if (local.getUTCHours() >= config.endHour) {
@@ -247,7 +257,9 @@ export function createInstagram(
             error: null,
           });
         }
-        if (config.mode === 'export') return;
+        // Prepare one local JPEG per tick for the private queue preview. Never
+        // create a Meta container or publish outside the configured window.
+        if (config.mode === 'export' || !inWindow) return;
         if (!stillEligible(item.record_id)) return;
         const last = db
           .prepare(

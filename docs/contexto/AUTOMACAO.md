@@ -16,3 +16,5 @@ Diagnóstico privado: GET `/api/admin/automation`, `/dashboard`, `/instagram`; p
 Incidente 02/12/2026: produção 3.7.1 registrou failed às08h e não retomou; Instagram válido, 7 posts confirmados. EBC/SP responderam depois, com 2 notícias inéditas; Franca indisponível. Log antigo ocultava causa precisa, portanto não permite afirmar que Gemini quebrou. Correção 3.8 adiciona diagnóstico de etapa e recuperação limitada.
 
 Fontes ampliadas em 3.8.1: Agência Câmara e Agência Senado (RSS público gratuito). Filtragem educacional no título/categorias, HTTPS e host exatos, máximo 30 dias; metadados e resumos próprios, sem fotos ou texto integral desses feeds. Fonte nacional não implica localização em SP. RSS da USP retornou 403 e não foi integrado. Condições e endpoints: `REGIONAL_SOURCES`.
+
+Recuperação confirmada em produção em 03/12/2026, 04h01 Brasília: edição de 02/12 teve segunda tentativa, 4 notícias recebidas/publicadas, nenhuma remoção. EBC, Agência SP e Câmara contribuíram; Franca permaneceu indisponível. Gemini operacional e orçamento mensal R$25 preservado.

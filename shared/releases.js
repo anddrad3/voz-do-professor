@@ -1,8 +1,19 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '3.8.1';
+export const PLATFORM_VERSION = '3.8.2';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-03',
+    status: 'Publicada',
+    commits: [],
+    title: 'Prévias da fila disponíveis antes da postagem',
+    changes: [
+      'A automação prepara um JPEG local por ciclo mesmo fora da janela de postagem, permitindo visualizar e baixar os cards na fila do painel. Não cria containers nem publica no Instagram antes das 10h ou após as 20h.',
+      'Planejamento inicial considera a posição dos cards já preparados e o intervalo entre posts. Horários continuam estimativas sujeitas à disponibilidade e aos limites da Meta; nenhum envio ambíguo é repetido.',
+    ],
+  },
+  {
+    version: '3.8.1',
     date: '2026-12-03',
     status: 'Publicada',
     commits: [],
