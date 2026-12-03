@@ -1,8 +1,19 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '3.8.0';
+export const PLATFORM_VERSION = '3.8.1';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-03',
+    status: 'Publicada',
+    commits: [],
+    title: 'Mais fontes oficiais gratuitas e recuperação da edição anterior',
+    changes: [
+      'Feeds RSS gratuitos da Agência Câmara e Agência Senado integrados à seleção diária de educação, com validação de origem, data, assunto e deduplicação. Títulos e links referenciados; sem reprodução de artigos ou fotografias dessas fontes. Notícias sobre projetos de lei não são classificadas como legislação vigente.',
+      'Recuperação limitada da edição incompleta do dia anterior antes das 08h, sem apagar acervo, duplicar posts, consumir a edição do novo dia ou ampliar o orçamento. Mantidos até três tentativas por edição, intervalo de três horas, limite de vinte notícias e prioridade Franca/região, São Paulo, Brasil e internacional.',
+    ],
+  },
+  {
+    version: '3.8.0',
     date: '2026-12-02',
     status: 'Publicada',
     commits: [],

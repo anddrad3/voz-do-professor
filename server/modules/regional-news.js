@@ -50,6 +50,23 @@ export const REGIONAL_SOURCES = [
     terms: 'https://www.agenciasp.sp.gov.br/sobre/',
     host: 'www.agenciasp.sp.gov.br',
   },
+  {
+    id: 'agencia-camara',
+    name: 'Agência Câmara',
+    url: 'https://www.camara.leg.br/noticias/rss/ultimas-noticias',
+    terms:
+      'https://www.camara.leg.br/noticias/140474-agencia-camara-de-noticias-inaugura-servico-de-rss-tematico',
+    host: 'www.camara.leg.br',
+    national: true,
+  },
+  {
+    id: 'agencia-senado',
+    name: 'Agência Senado',
+    url: 'https://www12.senado.leg.br/noticias/rss.xml',
+    terms: 'https://www12.senado.leg.br/noticias/politica-de-uso',
+    host: 'www12.senado.leg.br',
+    national: true,
+  },
 ];
 export function newsPriority(data) {
   if (data.country && data.country !== 'BR') return 3;
@@ -80,7 +97,9 @@ export function regionalNews(xml, source, at = Date.now()) {
       return [];
     let url;
     try {
-      url = new URL(item.link);
+      // Senado publishes its canonical URL in guid, without a link element.
+      const link = item.link || item.guid;
+      url = new URL(typeof link === 'object' ? link['#text'] : link);
       if (url.protocol !== 'https:' || url.hostname !== source.host || url.username || url.password)
         return [];
     } catch {
@@ -99,9 +118,9 @@ export function regionalNews(xml, source, at = Date.now()) {
           type: 'Notícia',
           body: '',
           country: 'BR',
-          state: 'SP',
+          state: city || !source.national ? 'SP' : '',
           city,
-          editorialPriority: source.regional || city ? 0 : 1,
+          editorialPriority: source.regional || city ? 0 : source.national ? 2 : 1,
           sourceName: source.name,
           sourceUrl: url.href,
           sourceDate: new Date(date).toISOString().slice(0, 10),
@@ -110,10 +129,15 @@ export function regionalNews(xml, source, at = Date.now()) {
             ? 'Município citado no título.'
             : source.regional
               ? 'Fonte da região de Franca; município do fato não confirmado.'
-              : 'Fonte estadual; município não confirmado.',
+              : source.national
+                ? 'Fonte nacional; localidade do fato não confirmada.'
+                : 'Fonte estadual; município não confirmado.',
           attribution:
             'Resumo original limitado ao título do comunicado público, com fonte e link. Sem reprodução do artigo ou de fotografias.',
-          tags: ['Educação', source.regional ? 'Franca e região' : 'São Paulo'],
+          tags: [
+            'Educação',
+            source.regional ? 'Franca e região' : source.national ? 'Brasil' : 'São Paulo',
+          ],
         },
       },
     ];

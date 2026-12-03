@@ -116,14 +116,19 @@ export function createDailyAI(db, gemini, { fetcher = fetch, clock = () => Date.
     const status = gemini.status();
     const features = settings(db).features;
     if (
-      (!rebuild && hour < 8) ||
       busy ||
       !status.enabled ||
       status.ownerPaused ||
       (!features.content && !features.contests && !features.statistics)
     )
       return { skipped: true };
-    const previous = !rebuild && db.prepare('SELECT * FROM ai_daily_runs WHERE day=?').get(day);
+    // Before today's 08h run, recover only yesterday's unfinished run. Keep its
+    // own attempt counter and row so today's scheduled edition is not consumed.
+    const recoveryDay = brazilClock(clock() - 86400000).day;
+    const scheduledDay = !rebuild && hour < 8 ? recoveryDay : day;
+    const previous =
+      !rebuild && db.prepare('SELECT * FROM ai_daily_runs WHERE day=?').get(scheduledDay);
+    if (!rebuild && hour < 8 && !previous) return { skipped: true };
     const previousSummary = previous ? JSON.parse(previous.summary) : {};
     const attempts = Number(previousSummary.attempts || (previous ? 1 : 0));
     const retryable =
@@ -132,12 +137,13 @@ export function createDailyAI(db, gemini, { fetcher = fetch, clock = () => Date.
       attempts < 3 &&
       clock() - Date.parse(previous.finished_at || previous.started_at) >= 3 * 3600000;
     if (previous && !retryable) {
+      if (hour < 8) return { skipped: true };
       try {
         await updateStatisticsInsight(db, gemini, clock());
       } catch {}
       return { skipped: true };
     }
-    const runKey = rebuild ? `${day}:rebuild:${randomUUID()}` : day;
+    const runKey = rebuild ? `${day}:rebuild:${randomUUID()}` : scheduledDay;
     const claimed = retryable
       ? db
           .prepare(

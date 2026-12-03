@@ -9,6 +9,7 @@ import { TERMS_VERSION } from '../shared/terms.js';
 import { statistics } from '../server/modules/statistics.js';
 import { recordViews } from '../server/modules/views.js';
 import { createDailyAI } from '../server/modules/daily-ai.js';
+import { REGIONAL_SOURCES, regionalNews, newsPriority } from '../server/modules/regional-news.js';
 import { createProfileSync, instagramCdnUrl } from '../server/modules/instagram-profile.js';
 import { postCaption } from '../server/modules/instagram-store.js';
 import { postSvg, subtitle } from '../server/modules/instagram-image.js';
@@ -167,4 +168,68 @@ test('legenda preserva links e limite; imagem com foto inclui subtítulo', () =>
   assert.ok(caption.includes(r.sourceUrl));
   assert.equal(subtitle(r), 'Um resumo importante para professores.');
   assert.ok(postSvg(r, { height: 200 }, true).includes(subtitle(r)));
+});
+
+test('feeds nacionais filtram educação, validam origem e preservam a localização desconhecida', () => {
+  const at = Date.parse('2026-12-03T06:00Z');
+  for (const id of ['agencia-camara', 'agencia-senado']) {
+    const source = REGIONAL_SOURCES.find((s) => s.id === id);
+    const item = (title, url, date = 'Wed, 02 Dec 2026 15:00:00 -0300') =>
+      `<item><title>${title}</title><pubDate>${date}</pubDate><guid isPermaLink="true">${url}</guid></item>`;
+    const xml = `<rss><channel>${item('Professores debatem educação inclusiva', 'https://' + source.host + '/noticia')}${item('Transporte de cargas em debate', 'https://' + source.host + '/outra')}${item('Escolas no Brasil', 'https://evil.test/noticia')}${item('Educação antiga', 'https://' + source.host + '/antiga', 'Wed, 01 Oct 2025 15:00:00 -0300')}</channel></rss>`;
+    const rows = regionalNews(xml, source, at);
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].data.state, '');
+    assert.equal(rows[0].data.city, '');
+    assert.equal(newsPriority(rows[0].data), 2);
+    assert.equal(rows[0].data.sourceName, source.name);
+    assert.equal(rows[0].data.type, 'Notícia'); // a bill is not an enacted law
+    assert.equal(rows[0].basis, 'Professores debatem educação inclusiva');
+  }
+});
+
+test('recuperação da véspera não consome a edição das 08h nem repete edição concluída', async () => {
+  const db = openDatabase(':memory:');
+  let at = Date.parse('2026-12-03T06:00Z'),
+    calls = 0;
+  const ai = {
+    status: () => ({ enabled: true }),
+    generate: async () => {
+      calls++;
+      throw Error('offline');
+    },
+  };
+  const daily = createDailyAI(db, ai, {
+    clock: () => at,
+    fetcher: async () => new Response('', { status: 503 }),
+  });
+  assert.equal((await daily.run()).skipped, true); // no previous run to recover
+  db.prepare('INSERT INTO ai_daily_runs VALUES(?,?,?,?,?)').run(
+    '2026-12-02',
+    '2026-12-02T11:00Z',
+    '2026-12-02T11:01Z',
+    'failed',
+    JSON.stringify({ attempts: 1 }),
+  );
+  assert.equal((await daily.run()).failed, true);
+  assert.equal(calls, 1);
+  assert.equal(
+    JSON.parse(
+      db.prepare('SELECT summary FROM ai_daily_runs WHERE day=?').get('2026-12-02').summary,
+    ).attempts,
+    2,
+  );
+  assert.equal(
+    db.prepare('SELECT count(*) n FROM ai_daily_runs WHERE day=?').get('2026-12-03').n,
+    0,
+  );
+  assert.equal((await daily.run()).skipped, true); // retry interval applies
+  db.prepare("UPDATE ai_daily_runs SET status='completed'").run();
+  at += 3 * 3600000;
+  assert.equal((await daily.run()).skipped, true);
+  at = Date.parse('2026-12-03T11:00Z');
+  assert.equal((await daily.run()).failed, true);
+  assert.equal(calls, 2);
+  assert.equal(db.prepare('SELECT count(*) n FROM ai_daily_runs').get().n, 2);
+  db.close();
 });

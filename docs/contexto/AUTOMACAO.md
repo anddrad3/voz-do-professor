@@ -2,7 +2,7 @@
 
 `server/modules/daily-ai.js` é a rotina vigente; `automation.js` contém parsers/utilitários e uma rotina histórica. Não confundir os logs imports antigos com ai_daily_runs atuais.
 
-1. A partir de 08h Brasília, timer de um minuto tenta reservar o dia em `ai_daily_runs`.
+1. Antes das 08h, recupera somente uma edição incompleta da véspera, com o contador e a linha originais. A edição do dia permanece reservada para as 08h. A partir de 08h Brasília, timer de um minuto tenta reservar o dia em `ai_daily_runs`.
 2. Fontes permitidas: `DAILY_SOURCES`, `REGIONAL_SOURCES`, `LEGAL_BASES`; boundedFetch limita tempo/tamanho e recusa redirecionamentos.
 3. Seleção até 20 notícias, prioridade Franca/região → SP → país → internacional. Deduplicação por URL/título; metadados de até 30 dias. Ausência de 20 novidades não autoriza inventar/repetir.
 4. Gemini resume apenas evidências fornecidas. Zod valida antes da transação; catálogo anterior é preservado em falhas. Fotos EBC exigem origem/crédito permitidos.
@@ -14,3 +14,5 @@ Diagnóstico privado: GET `/api/admin/automation`, `/dashboard`, `/instagram`; p
 `gemini.js` reserva chamadas e dinheiro ANTES da rede, contabiliza tokens/raciocínio/buscas, tem limites por conexão e globais. R$25/mês, conversão contábil conservadora não é fatura. Não mudar para outro modelo ou aumentar orçamento para contornar erro.
 
 Incidente 02/12/2026: produção 3.7.1 registrou failed às08h e não retomou; Instagram válido, 7 posts confirmados. EBC/SP responderam depois, com 2 notícias inéditas; Franca indisponível. Log antigo ocultava causa precisa, portanto não permite afirmar que Gemini quebrou. Correção 3.8 adiciona diagnóstico de etapa e recuperação limitada.
+
+Fontes ampliadas em 3.8.1: Agência Câmara e Agência Senado (RSS público gratuito). Filtragem educacional no título/categorias, HTTPS e host exatos, máximo 30 dias; metadados e resumos próprios, sem fotos ou texto integral desses feeds. Fonte nacional não implica localização em SP. RSS da USP retornou 403 e não foi integrado. Condições e endpoints: `REGIONAL_SOURCES`.
