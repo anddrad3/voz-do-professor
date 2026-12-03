@@ -1,3 +1,4 @@
+import { phoneShell } from './instagram-phone.js';
 import { h, empty, notice, external, field, select } from '../ui.js';
 const names = {
   identified: 'Identificado',
@@ -29,9 +30,10 @@ export async function instagramPanel(request, page = 1) {
     : '';
   const metrics = s.metrics;
   const metricsView = metrics?.available
-    ? `<article class="card"><h2>Métricas oficiais · ${h(metrics.day)}</h2><div class="metric-grid"><div class="metric"><strong>${metrics.followers ?? 'Indisponível'}</strong><span>Seguidores</span></div><div class="metric"><strong>${metrics.growth ?? 'Sem comparação'}</strong><span>Variação desde a medição anterior</span></div></div><div class="table-wrap"><table><thead><tr><th>Categoria / horário (Brasília)</th><th>Posts</th><th>Visualizações</th><th>Compartilhamentos</th><th>Salvamentos</th></tr></thead><tbody>${metrics.groups.map((g) => `<tr><td>${h(g.label)}</td><td>${g.posts}</td><td>${g.views ?? 'Indisponível'}</td><td>${g.shares ?? 'Indisponível'}</td><td>${g.saved ?? 'Indisponível'}</td></tr>`).join('')}</tbody></table></div><p>Dados agregados dos posts consultados; não demonstram causa de ganho de seguidores. Cliques para o portal não estão medidos.</p></article>`
+    ? `<article class="card"><h2>Métricas oficiais · ${h(metrics.day)}</h2><div class="metric-grid"><div class="metric"><strong>${metrics.followers ?? 'Indisponível'}</strong><span>Seguidores</span></div><div class="metric"><strong>${metrics.growth ?? 'Sem comparação'}</strong><span>Variação desde a medição anterior</span></div></div><div class="table-wrap"><table><thead><tr><th>Categoria / horário (Brasília)</th><th>Posts</th><th>Visualizações</th><th>Compartilhamentos</th><th>Salvamentos</th></tr></thead><tbody>${metrics.groups.map((g) => `<tr><td>${h(g.label)}</td><td>${g.posts}</td><td>${g.views ?? 'Indisponível'}</td><td>${g.shares ?? 'Indisponível'}</td><td>${g.saved ?? 'Indisponível'}</td></tr>`).join('')}</tbody></table></div><p>Dados agregados dos posts consultados; não demonstram causa de ganho de seguidores. Entradas atribuídas ao Instagram aparecem nas estatísticas do portal; não são a mesma métrica que cliques da Meta.</p></article>`
     : '';
   return (
+    phoneShell() +
     metricsView +
     credentialView +
     controls +

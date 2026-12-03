@@ -1,3 +1,4 @@
+import { recordViews, viewReport } from './views.js';
 import { Router } from 'express';
 import { z } from 'zod';
 import { requireAdmin } from '../security.js';
@@ -15,6 +16,7 @@ import {
 } from './instagram-store.js';
 import { instagramDirectory } from './instagram.js';
 import { resolve } from 'node:path';
+import { profileImage } from './instagram-profile.js';
 export function admin(db, { automation, instagram } = {}) {
   const r = Router();
   r.use(requireAdmin);
@@ -23,9 +25,11 @@ export function admin(db, { automation, instagram } = {}) {
     res.json(saveOwnerProfile(db, req.user, await sanitizeOwnerProfile(req.body))),
   );
   r.get('/changelog', (req, res) => res.json(adminReleaseInfo()));
+  r.get('/views', (req, res) => res.json(viewReport(db)));
   r.get('/dashboard', (req, res) =>
     res.json({
       release: adminReleaseInfo(),
+      views: viewReport(db),
       records: db
         .prepare('SELECT kind,status,COUNT(*) total FROM records WHERE demo=0 GROUP BY kind,status')
         .all(),
@@ -65,6 +69,19 @@ export function admin(db, { automation, instagram } = {}) {
         .prepare('SELECT action,at,detail FROM instagram_events ORDER BY id DESC LIMIT 20')
         .all(),
     });
+  });
+  r.get('/instagram/profile', (req, res) =>
+    res.json(instagram?.profile() || { profile: null, posts: [] }),
+  );
+  r.post('/instagram/profile/refresh', async (req, res) => {
+    if (!instagram) return res.sendStatus(503);
+    res.json(await instagram.refreshProfile());
+  });
+  r.get('/instagram/media/:id/image', async (req, res) => {
+    if (!/^(avatar|\d{1,30})$/.test(req.params.id)) return res.sendStatus(404);
+    const bytes = await profileImage(db, req.params.id, instagramDirectory());
+    if (req.query.download === '1') res.attachment(`instagram-${req.params.id}.jpg`);
+    res.type('jpeg').send(bytes);
   });
   r.post('/instagram/activate', async (req, res) => {
     const data = z
@@ -188,7 +205,11 @@ export function admin(db, { automation, instagram } = {}) {
     ).run(String(paused));
     res.json({ paused });
   });
-  r.get('/records/:kind', (req, res) => res.json(records(db, req.params.kind, false)));
+  r.get('/records/:kind', (req, res) =>
+    res.json(
+      records(db, req.params.kind, false).map((r) => ({ ...r, views: recordViews(db, r.id) })),
+    ),
+  );
   r.post('/records/:kind', (req, res) =>
     res.status(201).json(saveRecord(db, req.params.kind, req.body, req.user.name)),
   );

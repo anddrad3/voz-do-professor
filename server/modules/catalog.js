@@ -1,3 +1,5 @@
+import { recordViews } from './views.js';
+import { settings } from './settings.js';
 import { z } from 'zod';
 import { normalize, filterRecords } from '../../shared/filter.js';
 import { unpack } from '../db.js';
@@ -51,7 +53,12 @@ export function catalogPage(db, query) {
     )
     .all(...args, size, (page - 1) * size);
   return {
-    items: rows.map(unpack).map((r) => filterRecords([r])[0]),
+    items: rows
+      .map(unpack)
+      .map((r) => ({
+        ...filterRecords([r])[0],
+        views: settings(db).features.statistics ? recordViews(db, r.id) : null,
+      })),
     total,
     page,
     pages: Math.ceil(total / size),

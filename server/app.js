@@ -17,6 +17,7 @@ import { assistantRouter } from './modules/assistant.js';
 import { statistics, defaultPeriod, periodSchema } from './modules/statistics.js';
 import { instagramDirectory } from './modules/instagram.js';
 import { catalogPage } from './modules/catalog.js';
+import { viewsRouter, recordViews } from './modules/views.js';
 import { trafficRouter } from './modules/traffic.js';
 function foundation() {
   const app = express();
@@ -122,8 +123,9 @@ export function createApp(
   }
   if (gemini) app.use('/api/assistant', assistantRouter(db, gemini));
   app.use('/api/traffic', trafficRouter(db));
+  app.use('/api/views', viewsRouter(db));
   app.use('/api/schools', schoolsRouter(db, schools));
-  // Only the bounded AI router accepts public POSTs; no visitor accounts or uploads.
+  // Only bounded AI and aggregate counters accept public POSTs; no visitor accounts or uploads.
   app.use((req, res, next) => {
     if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method))
       return res.status(405).json({ error: 'Este site não recebe dados de visitantes.' });
@@ -239,7 +241,10 @@ export function createApp(
       db.prepare("SELECT * FROM records WHERE id=? AND status='published'").get(req.params.id),
     );
     if (!allowed(r)) return res.status(404).json({ error: 'Publicação indisponível.' });
-    res.json(filterRecords([r], {})[0]);
+    res.json({
+      ...filterRecords([r], {})[0],
+      views: settings(db).features.statistics ? recordViews(db, r.id) : null,
+    });
   });
   app.get('/api/history/:id', (req, res) => {
     const r = unpack(

@@ -1,3 +1,4 @@
+import { STORY_CATEGORIES } from '../shared/story-categories.js';
 import { z } from 'zod';
 import { randomUUID } from 'node:crypto';
 import { now, unpack, records, visible } from './db.js';
@@ -135,6 +136,11 @@ export const recordSchemas = {
   story: z
     .object({
       ...base,
+      categories: z
+        .array(z.enum(STORY_CATEGORIES))
+        .max(5)
+        .refine((a) => new Set(a).size === a.length, 'Categorias repetidas.')
+        .default([]),
       anonymous: z.boolean().default(true),
       author: short.default(''),
       consent: z.literal(true),

@@ -58,12 +58,32 @@ export async function buildStatisticsPdf(report) {
   );
   const groups = [
     ['Composição do catálogo', report.types],
+    ['Categorias editoriais dos relatos (até cinco por relato)', report.storyCategories || []],
+    ['Visualizações do portal por mês (não visitantes únicos)', report.views?.timeline || []],
+    [
+      'Instagram: seguidores por medição oficial',
+      (report.instagram?.history || [])
+        .filter((x) => x.followers !== null)
+        .slice()
+        .reverse()
+        .map((x) => ({ label: x.day, value: x.followers })),
+    ],
+    [
+      'Instagram: visualizações acumuladas de até 20 posts (não somar os dias)',
+      (report.instagram?.history || [])
+        .filter((x) => x.views !== null)
+        .slice()
+        .reverse()
+        .map((x) => ({ label: x.day, value: x.views })),
+    ],
     ['Publicações por mês', report.timeline],
     ['Localidade das publicações', report.places],
     ['Assuntos mais consultados com IA', report.queryTopics],
     ['Estados informados nas consultas', report.queryPlaces],
     ['Consultas por mês', report.queryTimeline],
     ['Origem das entradas (sem filtro de estado ou categoria)', report.trafficSources || []],
+    ['Instagram: horários planejados (Brasília, desde 3.8)', report.instagram?.plannedHours || []],
+    ['Instagram: horários de publicação (Brasília)', report.instagram?.actualHours || []],
   ];
   for (const [title, values] of groups) {
     room(35);

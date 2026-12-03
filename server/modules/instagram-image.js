@@ -14,15 +14,21 @@ function lines(text, max) {
   }
   return output.filter(Boolean);
 }
+export function subtitle(record) {
+  const text = String(record.summary || record.excerpt || record.body || '')
+    .replace(/<[^>]*>/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const first = text.match(/^.*?[.!?](?:\s|$)/)?.[0]?.trim() || text;
+  return first.length > 150 ? first.slice(0, 147).replace(/\s+\S*$/, '') + '…' : first;
+}
 export function postSvg(record, measured, withPhoto = false) {
   const titleEnd = 285 + measured.height;
-  const summary = lines(
-    String(record.summary || record.excerpt || record.body || '').replace(/<[^>]*>/g, ''),
-    46,
+  const summary = lines(subtitle(record), 46);
+  const shown = summary.slice(
+    0,
+    withPhoto ? 4 : Math.min(4, Math.max(0, Math.floor((1040 - titleEnd) / 38))),
   );
-  const shown = withPhoto
-    ? []
-    : summary.slice(0, Math.min(4, Math.max(0, Math.floor((1040 - titleEnd) / 38))));
   if (summary.length > shown.length && shown.length)
     shown[shown.length - 1] = shown.at(-1).replace(/\s+\S*$/, '') + '…';
   const rawDate = record.sourceDate || record.firstPublishedAt || record.updatedAt;
@@ -57,13 +63,13 @@ export async function renderPost(record, destination, { photoPath } = {}) {
     })
       .png()
       .toBuffer({ resolveWithObject: true });
-    if (title.info.height <= (withPhoto ? 450 : 650)) break;
+    if (title.info.height <= (withPhoto ? 350 : 650)) break;
   }
-  if (title.info.height > (withPhoto ? 450 : 650))
+  if (title.info.height > (withPhoto ? 350 : 650))
     throw new Error('Manchete não cabe com legibilidade; revisão necessária.');
   const layers = [{ input: title.data, left: 96, top: 285 }];
   if (withPhoto) {
-    const top = 285 + title.info.height + 30,
+    const top = 285 + title.info.height + 65 + Math.min(4, lines(subtitle(record), 46).length) * 38,
       height = Math.min(420, 1050 - top);
     const photo = await sharp(photoPath, { limitInputPixels: 16000000 })
       .rotate()

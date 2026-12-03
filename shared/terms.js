@@ -1,5 +1,9 @@
-export const TERMS_VERSION = '2026-11-29';
+export const TERMS_VERSION = '2026-12-02';
 export const TERMS = [
+  [
+    'Visualizações e categorias dos relatos',
+    'Com as estatísticas habilitadas e após este aceite, registramos apenas contagens por dia, área pública e código da publicação, sem nome, IP, localização ou identificador do visitante no contador. Cada página conta no máximo uma vez por aba a cada 30 minutos. Respeitamos Do Not Track e Global Privacy Control. Esses totais agregados não identificáveis permanecem no histórico do projeto, não representam pessoas únicas e podem conter acessos automatizados. Categorias dos relatos são editoriais, escolhidas pelo responsável sobre o texto autorizado, não diagnósticos nem inferências sobre autores.',
+  ],
   [
     'Origem dos acessos',
     'Após aceitar estes termos, com estatísticas habilitadas, o site conta entradas por mês e categoria de origem (Instagram, busca, referência ou direto/não identificado). Envia apenas essa categoria e a versão dos termos, nunca a URL completa, fbclid, nome, GPS ou identificador do visitante. Evita repetir a contagem na mesma aba por 30 minutos; não mede pessoas únicas. Guarda totais por até 24 meses e respeita os sinais Do Not Track e Global Privacy Control. Bloqueios de rastreamento e links sem referência limitam a atribuição. A hospedagem mantém registros técnicos próprios.',

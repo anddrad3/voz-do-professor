@@ -48,10 +48,12 @@ export async function collectInstagramMetrics(db, meta, day) {
     day,
   );
 }
-export function instagramMetrics(db) {
+export function instagramMetrics(db, period = { from: '2000-01', to: '2099-12' }) {
   const rows = db
-    .prepare('SELECT day,followers,details FROM instagram_metrics ORDER BY day DESC LIMIT 31')
-    .all();
+    .prepare(
+      'SELECT day,followers,details FROM instagram_metrics WHERE substr(day,1,7)>=? AND substr(day,1,7)<=? ORDER BY day DESC LIMIT 740',
+    )
+    .all(period.from, period.to);
   const latest = rows[0],
     previous = rows.find((r) => r.day !== latest?.day && r.followers !== null),
     detail = latest ? JSON.parse(latest.details) : {};
@@ -79,7 +81,31 @@ export function instagramMetrics(db) {
     growth: latest?.followers != null && previous ? latest.followers - previous.followers : null,
     groups: Object.values(grouped),
     posts: detail.posts || [],
-    history: rows.map((r) => ({ day: r.day, followers: r.followers })),
+    history: rows.map((r) => {
+      const posts = JSON.parse(r.details).posts || [];
+      const measured = posts.filter((p) => Number.isFinite(p.views));
+      return {
+        day: r.day,
+        followers: r.followers,
+        views: measured.length ? measured.reduce((n, p) => n + p.views, 0) : null,
+        measuredPosts: measured.length,
+      };
+    }),
+    publications: db
+      .prepare(
+        "SELECT substr(updated_at,1,10) label,COUNT(*) value FROM instagram_queue WHERE status='published' AND substr(updated_at,1,7)>=? AND substr(updated_at,1,7)<=? GROUP BY label ORDER BY label",
+      )
+      .all(period.from, period.to),
     portalClicks: null,
+    actualHours: db
+      .prepare(
+        "SELECT strftime('%Hh',updated_at,'-3 hours') label,COUNT(*) value FROM instagram_queue WHERE status='published' AND substr(updated_at,1,7)>=? AND substr(updated_at,1,7)<=? GROUP BY label ORDER BY label",
+      )
+      .all(period.from, period.to),
+    plannedHours: db
+      .prepare(
+        "SELECT strftime('%Hh',planned_at,'-3 hours') label,COUNT(*) value FROM instagram_queue WHERE planned_at IS NOT NULL AND substr(planned_at,1,7)>=? AND substr(planned_at,1,7)<=? GROUP BY label ORDER BY label",
+      )
+      .all(period.from, period.to),
   };
 }

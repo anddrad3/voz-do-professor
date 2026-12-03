@@ -1,0 +1,17 @@
+# Mapa técnico — leitura econômica
+
+Atualizado para a implementação 3.8.0 (02/12/2026). Verifique `/api/versions` antes de afirmar que está publicada.
+
+| Tarefa | Leia primeiro | Arquivos de implementação |
+|---|---|---|
+| Notícias não chegaram / Instagram não publicou | [Automação](AUTOMACAO.md) | daily-ai, regional-news, instagram |
+| Instagram, imagem, perfil no celular | [Instagram](INSTAGRAM.md) | instagram-* no servidor e src/modules |
+| Visualizações, gráficos, relatos | [Dados e privacidade](DADOS.md) | statistics, views, traffic, domain |
+| Interface, navegação, tema | [Interface](INTERFACE.md) | app, ui, styles, redesign, modules |
+| Backend, autenticação, segurança | [Arquitetura](ARQUITETURA.md) | server/app, db, security, admin-* |
+| Testar, versionar e publicar | [Operação](OPERACAO.md) | scripts, .github/workflows, shared/releases |
+| Requisitos originais | `docs/requisitos.json` e `docs/requisitos.md` | 66 requisitos; `server/modules/requirements.js` adapta o estado atual |
+
+Estratégia: `git status --short` → `rg -n` pelos símbolos da área → ler trechos relevantes → alterar → testes direcionados → build/integração → publicação. Ignore `node_modules`, `dist`, CSVs e `tmp` nas buscas gerais. Não copiar código integral para estes guias. Quando um contrato mudar, atualizar somente seu guia.
+
+Documentação complementar: `docs/ia.md`, `docs/escolas.md`, `docs/instagram-conexao.md`, `docs/auditoria-seguranca-2026-11-29.md`. Documentos antigos podem descrever versões anteriores; código/testes/manifesto têm precedência para o estado atual.

@@ -1,3 +1,5 @@
+import { viewReport } from './views.js';
+import { instagramMetrics } from './instagram-metrics.js';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { records } from '../db.js';
@@ -65,6 +67,7 @@ const sorted = (map, minimum = 1) =>
 export function statistics(db, period = defaultPeriod()) {
   const { from, to, state, category } = periodSchema.parse(period),
     features = settings(db).features;
+  const storyCategories = {};
   const types = {},
     places = {},
     topics = {},
@@ -94,6 +97,9 @@ export function statistics(db, period = defaultPeriod()) {
       if (m < from || m > to) continue;
       total++;
       stories += Number(kind === 'story');
+      if (kind === 'story')
+        for (const c of r.categories?.length ? r.categories : ['Sem categoria'])
+          increment(storyCategories, c);
       surveys += Number(kind === 'survey');
       increment(
         types,
@@ -135,6 +141,9 @@ export function statistics(db, period = defaultPeriod()) {
     stories,
     surveys,
     types: sorted(types),
+    storyCategories: sorted(storyCategories),
+    views: viewReport(db, { from, to }),
+    instagram: instagramMetrics(db, { from, to }),
     places: sorted(places),
     timeline: Object.entries(timeline).map(([label, value]) => ({ label, value })),
     queryTopics: sorted(topics, 5),
@@ -152,7 +161,8 @@ export function statistics(db, period = defaultPeriod()) {
           .all(from, to)
       : [],
   };
-  const digest = createHash('sha256').update(JSON.stringify(report)).digest('hex');
+  const { views: liveViews, instagram: liveInstagram, ...editorialReport } = report;
+  const digest = createHash('sha256').update(JSON.stringify(editorialReport)).digest('hex');
   let insight = null;
   try {
     const stored = JSON.parse(

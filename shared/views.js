@@ -1,0 +1,15 @@
+export const VIEW_PAGES = [
+  'direitos',
+  'radar',
+  'oportunidades',
+  'concursos',
+  'voz',
+  'estatisticas',
+  'perfil',
+  'alertas',
+  'versoes',
+  'termos',
+  'transparencia',
+  'detalhe',
+  'busca',
+];

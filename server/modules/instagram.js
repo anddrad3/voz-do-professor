@@ -3,6 +3,7 @@ import { mkdir, stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createMeta } from './instagram-meta.js';
+import { createProfileSync } from './instagram-profile.js';
 import { createInstagramCredentials } from './instagram-credentials.js';
 import {
   instagramSettings,
@@ -86,6 +87,7 @@ export function createInstagram(
 ) {
   let busy = false,
     timer;
+  const profile = createProfileSync(db, meta, clock);
   const stillEligible = (id) =>
     instagramSettings(db).enabled &&
     settings(db).features.content &&
@@ -154,6 +156,8 @@ export function createInstagram(
     try {
       // Keep an authorized connection healthy even while publishing is paused.
       await meta.refreshCredentials?.();
+      // Independent read-only refresh: never blocks or retries a publication.
+      void profile.refresh();
       if (!config.enabled || !settings(db).features.content) return;
       enqueueNew(db);
       if (time.hour < config.startHour || time.hour >= config.endHour) return;
@@ -198,6 +202,26 @@ export function createInstagram(
         }
         const name = item.asset || assetName(item);
         if (!item.asset) {
+          const latest = db
+            .prepare(
+              "SELECT MAX(updated_at) at FROM instagram_queue WHERE status IN ('published','confirmed-unresolved')",
+            )
+            .get().at;
+          let planned = Math.max(
+            at,
+            latest ? Date.parse(latest) + config.intervalMinutes * 60000 : at,
+          );
+          const local = new Date(planned - 3 * 3600000);
+          if (local.getUTCHours() >= config.endHour) {
+            local.setUTCDate(local.getUTCDate() + 1);
+            local.setUTCHours(config.startHour, 0, 0, 0);
+          } else if (local.getUTCHours() < config.startHour)
+            local.setUTCHours(config.startHour, 0, 0, 0);
+          planned = local.getTime() + 3 * 3600000;
+          db.prepare('UPDATE instagram_queue SET planned_at=COALESCE(planned_at,?) WHERE id=?').run(
+            new Date(planned).toISOString(),
+            item.id,
+          );
           const dir = instagramDirectory();
           await mkdir(dir, { recursive: true, mode: 0o700 });
           // Keep capacity bounded. Completed image cleanup is an explicit maintenance task.
@@ -314,6 +338,8 @@ export function createInstagram(
   return {
     tick,
     verifyAccount,
+    refreshProfile: profile.refresh,
+    profile: profile.snapshot,
     status: () => ({
       ...instagramSettings(db),
       configured: meta.configured,

@@ -1,0 +1,12 @@
+# Instagram oficial e prévia
+
+- `instagram-store.js`: migra tabelas, marco de ativação, histórico protegido, deduplicação, fila, legenda/link portal+fonte.
+- `instagram.js`: máquina de estados; timer60s; janela10–20 Brasília/intervalo30min configuráveis. Uma falha ambígua vira uncertain e exige conciliação; nunca repetir POST cegamente.
+- `instagram-meta.js`: cliente Bearer privado, hosts fixos, timeout/limite. Login unificado; credencial em arquivo privado, gerenciada por `instagram-credentials.js`.
+- `instagram-image.js` + worker: Sharp local 1080x1350; manchete medida, subtítulo extraído da primeira frase até150caracteres, foto/crédito/fonte. Nenhuma geração por IA adicional.
+- `instagram-metrics.js`: snapshot diário após19h, até20 posts, null para métrica indisponível. História de seguidores e soma de views acumuladas da amostra: não somar dias, não chamar de novas views diárias.
+- `instagram-profile.js`: snapshot oficial perfil/posts (50recentes), atualização mínima15min; falha preserva última leitura. Proxy de imagens privado só aceita URL de CDN Meta previamente retornada, limite8MB/16Mpx, recodifica JPEG, cache80arquivos. Não recebe URL arbitrária do cliente.
+- `src/modules/instagram-admin.js`: controles operacionais existentes. `instagram-phone.js/css`: mockphone acima dos controles, relógio local, contagens oficiais, fila/horários estimados, modal interno em feed, download. Timer de UI não prolonga sessão.
+- Likes/saves da prévia são efêmeros e nunca mutações Meta. Stories/plus/dots são decorativos. Editar bio/legenda publicada, listar arquivados e arquivar NÃO estão disponíveis nesta conexão oficial: links encaminham ao Instagram, sem simulação de sucesso.
+
+Referências: https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media e https://developers.facebook.com/docs/graph-api/reference/shadow-ig-user/ (conferir novamente se API mudar). Links nas legendas são texto; sua clicabilidade depende do Instagram, não do portal. Não apagar posts para simular arquivamento.

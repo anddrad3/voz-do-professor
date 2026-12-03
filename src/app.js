@@ -1,5 +1,6 @@
 import { applyTheme, resolvedTheme } from './modules/theme.js';
 import { installTermsGate } from './modules/terms-gate.js';
+import { hydrateViews } from './modules/views.js';
 import { collectTraffic } from './modules/traffic.js';
 import { installPhotoEditor } from './modules/photo-editor.js';
 const versionsPage = async () => (await import('./modules/versions.js')).versionsPage();
@@ -210,6 +211,7 @@ async function render({ direction = 1, resetScroll = false } = {}) {
     main.dataset.view = state.view;
     hydrateSavedChats(main);
     hydrateRadar(main);
+    hydrateViews(area, id);
     arrangeCards();
     enhanceNavigation();
     if (output) animateContent(main, direction);

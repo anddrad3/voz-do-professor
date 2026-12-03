@@ -1,8 +1,10 @@
+> Guia atual de navegação técnica: [docs/contexto/INDEX.md](contexto/INDEX.md). Recuperação editorial e métricas da versão 3.8 estão detalhadas ali.
+
 # Operação
 
 ## Configuração
 
-Copie `.env.example` para `.env`. Configure `DATABASE_PATH=data/public-v2.sqlite`, `DEMO_MODE=false`, `NODE_ENV=production`. Não reutilize bancos demo ou da versão1. As rotas de visitantes recebem somente GET/HEAD/OPTIONS; a escrita fica restrita às rotas autenticadas do proprietário. Nunca coloque `.env`, bancos, backups ou credenciais no diretório estático `dist/`.
+Copie `.env.example` para `.env`. Configure `DATABASE_PATH=data/public-v2.sqlite`, `DEMO_MODE=false`, `NODE_ENV=production`. Não reutilize bancos demo ou da versão1. O catálogo público recebe somente leitura; POSTs públicos específicos aceitam consultas objetivas de IA e contadores agregados com validação estrita. A edição do conteúdo fica restrita ao proprietário autenticado. Nunca coloque `.env`, bancos, backups ou credenciais no diretório estático `dist/`.
 
 ## Painel web com segundo fator
 
@@ -22,7 +24,7 @@ O login dura no máximo oito horas. Clique em Sair ao terminar. Se perder o aute
 
 Serviço Node.js 24, diretório `apps/voz-do-professor/current`, comando `node --max-old-space-size=96 server/index.js`. Ameríndia permanece em seu serviço separado. Banco e configurações privadas ficam fora de `dist`, em `apps/voz-do-professor/shared`. O painel usa o mesmo processo e plano existentes; nenhum novo serviço pago é necessário.
 
-Foi criado o agendamento Alwaysdata **36421**, ativo, para acessar `/voz-do-professor/api/health` uma vez por hora. Ele inicia o processo após suspensão por inatividade. A versão 3 executa o catálogo uma vez por dia após as 08h de Brasília. O acionamento externo deve ocorrer às 08h; a verificação horária serve de recuperação se houver indisponibilidade. Nenhum serviço pago foi contratado.
+Foi criado o agendamento Alwaysdata **36421**, ativo, para acessar `/voz-do-professor/api/health` a cada quinze minutos. Ele inicia o processo após suspensão por inatividade. A versão 3 executa o catálogo uma vez por dia após as 08h de Brasília. O acionamento externo deve ocorrer às 08h; a verificação horária serve de recuperação se houver indisponibilidade. Nenhum serviço pago foi contratado.
 
 Use exclusivamente uma conta cujo plano atual é **Free**, sem período promocional Plus e sem alterar assinatura. Endereço permitido é o `alwaysdata.net` da conta; pode usar uma rota de subpasta separada se a conta já hospeda outro site. Configure Node.js24 e comando `node server/index.js`, diretório próprio, sem substituir arquivos/configuração do outro projeto.
 
@@ -38,7 +40,7 @@ Defina `REPORT_EMAIL` e regenere o PDF com o mesmo e-mail. O placeholder `.inval
 
 ## Dados, backup e privacidade
 
-O novo banco só guarda publicações públicas, revisões, configurações, estado de importações, hash da senha, chave TOTP, hashes de recuperação, limite de tentativas e sessões administrativas. Não há tabelas de visitantes, respostas, favoritos ou métricas de navegação. A versão 3 adiciona contadores de uso da IA, horários e hashes temporários para limitar abuso; perguntas e respostas individuais não são persistidas. A hospedagem/proxy podem manter access logs próprios: configure a retenção mínima disponível e não adicione analytics. A caixa postal do responsável é um serviço separado e contém os e-mails recebidos.
+O novo banco só guarda publicações públicas, revisões, configurações, estado de importações, hash da senha, chave TOTP, hashes de recuperação, limite de tentativas e sessões administrativas. Não há tabelas de visitantes, respostas ou favoritos. Há contadores agregados de origem por mês e visualizações por dia/área/publicação, sem identificação de visitantes. A versão 3 adiciona contadores de uso da IA, horários e hashes temporários para limitar abuso; perguntas e respostas individuais não são persistidas. A hospedagem/proxy podem manter access logs próprios: configure a retenção mínima disponível e não adicione analytics. A caixa postal do responsável é um serviço separado e contém os e-mails recebidos.
 
 `npm run backup` faz backup consistente do banco configurado. Proteja backups e não os publique. Backups anteriores da versão1 continuam sob responsabilidade do operador; não são copiados para a implantação nova. O código não apaga dados anteriores sem procedimento explícito.
 

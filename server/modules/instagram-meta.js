@@ -83,6 +83,14 @@ export function createMeta({
     assignedAccounts: () => call('me/assigned_instagram_accounts?fields=id,username&limit=100'),
     business: () => call('me?fields=client_business_id'),
     followers: () => call(`${accountId()}?fields=followers_count`),
+    profile: () =>
+      call(
+        `${accountId()}?fields=id,username,name,biography,profile_picture_url,followers_count,media_count`,
+      ),
+    feed: (after = '') =>
+      call(
+        `${accountId()}/media?fields=id,caption,permalink,timestamp,media_type,media_url,thumbnail_url,like_count,comments_count&limit=50${after ? '&after=' + encodeURIComponent(after) : ''}`,
+      ),
     insights: (id) =>
       call(
         `${encodeURIComponent(id)}/insights?metric=reach,views,shares,saved,profile_visits,total_interactions`,

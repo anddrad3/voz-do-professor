@@ -1,4 +1,5 @@
 const preference = () => {
+  if (document.documentElement.dataset.admin) return 'system';
   try {
     return localStorage.getItem('voz-theme') || 'system';
   } catch {

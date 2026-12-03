@@ -30,6 +30,8 @@ export function openDatabase(path = process.env.DATABASE_PATH || 'data/public-v2
   CREATE INDEX IF NOT EXISTS ai_usage_at ON ai_usage(at);
   CREATE TABLE IF NOT EXISTS ai_daily_runs(day TEXT PRIMARY KEY,started_at TEXT NOT NULL,finished_at TEXT,status TEXT NOT NULL,summary TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS statistics_queries(month TEXT NOT NULL,topic TEXT NOT NULL,state TEXT NOT NULL,total INTEGER NOT NULL,PRIMARY KEY(month,topic,state));
+  CREATE TABLE IF NOT EXISTS page_views(day TEXT NOT NULL,page TEXT NOT NULL,record_id TEXT NOT NULL DEFAULT '',total INTEGER NOT NULL,PRIMARY KEY(day,page,record_id));
+  CREATE INDEX IF NOT EXISTS page_views_record ON page_views(record_id);
   CREATE TABLE IF NOT EXISTS traffic_monthly(month TEXT NOT NULL,source TEXT NOT NULL,total INTEGER NOT NULL,PRIMARY KEY(month,source));
   `);
   const usageColumns = db

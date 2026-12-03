@@ -1,3 +1,5 @@
+import { mountInstagramPhone, stopInstagramPhone } from './instagram-phone.js';
+import { STORY_CATEGORIES } from '../../shared/story-categories.js';
 import { photoField, editedPhoto, installPhotoEditor } from './photo-editor.js';
 import '../styles.css';
 import '../redesign.css';
@@ -37,6 +39,7 @@ let session = null,
   editing = null,
   config = null,
   owner = null;
+let dashboardTimer;
 let logoutMessage = '';
 function clearSession(message = '') {
   idleGuard.stop(true);
@@ -99,7 +102,7 @@ function mobileAdminNav() {
 }
 function editor(kind, r = {}) {
   if (kind === 'story')
-    return `<article class="card"><h2>${r.id ? 'Editar' : 'Adicionar'} relato autorizado</h2>${notice('Copie apenas o texto que será público. Não cadastre e-mail, PDF recebido ou contato do professor. O nome é opcional; marque anônimo quando solicitado.')}<form data-form="story" class="stack">${field('title', 'Título', r.title || '', 'text', 'required maxlength="240"')}${textarea('body', 'Relato público', r.body || '', 'required maxlength="12000"')}${field('author', 'Nome público (opcional)', r.author || '')}${check('anonymous', 'Publicar como anônimo', r.anonymous !== false)}${check('consent', 'Recebi autorização explícita para publicar este relato', r.consent === true)}<div class="form-actions"><button class="button primary">Salvar rascunho</button><button type="button" class="button" data-action="cancel">Cancelar</button></div></form></article>`;
+    return `<article class="card"><h2>${r.id ? 'Editar' : 'Adicionar'} relato autorizado</h2>${notice('Copie apenas o texto que será público. Não cadastre e-mail, PDF recebido ou contato do professor. O nome é opcional; marque anônimo quando solicitado.')}<form data-form="story" class="stack">${field('title', 'Título', r.title || '', 'text', 'required maxlength="240"')}${textarea('body', 'Relato público', r.body || '', 'required maxlength="12000"')}<fieldset><legend>Categorias do relato · escolha até 5</legend><p class="muted">Classificação editorial do conteúdo autorizado; não é diagnóstico do autor.</p><div class="story-category-picker">${STORY_CATEGORIES.map((c) => `<label><input type="checkbox" name="categories" value="${h(c)}" ${(r.categories || []).includes(c) ? 'checked' : ''}>${h(c)}</label>`).join('')}</div></fieldset>${field('author', 'Nome público (opcional)', r.author || '')}${check('anonymous', 'Publicar como anônimo', r.anonymous !== false)}${check('consent', 'Recebi autorização explícita para publicar este relato', r.consent === true)}<div class="form-actions"><button class="button primary">Salvar rascunho</button><button type="button" class="button" data-action="cancel">Cancelar</button></div></form></article>`;
   const data = Object.fromEntries(
     Object.entries(r).filter(
       ([key]) =>
@@ -112,6 +115,7 @@ function editor(kind, r = {}) {
           'updatedAt',
           'firstPublishedAt',
           'revision',
+          'views',
           'demo',
         ].includes(key),
     ),
@@ -119,6 +123,8 @@ function editor(kind, r = {}) {
   return `<article class="card"><h2>Editar registro</h2><p>As notícias, vagas e instituições são atualizadas automaticamente. Este editor serve para correções excepcionais.</p><form data-form="record" class="stack">${textarea('json', 'Dados públicos (JSON)', JSON.stringify(data, null, 2), 'required rows="18"')}<button class="button primary">Salvar rascunho</button><button type="button" class="button" data-action="cancel">Cancelar</button></form></article>`;
 }
 async function render() {
+  clearInterval(dashboardTimer);
+  stopInstagramPhone();
   const main = document.querySelector('#main');
   if (!session) {
     main.innerHTML = `<article class="card reading"><h2>Acesso do proprietário</h2>${logoutMessage ? notice(logoutMessage) : ''}<p>${secondFactorRequired ? 'Entre com sua senha e o código de seis dígitos do aplicativo autenticador.' : 'Entre com sua senha de proprietário.'}</p><form data-form="login" class="stack">${field('password', 'Senha do painel', '', 'password', 'required autocomplete="current-password"')}${secondFactorRequired ? field('code', 'Código do autenticador ou de recuperação', '', 'text', 'required autocomplete="one-time-code" autocapitalize="off" spellcheck="false" maxlength="64"') + '<p class="muted">Sem acesso ao autenticador? Use um dos códigos de recuperação que você guardou. Cada código de recuperação funciona uma única vez.</p>' : ''}<button class="button primary">Entrar no painel</button></form></article>`;
@@ -136,6 +142,7 @@ async function render() {
         .reduce((n, r) => n + r.total, 0);
     body = `<div class="dashboard-greeting"><div class="meta">Painel de Gestão</div><h1>Seu projeto, em perspectiva.</h1><p>Acompanhe o que está publicado, os limites de IA e as próximas atualizações.</p></div><div class="metric-grid">${[
       [count('content'), 'Notícias e direitos'],
+      [d.views.total, 'Visualizações do portal'],
       [count('story'), 'Relatos publicados'],
       [count('opportunity'), 'Oportunidades no catálogo'],
       [
@@ -149,7 +156,7 @@ async function render() {
       )
       .join(
         '',
-      )}</div><div class="grid"><article class="card"><div class="meta">Rotina editorial</div><h2>Informação, todos os dias.</h2><p>Atualização prevista às 08h, horário de Brasília.</p><p>Última execução: ${h(d.latest?.day || 'Ainda não registrada')} · ${h(d.latest?.status || 'Aguardando')}</p><button class="button" data-action="tab" data-tab="automation">Acompanhar automação</button></article><article class="card"><div class="meta">Instagram</div><h2>Uma nova voz, com referência.</h2><p>${d.instagram?.configured ? 'Integração configurada. Confira o estado da fila.' : 'API oficial aguardando cadastro e autorização no Meta for Developers. Nenhuma publicação histórica será enviada.'}</p><button class="button" data-action="tab" data-tab="instagram">Abrir Instagram Automático</button></article></div><article class="card"><h2>Backup de recuperação cifrado</h2><p>${d.encryptedBackup?.status === 'ok' ? 'Última cópia concluída: ' + h(new Date(d.encryptedBackup.at).toLocaleString('pt-BR')) : d.encryptedBackup?.status === 'failed' ? 'A última cópia falhou. Verifique a hospedagem.' : 'Aguardando a primeira cópia.'}</p><p class="muted">X25519 + AES-256-GCM. Recuperação exige a chave privada guardada fora da hospedagem; a cópia não inclui fotos ou arquivos de configuração.</p></article>${releaseCard(d.release, typeof __BUILD_INFO__ === 'undefined' ? null : __BUILD_INFO__)}`;
+      )}</div><div class="grid"><article class="card"><div class="meta">Rotina editorial</div><h2>Informação, todos os dias.</h2><p>Atualização prevista às 08h, horário de Brasília.</p><p>Última execução: ${h(d.latest?.day || 'Ainda não registrada')} · ${h(d.latest?.status || 'Aguardando')}</p><button class="button" data-action="tab" data-tab="automation">Acompanhar automação</button></article><article class="card"><div class="meta">Instagram</div><h2>Uma nova voz, com referência.</h2><p>${d.instagram?.configured ? 'Integração configurada. Confira o estado da fila.' : 'API oficial aguardando cadastro e autorização no Meta for Developers. Nenhuma publicação histórica será enviada.'}</p><button class="button" data-action="tab" data-tab="instagram">Abrir Instagram Automático</button></article></div><article class="card"><h2>Backup de recuperação cifrado</h2><p>${d.encryptedBackup?.status === 'ok' ? 'Última cópia concluída: ' + h(new Date(d.encryptedBackup.at).toLocaleString('pt-BR')) : d.encryptedBackup?.status === 'failed' ? 'A última cópia falhou. Verifique a hospedagem.' : 'Aguardando a primeira cópia.'}</p><p class="muted">X25519 + AES-256-GCM. Recuperação exige a chave privada guardada fora da hospedagem; a cópia não inclui fotos ou arquivos de configuração.</p></article><article class="card" id="admin-live-views"><h2>Visualizações do portal</h2><strong data-total>${d.views.total}</strong><p>Atualiza a cada 15 segundos. Conta páginas vistas, não pessoas únicas. Desde ${h(d.views.since || 'o primeiro acesso registrado')}.</p></article>${releaseCard(d.release, typeof __BUILD_INFO__ === 'undefined' ? null : __BUILD_INFO__)}`;
   } else if (tab === 'instagram') {
     body = await instagramPanel(request, instagramPage);
   } else if (tab === 'profile') {
@@ -196,13 +203,13 @@ async function render() {
     const data = await request('/automation');
     const ai = data.ai;
     const costs = await request('/costs');
-    body = `<article class="card accent-block"><h2>${ai?.enabled ? 'IA ativada' : 'IA aguardando ativação'}</h2><p>Plano: ${ai?.billingMode === 'paid' ? 'API paga com limite de uso' : 'Gratuito'}. Busca individual: ${ai?.interactiveEnabled ? 'habilitada' : 'aguardando ativação'}.</p><p>Modelo: ${h(ai?.model || 'Não configurado')}</p><p>Uso deste portal: ${h(ai?.used || 0)} de ${h(ai?.limit || 0)} chamadas no período; ${h(ai?.reservedForDaily || 0)} reservadas para o catálogo. Cada conexão pode fazer ${h(ai?.perConnection || 0)} consultas em 24 horas; até ${h(ai?.perMinute || 0)} por minuto no site.</p><p>Reserva mensal estimada: R$ ${Number(ai?.spending?.monthly?.estimatedBrl || 0).toFixed(2)} de R$ ${Number(ai?.spending?.monthly?.budgetBrl || 0).toFixed(2)}. Histórico acumulado: US$ ${Number(ai?.spending?.estimatedUsd || 0).toFixed(3)}.${ai?.spending?.budgetPeriod === 'monthly' ? '' : ` Teto adicional acumulado: US$ ${Number(ai?.spending?.budgetUsd || 0).toFixed(2)}.`} Não é a fatura: inclui buscas que podem estar na franquia e US$ ${Number(ai?.spending?.uncertainUsd || 0).toFixed(3)} reservados para chamadas pendentes ou sem medição.</p><p>${h(ai?.spending?.inputTokens || 0)} tokens de entrada · ${h(ai?.spending?.outputTokens || 0)} de saída e raciocínio · ${h(ai?.spending?.searchQueries || 0)} buscas contabilizadas. ${ai?.spending?.budgetPeriod === 'monthly' ? 'A reserva mensal reinicia no primeiro dia do mês, no horário de Brasília; isso não recarrega créditos no Google.' : 'O teto acumulado não renova mensalmente.'}</p><p>${ai?.ownerPaused ? 'Consultas pausadas pelo proprietário.' : 'Controle de consultas ativo.'}</p><p>Atualização diária às 08h00, horário de Brasília. O limite conta também falhas e tentativas em andamento, usa janela de 24 horas e respeita o dia do provedor.</p>${ai?.pausedUntil > Date.now() ? '<p>A IA está pausada após uma recusa do provedor. Não há repetição automática nem troca para plano pago.</p>' : ''}</article><div class="form-actions"><button class="button" data-action="ai-pause" data-paused="${!ai?.ownerPaused}">${ai?.ownerPaused ? 'Retomar IA' : 'Pausar IA'}</button><button class="button primary" data-action="sync">Verificar atualização diária</button><button class="button" data-action="refresh">Atualizar estado</button></div>${notice('O botão respeita a execução única por dia, após as 08h. Fontes públicas alimentam o catálogo; a busca Google é usada somente nas consultas individuais. A chave nunca aparece no painel. Falhas preservam o catálogo anterior.')}<div class="grid">${data.sources.map((s) => `<article class="card"><h3>${h(s.name)}</h3>${external(s.terms, 'Fonte / condições de uso')}</article>`).join('')}</div><h2>Atualizações diárias</h2><div class="stack">${(data.daily || []).map((j) => `<article class="card"><h3>${h(j.day)} · ${h(j.status)}</h3><p>${h(j.started_at)}</p><pre>${h(j.summary)}</pre></article>`).join('') || empty('Aguardando primeira atualização com IA')}</div><details><summary>Execuções da versão anterior</summary>${data.jobs.map((j) => `<p>${h(j.source)} · ${h(j.started_at)} · ${h(j.status)}</p>`).join('')}</details>`;
+    body = `<article class="card accent-block"><h2>${ai?.enabled ? 'IA ativada' : 'IA aguardando ativação'}</h2><p>Plano: ${ai?.billingMode === 'paid' ? 'API paga com limite de uso' : 'Gratuito'}. Busca individual: ${ai?.interactiveEnabled ? 'habilitada' : 'aguardando ativação'}.</p><p>Modelo: ${h(ai?.model || 'Não configurado')}</p><p>Uso deste portal: ${h(ai?.used || 0)} de ${h(ai?.limit || 0)} chamadas no período; ${h(ai?.reservedForDaily || 0)} reservadas para o catálogo. Cada conexão pode fazer ${h(ai?.perConnection || 0)} consultas em 24 horas; até ${h(ai?.perMinute || 0)} por minuto no site.</p><p>Reserva mensal estimada: R$ ${Number(ai?.spending?.monthly?.estimatedBrl || 0).toFixed(2)} de R$ ${Number(ai?.spending?.monthly?.budgetBrl || 0).toFixed(2)}. Histórico acumulado: US$ ${Number(ai?.spending?.estimatedUsd || 0).toFixed(3)}.${ai?.spending?.budgetPeriod === 'monthly' ? '' : ` Teto adicional acumulado: US$ ${Number(ai?.spending?.budgetUsd || 0).toFixed(2)}.`} Não é a fatura: inclui buscas que podem estar na franquia e US$ ${Number(ai?.spending?.uncertainUsd || 0).toFixed(3)} reservados para chamadas pendentes ou sem medição.</p><p>${h(ai?.spending?.inputTokens || 0)} tokens de entrada · ${h(ai?.spending?.outputTokens || 0)} de saída e raciocínio · ${h(ai?.spending?.searchQueries || 0)} buscas contabilizadas. ${ai?.spending?.budgetPeriod === 'monthly' ? 'A reserva mensal reinicia no primeiro dia do mês, no horário de Brasília; isso não recarrega créditos no Google.' : 'O teto acumulado não renova mensalmente.'}</p><p>${ai?.ownerPaused ? 'Consultas pausadas pelo proprietário.' : 'Controle de consultas ativo.'}</p><p>Atualização diária às 08h00, horário de Brasília. O limite conta também falhas e tentativas em andamento, usa janela de 24 horas e respeita o dia do provedor.</p>${ai?.pausedUntil > Date.now() ? '<p>A IA está pausada após uma recusa do provedor. Não há repetição automática nem troca para plano pago.</p>' : ''}</article><div class="form-actions"><button class="button" data-action="ai-pause" data-paused="${!ai?.ownerPaused}">${ai?.ownerPaused ? 'Retomar IA' : 'Pausar IA'}</button><button class="button primary" data-action="sync">Verificar atualização diária</button><button class="button" data-action="refresh">Atualizar estado</button></div>${notice('O botão inicia a rotina após as 08h. Falhas e ausência de novidades permitem até três verificações diárias, separadas por três horas; uma execução concluída não é repetida. Fontes públicas alimentam o catálogo; a busca Google é usada somente nas consultas individuais. A chave nunca aparece no painel. Falhas preservam o catálogo anterior.')}<div class="grid">${data.sources.map((s) => `<article class="card"><h3>${h(s.name)}</h3>${external(s.terms, 'Fonte / condições de uso')}</article>`).join('')}</div><h2>Atualizações diárias</h2><div class="stack">${(data.daily || []).map((j) => `<article class="card"><h3>${h(j.day)} · ${h(j.status)}</h3><p>${h(j.started_at)}</p><pre>${h(j.summary)}</pre></article>`).join('') || empty('Aguardando primeira atualização com IA')}</div><details><summary>Execuções da versão anterior</summary>${data.jobs.map((j) => `<p>${h(j.source)} · ${h(j.started_at)} · ${h(j.status)}</p>`).join('')}</details>`;
     body += `<article class="card"><h2>Consumo por dia e funcionalidade</h2><p>${h(costs.scope)} Instagram: US$ 0 em IA adicional, por geração local.</p><div class="table-wrap"><table><thead><tr><th>Dia</th><th>Uso / modelo</th><th>Chamadas</th><th>Tokens entrada / saída</th><th>Estimativa USD</th></tr></thead><tbody>${costs.rows.map((r) => `<tr><td>${h(r.day)}</td><td>${h(r.purpose)} · ${h(r.model || 'Modelo não registrado em versões antigas')}</td><td>${r.calls}</td><td>${r.input} / ${r.output}</td><td>${r.usd.toFixed(4)}</td></tr>`).join('')}</tbody></table></div></article>`;
   } else {
     items = await request('/records/' + tab);
     if (editing !== null) body = editor(tab, items.find((r) => r.id === editing) || {});
     else
-      body = `<div class="section-title"><h2>${h(tabs.find((t) => t[0] === tab)[1])}</h2>${tab === 'story' ? '<button class="button primary" data-action="new">Adicionar relato</button>' : ''}</div><div class="stack">${items.map((r) => `<article class="card"><div class="meta">${h(r.status)} · ${r.automatic ? 'Automático' : h(r.author || 'Anônimo / curadoria')}</div><h3>${h(r.title)}</h3><p>${h((r.body || '').slice(0, 300))}</p><div class="form-actions"><button class="button small" data-action="edit" data-id="${h(r.id)}">Editar</button>${r.status !== 'published' ? `<button class="button small primary" data-action="publish" data-id="${h(r.id)}">Revisar e publicar</button>` : `<button class="button small" data-action="archive" data-id="${h(r.id)}">Retirar do site</button>`}${tab === 'story' ? `<button class="button small danger" data-action="delete-story" data-id="${h(r.id)}">Excluir relato</button>` : ''}</div></article>`).join('') || empty('Nenhum registro nesta área')}</div>`;
+      body = `<div class="section-title"><h2>${h(tabs.find((t) => t[0] === tab)[1])}</h2>${tab === 'story' ? '<button class="button primary" data-action="new">Adicionar relato</button>' : ''}</div><div class="stack">${items.map((r) => `<article class="card"><div class="meta">${h(r.status)} · ${r.views} visualizações · ${r.automatic ? 'Automático' : h(r.author || 'Anônimo / curadoria')}</div><h3>${h(r.title)}</h3><p>${h((r.body || '').slice(0, 300))}</p><div class="form-actions"><button class="button small" data-action="edit" data-id="${h(r.id)}">Editar</button>${r.status !== 'published' ? `<button class="button small primary" data-action="publish" data-id="${h(r.id)}">Revisar e publicar</button>` : `<button class="button small" data-action="archive" data-id="${h(r.id)}">Retirar do site</button>`}${tab === 'story' ? `<button class="button small danger" data-action="delete-story" data-id="${h(r.id)}">Excluir relato</button>` : ''}</div></article>`).join('') || empty('Nenhum registro nesta área')}</div>`;
   }
   await leaveContent(main);
   if (tab === 'automation')
@@ -211,6 +218,16 @@ async function render() {
       body;
   main.innerHTML = `<div class="admin-topline"><div class="personal-greeting">${avatar(owner.avatar)}<strong>${h(owner.name)}</strong></div><button class="button" data-action="logout">Sair</button></div><div class="admin-layout"><nav class="admin-sidebar" aria-label="Gestão">${tabs.map(([key, label]) => `<button class="chip ${tab === key ? 'active' : ''}" ${tab === key ? 'aria-current="page"' : ''} data-action="tab" data-tab="${key}">${label}</button>`).join('')}</nav><section class="admin-content">${body}<footer class="admin-version-footer"><span>Voz do Professor ${h(releaseState.version || 'Build não identificada')}</span><span>${h(releaseState.environment)} · ${h(releaseState.deployedAt || 'Implantação não registrada')}</span></footer></section></div>`;
   refreshIcons();
+  if (session && tab === 'dashboard')
+    dashboardTimer = setInterval(async () => {
+      if (document.hidden) return;
+      try {
+        const d = await request('/views');
+        const target = document.querySelector('#admin-live-views [data-total]');
+        if (target) target.textContent = d.total.toLocaleString('pt-BR');
+      } catch {}
+    }, 15000);
+  if (tab === 'instagram') void mountInstagramPhone(request);
   enhanceNavigation(main);
   document.querySelector('.admin-mobile-nav')?.remove();
   document.body.insertAdjacentHTML('beforeend', mobileAdminNav());
@@ -413,6 +430,7 @@ document.addEventListener('submit', async (e) => {
         form.dataset.form === 'story'
           ? {
               title: v.title,
+              categories: new FormData(form).getAll('categories'),
               body: v.body,
               author: v.anonymous ? '' : v.author,
               anonymous: !!v.anonymous,

@@ -13,6 +13,13 @@ export function migrateInstagram(db) {
     CREATE TABLE IF NOT EXISTS instagram_events(id INTEGER PRIMARY KEY,queue_id TEXT,action TEXT NOT NULL,at TEXT NOT NULL,detail TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS instagram_metrics(day TEXT PRIMARY KEY,followers INTEGER,reach INTEGER,views INTEGER,details TEXT NOT NULL);
   `);
+  if (
+    !db
+      .prepare('PRAGMA table_info(instagram_queue)')
+      .all()
+      .some((c) => c.name === 'planned_at')
+  )
+    db.exec('ALTER TABLE instagram_queue ADD COLUMN planned_at TEXT');
 }
 const defaultState = {
   enabled: false,
@@ -175,7 +182,8 @@ export function postCaption(record) {
   const photoCredit = record.image
     ? `\nFoto: ${record.imageCredit}\nOrigem da foto: ${record.sourceUrl}`
     : '';
-  const tail = `\n\nFonte: ${record.sourceName || record.source}\n${record.sourceUrl}${photoCredit}\n\nCompartilhe com quem ensina. Acompanhe @voz.professor. Conheça o portal pelo link na bio.\n\n#VozDoProfessor #Educação #Professores ${record.type === 'Legislação' ? '#DireitosDocentes' : '#NotíciasDaEducação'}`;
+  const portal = `${process.env.PUBLIC_ORIGIN || 'https://amerindia.alwaysdata.net'}${process.env.BASE_PATH ?? '/voz-do-professor'}/?utm_source=instagram&utm_medium=social&utm_campaign=noticias#/detalhe/${encodeURIComponent(record.id || '')}`;
+  const tail = `\n\nLeia no portal: ${portal}\n\nFonte: ${record.sourceName || record.source}\n${record.sourceUrl}${photoCredit}\n\nCompartilhe com quem ensina. Acompanhe @voz.professor. Conheça o portal pelo link na bio.\n\n#VozDoProfessor #Educação #Professores ${record.type === 'Legislação' ? '#DireitosDocentes' : '#NotíciasDaEducação'}`;
   const title = `${record.title}\n\n`;
   const room = 2200 - [...(title + tail)].length;
   if (room < 80) throw new Error('Referência muito longa: revise a legenda.');

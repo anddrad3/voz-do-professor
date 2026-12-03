@@ -1,8 +1,23 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '3.7.1';
+export const PLATFORM_VERSION = '3.8.0';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-02',
+    status: 'Publicada',
+    commits: [],
+    title: 'Perfil visual do Instagram, visualizações e recuperação editorial',
+    changes: [
+      'Prévia de celular na gestão: perfil e posts oficiais, fila, horários estimados e confirmados, downloads JPEG e métricas disponíveis. Curtidas e salvamentos são demonstrações locais; bio, legenda publicada e arquivamento encaminham ao Instagram por limitações da API oficial. Tema da gestão acompanha o dispositivo.',
+      'Legendas automáticas incluem link direto da matéria no portal e fonte original. Imagens locais incluem subtítulo extraído do resumo, sem chamadas adicionais de IA, mantendo crédito das fotografias.',
+      'Visualizações agregadas por página e notícia após aceite, com atualização a cada 15 segundos no painel e nas estatísticas públicas. Nenhum visitante é identificado; não são pessoas únicas nem dados retroativos. Gráficos de seguidores, publicações e snapshots de visualizações do Instagram separados dos acessos ao portal.',
+      'Cinquenta categorias editoriais para relatos, seleção de até cinco por relato e contabilização automática de publicações autorizadas. Não há inferência de diagnóstico ou análise de mensagens privadas.',
+      'Correção da rotina das 08h: falhas, interrupções e ausência de novidades permitem até três verificações diárias separadas por três horas, respeitando orçamento e deduplicação. Diagnóstico registra etapa da falha sem conteúdo privado.',
+      'Mapa técnico e guias por área em docs/contexto para reduzir leituras repetidas, com limites das integrações, segurança, testes e publicação.',
+    ],
+  },
+  {
+    version: '3.7.1',
     date: '2026-11-29',
     status: 'Publicada',
     commits: [],

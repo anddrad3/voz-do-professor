@@ -1,0 +1,17 @@
+# Estatísticas, relatos e privacidade
+
+`server/modules/statistics.js` calcula catálogo e contadores, não depende da IA para gráficos. Interpretação IA diária refere-se somente ao catálogo; digest exclui views/Instagram que mudam continuamente.
+
+| Dado | Armazenamento | Limite/semântica |
+|---|---|---|
+| Consultas IA | statistics_queries | mês/tema/UF; grupos públicos ≥5; 24 meses; sem texto/cidade |
+| Origem da entrada | traffic_monthly | mês/categoria UTM/referrer; 24meses; não salva URL/fbclid |
+| Views | page_views | dia/área/idpublicação/total; histórico agregado; sem visitante/IP |
+| Instagram | instagram_metrics | followers + snapshots de métricas oficiais; ausentes=null |
+| Relatos | records kindstory | texto autorizado, anonimato, até5 categorias de shared/story-categories.js (50opções) |
+
+`views.js` servidor valida origem/JSON/termos, limite40/min, existência publicada e ferramenta ativa. GETcount não conta visualização. Cliente `src/modules/views.js` conta navegação renderizada, por aba/página uma vez em30min após aceite e respeita DNT/GPC; não conta filtros como nova página. Contadores não são visitantes únicos e não eliminam bots por completo. Novos dados não são retroativos.
+
+Página estatísticas/painel/detalhe atualiza15s apenas visível; polling não incrementa views. Filtros de período aplicam views/Instagram; estado/categoria do conteúdo não inferem localidade do visitante. Relatos podem ter várias categorias, soma pode exceder número de relatos. Classificação não diagnostica autores nem representa população.
+
+Frontend: `statistics.js` gráficos e filtros; `statistics-pdf.js` exportação local; `transparency.js`, `shared/terms.js` explicações. `admin.js` seleção editorial. Nunca enviar relato/contato privado à IA para categorizar.
