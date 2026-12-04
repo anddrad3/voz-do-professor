@@ -1,8 +1,19 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '4.0.1';
+export const PLATFORM_VERSION = '4.0.2';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-04',
+    status: 'Publicada',
+    commits: [],
+    title: 'Animações completas com carregamento ágil',
+    changes: [
+      'Restaurado o ritmo original do Cursor Swarm: velocidade padrão 1, construção de textos, controles, imagens e cards tanto na entrada quanto durante a rolagem. O efeito reverso continua ativo, sem alterar o espaço dos elementos.',
+      'Transição Genie volta à entrada completa de 480 ms, seguida pela construção visual. O carregamento e a renderização não aguardam animação de saída. Cache público, dados iniciais no HTML e correções de grade das notícias e do Radar permanecem ativos. Portal e gestão compartilham o comportamento; Esc e movimento reduzido continuam respeitados.',
+    ],
+  },
+  {
+    version: '4.0.1',
     date: '2026-12-04',
     status: 'Publicada',
     commits: [],

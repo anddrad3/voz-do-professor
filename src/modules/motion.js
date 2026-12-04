@@ -13,10 +13,14 @@ export function leaveContent(root) {
   root.getAnimations().forEach((a) => a.cancel());
 }
 export function animateContent(root, direction = 1) {
-  // Content is usable immediately; decorative agents never gate navigation.
-  startBuild(root);
-  if (root.dataset.motionVisited) runGenie(root, true, direction, { fast: true });
-  root.dataset.motionVisited = 'true';
+  // Rendering/data loading never await the decoration. Let the normal Genie
+  // finish before moving agents so their geometry matches the settled page.
+  const build = startBuild(root);
+  const animation = runGenie(root, true, direction);
+  if (build && animation) {
+    build.pause();
+    animation.finished.then(() => build.resume()).catch(() => {});
+  }
 }
 export function installMotion() {
   installLiquidReveal();

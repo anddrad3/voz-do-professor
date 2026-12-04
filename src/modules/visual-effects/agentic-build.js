@@ -13,7 +13,7 @@ export function stopBuild() {
   swarm?.destroy();
   swarm = null;
 }
-export function startBuild(root, { replay = false } = {}) {
+export function startBuild(root) {
   stopBuild();
   document.documentElement.classList.remove('cs-cloak');
   const saved = preferences();
@@ -23,9 +23,6 @@ export function startBuild(root, { replay = false } = {}) {
       deconstruct: true,
       ...saved,
       root,
-      conceal: replay,
-      ...(!replay ? { targets: '.card,.page-head h1,.record-reveal > img' } : {}),
-      speed: replay ? saved.speed || 1 : 3,
     }).init();
     mutation = new MutationObserver((records) => {
       if (records.some((r) => [...r.addedNodes].some((n) => n.nodeType === 1))) swarm?.refresh();
@@ -38,7 +35,7 @@ export function startBuild(root, { replay = false } = {}) {
 }
 export function replayBuild() {
   const root = document.querySelector('#main');
-  if (root) startBuild(root, { replay: true });
+  if (root) startBuild(root);
 }
 export function configureBuild(patch) {
   const options = { ...preferences(), ...patch };
