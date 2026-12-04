@@ -1,46 +1,55 @@
+import './visual-effects/effects.css';
+import './visual-effects/cursor-swarm.css';
+import { runGenie } from './visual-effects/genie.js';
+import {
+  startBuild,
+  stopBuild,
+  replayBuild,
+  configureBuild,
+} from './visual-effects/agentic-build.js';
+import { installLiquidReveal } from './visual-effects/liquid-reveal.js';
 export async function leaveContent(root, direction = 1) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || root.querySelector('.loading'))
-    return;
-  root.getAnimations().forEach((animation) => animation.cancel());
-  await root
-    .animate(
-      [
-        { opacity: 1, transform: 'translateX(0)' },
-        { opacity: 0, transform: `translateX(${-direction * 14}px)` },
-      ],
-      { duration: 150, easing: 'ease-in' },
-    )
-    .finished.catch(() => {});
+  stopBuild();
+  if (root.querySelector('.loading')) return;
+  await runGenie(root, false, direction)?.finished.catch(() => {});
 }
 export function animateContent(root, direction = 1) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  root.getAnimations().forEach((animation) => animation.cancel());
-  root.animate(
-    [
-      { opacity: 0, transform: `translateX(${direction * 24}px) translateY(8px)` },
-      { opacity: 1, transform: 'translateX(0) translateY(0)' },
-    ],
-    { duration: 460, easing: 'cubic-bezier(.16,1,.3,1)' },
-  );
-  [...root.querySelectorAll('.masonry > .card, .grid > .card')]
-    .filter((card) => card.getBoundingClientRect().top < innerHeight)
-    .slice(0, 12)
-    .forEach((card, index) => {
-      card.animate(
-        [
-          { opacity: 0, transform: 'translateY(14px)' },
-          { opacity: 1, transform: 'translateY(0)' },
-        ],
-        {
-          duration: 380,
-          delay: Math.min(index * 35, 210),
-          fill: 'backwards',
-          easing: 'cubic-bezier(.16,1,.3,1)',
-        },
-      );
-    });
+  const build = startBuild(root);
+  const animation = runGenie(root, true, direction);
+  if (build && animation) {
+    build.pause();
+    animation.finished.then(() => build.resume()).catch(() => {});
+  }
 }
 export function installMotion() {
+  installLiquidReveal();
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      stopBuild();
+      document
+        .querySelector('#main')
+        ?.getAnimations()
+        .forEach((a) => a.cancel());
+    }
+  });
+  document.addEventListener('click', (event) => {
+    if (event.target.closest('[data-swarm-replay]')) replayBuild();
+  });
+  document.addEventListener('change', (event) => {
+    const key = event.target.dataset.swarmOption;
+    if (key)
+      configureBuild({
+        [key]: event.target.type === 'checkbox' ? event.target.checked : event.target.value,
+      });
+  });
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (event) => {
+    if (!event.matches) return;
+    stopBuild();
+    document
+      .querySelector('#main')
+      ?.getAnimations()
+      .forEach((a) => a.cancel());
+  });
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.addEventListener('click', (event) => {
     const target = event.target.closest('button:not(:disabled), a.button, .chip, summary');

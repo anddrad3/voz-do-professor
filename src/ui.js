@@ -163,9 +163,9 @@ export function relativeTime(value, at = Date.now()) {
 }
 export const publicationAge = (r) =>
   `<p class="publication-age">${icon('clock')}No site ${h(relativeTime(r.firstPublishedAt || r.updatedAt))}${r.sourceDate ? ` · Fonte: ${fmtDate(r.sourceDate)}` : ''}</p>`;
-export const recordImage = (r) =>
+export const recordImage = (r, { privateMedia = false } = {}) =>
   /^[a-f0-9]{40}\.jpg$/.test(r.image || '') && r.imageCredit
-    ? `<figure class="record-image"><img src="${import.meta.env?.BASE_URL || '/'}media/${r.image}" alt="" loading="lazy" decoding="async" width="800" height="500"><figcaption>${h(r.imageCredit)}</figcaption></figure>`
+    ? `<figure class="record-image"><div class="record-reveal"><div class="record-reveal-info" aria-hidden="true"><img src="${import.meta.env?.BASE_URL || '/'}instagram-profile.jpg" alt="Voz do Professor" width="50" height="50"><strong>${h(categoryLabel(r))}</strong><p>${h([r.city, r.state, r.country === 'BR' ? 'Brasil' : r.country].filter(Boolean).join(' · ') || 'Localidade não informada')}</p><p data-view-count="${h(r.id)}">${r.views == null ? 'Visualizações ainda não informadas' : `${Number(r.views).toLocaleString('pt-BR')} visualizações`}</p><small>Publicação #${h(r.id)}</small><small>${h(r.sourceName || 'Fonte original')}</small></div><img src="${import.meta.env?.BASE_URL || '/'}${privateMedia ? 'api/admin/media/' : 'media/'}${r.image}" alt="" loading="lazy" decoding="async" width="800" height="500"><button type="button" data-reveal-photo aria-expanded="false" aria-label="Revelar dados da publicação">Revelar dados</button></div><figcaption>${h(r.imageCredit)}</figcaption></figure>`
     : '';
 let masonryObserver;
 export function arrangeCards() {

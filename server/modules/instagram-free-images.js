@@ -3,6 +3,8 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile, access, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
+sharp.concurrency(1);
+sharp.cache(false);
 const clean = (v) =>
   String(v || '')
     .replace(/<[^>]*>/g, '')

@@ -45,6 +45,13 @@ const statisticsPage = async () => (await import('./modules/statistics.js')).sta
 const setStatisticsPeriod = async (...a) =>
   (await import('./modules/statistics.js')).setStatisticsPeriod(...a);
 const exportStatistics = async () => (await import('./modules/statistics.js')).exportStatistics();
+const initialRecord = document.querySelector('#main')?.dataset.initialRecord;
+if (!location.hash && initialRecord)
+  history.replaceState(
+    null,
+    '',
+    import.meta.env.BASE_URL + '#/detalhe/' + encodeURIComponent(initialRecord),
+  );
 if (!location.hash || /^#\/?inicio$/.test(location.hash))
   history.replaceState(null, '', '#/direitos');
 const nav = [

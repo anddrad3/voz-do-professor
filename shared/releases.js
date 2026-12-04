@@ -1,8 +1,20 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '3.9.0';
+export const PLATFORM_VERSION = '4.0.0';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-04',
+    status: 'Publicada',
+    commits: [],
+    title: 'Genie, montagem visual e detalhes por trás das fotografias',
+    changes: [
+      'Troca de abas e navegação de retorno com transição inspirada no Genie, compartilhada entre portal e gestão privada. Cursor Swarm coordena agentes para desenhar caixas, revelar letras/palavras, inserir controles e varrer imagens existentes. Nenhum texto é reescrito, nenhuma IA é chamada. No máximo três cursores por padrão e dois no celular.',
+      'Fotografias revelam categoria, localidade, visualizações, identificador público e marca do projeto sob o cursor. Botão acessível oferece a mesma informação por toque ou teclado. Fotografias de rascunhos no painel exigem sessão do proprietário e não ficam acessíveis ao visitante.',
+      'Efeitos isolados em módulos, sem nova biblioteca. Modos por rolagem, primeira tela ou página inteira; presets Solo e Multiplayer, API documentada e testes de restauração. Esc pula, replay repete e movimento reduzido desativa. A gestão ganha botão manual de tema claro/escuro. Catálogo paginado e notícias passam a ter leitura HTML sem JavaScript; ferramentas interativas continuam exigindo JavaScript. Dependência DOMPurify atualizada para corrigir o alerta de sanitização. Marco v3.9.0 preserva o visual anterior com os novos modelos do Instagram; v4.0.0 identifica esta atualização.',
+    ],
+  },
+  {
+    version: '3.9.0',
     date: '2026-12-03',
     status: 'Publicada',
     commits: [],

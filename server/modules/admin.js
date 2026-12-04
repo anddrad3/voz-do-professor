@@ -17,9 +17,20 @@ import {
 import { instagramDirectory } from './instagram.js';
 import { resolve } from 'node:path';
 import { profileImage } from './instagram-profile.js';
+import { mediaDirectory } from './news-media.js';
 export function admin(db, { automation, instagram } = {}) {
   const r = Router();
   r.use(requireAdmin);
+  r.get('/media/:file', (req, res) => {
+    if (
+      !/^[a-f0-9]{40}\.jpg$/.test(req.params.file) ||
+      !db
+        .prepare("SELECT 1 FROM records WHERE kind='content' AND json_extract(data,'$.image')=?")
+        .get(req.params.file)
+    )
+      return res.sendStatus(404);
+    res.set('Cache-Control', 'no-store').sendFile(resolve(mediaDirectory(), req.params.file));
+  });
   r.get('/profile', (req, res) => res.json(ownerProfile(db, req.user)));
   r.put('/profile', async (req, res) =>
     res.json(saveOwnerProfile(db, req.user, await sanitizeOwnerProfile(req.body))),

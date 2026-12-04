@@ -3,7 +3,8 @@ import { STORY_CATEGORIES } from '../../shared/story-categories.js';
 import { photoField, editedPhoto, installPhotoEditor } from './photo-editor.js';
 import '../styles.css';
 import '../redesign.css';
-import './theme.js';
+import { applyTheme, resolvedTheme } from './theme.js';
+import { swarmPreferences } from './visual-effects/agentic-build.js';
 import { releaseCard } from './release-view.js';
 import { instagramPanel } from './instagram-admin.js';
 import { createIdleGuard } from './admin-idle.js';
@@ -13,6 +14,7 @@ let instagramPage = 1,
   releaseState = null;
 import {
   h,
+  recordImage,
   heading,
   field,
   textarea,
@@ -126,8 +128,22 @@ async function render() {
   clearInterval(dashboardTimer);
   stopInstagramPhone();
   const main = document.querySelector('#main');
+  const head = document.querySelector('.page-head');
+  let themeButton = document.querySelector('#admin-theme-toggle');
+  if (!themeButton) {
+    themeButton = document.createElement('button');
+    themeButton.id = 'admin-theme-toggle';
+    themeButton.className = 'icon-button';
+    themeButton.dataset.action = 'admin-theme';
+    head.append(themeButton);
+  }
+  const dark = resolvedTheme() === 'dark';
+  themeButton.innerHTML = icon(dark ? 'sun' : 'moon');
+  themeButton.setAttribute('aria-label', dark ? 'Ativar modo claro' : 'Ativar modo escuro');
+  refreshIcons();
   if (!session) {
     main.innerHTML = `<article class="card reading"><h2>Acesso do proprietário</h2>${logoutMessage ? notice(logoutMessage) : ''}<p>${secondFactorRequired ? 'Entre com sua senha e o código de seis dígitos do aplicativo autenticador.' : 'Entre com sua senha de proprietário.'}</p><form data-form="login" class="stack">${field('password', 'Senha do painel', '', 'password', 'required autocomplete="current-password"')}${secondFactorRequired ? field('code', 'Código do autenticador ou de recuperação', '', 'text', 'required autocomplete="one-time-code" autocapitalize="off" spellcheck="false" maxlength="64"') + '<p class="muted">Sem acesso ao autenticador? Use um dos códigos de recuperação que você guardou. Cada código de recuperação funciona uma única vez.</p>' : ''}<button class="button primary">Entrar no painel</button></form></article>`;
+    animateContent(main);
     return;
   }
   owner = await request('/profile');
@@ -209,7 +225,22 @@ async function render() {
     items = await request('/records/' + tab);
     if (editing !== null) body = editor(tab, items.find((r) => r.id === editing) || {});
     else
-      body = `<div class="section-title"><h2>${h(tabs.find((t) => t[0] === tab)[1])}</h2>${tab === 'story' ? '<button class="button primary" data-action="new">Adicionar relato</button>' : ''}</div><div class="stack">${items.map((r) => `<article class="card"><div class="meta">${h(r.status)} · ${r.views} visualizações · ${r.automatic ? 'Automático' : h(r.author || 'Anônimo / curadoria')}</div><h3>${h(r.title)}</h3><p>${h((r.body || '').slice(0, 300))}</p><div class="form-actions"><button class="button small" data-action="edit" data-id="${h(r.id)}">Editar</button>${r.status !== 'published' ? `<button class="button small primary" data-action="publish" data-id="${h(r.id)}">Revisar e publicar</button>` : `<button class="button small" data-action="archive" data-id="${h(r.id)}">Retirar do site</button>`}${tab === 'story' ? `<button class="button small danger" data-action="delete-story" data-id="${h(r.id)}">Excluir relato</button>` : ''}</div></article>`).join('') || empty('Nenhum registro nesta área')}</div>`;
+      body = `<div class="section-title"><h2>${h(tabs.find((t) => t[0] === tab)[1])}</h2>${tab === 'story' ? '<button class="button primary" data-action="new">Adicionar relato</button>' : ''}</div><div class="stack">${items.map((r) => `<article class="card"><div class="meta">${h(r.status)} · ${r.views} visualizações · ${r.automatic ? 'Automático' : h(r.author || 'Anônimo / curadoria')}</div><h3>${h(r.title)}</h3>${recordImage(r, { privateMedia: true })}<p>${h((r.body || '').slice(0, 300))}</p><div class="form-actions"><button class="button small" data-action="edit" data-id="${h(r.id)}">Editar</button>${r.status !== 'published' ? `<button class="button small primary" data-action="publish" data-id="${h(r.id)}">Revisar e publicar</button>` : `<button class="button small" data-action="archive" data-id="${h(r.id)}">Retirar do site</button>`}${tab === 'story' ? `<button class="button small danger" data-action="delete-story" data-id="${h(r.id)}">Excluir relato</button>` : ''}</div></article>`).join('') || empty('Nenhum registro nesta área')}</div>`;
+  }
+  if (tab === 'profile') {
+    const motion = swarmPreferences();
+    body += `<article class="card"><h2>Efeitos visuais deste dispositivo</h2><p>Cursores decorativos montam o conteúdo existente. Esc mostra tudo imediatamente. Não usam IA nem registram movimentos.</p><label>Disparo<select data-swarm-option="mode">${[
+      ['scroll', 'Ao rolar'],
+      ['first-screen', 'Primeira tela'],
+      ['whole-page', 'Página inteira'],
+    ]
+      .map(
+        ([key, label]) =>
+          `<option value="${key}" ${(motion.mode || 'scroll') === key ? 'selected' : ''}>${label}</option>`,
+      )
+      .join(
+        '',
+      )}</select></label><label>Equipe<select data-swarm-option="preset"><option value="multiplayer" ${motion.preset !== 'solo' ? 'selected' : ''}>Multiplayer</option><option value="solo" ${motion.preset === 'solo' ? 'selected' : ''}>Solo</option></select></label><label><input type="checkbox" data-swarm-option="disabled" ${motion.disabled ? 'checked' : ''}>Desativar construção visual</label><button class="cs-replay" data-swarm-replay type="button">↻ Rever construção</button></article>`;
   }
   await leaveContent(main);
   if (tab === 'automation')
@@ -241,6 +272,13 @@ document.addEventListener('click', async (e) => {
   try {
     if (action === 'close-dialog') {
       document.querySelector('#dialog').close();
+      return;
+    }
+    if (action === 'admin-theme') {
+      const value = applyTheme(resolvedTheme() === 'dark' ? 'light' : 'dark');
+      b.innerHTML = icon(value === 'dark' ? 'sun' : 'moon');
+      b.setAttribute('aria-label', value === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro');
+      refreshIcons();
       return;
     }
     if (action === 'admin-more') {

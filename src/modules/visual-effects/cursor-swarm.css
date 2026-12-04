@@ -1,0 +1,299 @@
+/* Cursor Swarm: one inert, fixed overlay. Content itself is never rewritten. */
+.cs-overlay {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none !important;
+  contain: layout style;
+}
+.cs-overlay * {
+  pointer-events: none !important;
+  box-sizing: border-box;
+}
+.cs-agent {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: flex-start;
+  opacity: 0;
+  will-change: transform, opacity;
+  color: var(--cs-color);
+  filter: drop-shadow(0 2px 2px #0003);
+}
+.cs-agent > svg {
+  width: 23px;
+  height: 29px;
+  overflow: visible;
+  flex: none;
+}
+.cs-arrow {
+  fill: var(--cs-color);
+  stroke: #fff;
+  stroke-width: 1.3;
+}
+.cs-ibeam {
+  display: none;
+  stroke: var(--cs-color);
+  fill: none;
+  stroke-width: 2.5;
+}
+.cs-typing .cs-arrow {
+  display: none;
+}
+.cs-typing .cs-ibeam {
+  display: block;
+}
+.cs-name {
+  background: var(--cs-color);
+  color: var(--cs-ink);
+  border-radius: 4px 9px 9px;
+  margin: 23px 0 0 -5px;
+  padding: 4px 8px;
+  white-space: nowrap;
+  font: 650 11px/1.2 system-ui;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.cs-label-M .cs-name {
+  font-size: 13px;
+}
+.cs-label-L .cs-name {
+  font-size: 15px;
+}
+.cs-name img {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.cs-click {
+  position: absolute;
+  left: -11px;
+  top: -11px;
+  border: 2px solid var(--cs-color);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  transform: scale(0);
+}
+.cs-exiting {
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.cs-marquee {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: top left;
+  border: 1.5px dashed currentColor;
+  border-radius: 8px;
+  background: transparent;
+  will-change: transform, opacity;
+}
+.cs-marquee:before,
+.cs-marquee:after {
+  content: '';
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  background: currentColor;
+}
+.cs-marquee:before {
+  top: -3px;
+  left: -3px;
+}
+.cs-marquee:after {
+  bottom: -3px;
+  right: -3px;
+}
+.cs-ghost {
+  background: repeating-linear-gradient(0deg, transparent 0 16px, #b82c3610 16px 17px);
+  box-shadow: 12px 12px 0 -1px #b82c3610;
+}
+.cs-ghost:after {
+  content: 'Copiar → colar';
+  width: auto;
+  height: auto;
+  padding: 4px;
+  font: 11px system-ui;
+  background: var(--card);
+  color: var(--text);
+}
+.cs-caret {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2px;
+  animation: cs-caret 0.6s steps(2, end) infinite;
+}
+.cs-guides {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.cs-guides:before {
+  content: '';
+  position: absolute;
+  width: 200vw;
+  left: -100vw;
+  border-top: 1px dotted currentColor;
+  opacity: 0.4;
+}
+.cs-guides:after {
+  content: '';
+  position: absolute;
+  height: 200vh;
+  top: -100vh;
+  border-left: 1px dotted currentColor;
+  opacity: 0.4;
+}
+.cs-spark {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 2px;
+  animation: cs-spark 0.4s ease-out forwards;
+}
+.cs-hud {
+  position: absolute;
+  display: grid;
+  gap: 5px;
+  min-width: 180px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  font: 12px/1.4 system-ui;
+  transition: opacity 0.2s;
+}
+.cs-hud-bottom-left {
+  bottom: 92px;
+  left: 14px;
+}
+.cs-hud-bottom-right {
+  bottom: 92px;
+  right: 14px;
+}
+.cs-hud-top-left {
+  top: 90px;
+  left: 14px;
+}
+.cs-hud-top-right {
+  top: 90px;
+  right: 14px;
+}
+.cs-hud strong {
+  position: absolute;
+  right: 12px;
+  top: 9px;
+  font-size: 11px;
+}
+.cs-hud > span {
+  padding-right: 32px;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cs-hud progress {
+  height: 3px;
+  width: 100%;
+  accent-color: var(--red);
+}
+.cs-hud small {
+  font-size: 9px;
+  opacity: 0.7;
+}
+.cs-replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 7px 10px;
+  font: 12px system-ui;
+  border: 1px solid var(--line);
+  border-radius: 25px;
+  color: var(--muted);
+  background: var(--surface);
+  cursor: pointer;
+}
+@keyframes cs-caret {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes cs-spark {
+  to {
+    opacity: 0;
+    transform: translate(var(--spark-x), var(--spark-y)) scale(0.3);
+  }
+}
+@media (max-width: 700px) {
+  .cs-agent > svg {
+    width: 19px;
+    height: 24px;
+  }
+  .cs-hud {
+    min-width: 135px;
+    max-width: 200px;
+    padding: 7px 10px;
+    font-size: 10px;
+  }
+  .cs-hud small {
+    font-size: 8px;
+  }
+  .cs-name {
+    font-size: 10px;
+    padding: 3px 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-overlay {
+    display: none !important;
+  }
+}
+
+.cs-cloak #main {
+  opacity: 0;
+}
+.no-js .cs-replay,
+.no-js [data-action],
+.no-js #account-link,
+.no-js .menu-control {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-cloak #main {
+    opacity: 1;
+  }
+}
+.owner-app .page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+#admin-theme-toggle {
+  flex: none;
+}
+
+@media (max-width: 700px) {
+  .owner-app .page-head {
+    position: relative;
+    display: block;
+    padding-right: 52px;
+    text-align: left;
+  }
+  .owner-app #admin-theme-toggle {
+    position: absolute;
+    right: 0;
+    top: 8px;
+    width: 40px;
+    height: 40px;
+  }
+}

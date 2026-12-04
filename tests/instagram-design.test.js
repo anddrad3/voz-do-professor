@@ -82,6 +82,10 @@ test('Fallback caches license and image; original takes priority; unavailable so
   }
 });
 test('Subtitles never slice sentences and all three layouts render without clipping', async () => {
+  assert.equal(
+    subtitle({ summary: 'A pesquisa reuniu 1.5 milhões de inscrições. Outra frase.' }),
+    'A pesquisa reuniu 1.5 milhões de inscrições.',
+  );
   const directory = await mkdtemp(join(tmpdir(), 'voz-layout-'));
   try {
     const photo = join(directory, 'photo.jpg');

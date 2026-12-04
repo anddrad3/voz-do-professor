@@ -1,6 +1,6 @@
 # Mapa técnico — leitura econômica
 
-Atualizado para a implementação 3.8.3 (03/12/2026). Verifique `/api/versions` antes de afirmar que está publicada.
+Atualizado para a implementação 4.0.0 (04/12/2026). Verifique `/api/versions` antes de afirmar que está publicada.
 
 | Tarefa | Leia primeiro | Arquivos de implementação |
 |---|---|---|
@@ -15,3 +15,5 @@ Atualizado para a implementação 3.8.3 (03/12/2026). Verifique `/api/versions` 
 Estratégia: `git status --short` → `rg -n` pelos símbolos da área → ler trechos relevantes → alterar → testes direcionados → build/integração → publicação. Ignore `node_modules`, `dist`, CSVs e `tmp` nas buscas gerais. Não copiar código integral para estes guias. Quando um contrato mudar, atualizar somente seu guia.
 
 Documentação complementar: `docs/ia.md`, `docs/escolas.md`, `docs/instagram-conexao.md`, `docs/auditoria-seguranca-2026-11-29.md`. Documentos antigos podem descrever versões anteriores; código/testes/manifesto têm precedência para o estado atual.
+
+Construção visual (Cursor Swarm): leia [CURSOR-SWARM.md](CURSOR-SWARM.md), inclusive limites, API e testes reproduzíveis.

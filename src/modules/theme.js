@@ -1,7 +1,10 @@
 const preference = () => {
-  if (document.documentElement.dataset.admin) return 'system';
   try {
-    return localStorage.getItem('voz-theme') || 'system';
+    return (
+      localStorage.getItem(
+        document.documentElement.dataset.admin ? 'voz-admin-theme' : 'voz-theme',
+      ) || 'system'
+    );
   } catch {
     return 'system';
   }
@@ -17,8 +20,13 @@ export function applyTheme(choice, persist = true) {
   if (persist) {
     try {
       choice === 'system'
-        ? localStorage.removeItem('voz-theme')
-        : localStorage.setItem('voz-theme', choice);
+        ? localStorage.removeItem(
+            document.documentElement.dataset.admin ? 'voz-admin-theme' : 'voz-theme',
+          )
+        : localStorage.setItem(
+            document.documentElement.dataset.admin ? 'voz-admin-theme' : 'voz-theme',
+            choice,
+          );
     } catch {}
   }
   const value =

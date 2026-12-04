@@ -1,0 +1,126 @@
+.record-reveal {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--card);
+  --reveal-x: 50%;
+  --reveal-y: 50%;
+}
+.record-reveal > img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8/5;
+  object-fit: cover;
+  transition: opacity 0.4s ease;
+}
+.record-reveal .record-reveal-info {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 18px 22px 52px;
+  text-align: center;
+  background: radial-gradient(ellipse at 30% 20%, var(--red-soft), transparent 70%), var(--card);
+  color: var(--text);
+  font-size: clamp(11px, 1.4vw, 17px);
+  overflow: auto;
+}
+.record-reveal-info img {
+  width: 50px !important;
+  height: 50px !important;
+  object-fit: contain;
+  margin: 0 !important;
+  flex: none;
+}
+.record-reveal-info p {
+  margin: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.record-reveal-info small {
+  font-size: 0.8em;
+  opacity: 0.8;
+  overflow-wrap: anywhere;
+}
+.record-reveal button[data-reveal-photo] {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 3;
+  border: 1px solid #ffffff50;
+  border-radius: 30px;
+  min-height: 36px;
+  padding: 7px 12px;
+  background: #13161aeb;
+  color: #fff;
+  font: 600 11px/1.3 system-ui;
+  cursor: pointer;
+}
+.record-reveal button[data-reveal-photo]:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+}
+.record-reveal.reveal-open > img {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .record-reveal:not(.reveal-open):hover > img {
+    mask-image: radial-gradient(
+      ellipse var(--reveal-w, 175px) var(--reveal-h, 135px) at var(--reveal-x) var(--reveal-y),
+      transparent 15%,
+      #0003 52%,
+      #000 76%
+    );
+    -webkit-mask-image: radial-gradient(
+      ellipse var(--reveal-w, 175px) var(--reveal-h, 135px) at var(--reveal-x) var(--reveal-y),
+      transparent 15%,
+      #0003 52%,
+      #000 76%
+    );
+  }
+}
+@media (max-width: 700px) {
+  .record-reveal-info img {
+    width: 36px !important;
+    height: 36px !important;
+  }
+  .record-reveal .record-reveal-info {
+    gap: 4px;
+    padding: 10px 14px 48px;
+    font-size: 12px;
+  }
+  .record-reveal button[data-reveal-photo] {
+    min-height: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .record-reveal > img {
+    transition: none;
+    mask-image: none !important;
+    -webkit-mask-image: none !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .record-reveal > img {
+    min-height: 220px;
+  }
+  .record-reveal .record-reveal-info {
+    line-height: 1.25;
+    gap: 4px;
+  }
+  .record-reveal-info p {
+    line-height: 1.25;
+  }
+  .record-reveal-info small {
+    line-height: 1.25;
+  }
+}

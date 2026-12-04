@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+import { readingHtml } from './modules/reading-html.js';
 import express from 'express';
 import helmet from 'helmet';
 import compression from 'compression';
@@ -277,6 +279,25 @@ export function createApp(
     )
       return res.sendStatus(404);
     next();
+  });
+  let readingTemplate;
+  app.get(['/', '/leitura', '/leitura/:id'], async (req, res) => {
+    const content = readingHtml(db, {
+      id: req.params.id,
+      page: req.query.page,
+      base: process.env.BASE_PATH || '',
+    });
+    if (!content) return res.sendStatus(404);
+    readingTemplate ||= await readFile(resolve(staticDir, 'index.html'), 'utf8');
+    const html = readingTemplate.replace(
+      /<main id="main"[^>]*>[\s\S]*?<\/main>/,
+      '<main id="main" tabindex="-1"' +
+        (content.id ? ' data-initial-record="' + content.id + '"' : '') +
+        '>' +
+        content.html +
+        '</main>',
+    );
+    res.set('Cache-Control', 'no-cache').type('html').send(html);
   });
   // Only deliberately published assets can be served, even if a private file is
   // accidentally copied into the build directory. Do not turn file probes into SPA pages.
