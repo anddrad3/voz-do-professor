@@ -4,8 +4,7 @@ import { browserDiagnostics } from './performance.js';
 import { releaseCard } from './release-view.js';
 export async function versionsPage() {
   if (!enabled('versions')) return empty('Histórico indisponível');
-  const release = await api('/versions');
-  const runtime = await api('/diagnostics');
+  const [release, runtime] = await Promise.all([api('/versions'), api('/diagnostics')]);
   const perf = browserDiagnostics();
   const ms = (value) => (value == null ? 'Não disponível' : `${Math.round(value)} ms`);
   const perfCard = `<article class="card"><div class="meta">Somente neste dispositivo</div><h2>Como esta página está funcionando</h2><dl class="technical-grid">${[

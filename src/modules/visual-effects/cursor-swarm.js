@@ -129,12 +129,6 @@ export class CursorSwarm {
             const task = this.tasks.get(e.target);
             if (!task) continue;
             if (e.isIntersecting) this.enqueue(task);
-            else if (this.options.deconstruct && this.scrollUp && task.status === 'done') {
-              task.status = 'waiting';
-              this.totalDone--;
-              this.hide(task);
-              this.emit('unbuild', task.el, task.type);
-            }
           }
           this.wake();
         },
@@ -143,7 +137,19 @@ export class CursorSwarm {
           threshold: 0,
         },
       );
-      for (const task of this.tasks.values()) this.io.observe(task.el);
+      this.exitObserver = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            const task = this.tasks.get(e.target);
+            if (!e.isIntersecting && task?.status === 'done') this.unbuild(task);
+          }
+        },
+        { rootMargin: '120px 0px 120px 0px', threshold: 0 },
+      );
+      for (const task of this.tasks.values()) {
+        this.io.observe(task.el);
+        this.exitObserver.observe(task.el);
+      }
       this.resize = new ResizeObserver(() => {
         this.positionsDirty = true;
         this.wake();
@@ -341,14 +347,28 @@ export class CursorSwarm {
       hadStyle: el.hasAttribute('style'),
       status: 'waiting',
       queuedAt: 0,
+      rebuilding: this.options.deconstruct && (box.y >= innerHeight || box.y + box.h <= 0),
     };
     this.tasks.set(el, task);
     this.hide(task);
     this.io?.observe(el);
+    this.exitObserver?.observe(el);
     return this;
   }
+  conceals(task) {
+    return this.options.conceal || task.rebuilding;
+  }
+  unbuild(task) {
+    if (!this.options.deconstruct || task.status !== 'done') return;
+    task.status = 'waiting';
+    task.rebuilding = true;
+    this.totalDone = Math.max(0, this.totalDone - 1);
+    this.doneSent = false;
+    this.hide(task);
+    this.emit('unbuild', task.el, task.type);
+  }
   hide(task) {
-    task.el.style.setProperty('opacity', '0');
+    if (this.conceals(task)) task.el.style.setProperty('opacity', '0');
   }
   enqueue(task) {
     if (task.status !== 'waiting') return;
@@ -417,9 +437,10 @@ export class CursorSwarm {
             : task.type === 'media'
               ? 650
               : 300) / speed;
-      const steps = ['type', 'words'].includes(task.type)
-        ? textSteps(task.el, task.box, task.type)
-        : [];
+      const steps =
+        this.conceals(task) && ['type', 'words'].includes(task.type)
+          ? textSteps(task.el, task.box, task.type)
+          : [];
       starts.push({ task, agent: free[0], duration, steps });
     }
     overdue.forEach((task) => this.reveal(task));
@@ -485,7 +506,7 @@ export class CursorSwarm {
     task.from = { x: agent.x, y: agent.y };
     task.target = { x: x + 8, y: y + Math.min(20, h / 2) };
     task.el.style.setProperty('will-change', 'opacity,transform');
-    task.el.style.setProperty('opacity', '0');
+    if (this.conceals(task)) task.el.style.setProperty('opacity', '0');
     agent.el.classList.remove('cs-exiting');
     agent.el.classList.toggle('cs-typing', ['type', 'words'].includes(task.type));
     agent.el.style.opacity = '1';
@@ -544,8 +565,10 @@ export class CursorSwarm {
       let step = Math.floor(ease(p) * (task.steps.length - 1));
       if (this.options.humanTyping && p > 0.45 && p < 0.54) step = Math.max(0, step - 1);
       const glyph = task.steps[step];
-      task.el.style.setProperty('clip-path', glyph.path);
-      task.el.style.setProperty('opacity', String(p > 0 ? 1 : 0));
+      if (this.conceals(task)) {
+        task.el.style.setProperty('clip-path', glyph.path);
+        task.el.style.setProperty('opacity', String(p > 0 ? 1 : 0));
+      }
       if (glyph.last) {
         agent.x = b.x + glyph.last.x + glyph.last.w;
         agent.y = b.y + glyph.last.y;
@@ -554,7 +577,7 @@ export class CursorSwarm {
           task.caret.style.height = `${glyph.last.h}px`;
         }
       }
-    } else if (task.type === 'media') {
+    } else if (task.type === 'media' && this.conceals(task)) {
       const dir = task.el.dataset.csDir || 'l';
       task.el.style.setProperty('opacity', String(p > 0 ? 1 : 0));
       task.el.style.setProperty(
@@ -563,16 +586,16 @@ export class CursorSwarm {
       );
       agent.x = b.x + b.w * ease(p);
       agent.y = b.y + b.h * 0.45;
-    } else if (task.type === 'frame')
+    } else if (task.type === 'frame' && this.conceals(task))
       task.el.style.setProperty('opacity', String(clamp((p - 0.4) / 0.6)));
-    else {
+    else if (this.conceals(task)) {
       task.el.style.setProperty('opacity', String(ease(p)));
       task.el.style.setProperty(
         'transform',
         `translate(${task.relocate ? (1 - ease(p)) * -18 : 0}px,${task.relocate ? (1 - ease(p)) * 12 : 0}px) scale(${0.9 + ease(p) * 0.1})`,
       );
     }
-    if (task.relocate)
+    if (task.relocate && this.conceals(task))
       task.el.style.setProperty(
         'transform',
         `translate(${(1 - ease(p)) * -18}px,${(1 - ease(p)) * 12}px)`,
@@ -679,6 +702,7 @@ export class CursorSwarm {
     // Never leave inaccessible/blank content behind, even if a caller requests reveal:false.
     for (const task of this.tasks.values()) restore(task);
     this.io?.disconnect();
+    this.exitObserver?.disconnect();
     this.resize?.disconnect();
     document.removeEventListener('keydown', this.key);
     document.removeEventListener('pointerdown', this.click, true);

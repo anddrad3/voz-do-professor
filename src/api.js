@@ -1,3 +1,4 @@
+import { createPublicCache } from './modules/public-cache.js';
 import { filterRecords, normalize } from '../shared/filter.js';
 import { recordRequest } from './modules/performance.js';
 const recordCache = new Map();
@@ -78,7 +79,7 @@ export function clearLocal() {
   if (typeof window !== 'undefined') window.dispatchEvent(new Event('voz-local-cleared'));
 }
 export const enabled = (k) => state.config.features?.[k] === true;
-export async function api(path) {
+async function fetchPublic(path) {
   const started = performance.now();
   const r = await fetch(`${import.meta.env?.BASE_URL || '/'}api${path}`, {
     credentials: 'omit',
@@ -87,6 +88,20 @@ export async function api(path) {
   recordRequest(path, performance.now() - started, r.status);
   if (!r.ok) throw new Error('Conteúdo indisponível. Tente novamente mais tarde.');
   return r.json();
+}
+const publicCache = createPublicCache(fetchPublic);
+export const api = (path) => publicCache.get(path);
+if (typeof document !== 'undefined') {
+  const bootstrap = document.querySelector('#public-bootstrap');
+  try {
+    const data = JSON.parse(bootstrap?.textContent || '{}');
+    if (data.config) {
+      publicCache.seed('/config', data.config);
+      state.config = data.config;
+    }
+    if (data.catalog) publicCache.seed('/catalog/content?page=1', data.catalog);
+  } catch {}
+  bootstrap?.remove();
 }
 export async function loadRecords(kind, query = {}) {
   if (!enabled(kind === 'story' ? 'voice' : kind)) return [];

@@ -31,7 +31,7 @@ export function genieFrames(direction = 1, origin = '50% 90%') {
     },
   ];
 }
-export function runGenie(root, entering, direction = 1) {
+export function runGenie(root, entering, direction = 1, { fast = false } = {}) {
   if (motionReduced() || !root.animate) return null;
   root.getAnimations().forEach((a) => a.cancel());
   const rect = root.getBoundingClientRect();
@@ -46,9 +46,16 @@ export function runGenie(root, entering, direction = 1) {
   const y = Math.max(80, Math.min(rect.height, innerHeight - rect.top - 65));
   const frames = genieFrames(direction, `${x}px ${y}px`);
   return root.animate(
-    entering ? [...frames].reverse().map((f) => ({ ...f, offset: 1 - f.offset })) : frames,
+    fast
+      ? [
+          { opacity: 1, transform: 'translateY(5px) scale(.995)', clipPath: funnel },
+          { opacity: 1, transform: 'none', clipPath: open },
+        ]
+      : entering
+        ? [...frames].reverse().map((f) => ({ ...f, offset: 1 - f.offset }))
+        : frames,
     {
-      duration: entering ? 480 : 240,
+      duration: fast ? 140 : entering ? 480 : 240,
       easing: entering ? 'cubic-bezier(.16,1,.3,1)' : 'cubic-bezier(.55,.06,.68,.19)',
     },
   );

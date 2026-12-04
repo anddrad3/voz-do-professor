@@ -208,16 +208,12 @@ export function createApp(
     res.set('Cache-Control', 'public, max-age=3600');
     res.sendFile(resolve(mediaDirectory(), req.params.file));
   });
-  app.get('/api/config', (req, res) =>
-    res.json({
-      ...settings(db),
-      demo: process.env.DEMO_MODE === 'true',
-      ai: {
-        catalog: !!gemini?.status().enabled,
-        interactive: !!gemini?.status().interactiveEnabled,
-      },
-    }),
-  );
+  const publicConfig = () => ({
+    ...settings(db),
+    demo: process.env.DEMO_MODE === 'true',
+    ai: { catalog: !!gemini?.status().enabled, interactive: !!gemini?.status().interactiveEnabled },
+  });
+  app.get('/api/config', (req, res) => res.json(publicConfig()));
   app.get('/api/records/:kind', (req, res) => {
     if (req.params.kind === 'school') return res.json([]);
     if (req.params.kind === 'contests')
@@ -297,7 +293,19 @@ export function createApp(
         content.html +
         '</main>',
     );
-    res.set('Cache-Control', 'no-cache').type('html').send(html);
+    const bootstrap = JSON.stringify({
+      config: publicConfig(),
+      catalog: content.catalog,
+    }).replaceAll('<', '\\u003c');
+    res
+      .set('Cache-Control', 'no-cache')
+      .type('html')
+      .send(
+        html.replace(
+          '</body>',
+          '<script type="application/json" id="public-bootstrap">' + bootstrap + '</script></body>',
+        ),
+      );
   });
   // Only deliberately published assets can be served, even if a private file is
   // accidentally copied into the build directory. Do not turn file probes into SPA pages.

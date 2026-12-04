@@ -10,6 +10,7 @@ export const PALETTES = {
 };
 export const SWARM_DEFAULTS = {
   cursors: 3,
+  conceal: true,
   agents: [],
   names: ['Lia', 'Caio', 'Bia'],
   palette: 'default',
@@ -19,7 +20,7 @@ export const SWARM_DEFAULTS = {
   targets:
     '.card,.section-title,h1,h2,h3,h4,h5,h6,p,li,img,video,picture,button,input,select,textarea,.tag,small,[data-cs]',
   ignore:
-    'script,style,noscript,iframe,dialog,[aria-live],[data-view-count],input[type=password],[data-cs-ignore],[data-cs="skip"],.record-reveal-info,.leaflet-container,.ig-screen',
+    'script,style,noscript,iframe,dialog,[aria-live]:not(#school-results),[data-view-count],input[type=password],[data-cs-ignore],[data-cs="skip"],.record-reveal-info,.leaflet-container,.ig-screen',
   mode: 'scroll',
   preset: 'multiplayer',
   frames: true,

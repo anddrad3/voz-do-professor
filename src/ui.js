@@ -167,22 +167,7 @@ export const recordImage = (r, { privateMedia = false } = {}) =>
   /^[a-f0-9]{40}\.jpg$/.test(r.image || '') && r.imageCredit
     ? `<figure class="record-image"><div class="record-reveal"><div class="record-reveal-info" aria-hidden="true"><img src="${import.meta.env?.BASE_URL || '/'}instagram-profile.jpg" alt="Voz do Professor" width="50" height="50"><strong>${h(categoryLabel(r))}</strong><p>${h([r.city, r.state, r.country === 'BR' ? 'Brasil' : r.country].filter(Boolean).join(' · ') || 'Localidade não informada')}</p><p data-view-count="${h(r.id)}">${r.views == null ? 'Visualizações ainda não informadas' : `${Number(r.views).toLocaleString('pt-BR')} visualizações`}</p><small>Publicação #${h(r.id)}</small><small>${h(r.sourceName || 'Fonte original')}</small></div><img src="${import.meta.env?.BASE_URL || '/'}${privateMedia ? 'api/admin/media/' : 'media/'}${r.image}" alt="" loading="lazy" decoding="async" width="800" height="500"><button type="button" data-reveal-photo aria-expanded="false" aria-label="Revelar dados da publicação">Revelar dados</button></div><figcaption>${h(r.imageCredit)}</figcaption></figure>`
     : '';
-let masonryObserver;
-export function arrangeCards() {
-  masonryObserver?.disconnect();
-  const grids = [...document.querySelectorAll('main[data-view="grid"] .masonry')];
-  const layout = () =>
-    grids.forEach((grid) => {
-      grid.dataset.arranged = 'true';
-      for (const item of grid.children) {
-        const span = Math.ceil((item.getBoundingClientRect().height + 24) / 32);
-        item.style.gridRowEnd = `span ${Math.max(1, span)}`;
-      }
-    });
-  masonryObserver = new ResizeObserver(() => requestAnimationFrame(layout));
-  grids.forEach((grid) => [...grid.children].forEach((item) => masonryObserver.observe(item)));
-  requestAnimationFrame(layout);
-}
+export { arrangeCards } from './modules/masonry.js';
 export const fmtDate = (v) =>
   v
     ? new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC' }).format(

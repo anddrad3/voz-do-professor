@@ -15,11 +15,5 @@ try {
     : 'light';
 }
 
-// A failed/blocked module cannot leave content concealed. No class is added without JS.
+// Server-rendered reading content stays visible while the app downloads.
 document.documentElement.classList.remove('no-js');
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  document.documentElement.classList.add('cs-cloak');
-  setTimeout(function () {
-    document.documentElement.classList.remove('cs-cloak');
-  }, 3000);
-}

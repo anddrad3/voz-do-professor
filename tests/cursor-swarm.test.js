@@ -71,3 +71,24 @@ test('buildAll does not recurse when reduced motion keeps the effect stopped', (
   assert.equal(swarm.buildAll(), swarm);
   assert.equal(calls, 1);
 });
+
+test('reverse scroll rearms completed tasks without changing layout or double-counting', () => {
+  const swarm = Object.create(CursorSwarm.prototype);
+  swarm.options = { deconstruct: true, conceal: false };
+  swarm.totalDone = 1;
+  swarm.doneSent = true;
+  let hidden = 0,
+    events = 0;
+  swarm.hide = () => hidden++;
+  swarm.emit = () => events++;
+  const task = { status: 'done', type: 'frame', el: {} };
+  swarm.unbuild(task);
+  assert.equal(task.status, 'waiting');
+  assert.equal(task.rebuilding, true);
+  assert.equal(swarm.totalDone, 0);
+  assert.equal(swarm.doneSent, false);
+  assert.equal(swarm.conceals(task), true);
+  swarm.unbuild(task);
+  assert.equal(hidden, 1);
+  assert.equal(events, 1);
+});

@@ -21,6 +21,7 @@ export function readingHtml(db, { id, page = 1, base = '/voz-do-professor' } = {
     return {
       html: '<article class="card"><h1>Conteúdo indisponível</h1><p>Esta ferramenta está desativada.</p></article>',
     };
+  let catalog;
   let rows,
     pages = 1;
   if (id) {
@@ -34,6 +35,7 @@ export function readingHtml(db, { id, page = 1, base = '/voz-do-professor' } = {
     rows = [unpack(row)];
   } else {
     const result = catalogPage(db, { page: Math.max(1, Math.min(100000, Number(page) || 1)) });
+    catalog = result;
     rows = result.items;
     pages = result.pages;
     page = result.page;
@@ -46,6 +48,7 @@ export function readingHtml(db, { id, page = 1, base = '/voz-do-professor' } = {
     .join('');
   return {
     id,
+    catalog,
     html: `<section class="reading-server"><nav><a class="button small" href="${h(base)}/">Direitos e Notícias</a>${settings(db).features.voice ? ` <a class="button small" href="${h(base)}/formularios/voz-do-professor.pdf">Formulário de relato</a>` : ''}</nav>${id ? '' : '<h1>Direitos e Notícias</h1><p>Voz do Professor · Informação, autonomia e valorização docente.</p>'}<noscript><p>Modo de leitura sem JavaScript. Notícias, fontes e formulário continuam disponíveis; filtros interativos e consultas exigem JavaScript.</p></noscript><div class="${id ? 'publication-thread' : 'grid'}">${articles || '<p>Nenhuma publicação disponível.</p>'}</div>${!id ? `<nav class="form-actions" aria-label="Páginas do catálogo">${page > 1 ? `<a class="button" href="${h(base)}/leitura?page=${page - 1}">Anterior</a>` : ''}<span>Página ${page} de ${Math.max(1, pages)}</span>${page < pages ? `<a class="button" href="${h(base)}/leitura?page=${page + 1}">Próxima</a>` : ''}</nav>` : ''}</section>`,
   };
 }

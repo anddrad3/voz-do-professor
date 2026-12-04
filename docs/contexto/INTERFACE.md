@@ -15,3 +15,13 @@ QA mínimo: mobile320/390 e desktop; claro/escuro; navegação por teclado; abri
 Em 4.0.0, modules/visual-effects contém genie.js (saída/entrada cancelável), agentic-build.js (IntersectionObserver, máximo 3 cursores desktop/2 mobile, sem interceptar eventos), liquid-reveal.js (máscara no hover e toggle acessível) e effects.css. motion.js integra todos ao ciclo público/admin. Movimento reduzido é respeitado inclusive quando muda durante a sessão. Efeitos não fazem chamadas de IA, não coletam movimento do ponteiro e não ocultam conteúdo permanentemente. recordImage em ui.js compartilha metadados escapados; privateMedia usa api/admin/media, protegido por sessão e vínculo do arquivo no banco.
 
 O efeito simplificado de cursores foi substituído pelo motor CursorSwarm; leia CURSOR-SWARM.md. A gestão usa voz-admin-theme (manual claro/escuro, sistema como padrão) e tem botão de tema no cabeçalho. O renderer HTML de leitura entrega conteúdo público antes do módulo JS.
+
+## Correção 4.0.1 — grade e latência
+
+`modules/masonry.js` usa offsetHeight, nunca getBoundingClientRect para calcular altura: Genie/hover transformam o retângulo visual e causavam spans pequenos. Lê todas as medidas antes de escrever; usa row-gap real; no mobile coluna única não tem spans nem linhas fixas. ResizeObserver acompanha cards e largura da grade.
+
+`modules/public-cache.js` guarda somente GETs públicos em memória (máximo40 entradas, configuração15s, catálogo/detalhe/histórico60s, métricas10s). Deduplica chamadas simultâneas e remove falhas. `server/app.js` inclui configuração pública e catálogo já renderizado num JSON inerte, com < escapado; api.js consome/remove esse nó. Nenhuma credencial ou rascunho é incluído. Configuração revalida em segundo plano; endpoints continuam impondo permissões no servidor. Não prometer primeira visita instantânea independentemente da conexão.
+
+Sem cloak na entrada. leaveContent apenas cancela efeitos; navegação não espera saída. Entrada rápida140ms; agentes automáticos trabalham com conceal:false e poucos alvos. Replay mantém a construção completa. QA: 24cards, mobile390 e desktop1280, zero interseções entre retângulos dos cards, grade/lista/retorno e imagens tardias. Testes: navigation-performance.test.js. Medida local performance `voz-route` registra a última renderização sem telemetria.
+
+4.0.1 também ativa desmontagem fora do viewport e reconstrução ao retornar nos dois sentidos. Um observador de saída com margem120px evita ocultar conteúdo que ainda está sendo lido; a altura nunca muda. Inclui resultados do Radar; aria-live de status e contadores continuam fora dos efeitos.

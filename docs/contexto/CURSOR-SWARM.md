@@ -24,7 +24,7 @@ const swarm = new CursorSwarm({
 - `startPosition`: center/random/corners/top/bottom/left/right/outside, objeto {x,y} ou função(i,n). `palette`: default/neon/pastel/sunset/ocean/forest/candy/mono/ink; `colors` customizados em #rrggbb. Mono aceita uma cor base e deriva tons. Contraste das etiquetas calculado por luminância.
 - `targets`, `ignore`, `frames`; defaults no arquivo de opções. Senhas, diálogos, mapas, regiões aria-live e métricas dinâmicas são excluídos. Até600 nós por render, com leitura de geometria antes das escritas. Excedentes continuam normalmente visíveis.
 - `typeDuration` até1600ms; copyPaste e relocation entre0–1 (desligados por padrão). Copy-paste é uma silhueta de seleção, sem duplicar HTML/IDs. humanTyping opcional simula recuo/correção no recorte, sem escrever erros no texto verdadeiro.
-- `deconstruct` desligado por padrão: desmonta fora da tela quando a rolagem sobe, com evento unbuild e reconstrução na volta.
+- `deconstruct` desligado na API independente, ligado por padrão na integração desde4.0.1: ao sair120px além da tela, desmonta sem mexer no espaço; reconstrói ao retornar, tanto descendo como subindo. Primeira dobra aparece pronta e blocos fora da tela são preparados para a próxima entrada. Esc revela tudo e encerra o ciclo.
 - `idle`: dim/stay/hide; `exitAfterBuild`: nearest/home/stay. Spawn e movimentos curvos; variação limitada de duração. Multiplayer encerra a construção com fade em conjunto.
 - `hudPosition`: bottom-left/bottom-right/top-left/top-right; `labels` por tipo, `labelSize`: S/M/L; marquee/guides/sparks/caret/spawn/hud ligáveis. zIndex configurável e limitado ao máximo CSS.
 - `respectReducedMotion`: padrão true. A mudança de preferência cancela imediatamente. Esc, foco ou clique liberam o conteúdo. Fila visível aguardando900ms é revelada imediatamente; conteúdo nunca fica à espera de uma decoração.
@@ -35,7 +35,7 @@ Atributos: data-cs=frame|pop|type|words|media; none exclui só o nó; skip e dat
 
 ## Integração e falha segura
 
-`public/theme-init.js` aplica cloak apenas quando JavaScript está ativo; remove em3s se o módulo falhar. CSS sem essa classe nunca esconde o conteúdo. Motor falhando restaura os elementos. Rodapé oferece replay; Meu perfil na gestão permite modo/preset/desativação, em cache local (`voz-swarm-options`).
+`public/theme-init.js` não aplica mais cloak desde4.0.1: o HTML inicial fica visível. Integração automática usa conceal:false, alvos limitados e velocidade3; não oculta nem mede letras. Replay usa conceal:true e todas as opções de construção. Motor falhando restaura os elementos. Rodapé oferece replay; Meu perfil na gestão permite modo/preset/desativação, em cache local (`voz-swarm-options`).
 
 O portal antes era apenas SPA. `server/modules/reading-html.js` agora entrega catálogo e notícia em HTML em `/`, `/leitura?page=N` e `/leitura/:id`, com os estilos existentes. Sem JS há leitura, paginação, fontes e formulário PDF. Consultas de IA, filtros interativos e gestão continuam exigindo JS; não afirmar que todo o aplicativo funciona sem ele.
 

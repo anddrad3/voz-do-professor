@@ -1,8 +1,20 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '4.0.0';
+export const PLATFORM_VERSION = '4.0.1';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-04',
+    status: 'Publicada',
+    commits: [],
+    title: 'Grade estável e navegação sem espera decorativa',
+    changes: [
+      'Corrigida a sobreposição dos cards causada pela medição da altura durante transformações. No celular, a grade usa altura natural; nas demais telas, medidas de layout sem transformações e espaçamento real. Imagens, mudanças de largura e visualização em lista recalculam o espaço sem empilhar notícias.',
+      'Conteúdo inicial permanece visível durante o download do aplicativo. Configuração pública e primeira página chegam no HTML, com serialização segura. Consultas públicas recentes são reutilizadas em memória com prazo curto e limite de entradas; configurações são revalidadas em segundo plano, sem atrasar toda troca de aba. Regras de acesso continuam aplicadas pelo servidor.',
+      'Retirada a espera pela animação de saída e reduzida a entrada para 140 ms. Cursores automáticos não escondem conteúdo nem medem cada letra. A construção completa continua em Rever construção. Rolagem reversível: blocos que saem da tela são desmontados e reconstruídos na volta, nos dois sentidos, sem alterar a altura. O Radar usa a mesma correção de grade e consultas recentes em cache. Documentação e testes de cache, hidratação segura e espaçamento atualizados.',
+    ],
+  },
+  {
+    version: '4.0.0',
     date: '2026-12-04',
     status: 'Publicada',
     commits: [],

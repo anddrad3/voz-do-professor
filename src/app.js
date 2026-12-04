@@ -95,14 +95,25 @@ const route = () => {
   return { area: area || 'direitos', id };
 };
 async function render({ direction = 1, resetScroll = false } = {}) {
+  const renderStarted = performance.now();
   const revision = ++version;
   const { area, id } = route();
   if (state.map) {
     state.map.remove();
     state.map = null;
   }
-  // Recheck switches every navigation; a disabled section is also blocked on the server.
-  state.config = await api('/config');
+  // Revalidate switches without holding a route already backed by public configuration.
+  // Server endpoints independently enforce disabled tools.
+  const freshConfig = api('/config');
+  if (!Object.keys(state.config.features).length) state.config = await freshConfig;
+  else
+    void freshConfig
+      .then((next) => {
+        const changed = JSON.stringify(next) !== JSON.stringify(state.config);
+        state.config = next;
+        if (changed && revision === version) void render();
+      })
+      .catch(() => {});
   if (revision !== version) return;
   const any = Object.values(state.config.features).some(Boolean);
   const navigation = document.querySelector('#navigation');
@@ -232,7 +243,11 @@ async function render({ direction = 1, resetScroll = false } = {}) {
         empty('Não foi possível abrir esta área', e.message) +
         `<button class="button" data-action="retry">Tentar novamente</button>`;
   } finally {
-    if (revision === version) main.removeAttribute('aria-busy');
+    if (revision === version) {
+      main.removeAttribute('aria-busy');
+      performance.clearMeasures('voz-route');
+      performance.measure('voz-route', { start: renderStarted, end: performance.now() });
+    }
   }
 }
 document.querySelector('.skip').addEventListener('click', (e) => {

@@ -240,7 +240,7 @@ async function render() {
       )
       .join(
         '',
-      )}</select></label><label>Equipe<select data-swarm-option="preset"><option value="multiplayer" ${motion.preset !== 'solo' ? 'selected' : ''}>Multiplayer</option><option value="solo" ${motion.preset === 'solo' ? 'selected' : ''}>Solo</option></select></label><label><input type="checkbox" data-swarm-option="disabled" ${motion.disabled ? 'checked' : ''}>Desativar construção visual</label><button class="cs-replay" data-swarm-replay type="button">↻ Rever construção</button></article>`;
+      )}</select></label><label>Equipe<select data-swarm-option="preset"><option value="multiplayer" ${motion.preset !== 'solo' ? 'selected' : ''}>Multiplayer</option><option value="solo" ${motion.preset === 'solo' ? 'selected' : ''}>Solo</option></select></label><label><input type="checkbox" data-swarm-option="deconstruct" ${motion.deconstruct !== false ? 'checked' : ''}>Reconstruir blocos ao rolar para baixo e para cima</label><label><input type="checkbox" data-swarm-option="disabled" ${motion.disabled ? 'checked' : ''}>Desativar construção visual</label><button class="cs-replay" data-swarm-replay type="button">↻ Rever construção</button></article>`;
   }
   await leaveContent(main);
   if (tab === 'automation')

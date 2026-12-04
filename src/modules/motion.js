@@ -8,18 +8,15 @@ import {
   configureBuild,
 } from './visual-effects/agentic-build.js';
 import { installLiquidReveal } from './visual-effects/liquid-reveal.js';
-export async function leaveContent(root, direction = 1) {
+export function leaveContent(root) {
   stopBuild();
-  if (root.querySelector('.loading')) return;
-  await runGenie(root, false, direction)?.finished.catch(() => {});
+  root.getAnimations().forEach((a) => a.cancel());
 }
 export function animateContent(root, direction = 1) {
-  const build = startBuild(root);
-  const animation = runGenie(root, true, direction);
-  if (build && animation) {
-    build.pause();
-    animation.finished.then(() => build.resume()).catch(() => {});
-  }
+  // Content is usable immediately; decorative agents never gate navigation.
+  startBuild(root);
+  if (root.dataset.motionVisited) runGenie(root, true, direction, { fast: true });
+  root.dataset.motionVisited = 'true';
 }
 export function installMotion() {
   installLiquidReveal();

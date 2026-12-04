@@ -2244,3 +2244,13 @@ main[data-view='list'] .masonry > .card {
 .school-filters :disabled {
   opacity: 0.45;
 }
+
+/* A single mobile column uses natural flow, never measured masonry row spans. */
+@media (max-width: 720px) {
+  .masonry[data-arranged='true'] {
+    grid-auto-rows: auto;
+  }
+  .masonry > * {
+    grid-row-end: auto !important;
+  }
+}
