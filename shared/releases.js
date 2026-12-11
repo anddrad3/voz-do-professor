@@ -1,8 +1,19 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '4.1.0';
+export const PLATFORM_VERSION = '4.1.1';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-11',
+    status: 'Publicada',
+    commits: [],
+    title: 'Reels ajustados à hospedagem gratuita',
+    changes: [
+      'Quadros e vídeo são preparados em etapas separadas para liberar memória. Conversão de cor acontece antes da repetição dos quadros; codificação limitada a um thread e sem fila de antecipação. Vídeos de 24 segundos, três fotos distintas, texto completo e trilha, sem IA extra.',
+      'Publicação reúne o mapa regional, a construção única adaptativa, as paletas dos educadores, a proteção da navbar e o link do Instagram da versão 4.1.0. Testes locais e de composição na hospedagem precedem a ativação.',
+    ],
+  },
+  {
+    version: '4.1.0',
     date: '2026-12-11',
     status: 'Publicada',
     commits: [],

@@ -1,9 +1,9 @@
 // Local, deterministic composition. No generative API, narration or remote input.
-import sharp from 'sharp';
 import { spawn } from 'node:child_process';
 import { mkdtemp, rm, copyFile, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
-import { subtitle, textLayer } from './instagram-image.js';
+import { subtitle } from './instagram-copy.js';
+import { fileURLToPath } from 'node:url';
 export const REEL_SECONDS = 24;
 export const REEL_LIMIT_BYTES = 5000000;
 export function reelScenes(record) {
@@ -53,53 +53,52 @@ export async function renderReel(
   try {
     const scenes = reelScenes(record),
       frames = [];
-    for (const [i, scene] of scenes.entries()) {
-      const bg = await sharp(photoPaths[i], { limitInputPixels: 16000000 })
-        .rotate()
-        .resize(720, 1280, { fit: 'cover' })
-        .toBuffer();
-      const shade = Buffer.from(
-        '<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1280"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#11151d" stop-opacity=".4"/><stop offset=".35" stop-color="#11151d" stop-opacity=".1"/><stop offset="1" stop-color="#11151d" stop-opacity=".96"/></linearGradient></defs><rect width="720" height="1280" fill="url(#g)"/><rect x="48" y="164" width="54" height="5" rx="2" fill="#ef8295"/></svg>',
+    await new Promise((done, reject) => {
+      const child = spawn(
+        process.execPath,
+        [
+          '--max-old-space-size=40',
+          fileURLToPath(new URL('../../scripts/instagram-reel-frames.mjs', import.meta.url)),
+        ],
+        {
+          windowsHide: true,
+          stdio: ['pipe', 'ignore', 'pipe'],
+          env: {
+            PATH: process.env.PATH,
+            SystemRoot: process.env.SystemRoot,
+            HOME: process.env.HOME,
+            LANG: 'C.UTF-8',
+            VIPS_CONCURRENCY: '1',
+            MALLOC_ARENA_MAX: '2',
+          },
+        },
       );
-      const title = await textLayer(scene.text, {
-        width: 600,
-        height: 440,
-        color: '#ffffff',
-        bold: true,
-        sizes: [43, 40, 37, 34, 31, 28],
+      let error = '';
+      child.stderr.on('data', (chunk) => {
+        if (error.length < 2000) error += chunk;
       });
-      const brand = await textLayer('VOZ DO PROFESSOR\n@voz.professor', {
-        width: 560,
-        height: 90,
-        color: '#ffffff',
-        bold: true,
-        sizes: [24],
+      const timer = setTimeout(() => {
+        child.kill('SIGKILL');
+        reject(Error('Tempo de composição dos quadros excedido.'));
+      }, 30000);
+      child.once('error', () => {
+        clearTimeout(timer);
+        reject(Error('Compositor indisponível.'));
       });
-      const label = await textLayer(scene.label, {
-        width: 600,
-        height: 45,
-        color: '#f69aab',
-        bold: true,
-        sizes: [18],
+      child.once('exit', (code) => {
+        clearTimeout(timer);
+        if (code !== 0) diagnostics(error);
+        code === 0 ? done() : reject(Error('Falha na composição dos quadros.'));
       });
-      const foot = await textLayer(
-        `${record.sourceName || record.source}\nImagens ilustrativas · Créditos na legenda`,
-        { width: 590, height: 95, color: '#dddddd', sizes: [17, 15] },
-      );
-      const frame = join(temp, `scene-${i}.jpg`);
-      frames.push(frame);
-      await sharp(bg)
-        .composite([
-          { input: shade, left: 0, top: 0 },
-          { input: brand.data, left: 48, top: 88 },
-          { input: label.data, left: 48, top: 700 - title.info.height },
-          { input: title.data, left: 48, top: 770 - title.info.height },
-          { input: foot.data, left: 48, top: 1085 },
-        ])
-        .jpeg({ quality: 90 })
-        .toFile(frame);
-    }
+      child.stdin.on('error', () => {});
+      child.stdin.end(JSON.stringify({ record, temp, photoPaths }));
+    });
+    for (let i = 0; i < scenes.length; i++) frames.push(join(temp, `scene-${i}.jpg`));
     const args = [
+      '-cpucount',
+      '1',
+      '-filter_threads',
+      '1',
       '-hide_banner',
       '-loglevel',
       'error',
@@ -116,20 +115,26 @@ export async function renderReel(
     );
     args.push('-f', 'concat', '-safe', '1', '-i', 'sequence.txt', '-i', resolve(audio));
     const filters = [
-      "[0:v]fps=24,scale=736:1308:out_range=tv,crop=720:1280:x='8+7*sin(t/3)':y=14,setsar=1,format=yuv420p,fade=t=in:st=0:d=0.22,fade=t=out:st=23.78:d=0.22[outv]",
-      `[1:a]atrim=0:${REEL_SECONDS},asetpts=PTS-STARTPTS,volume=0.55,afade=t=in:st=0:d=0.6,afade=t=out:st=22.5:d=1.5[outa]`,
+      'scale=720:1280:out_range=tv,format=yuv420p,fps=24',
+      'volume=0.55,afade=t=in:st=0:d=0.6,afade=t=out:st=22.5:d=1.5',
     ];
     args.push(
-      '-filter_complex',
-      filters.join(';'),
+      '-vf',
+      filters[0],
+      '-af',
+      filters[1],
       '-map',
-      '[outv]',
+      '0:v:0',
       '-map',
-      '[outa]',
+      '1:a:0',
       '-c:v',
       'libx264',
       '-preset',
       'veryfast',
+      '-tune',
+      'zerolatency',
+      '-x264-params',
+      'ref=1:rc-lookahead=0:sync-lookahead=0',
       '-threads',
       '1',
       '-pix_fmt',
@@ -157,6 +162,14 @@ export async function renderReel(
     await new Promise((done, reject) => {
       const child = spawn(ffmpeg, args, {
         cwd: temp,
+        env: {
+          PATH: process.env.PATH,
+          SystemRoot: process.env.SystemRoot,
+          HOME: process.env.HOME,
+          LANG: 'C.UTF-8',
+          MALLOC_ARENA_MAX: '2',
+          OMP_NUM_THREADS: '1',
+        },
         windowsHide: true,
         stdio: ['ignore', 'ignore', 'pipe'],
       });
@@ -172,9 +185,10 @@ export async function renderReel(
         clearTimeout(timeout);
         reject(Error('FFmpeg indisponível.'));
       });
-      child.once('exit', (code) => {
+      child.once('exit', (code, signal) => {
         clearTimeout(timeout);
-        if (code !== 0) diagnostics(diagnostic.slice(0, 4000));
+        if (code !== 0)
+          diagnostics(`exit=${code} signal=${signal || 'none'} ${diagnostic.slice(0, 4000)}`);
         code === 0 ? done() : reject(Error('Falha na composição local do Reel.'));
       });
     });

@@ -1,6 +1,6 @@
-# Reels locais — 4.1.0
+# Reels locais — 4.1.1
 
-Entrada: instagram.js → prepareReel (instagram-reel-policy.js) → worker separado → instagram-reel.js. Credencial e publicação continuam em instagram-meta.js, com media_type=REELS/video_url; um container persistido nunca é recriado por resposta ambígua. Documentação oficial: https://developers.facebook.com/documentation/instagram-platform/content-publishing .
+Entrada: instagram.js → prepareReel (instagram-reel-policy.js) → instagram-reel.js → compositor isolado de quadros → FFmpeg. Credencial e publicação continuam em instagram-meta.js, com media_type=REELS/video_url; um container persistido nunca é recriado por resposta ambígua. Documentação oficial: https://developers.facebook.com/documentation/instagram-platform/content-publishing .
 
 ## Composição
 
@@ -15,7 +15,7 @@ Trilha fornecida pelo proprietário: The_Measured_Truth.mp3, SHA256 `3d649f09714
 - INSTAGRAM_REEL_AUDIO: caminho absoluto privado da trilha.
 - INSTAGRAM_FREE_IMAGES=true; mantém os controles existentes da API.
 
-Até um Reel automático reservado por dia de Brasília; demais itens seguem como imagens. Worker serial, um thread de codificação, limite120s FFmpeg/150s worker. Entrada JSON limitada50KB, caminhos de fotos validados por hash; argumentos spawn sem shell. Imagens sequenciais evitam três decodificadores simultâneos. Fontes até40MB/200arquivos; vídeos locais até80MB (reserva5MB antes do preparo).
+Até um Reel automático reservado por dia de Brasília; demais itens seguem como imagens. Coordenador no host, compositor isolado e encoder sequenciais, um thread de codificação, limite120s FFmpeg/150s worker. Entrada JSON limitada50KB, caminhos de fotos validados por hash; argumentos spawn sem shell. Imagens sequenciais evitam três decodificadores simultâneos. Fontes até40MB/200arquivos; vídeos locais até80MB (reserva5MB antes do preparo).
 
 Após30dias, somente MP4 de jobs confirmados published é removido; IDs, histórico, JPEGs de capa e post da Meta permanecem. Ambíguos nunca são limpos/republicados automaticamente. Falha de capacidade interrompe Reels, não habilita cobrança/upgrade.
 
@@ -26,3 +26,9 @@ POST /api/admin/instagram/:id/reel-test, sessão do proprietário+CSRF+origem, b
 Painel: JPEG via /:id/image; MP4 via /:id/video (Range/sendFile e download opcional). Ambos privados. A Meta recebe /instagram-media/hash.mp4 público somente se referenciado por notícia publicada. Prévia do celular toca vídeos locais com controls/playsinline/preload=none.
 
 Testes: instagram-reel.test.js, redesign.test.js, instagram-design.test.js. Renderizar uma amostra real com a trilha, inspecionar duração/codec/quadros e recursos do servidor antes de ativar. Não confundir teste de composição com confirmação de publicação na Meta.
+
+## Memória no plano gratuito
+
+`instagram-reel.js` coordena; `scripts/instagram-reel-frames.mjs` carrega Sharp em processo curto e termina antes do FFmpeg. `instagram-copy.js` mantém texto puro sem carregar Sharp no coordenador. No FFmpeg, converter scale/format **antes** de fps: converter depois cria centenas de cópias de quadros e pode exceder 256MB. Sem lookahead, um thread, três cenas com cortes e áudio com fade. Não mover conversão para depois de fps sem retestar memória na hospedagem.
+
+Validação Alwaysdata em 11/12/2026: composição de amostra real em24s, MP4 de2.108.105bytes; pico individual medido por time105.964KB, sem contratação de recursos adicionais.

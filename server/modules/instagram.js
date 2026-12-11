@@ -41,6 +41,12 @@ export function brasiliaTime(at) {
   return { day: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour) };
 }
 async function generate(record, path) {
+  if (record.instagramFormat === 'reel') {
+    // The coordinator is lightweight; only Sharp frames and FFmpeg need child
+    // processes, sequentially. Avoid a third Node process in the Free plan.
+    const { renderReel } = await import('./instagram-reel.js');
+    return renderReel(record, path);
+  }
   await new Promise((resolvePromise, reject) => {
     const child = spawn(
       process.execPath,
