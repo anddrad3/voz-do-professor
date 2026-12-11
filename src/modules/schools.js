@@ -1,3 +1,4 @@
+import { schoolMapShell, mountSchoolMap } from './school-map.js';
 import { api, state, locationFilters, enabled } from '../api.js';
 import {
   h,
@@ -17,6 +18,7 @@ const UFS =
   'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
 const count = (n) => Number(n).toLocaleString('pt-BR');
 const cities = new Map();
+let mapMetadata;
 
 function preferences() {
   if (state.filters.school?.scope) return state.filters.school;
@@ -91,6 +93,7 @@ export async function radar() {
   let metadata;
   try {
     metadata = await api('/schools/metadata');
+    mapMetadata = metadata;
   } catch (error) {
     return intro + empty('Base temporariamente indisponível', error.message);
   }
@@ -117,7 +120,7 @@ export async function radar() {
       ],
       region.scope,
       false,
-    )}${select('state', 'Estado', [['', 'Selecione o estado'], ...UFS], region.state, false)}${field('city', 'Cidade', region.city, 'text', 'list="school-cities" maxlength="100" autocomplete="address-level2" placeholder="Ex.: Franca"')}${field('postal', 'CEP do seu endereço (opcional)', '', 'text', 'inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="Ex.: 14400-000"')}</div><datalist id="school-cities"></datalist><div class="form-actions"><button class="button primary">${icon('search')}Buscar estabelecimentos</button>${enabled('geolocation') ? `<button type="button" class="button" data-action="geolocate">${icon('locate-fixed')}Usar minha localização</button>` : ''}<button type="button" class="button ghost" data-school-cep>Preencher pelo CEP</button></div><p class="filter-note">Para listar toda a cidade, não precisamos do número da sua residência. GPS é processado no aparelho; somente cidade e UF são consultadas no servidor. Ao preencher pelo CEP, esse código é consultado no ViaCEP. Você pode corrigir a cidade sugerida.</p></form><p class="school-source">Fonte: dados públicos do CNPJ / Receita Federal, arquivo fornecido pelo responsável. Base importada em ${h(new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo' }).format(new Date(metadata.importedAt)))}, com ${count(metadata.total)} estabelecimentos no Brasil. Somente situação ativa (02) nos arquivos de origem. Nome fantasia prioritário, sem usar nome civil de empresário individual como substituto. Inclui outras atividades de ensino; cadastro e contatos não garantem funcionamento atual. <a href="#/transparencia">Fontes, limites e correção de dados</a>.</p><section id="school-results" aria-label="Resultados de escolas" aria-live="polite">${body}</section>`
+    )}${select('state', 'Estado', [['', 'Selecione o estado'], ...UFS], region.state, false)}${field('city', 'Cidade', region.city, 'text', 'list="school-cities" maxlength="100" autocomplete="address-level2" placeholder="Ex.: Franca"')}${field('postal', 'CEP do seu endereço (opcional)', '', 'text', 'inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="Ex.: 14400-000"')}</div><datalist id="school-cities"></datalist><div class="form-actions"><button class="button primary">${icon('search')}Buscar estabelecimentos</button>${enabled('geolocation') ? `<button type="button" class="button" data-action="geolocate">${icon('locate-fixed')}Usar minha localização</button>` : ''}<button type="button" class="button ghost" data-school-cep>Preencher pelo CEP</button></div><p class="filter-note">Para listar toda a cidade, não precisamos do número da sua residência. GPS é processado no aparelho; somente cidade e UF são consultadas no servidor. Ao preencher pelo CEP, esse código é consultado no ViaCEP. Você pode corrigir a cidade sugerida.</p></form><p class="school-source">Fonte: dados públicos do CNPJ / Receita Federal, arquivo fornecido pelo responsável. Base importada em ${h(new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo' }).format(new Date(metadata.importedAt)))}, com ${count(metadata.total)} estabelecimentos no Brasil. Somente situação ativa (02) nos arquivos de origem. Nome fantasia prioritário, sem usar nome civil de empresário individual como substituto. Inclui outras atividades de ensino; cadastro e contatos não garantem funcionamento atual. <a href="#/transparencia">Fontes, limites e correção de dados</a>.</p>${schoolMapShell()}<section id="school-results" aria-label="Resultados de escolas" aria-live="polite">${body}</section>`
   );
 }
 
@@ -206,6 +209,7 @@ export function hydrateRadar(root) {
   if (!form) return;
   fieldState(form);
   void fillCities(form);
+  void mountSchoolMap(root, preferences(), mapMetadata);
   form.addEventListener('change', (event) => {
     if (event.target.name === 'scope') fieldState(form);
     if (event.target.name === 'state') {

@@ -139,6 +139,13 @@ export function admin(db, { automation, instagram } = {}) {
     void instagram.tick();
     res.status(202).json({ ok: true });
   });
+  r.post('/instagram/:id/reel-test', async (req, res) => {
+    z.object({ confirmation: z.literal('PUBLICAR UM REEL DE TESTE') })
+      .strict()
+      .parse(req.body);
+    if (!instagram) return res.sendStatus(503);
+    res.status(202).json(await instagram.testReel(req.params.id));
+  });
   r.post('/instagram/:id/retry', (req, res) => {
     z.object({ confirmation: z.literal('REVISADO') })
       .strict()
@@ -158,11 +165,17 @@ export function admin(db, { automation, instagram } = {}) {
   });
   r.get('/instagram/:id/image', (req, res) => {
     const row = db.prepare('SELECT asset FROM instagram_queue WHERE id=?').get(req.params.id);
-    if (!row?.asset || !/^[a-f0-9]{64}\.jpg$/.test(row.asset)) return res.sendStatus(404);
+    if (!row?.asset || !/^[a-f0-9]{64}\.(jpg|mp4)$/.test(row.asset)) return res.sendStatus(404);
     res.download(
-      resolve(instagramDirectory(), row.asset),
+      resolve(instagramDirectory(), row.asset.replace(/\.mp4$/, '.jpg')),
       'voz-do-professor-' + req.params.id + '.jpg',
     );
+  });
+  r.get('/instagram/:id/video', (req, res) => {
+    const row = db.prepare('SELECT asset FROM instagram_queue WHERE id=?').get(req.params.id);
+    if (!row?.asset || !/^[a-f0-9]{64}\.mp4$/.test(row.asset)) return res.sendStatus(404);
+    if (req.query.download === '1') res.attachment('voz-do-professor-' + req.params.id + '.mp4');
+    res.sendFile(resolve(instagramDirectory(), row.asset));
   });
   r.delete('/stories/:id', (req, res) => {
     z.object({ confirmation: z.literal('EXCLUIR') })

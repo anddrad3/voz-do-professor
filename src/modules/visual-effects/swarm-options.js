@@ -1,4 +1,6 @@
 export const PALETTES = {
+  portalLight: ['#a51f36', '#824153', '#555d70'],
+  portalDark: ['#f08091', '#dca5ad', '#acb9cd'],
   default: ['#e85b6a', '#718bed', '#36ad96'],
   neon: ['#ed4bff', '#21dbe0', '#b2e82c'],
   pastel: ['#cf9ec4', '#9bbfe9', '#a5d8b0'],
@@ -12,7 +14,7 @@ export const SWARM_DEFAULTS = {
   cursors: 3,
   conceal: true,
   agents: [],
-  names: ['Lia', 'Caio', 'Bia'],
+  names: ['Paulo Freire', 'Dermeval Saviani', 'Anísio Teixeira'],
   palette: 'default',
   colors: [],
   startPosition: 'corners',
@@ -20,7 +22,7 @@ export const SWARM_DEFAULTS = {
   targets:
     '.card,.section-title,h1,h2,h3,h4,h5,h6,p,li,img,video,picture,button,input,select,textarea,.tag,small,[data-cs]',
   ignore:
-    'script,style,noscript,iframe,dialog,[aria-live]:not(#school-results),[data-view-count],input[type=password],[data-cs-ignore],[data-cs="skip"],.record-reveal-info,.leaflet-container,.ig-screen',
+    'script,style,noscript,iframe,dialog,nav,.mobile-navigation,.admin-mobile-nav,[aria-live]:not(#school-results),[data-view-count],input[type=password],[data-cs-ignore],[data-cs="skip"],.record-reveal-info,.leaflet-container,.ig-screen',
   mode: 'scroll',
   preset: 'multiplayer',
   frames: true,

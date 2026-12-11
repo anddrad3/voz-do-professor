@@ -1033,3 +1033,6 @@ main {
  .admin-mobile-nav button {min-height:58px;justify-content:center;align-items:center;}
  .admin-mobile-nav svg {display:block;flex:none;width:20px;height:20px;margin:0;}
 }
+
+.footer .instagram-link { display:inline-flex; align-items:center; gap:8px; }
+.footer .instagram-link svg { flex:none; }

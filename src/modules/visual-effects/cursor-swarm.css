@@ -5,6 +5,7 @@
   overflow: hidden;
   pointer-events: none !important;
   contain: layout style;
+  clip-path: inset(var(--cs-header-height, 0px) 0 var(--cs-nav-height, 0px) 0);
 }
 .cs-overlay * {
   pointer-events: none !important;
@@ -58,6 +59,9 @@
 }
 .cs-label-M .cs-name {
   font-size: 13px;
+}
+.cs-agent.cs-right .cs-name {
+  transform: translateX(calc(-100% - 24px));
 }
 .cs-label-L .cs-name {
   font-size: 15px;
@@ -158,6 +162,7 @@
   animation: cs-spark 0.4s ease-out forwards;
 }
 .cs-hud {
+  opacity: 0;
   position: absolute;
   display: grid;
   gap: 5px;
@@ -172,11 +177,11 @@
   transition: opacity 0.2s;
 }
 .cs-hud-bottom-left {
-  bottom: 92px;
+  bottom: max(92px, calc(var(--cs-nav-height, 0px) + 12px));
   left: 14px;
 }
 .cs-hud-bottom-right {
-  bottom: 92px;
+  bottom: max(92px, calc(var(--cs-nav-height, 0px) + 12px));
   right: 14px;
 }
 .cs-hud-top-left {

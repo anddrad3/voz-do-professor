@@ -24,8 +24,12 @@ O efeito simplificado de cursores foi substituído pelo motor CursorSwarm; leia 
 
 Sem cloak na entrada. leaveContent apenas cancela efeitos; navegação não espera saída. Entrada rápida140ms; agentes automáticos trabalham com conceal:false e poucos alvos. Replay mantém a construção completa. QA: 24cards, mobile390 e desktop1280, zero interseções entre retângulos dos cards, grade/lista/retorno e imagens tardias. Testes: navigation-performance.test.js. Medida local performance `voz-route` registra a última renderização sem telemetria.
 
-4.0.1 também ativa desmontagem fora do viewport e reconstrução ao retornar nos dois sentidos. Um observador de saída com margem120px evita ocultar conteúdo que ainda está sendo lido; a altura nunca muda. Inclui resultados do Radar; aria-live de status e contadores continuam fora dos efeitos.
+Histórico (substituído em4.1.0): 4.0.1 ativava desmontagem fora do viewport e reconstrução ao retornar nos dois sentidos. Um observador de saída com margem120px evita ocultar conteúdo que ainda está sendo lido; a altura nunca muda. Inclui resultados do Radar; aria-live de status e contadores continuam fora dos efeitos.
 
 ## Ajuste 4.0.2 — ritmo visual
 
 A entrada Genie volta aos 480ms normais; Cursor Swarm aguarda apenas o término visual para medir posições estáveis. Construção automática e replay usam os mesmos alvos completos e velocidade padrão1, preservando preferências locais. leaveContent continua sem aguardar saída; cache, bootstrap público e correção da grade permanecem. Não confundir duração decorativa com latência de rede.
+
+4.1.0: dados atrás das fotos usam tipografia compacta, quebra de identificador, imagem com altura mínima240px e overflow:hidden. Verificar clientWidth/scrollWidth e clientHeight/scrollHeight em320/390px; sem barras e sem conteúdo cortado. Rolagem contínua e tarefas fora da tela: CURSOR-SWARM.md.
+
+Radar: school-map.js/css importa Leaflet apenas na aba; busca sugestões na base local municipios.json, agrega os totais municipais e usa tiles OSM com atribuição e referer específico da imagem. Sem Nominatim/autocomplete externo. state.map é removido pela navegação; ResizeObserver desconecta no unload. Pontos são centros municipais, não prédios. Instagram oficial no rodapé.

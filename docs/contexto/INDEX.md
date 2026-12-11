@@ -1,11 +1,11 @@
 # Mapa técnico — leitura econômica
 
-Atualizado para a implementação 4.0.2 (04/12/2026). Verifique `/api/versions` antes de afirmar que está publicada.
+Atualizado para a implementação 4.1.0 (11/12/2026). Verifique `/api/versions` antes de afirmar que está publicada.
 
 | Tarefa | Leia primeiro | Arquivos de implementação |
 |---|---|---|
 | Notícias não chegaram / Instagram não publicou | [Automação](AUTOMACAO.md) | daily-ai, regional-news, instagram |
-| Instagram, imagem, perfil no celular | [Instagram](INSTAGRAM.md) | instagram-* no servidor e src/modules |
+| Instagram, imagem, perfil no celular | [Instagram](INSTAGRAM.md) | [Reels](REELS.md), instagram-* no servidor e src/modules |
 | Visualizações, gráficos, relatos | [Dados e privacidade](DADOS.md) | statistics, views, traffic, domain |
 | Interface, navegação, tema | [Interface](INTERFACE.md) | app, ui, styles, redesign, modules |
 | Backend, autenticação, segurança | [Arquitetura](ARQUITETURA.md) | server/app, db, security, admin-* |

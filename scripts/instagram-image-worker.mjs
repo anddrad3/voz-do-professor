@@ -17,4 +17,7 @@ const photoPath =
           record.illustration.file,
         )
       : undefined;
-await renderPost(record, process.argv[2], { photoPath });
+if (record.instagramFormat === 'reel') {
+  const { renderReel } = await import('../server/modules/instagram-reel.js');
+  await renderReel(record, process.argv[2]);
+} else await renderPost(record, process.argv[2], { photoPath });

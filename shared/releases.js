@@ -1,8 +1,21 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '4.0.2';
+export const PLATFORM_VERSION = '4.1.0';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-11',
+    status: 'Publicada',
+    commits: [],
+    title: 'Reels, mapa regional e construção adaptativa',
+    changes: [
+      'Construção única: subir não desmonta nem repete o efeito. Velocidade e prazo de revelação se adaptam à rolagem; tarefas fora da área visível são concluídas sem deixar agentes ou indicador presos. Navbar e cabeçalho protegidos do overlay. Paulo Freire, Dermeval Saviani e Anísio Teixeira usam paletas próprias dos temas claro e escuro.',
+      'Dados atrás das fotos cabem no quadro sem barras de rolagem. Posts usam foto em fundo inteiro ou composição textual; imagens recentes têm bloqueio por 60 entradas ou 30 dias. Nenhum post publicado ou envio ambíguo é reenviado.',
+      'Reels locais de 24 segundos, três imagens autorizadas diferentes, texto e a trilha The Measured Truth, fornecida pelo responsável. Até um novo Reel por dia quando houver fontes e capacidade; JPEG permanece como alternativa. API oficial, cota e conciliação mantidas; teste único exige autenticação, CSRF e confirmação explícita. Sem novas chamadas de IA. Vídeos locais expiram após 30 dias; posts no Instagram permanecem.',
+      'Radar com OpenStreetMap, busca local de cidades/UF, totais municipais e seleção no mapa. Pontos representam municípios, não endereços exatos de escolas. Filtros, geolocalização local e consultas cadastrais existentes preservados. Ícone do Instagram adicionado ao rodapé.',
+    ],
+  },
+  {
+    version: '4.0.2',
     date: '2026-12-04',
     status: 'Publicada',
     commits: [],

@@ -69,6 +69,11 @@ test('Fallback caches license and image; original takes priority; unavailable so
     assert.deepEqual(await source({ title: 'Escolas' }), first);
     assert.equal(calls, 2);
     assert.equal(
+      await source({ title: 'Escolas' }, { exclude: new Set([first.file, first.sourceUrl]) }),
+      null,
+    );
+    assert.equal(calls, 2, 'excluded cache does not redownload the same photograph');
+    assert.equal(
       await createFreeImageSource({
         directory,
         fetcher: async () => {
@@ -81,7 +86,7 @@ test('Fallback caches license and image; original takes priority; unavailable so
     await rm(directory, { recursive: true, force: true });
   }
 });
-test('Subtitles never slice sentences and all three layouts render without clipping', async () => {
+test('Subtitles never slice sentences and legacy photo layouts now render full-bleed without clipping', async () => {
   assert.equal(
     subtitle({ summary: 'A pesquisa reuniu 1.5 milhões de inscrições. Outra frase.' }),
     'A pesquisa reuniu 1.5 milhões de inscrições.',
@@ -112,7 +117,7 @@ test('Subtitles never slice sentences and all three layouts render without clipp
       assert.equal(m.height, 1350);
       if (layout !== 'text') {
         const px = await sharp(out)
-          .extract({ left: 500, top: 350, width: 1, height: 1 })
+          .extract({ left: 10, top: 350, width: 1, height: 1 })
           .raw()
           .toBuffer();
         assert.ok(px[2] > px[0] + 50);

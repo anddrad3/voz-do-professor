@@ -61,7 +61,7 @@ function foundation() {
           imgSrc: [
             "'self'",
             'data:',
-            'https://*.tile.openstreetmap.org',
+            'https://tile.openstreetmap.org',
             'https://www.google.com',
             'https://www.gstatic.com',
           ],
@@ -176,7 +176,7 @@ export function createApp(
   app.get('/instagram-media/:file', (req, res) => {
     if (
       !settings(db).features.content ||
-      !/^[a-f0-9]{64}\.jpg$/.test(req.params.file) ||
+      !/^[a-f0-9]{64}\.(?:jpg|mp4)$/.test(req.params.file) ||
       !db
         .prepare(
           "SELECT 1 FROM instagram_queue q JOIN records r ON r.id=q.record_id WHERE q.asset=? AND r.status='published' AND r.demo=0",

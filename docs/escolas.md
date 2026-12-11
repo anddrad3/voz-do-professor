@@ -38,3 +38,9 @@ Dados de pessoas jurídicas, por si só, não são dados pessoais. Mas contatos 
 Finalidade do Radar: localizar contatos de estabelecimentos de educação. Não cria perfis de pessoas. Contato para correção ou retirada: **vozdoprofessoroficial@gmail.com**, com nome do estabelecimento e endereço, sem documentos pessoais desnecessários. A correção na plataforma não altera a Receita. Informação pública pode ser copiada por terceiros; não prometemos impossibilidade de coleta.
 
 Para retirada persistente, mantenha `exclusoes.txt` **privado**, com um CNPJ por linha, e passe `--excluir exclusoes.txt` ao extrator em cada atualização. Publique novamente o banco reduzido após validar o pedido. A lista de exclusões não deve entrar no Git. O canal é manual; a exclusão não acontece só por enviar o e-mail.
+
+## Mapa regional — 4.1.0
+
+Leaflet importado sob demanda; raster OpenStreetMap padrão, sem pré-download ou uso offline dos tiles. Pesquisa/sugestões usam municipios.json no navegador; não utilizam Nominatim. Cidade mostra centro municipal; UF mostra círculos por cidade e país mostra totais estaduais. A base não possui coordenadas prediais: não inventar marcadores para cada estabelecimento. Contatos continuam paginados na API existente. Selecionar sugestão ou popup reaplica os mesmos filtros.
+
+Atribuição permanente e referrerPolicy=strict-origin-when-cross-origin nos tiles; demais requisições mantêm no-referrer. Sem chave, cartão, geocodificação em massa ou dependência paga. Serviço comunitário sem SLA: lista/filtros permanecem disponíveis se tiles falharem. Política: https://operations.osmfoundation.org/policies/tiles/ .

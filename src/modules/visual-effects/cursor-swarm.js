@@ -5,6 +5,7 @@ import {
   paletteColors,
   labelColor,
 } from './swarm-options.js';
+import { scrollTiming } from './scroll-speed.js';
 const clamp = (n, min = 0, max = 1) => Math.max(min, Math.min(max, n));
 const ease = (t) => 1 - (1 - t) ** 3;
 const properties = ['opacity', 'transform', 'clip-path', 'will-change'];
@@ -137,24 +138,17 @@ export class CursorSwarm {
           threshold: 0,
         },
       );
-      this.exitObserver = new IntersectionObserver(
-        (entries) => {
-          for (const e of entries) {
-            const task = this.tasks.get(e.target);
-            if (!e.isIntersecting && task?.status === 'done') this.unbuild(task);
-          }
-        },
-        { rootMargin: '120px 0px 120px 0px', threshold: 0 },
-      );
       for (const task of this.tasks.values()) {
         this.io.observe(task.el);
-        this.exitObserver.observe(task.el);
       }
       this.resize = new ResizeObserver(() => {
         this.positionsDirty = true;
         this.wake();
       });
       this.resize.observe(this.root);
+      document
+        .querySelectorAll('.mobile-navigation,.admin-mobile-nav')
+        .forEach((nav) => this.resize.observe(nav));
       this.key = (e) => {
         if (e.key === 'Escape') this.stop({ reveal: true });
       };
@@ -169,8 +163,13 @@ export class CursorSwarm {
           }
       };
       this.lastScroll = scrollY;
+      this.lastScrollAt = performance.now();
+      this.scrollVelocity = 0;
       this.scroll = () => {
-        this.scrollUp = scrollY < this.lastScroll;
+        const now = performance.now();
+        this.scrollVelocity =
+          Math.abs(scrollY - this.lastScroll) / Math.max(16, now - this.lastScrollAt);
+        this.lastScrollAt = now;
         this.lastScroll = scrollY;
         this.positionsDirty = true;
         this.wake();
@@ -386,6 +385,7 @@ export class CursorSwarm {
     return null;
   }
   wake() {
+    if (this.state === 'idle') this.state = 'running';
     if (this.frame || this.state !== 'running' || document.hidden) return;
     this.frame = requestAnimationFrame((t) => {
       this.frame = 0;
@@ -403,16 +403,70 @@ export class CursorSwarm {
       return;
     }
     if (!this.overlay) this.makeOverlay();
-    const queued = [...this.tasks.values()].filter((t) => t.status === 'queued');
     // All geometry reads (including text ranges) precede writes for this frame.
     if (this.positionsDirty) {
-      for (const task of this.tasks.values())
-        if (task.status === 'queued' || task.status === 'active') task.box = boxOf(task.el);
+      for (const task of this.tasks.values()) task.box = boxOf(task.el);
+      this.viewportBottom = innerHeight;
+      this.viewportTop = 0;
+      for (const header of document.querySelectorAll(
+        '.header,.site-header,.admin-header,.page-head',
+      )) {
+        const rect = header.getBoundingClientRect();
+        if (
+          rect.width &&
+          rect.height &&
+          ['fixed', 'sticky'].includes(getComputedStyle(header).position)
+        )
+          this.viewportTop = Math.max(this.viewportTop, rect.bottom);
+      }
+      for (const nav of document.querySelectorAll('.mobile-navigation,.admin-mobile-nav')) {
+        const rect = nav.getBoundingClientRect();
+        if (
+          rect.width &&
+          rect.height &&
+          rect.top >= 0 &&
+          getComputedStyle(nav).position === 'fixed'
+        )
+          this.viewportBottom = Math.min(this.viewportBottom, rect.top);
+      }
       this.positionsDirty = false;
     }
+    this.overlay.style.setProperty(
+      '--cs-nav-height',
+      `${innerHeight - (this.viewportBottom ?? innerHeight)}px`,
+    );
+    this.overlay.style.setProperty('--cs-header-height', `${this.viewportTop || 0}px`);
+    const velocity =
+      (this.scrollVelocity || 0) * Math.max(0, 1 - (time - (this.lastScrollAt || 0)) / 500);
+    const timing = scrollTiming(
+      velocity,
+      [...this.tasks.values()].filter((t) => t.status === 'queued').length,
+      this.options.speed,
+      this.options.maxSpeed,
+    );
+    // A fast scroll must not strand agents on tasks whose parents are offscreen.
+    for (const task of this.tasks.values()) {
+      if (
+        ['queued', 'active'].includes(task.status) &&
+        (task.box.y >= (this.viewportBottom ?? innerHeight) ||
+          task.box.y + task.box.h <= (this.viewportTop || 0))
+      ) {
+        task.silent = true;
+        this.finish(task);
+      }
+      if (task.status === 'waiting' && task.box.y + task.box.h <= (this.viewportTop || 0))
+        this.finish(task);
+      if (
+        task.status === 'active' &&
+        this.options.adaptiveSpeed &&
+        time - task.queuedAt > timing.deadline
+      )
+        this.reveal(task);
+    }
+    const queued = [...this.tasks.values()].filter((t) => t.status === 'queued');
     queued.sort((a, b) => a.box.y - b.box.y || a.box.x - b.box.x);
     const overdue = queued.filter(
-      (t) => time - t.queuedAt > 900 && t.box.y < innerHeight && t.box.y + t.box.h > 0,
+      (t) => time - t.queuedAt > timing.deadline && t.box.y < innerHeight && t.box.y + t.box.h > 0,
     );
     const starts = [];
     for (const task of queued) {
@@ -426,9 +480,7 @@ export class CursorSwarm {
           (b.role === compatibleRole(task.type) ? 0 : 100000) -
           Math.hypot(b.x - task.box.x, b.y - task.box.y),
       );
-      const speed = this.options.adaptiveSpeed
-        ? Math.min(this.options.maxSpeed, this.options.speed * (1 + queued.length / 18))
-        : this.options.speed;
+      const speed = this.options.adaptiveSpeed ? timing.speed : this.options.speed;
       const duration =
         (['type', 'words'].includes(task.type)
           ? Math.min(this.options.typeDuration, Math.max(450, task.el.textContent.length * 18))
@@ -488,8 +540,10 @@ export class CursorSwarm {
       if (this.progress === 1 && !this.doneSent) {
         this.doneSent = true;
         this.exitTimer = setTimeout(() => {
-          this.removeOverlay();
-          this.emit('done');
+          if (this.state === 'idle' && !this.agents.some((agent) => agent.task)) {
+            this.removeOverlay();
+            this.emit('done');
+          }
         }, 320);
       }
     }
@@ -544,6 +598,7 @@ export class CursorSwarm {
     this.emit('build', task.el, task.type, agent.name);
   }
   paint(agent, task, time) {
+    task.target = { x: task.box.x + 8, y: task.box.y + Math.min(20, task.box.h / 2) };
     const t = clamp((time - task.begin) / task.duration),
       move = clamp(t / 0.25),
       p = clamp((t - 0.18) / 0.82),
@@ -601,7 +656,12 @@ export class CursorSwarm {
         `translate(${(1 - ease(p)) * -18}px,${(1 - ease(p)) * 12}px)`,
       );
     const scale = this.options.spawn ? Math.min(1.08, 0.8 + q * 0.28) : 1;
-    agent.el.style.transform = `translate(${clamp(agent.x, -40, innerWidth - 45)}px,${clamp(agent.y, -40, innerHeight - 40)}px) scale(${scale})`;
+    agent.el.style.opacity =
+      agent.y < (this.viewportTop || 0) || agent.y > (this.viewportBottom ?? innerHeight) - 28
+        ? '0'
+        : '1';
+    agent.el.classList.toggle('cs-right', agent.x > innerWidth - 170);
+    agent.el.style.transform = `translate(${clamp(agent.x, -40, innerWidth - 45)}px,${clamp(agent.y, -40, (this.viewportBottom ?? innerHeight) - 52)}px) scale(${scale})`;
     agent.el.querySelector('.cs-click').style.transform =
       `scale(${task.type === 'pop' ? Math.sin(p * Math.PI) * 1.6 : 0})`;
     if (task.marquee) {
@@ -619,7 +679,7 @@ export class CursorSwarm {
     for (const el of [task.marquee, task.caret, task.guides]) el?.remove();
     if (task.agent) {
       const a = task.agent;
-      if (this.options.sparks && this.overlay) {
+      if (this.options.sparks && this.overlay && !task.silent) {
         for (let i = 0; i < 4; i++) {
           const spark = document.createElement('i');
           spark.className = 'cs-spark';
@@ -633,6 +693,7 @@ export class CursorSwarm {
         }
       }
       a.task = null;
+      a.el.style.opacity = '0';
       task.agent = null;
     }
   }

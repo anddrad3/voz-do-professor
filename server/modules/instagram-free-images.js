@@ -1,6 +1,6 @@
 // Verified CC0 photographs only. No AI calls, API keys or visitor-provided URLs.
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, writeFile, access, readdir } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, access, readdir, stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
 sharp.concurrency(1);
@@ -103,74 +103,90 @@ export function createFreeImageSource({
   fetcher = fetch,
   clock = Date.now,
 } = {}) {
-  return async (record) => {
+  return async (record, { exclude = new Set() } = {}) => {
     if (record.image) return null;
     const theme = imageTheme(record),
-      key = theme.replace(/ /g, '-'),
-      cache = resolve(directory, `${key}.json`);
+      key = theme.replace(/ /g, '-');
+    const cache = resolve(directory, `${key}.json`);
+    let saved = {};
     try {
-      const saved = JSON.parse(await readFile(cache, 'utf8'));
-      if (saved.expires > clock()) {
-        if (!saved.image) return null;
-        if (/^[a-f0-9]{64}\.jpg$/.test(saved.image.file)) {
-          await access(resolve(directory, saved.image.file));
-          return saved.image;
-        }
-      }
-    } catch {
-      /* Missing/invalid private cache. */
+      saved = JSON.parse(await readFile(cache, 'utf8'));
+    } catch {}
+    const images = (saved.images || (saved.image ? [saved.image] : [])).filter(
+      (image) => /^[a-f0-9]{64}\.jpg$/.test(image.file || '') && image.license === 'CC0 1.0',
+    );
+    for (const image of images) {
+      if (exclude.has(image.file) || exclude.has(image.sourceUrl)) continue;
+      try {
+        await access(resolve(directory, image.file));
+        return image;
+      } catch {}
     }
     await mkdir(directory, { recursive: true, mode: 0o700 });
-    let selected = null;
+    let candidates = saved.candidates || [],
+      selected = null;
     try {
-      if ((await readdir(directory)).filter((name) => name.endsWith('.jpg')).length >= 40)
-        return null;
-      const url = new URL('https://commons.wikimedia.org/w/api.php');
-      url.search = new URLSearchParams({
-        action: 'query',
-        generator: 'search',
-        gsrsearch: `${theme} filetype:bitmap incategory:CC-Zero`,
-        gsrnamespace: '6',
-        gsrlimit: '8',
-        prop: 'imageinfo',
-        iiprop: 'url|extmetadata|mime|size',
-        iiurlwidth: '1080',
-        format: 'json',
-      });
-      const data = JSON.parse((await boundedFetch(fetcher, url.href, 512000)).toString());
+      if (!(saved.expires > clock()) || !Array.isArray(saved.candidates)) {
+        const url = new URL('https://commons.wikimedia.org/w/api.php');
+        url.search = new URLSearchParams({
+          action: 'query',
+          generator: 'search',
+          gsrsearch: `${theme} filetype:bitmap incategory:CC-Zero`,
+          gsrnamespace: '6',
+          gsrlimit: '40',
+          prop: 'imageinfo',
+          iiprop: 'url|extmetadata|mime|size',
+          iiurlwidth: '1080',
+          format: 'json',
+        });
+        const data = JSON.parse((await boundedFetch(fetcher, url.href, 1500000)).toString());
+        candidates = Object.values(data.query?.pages || {})
+          .slice(0, 40)
+          .map((page) => commonsCandidate(page, theme))
+          .filter(Boolean);
+        saved.expires = clock() + (candidates.length ? 7 * 86400000 : 6 * 3600000);
+      }
       let attempts = 0;
-      for (const page of Object.values(data.query?.pages || {}).slice(0, 8)) {
-        const candidate = commonsCandidate(page, theme);
-        if (!candidate) continue;
+      const stored = (await readdir(directory)).filter((name) => name.endsWith('.jpg'));
+      const count = stored.length;
+      const bytes = (
+        await Promise.all(stored.map((name) => stat(resolve(directory, name)).then((s) => s.size)))
+      ).reduce((a, b) => a + b, 0);
+      for (const candidate of candidates) {
+        if (
+          count >= 200 ||
+          bytes >= 40000000 ||
+          exclude.has(candidate.sourceUrl) ||
+          images.some((image) => image.sourceUrl === candidate.sourceUrl)
+        )
+          continue;
         if (++attempts > 3) break;
         try {
           const buffer = await boundedFetch(fetcher, candidate.url, 4000000);
           const jpeg = await sharp(buffer, { limitInputPixels: 16000000 })
             .rotate()
-            .resize({ width: 1400, height: 1600, fit: 'inside', withoutEnlargement: true })
-            .jpeg({ quality: 86 })
+            .resize({ width: 1080, height: 1400, fit: 'inside', withoutEnlargement: true })
+            .jpeg({ quality: 82 })
             .toBuffer();
-          // Immutable source files retain the exact license/credit of queued retries.
+          if (bytes + jpeg.length > 40000000) continue;
           const file = createHash('sha256').update(jpeg).digest('hex') + '.jpg';
+          // Distinct Commons entries can still contain the exact same photograph.
+          if (exclude.has(file)) continue;
           await writeFile(resolve(directory, file), jpeg, { mode: 0o600 });
           const { url: downloadUrl, ...metadata } = candidate;
           selected = { ...metadata, file, fetchedAt: new Date(clock()).toISOString() };
+          images.push(selected);
           break;
         } catch {
-          /* Try another verified candidate, at most three downloads. */
+          /* Try at most three verified downloads. */
         }
       }
     } catch {
-      /* A failed lookup must not block the centered text fallback. */
+      saved.expires = clock() + 6 * 3600000;
     }
-    await writeFile(
-      cache,
-      JSON.stringify({
-        expires: clock() + (selected ? 7 * 86400000 : 6 * 3600000),
-        image: selected,
-      }),
-      { mode: 0o600 },
-    );
+    await writeFile(cache, JSON.stringify({ expires: saved.expires, images, candidates }), {
+      mode: 0o600,
+    });
     return selected;
   };
 }

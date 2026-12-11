@@ -16,5 +16,13 @@ Em 3.8.2, cada tick pode preparar um JPEG local fora da janela, sem criar contai
 Em 3.8.3, a prévia ocupa uma coluna centralizada. Clique/toque duplo na foto (até400ms, até24px de distância, mesmo post) adiciona like local; repetir não descurte. O botão alterna o estado. Nenhuma requisição Meta; estados limpos ao voltar ao perfil.
 Foto e nome do autor (cabeçalho e legenda) usam a ação home para voltar ao perfil simulado, sem abrir o Instagram real.
 
-Em 3.9.0, instagram-image usa dois layouts alternados por publication_seq (persistidos no payload) e subtítulo completo medido. instagram-free-images busca três temas neutros no Commons, somente CC0, até três downloads, limite de 16Mpx e 4MB por download. Cache 7 dias, falha 6h, máximo 40 arquivos imutáveis. Ativar INSTAGRAM_FREE_IMAGES=true. Imagens alternativas são ilustrativas com créditos na legenda; não alteram a foto pública da matéria. Sem foto permitida, texto centralizado. Jobs já preparados/publicados não são modificados.
+Histórico: em 3.9.0, instagram-image usa dois layouts alternados por publication_seq (persistidos no payload) e subtítulo completo medido. instagram-free-images busca três temas neutros no Commons, somente CC0, até três downloads, limite de 16Mpx e 4MB por download. Cache 7 dias, falha 6h, máximo 40 arquivos imutáveis. Ativar INSTAGRAM_FREE_IMAGES=true. Imagens alternativas são ilustrativas com créditos na legenda; não alteram a foto pública da matéria. Sem foto permitida, texto centralizado. Jobs já preparados/publicados não são modificados.
 
+
+## 4.1.0 — foto inteira e intervalo de repetição
+
+instagram-image-policy.js reserva imagens por arquivo e URL Commons nas últimas60 entradas preparadas ou nos últimos30dias (o bloqueio dura até ambos os critérios liberarem), incluindo entregas ambíguas. Fontes ilustrativas usam um conjunto em cache com licença CC0, até40 candidatos/tema e3 downloads/tentativa; hash JPEG detecta arquivos idênticos em entradas diferentes. Não há novas chamadas de IA. Original repetida é substituída apenas no payload social por outra ilustração ou fallback textual; foto do portal permanece.
+
+Renderer aceita somente foto de fundo inteira ou texto centralizado, inclusive quando um payload antigo pede editorial-frame. Apenas prévias locais identified/scheduled sem nenhuma tentativa, container ou media_id são invalidadas para nova geração (policy2). Itens publicados/ambíguos não são apagados nem reenviados. Histórico/fila/limites e rotina mantidos. Testes: scroll-and-image-policy, instagram-design, redesign.
+
+Reels e teste único: [REELS.md](REELS.md). Na versão4.1.0, o acervo ilustrativo admite até200 arquivos e40MB, em vez do antigo limite40. Downloads continuam limitados por tentativa, com licença e hash.

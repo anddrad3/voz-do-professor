@@ -98,6 +98,13 @@ export function createMeta({
     limit: () => call(`${accountId()}/content_publishing_limit?fields=config,quota_usage`),
     create: (imageUrl, caption, altText) =>
       call(`${accountId()}/media`, { image_url: imageUrl, caption, alt_text: altText }),
+    createReel: (videoUrl, caption) =>
+      call(`${accountId()}/media`, {
+        media_type: 'REELS',
+        video_url: videoUrl,
+        caption,
+        share_to_feed: 'true',
+      }),
     status: (id) => call(`${encodeURIComponent(id)}?fields=status_code`),
     publish: (id) => call(`${accountId()}/media_publish`, { creation_id: id }),
     media: (id) => call(`${encodeURIComponent(id)}?fields=id,permalink,timestamp`),

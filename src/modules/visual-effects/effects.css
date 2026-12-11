@@ -14,6 +14,7 @@
   width: 100%;
   height: auto;
   aspect-ratio: 8/5;
+  min-height: 240px;
   object-fit: cover;
   transition: opacity 0.4s ease;
 }
@@ -24,17 +25,19 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 18px 22px 52px;
+  gap: 4px;
+  padding: 12px 14px 52px;
   text-align: center;
   background: radial-gradient(ellipse at 30% 20%, var(--red-soft), transparent 70%), var(--card);
   color: var(--text);
-  font-size: clamp(11px, 1.4vw, 17px);
-  overflow: auto;
+  font-size: 12px;
+  line-height: 1.25;
+  overflow: hidden;
+  min-width: 0;
 }
 .record-reveal-info img {
-  width: 50px !important;
-  height: 50px !important;
+  width: 36px !important;
+  height: 36px !important;
   object-fit: contain;
   margin: 0 !important;
   flex: none;
@@ -43,11 +46,16 @@
   margin: 0;
   max-width: 100%;
   overflow-wrap: anywhere;
+  font-size: inherit;
+  line-height: 1.25;
 }
 .record-reveal-info small {
   font-size: 0.8em;
   opacity: 0.8;
   overflow-wrap: anywhere;
+  max-width: 100%;
+  min-width: 0;
+  line-height: 1.2;
 }
 .record-reveal button[data-reveal-photo] {
   position: absolute;
@@ -111,7 +119,7 @@
 
 @media (max-width: 700px) {
   .record-reveal > img {
-    min-height: 220px;
+    min-height: 240px;
   }
   .record-reveal .record-reveal-info {
     line-height: 1.25;

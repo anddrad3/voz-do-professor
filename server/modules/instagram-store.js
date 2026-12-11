@@ -179,11 +179,22 @@ export function validatePost(record) {
   return null;
 }
 export function postCaption(record) {
-  const photoCredit = record.image
-    ? `\nFoto: ${record.imageCredit}\nOrigem da foto: ${record.sourceUrl}`
-    : record.illustration
-      ? `\nImagem ilustrativa: ${record.illustration.author} / Wikimedia Commons\n${record.illustration.sourceUrl}\nLicença CC0: ${record.illustration.licenseUrl}`
-      : '';
+  const photoCredit =
+    record.instagramFormat === 'reel'
+      ? '\nImagens do vídeo (ilustrativas):\n' +
+        record.reelImages
+          .map((p) =>
+            p.image
+              ? `${p.imageCredit}: ${p.sourceUrl}`
+              : `${p.author} / Commons · CC0: ${p.sourceUrl}`,
+          )
+          .join('\n') +
+        '\nTrilha: The Measured Truth · fornecida e autorizada pelo responsável.'
+      : record.image
+        ? `\nFoto: ${record.imageCredit}\nOrigem da foto: ${record.sourceUrl}`
+        : record.illustration
+          ? `\nImagem ilustrativa: ${record.illustration.author} / Wikimedia Commons\n${record.illustration.sourceUrl}\nLicença CC0: ${record.illustration.licenseUrl}`
+          : '';
   const portal = `${process.env.PUBLIC_ORIGIN || 'https://amerindia.alwaysdata.net'}${process.env.BASE_PATH ?? '/voz-do-professor'}/?utm_source=instagram&utm_medium=social&utm_campaign=noticias#/detalhe/${encodeURIComponent(record.id || '')}`;
   const tail = `\n\nLeia no portal: ${portal}\n\nFonte: ${record.sourceName || record.source}\n${record.sourceUrl}${photoCredit}\n\nCompartilhe com quem ensina. Acompanhe @voz.professor. Conheça o portal pelo link na bio.\n\n#VozDoProfessor #Educação #Professores ${record.type === 'Legislação' ? '#DireitosDocentes' : '#NotíciasDaEducação'}`;
   const title = `${record.title}\n\n`;
@@ -206,4 +217,4 @@ export function postCaption(record) {
 export const assetName = (item) =>
   createHash('sha256')
     .update(item.id + item.payload)
-    .digest('hex') + '.jpg';
+    .digest('hex') + (JSON.parse(item.payload).instagramFormat === 'reel' ? '.mp4' : '.jpg');

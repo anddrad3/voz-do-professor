@@ -1,0 +1,49 @@
+.school-map-card {
+  min-width: 0;
+  margin-block: 20px;
+}
+.school-map-card > label {
+  display: block;
+  margin-bottom: 8px;
+}
+.school-map-card > input {
+  width: 100%;
+}
+.school-map {
+  height: 390px;
+  min-height: 280px;
+  width: 100%;
+  isolation: isolate;
+  border-radius: 16px;
+  overflow: hidden;
+  margin-block: 14px;
+  background: #e4e7e4;
+  z-index: 0;
+}
+.school-map .leaflet-control a {
+  color: #292d32;
+}
+.school-map .leaflet-popup-content {
+  color: #292d32;
+}
+.school-map .leaflet-popup-content button {
+  border: 1px solid #a92840;
+  border-radius: 8px;
+  padding: 8px 12px;
+  background: #fff;
+  color: #9e223a;
+  cursor: pointer;
+}
+.school-region-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  max-height: 190px;
+  overflow: auto;
+}
+@media (max-width: 600px) {
+  .school-map {
+    height: 320px;
+  }
+}
