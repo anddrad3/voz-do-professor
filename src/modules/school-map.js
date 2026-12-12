@@ -15,8 +15,9 @@ export const schoolMapShell = () => `<section class="card school-map-card" data-
   <h2>Explore por região</h2><label for="school-region-search">Pesquisar cidade ou UF</label>
   <input id="school-region-search" type="search" placeholder="Ex.: Franca, Campinas ou SP" autocomplete="off" maxlength="100" aria-controls="school-region-options" aria-describedby="school-map-note">
   <div id="school-region-options" class="school-region-options" aria-label="Regiões encontradas"></div>
-  <div id="school-map" class="school-map" aria-label="Mapa das regiões com estabelecimentos de educação"><p>Carregando mapa…</p></div>
-  <p id="school-map-note" class="muted">Os círculos representam municípios, não a posição exata das escolas. Toque em um município para consultar os contatos. Mapa: OpenStreetMap; totais: base cadastral do Radar.</p>
+  <div id="school-map" class="school-map" aria-label="Mapa dos endereços dos estabelecimentos de educação"><p>Carregando mapa…</p></div>
+  <p id="school-map-note" class="muted">Cada ponto vermelho corresponde a um endereço localizado da base. Aproxime e toque para ver as escolas nesse endereço. Coordenadas: IBGE · CNEFE 2022; cadastros: Receita Federal. Endereços sem correspondência continuam na lista, sem ponto inventado.</p>
+  <p id="school-map-status" role="status" class="muted">Localizando escolas na área do mapa…</p>
   <p class="small-text">O mapa carrega imagens do OpenStreetMap, que recebe seu IP e a área visualizada. Sua localização precisa permanece no aparelho. <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Informar erro no mapa</a></p>
 </section>`;
 
@@ -106,71 +107,190 @@ export async function mountSchoolMap(root, region, metadata) {
         input.value = '';
       }
     });
-    let points = [];
-    if (region.state && region.scope !== 'country') {
-      const totals = await api('/schools/cities?state=' + encodeURIComponent(region.state));
-      if (!container.isConnected) return;
-      const byName = new Map(totals.map((r) => [normalize(r.city), r.total]));
-      points = rows
-        .filter(
-          ([city, uf]) =>
-            uf === region.state &&
-            (region.scope !== 'city' || normalize(city) === normalize(region.city)),
-        )
-        .map(([city, uf, lat, lng]) => ({
-          city,
-          uf,
-          lat,
-          lng,
-          total: byName.get(normalize(city)) || 0,
-        }));
-    } else {
-      points = metadata.states.map(({ state: uf, total }) => {
-        const places = rows.filter((r) => r[1] === uf);
-        return {
-          uf,
-          city: '',
-          total,
-          lat: places.reduce((a, r) => a + r[2], 0) / places.length,
-          lng: places.reduce((a, r) => a + r[3], 0) / places.length,
-        };
-      });
-    }
-    const bounds = [];
-    for (const point of points) {
-      if (!Number.isFinite(point.lat) || !Number.isFinite(point.lng)) continue;
-      bounds.push([point.lat, point.lng]);
-      const label = point.city ? `${point.city} / ${point.uf}` : point.uf;
-      const popup = document.createElement('div');
-      popup.innerHTML = `<strong>${h(label)}</strong><p>${point.total.toLocaleString('pt-BR')} estabelecimentos na base</p>`;
-      const button = document.createElement('button');
-      button.textContent = point.city ? 'Ver contatos' : 'Buscar neste estado';
-      button.type = 'button';
-      button.addEventListener('click', () => {
-        if (point.city) choose(point.city, point.uf);
-        else {
-          form.elements.scope.value = 'state';
-          form.elements.state.disabled = false;
-          form.elements.state.value = point.uf;
-          form.elements.city.required = false;
-          form.requestSubmit();
-        }
-      });
-      popup.append(button);
-      L.circleMarker([point.lat, point.lng], {
-        radius: Math.max(5, Math.min(17, 4 + Math.log10(point.total + 1) * 3)),
-        color: '#a92840',
-        fillColor: '#d9687d',
-        fillOpacity: 0.75,
-        weight: 2,
-      })
-        .bindTooltip(label)
-        .bindPopup(popup)
-        .addTo(map);
-    }
-    if (bounds.length === 1) map.setView(bounds[0], 12);
-    else if (bounds.length) map.fitBounds(bounds, { padding: [24, 24], maxZoom: 12 });
+    const selectedRegion =
+      region.state && region.scope !== 'country' && (region.scope !== 'city' || region.city)
+        ? region
+        : { scope: 'country' };
+    const places = rows.filter(
+      ([city, uf]) =>
+        selectedRegion.scope === 'country' ||
+        (uf === selectedRegion.state &&
+          (selectedRegion.scope !== 'city' || normalize(city) === normalize(selectedRegion.city))),
+    );
+    if (selectedRegion.scope === 'city' && places.length) map.setView(places[0].slice(2, 4), 13);
+    else if (selectedRegion.scope === 'state' && places.length)
+      map.fitBounds(
+        places.map((r) => r.slice(2, 4)),
+        { padding: [24, 24], maxZoom: 12 },
+      );
     else map.setView([-14.2, -51.9], 4);
+    const layer = L.layerGroup().addTo(map),
+      selected = L.layerGroup().addTo(map);
+    const status = root.querySelector('#school-map-status');
+    const controller = new AbortController(),
+      details = new Map(),
+      markers = new Map();
+    const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let request = 0,
+      timer,
+      live = true;
+    const detail = async (id) => {
+      if (details.has(id)) return details.get(id);
+      const item = await api('/schools/item/' + id);
+      if (details.size >= 200) details.delete(details.keys().next().value);
+      details.set(id, item);
+      return item;
+    };
+    const popupHTML = (item) => `<div class="school-map-detail"><strong>${h(item.name)}</strong>
+      <p>${h(item.address || 'Endereço não informado')}</p>
+      <p>${
+        item.phones
+          .map((p) => {
+            const digits = p.replace(/\D/g, '');
+            return digits.length >= 8 && digits.length <= 13
+              ? `<a href="tel:${digits}">${h(p)}</a>`
+              : h(p);
+          })
+          .join('<br>') || 'Telefone não informado'
+      }</p>
+      <p>${/^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(item.email) ? `<a href="mailto:${h(encodeURIComponent(item.email))}">${h(item.email)}</a>` : 'E-mail não informado'}</p>
+      <small>Posição do endereço · IBGE/CNEFE 2022</small></div>`;
+    const openGroup = async (marker, ids, index = 0) => {
+      marker
+        .bindPopup('<p>Carregando contato…</p>', {
+          maxWidth: Math.min(290, container.clientWidth - 55),
+          maxHeight: 260,
+        })
+        .openPopup();
+      try {
+        const item = await detail(ids[index]);
+        if (!live || !marker.isPopupOpen()) return;
+        const box = document.createElement('div');
+        box.innerHTML = popupHTML(item);
+        if (ids.length > 1) {
+          const controls = document.createElement('div');
+          controls.className = 'school-map-sharing';
+          for (const [label, next] of [
+            ['Anterior', (index - 1 + ids.length) % ids.length],
+            ['Próxima', (index + 1) % ids.length],
+          ]) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = label;
+            button.addEventListener('click', () => void openGroup(marker, ids, next));
+            controls.append(button);
+          }
+          const count = document.createElement('p');
+          count.textContent = `${index + 1} de ${ids.length} estabelecimentos neste endereço`;
+          box.append(count, controls);
+        }
+        marker.setPopupContent(box);
+      } catch {
+        if (live)
+          marker.setPopupContent(
+            '<p>Não foi possível carregar o contato. Consulte a lista abaixo.</p>',
+          );
+      }
+    };
+    const makeMarker = (point, target = layer, ids = [point.id]) => {
+      const marker = L.circleMarker([point.lat, point.lng], {
+        radius: 6,
+        color: '#fff',
+        weight: 1.5,
+        fillColor: '#c52c46',
+        fillOpacity: 0.95,
+      }).addTo(target);
+      marker.bindTooltip(
+        ids.length > 1 ? `${ids.length} estabelecimentos neste endereço` : 'Ver escola',
+      );
+      marker.on('click', () => void openGroup(marker, ids));
+      return marker;
+    };
+    const load = async () => {
+      const serial = ++request,
+        bounds = map.getBounds();
+      const q = new URLSearchParams({
+        scope: selectedRegion.scope,
+        ...(selectedRegion.scope !== 'country' ? { state: selectedRegion.state } : {}),
+        ...(selectedRegion.scope === 'city' ? { city: selectedRegion.city } : {}),
+        south: Math.max(-90, bounds.getSouth()),
+        north: Math.min(90, bounds.getNorth()),
+        west: Math.max(-180, bounds.getWest()),
+        east: Math.min(180, bounds.getEast()),
+      });
+      try {
+        const result = await api('/schools/map?' + q);
+        if (!live || serial !== request) return;
+        const groups = new Map();
+        for (const point of result.items) {
+          const key = point.lat.toFixed(6) + ',' + point.lng.toFixed(6);
+          if (!groups.has(key)) groups.set(key, { point, ids: [] });
+          groups.get(key).ids.push(point.id);
+        }
+        for (const [key, marker] of markers) {
+          if (!groups.has(key) && !marker.isPopupOpen()) {
+            layer.removeLayer(marker);
+            markers.delete(key);
+          }
+        }
+        for (const [key, { point, ids }] of groups)
+          if (!markers.has(key)) markers.set(key, makeMarker(point, layer, ids));
+        const n = (v) => v.toLocaleString('pt-BR');
+        status.textContent =
+          `${n(result.located)} de ${n(result.total)} endereços localizados nesta seleção. ${n(result.items.length)} escolas na área exibida.` +
+          (result.limited ? ' Aproxime o mapa para ver os demais pontos desta área.' : '') +
+          (result.total > result.located
+            ? ' As demais continuam disponíveis na lista, ainda sem coordenadas verificadas.'
+            : '');
+      } catch {
+        if (live && serial === request)
+          status.textContent =
+            'Pontos temporariamente indisponíveis. Os contatos continuam na lista.';
+      }
+    };
+    const schedule = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => void load(), 180);
+    };
+    map.on('moveend', schedule);
+    void load();
+    root.addEventListener(
+      'click',
+      async (e) => {
+        const button = e.target.closest('[data-school-map-id]');
+        if (!button) return;
+        const id = Number(button.dataset.schoolMapId);
+        if (!Number.isSafeInteger(id)) return;
+        button.disabled = true;
+        try {
+          const item = await detail(id);
+          if (!live) return;
+          if (!item.location) {
+            status.textContent = 'Este endereço ainda não tem coordenada verificada.';
+            return;
+          }
+          const card = container.closest('.school-map-card');
+          card.scrollIntoView({ behavior: reduced() ? 'instant' : 'smooth', block: 'start' });
+          selected.clearLayers();
+          map.setView([item.location.lat, item.location.lng], 17, { animate: !reduced() });
+          const marker = makeMarker({ id, ...item.location }, selected);
+          marker.setStyle({ radius: 9, color: '#761429', weight: 3 });
+          await openGroup(marker, [id]);
+        } catch {
+          if (live) status.textContent = 'Não foi possível abrir esse endereço. Tente novamente.';
+        } finally {
+          button.disabled = false;
+        }
+      },
+      { signal: controller.signal },
+    );
+    map.on('unload', () => {
+      live = false;
+      request++;
+      clearTimeout(timer);
+      controller.abort();
+      details.clear();
+    });
     const resize = new ResizeObserver(() => map.invalidateSize({ pan: false }));
     resize.observe(container);
     map.on('unload', () => resize.disconnect());

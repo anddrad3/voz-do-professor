@@ -1,0 +1,147 @@
+{
+  "source": "IBGE · CNEFE 2022",
+  "url": "https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/",
+  "method": "Município, logradouro e número exatos; coordenadas divergentes descartadas. Posição do endereço no Censo 2022, sem comprovar funcionamento atual.",
+  "located": 93395,
+  "total": 184719,
+  "byState": [
+    {
+      "state": "AC",
+      "total": 376,
+      "located": 130
+    },
+    {
+      "state": "AL",
+      "total": 2021,
+      "located": 685
+    },
+    {
+      "state": "AM",
+      "total": 1799,
+      "located": 614
+    },
+    {
+      "state": "AP",
+      "total": 448,
+      "located": 212
+    },
+    {
+      "state": "BA",
+      "total": 11008,
+      "located": 3226
+    },
+    {
+      "state": "CE",
+      "total": 7011,
+      "located": 2917
+    },
+    {
+      "state": "DF",
+      "total": 4512,
+      "located": 0
+    },
+    {
+      "state": "ES",
+      "total": 3481,
+      "located": 1524
+    },
+    {
+      "state": "GO",
+      "total": 6216,
+      "located": 1117
+    },
+    {
+      "state": "MA",
+      "total": 3891,
+      "located": 800
+    },
+    {
+      "state": "MG",
+      "total": 16590,
+      "located": 11210
+    },
+    {
+      "state": "MS",
+      "total": 2029,
+      "located": 1121
+    },
+    {
+      "state": "MT",
+      "total": 3053,
+      "located": 874
+    },
+    {
+      "state": "PA",
+      "total": 4006,
+      "located": 1267
+    },
+    {
+      "state": "PB",
+      "total": 3102,
+      "located": 1094
+    },
+    {
+      "state": "PE",
+      "total": 8590,
+      "located": 2903
+    },
+    {
+      "state": "PI",
+      "total": 2030,
+      "located": 654
+    },
+    {
+      "state": "PR",
+      "total": 10717,
+      "located": 6684
+    },
+    {
+      "state": "RJ",
+      "total": 17626,
+      "located": 9502
+    },
+    {
+      "state": "RN",
+      "total": 2333,
+      "located": 1142
+    },
+    {
+      "state": "RO",
+      "total": 935,
+      "located": 493
+    },
+    {
+      "state": "RR",
+      "total": 275,
+      "located": 159
+    },
+    {
+      "state": "RS",
+      "total": 10957,
+      "located": 7000
+    },
+    {
+      "state": "SC",
+      "total": 7811,
+      "located": 4278
+    },
+    {
+      "state": "SE",
+      "total": 1605,
+      "located": 638
+    },
+    {
+      "state": "SP",
+      "total": 51260,
+      "located": 32993
+    },
+    {
+      "state": "TO",
+      "total": 1037,
+      "located": 158
+    }
+  ],
+  "sha256": "4ea308e4ebee02dcf3e512d1cd610a1e051b031037ce04fe98fdf7eaecb4c885",
+  "preparedAt": "2026-12-11",
+  "file": "schools-20261211-geo-v2.sqlite"
+}

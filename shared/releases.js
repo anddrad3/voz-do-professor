@@ -1,8 +1,20 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '4.1.1';
+export const PLATFORM_VERSION = '4.2.0';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-11',
+    status: 'Publicada',
+    commits: [],
+    title: 'Escolas no mapa e conexão com os contatos',
+    changes: [
+      'Radar substitui centros municipais por pontos vermelhos nos endereços encontrados no cruzamento entre o cadastro da Receita e o IBGE/CNEFE 2022. Consulta por área visível, cidade ou estado, com limite de pontos para proteger o desempenho no celular e indicação explícita da cobertura.',
+      'Onde fica? aproxima o endereço, destaca o ponto, sobe até o mapa e abre a ficha com nome, telefone, e-mail e endereço. Estabelecimentos no mesmo endereço têm navegação dentro da ficha. A seleção de cidade e Usar minha localização aproximam a região. Endereços sem correspondência permanecem na lista sem posição inventada.',
+      'Importação geográfica reproduzível e retomável, independente do banco ativo. Somente correspondências exatas de município, logradouro e número, níveis de coordenada 1/2 e sem divergência superior a 50 metros. Sem geocodificação externa paga ou envio da localização pessoal. Contratos, testes e mapa técnico atualizados.',
+    ],
+  },
+  {
+    version: '4.1.1',
     date: '2026-12-11',
     status: 'Publicada',
     commits: [],

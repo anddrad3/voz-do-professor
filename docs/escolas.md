@@ -6,7 +6,7 @@ Nome fantasia tem prioridade. Sem fantasia, usa razão social apenas de empresas
 
 A base publicada em 04/11/2026 contém **184.719 estabelecimentos**, sendo 51.260 em São Paulo e 378 em Franca. Foram excluídos 517.165 candidatos sem nome publicável; isso evita preencher nomes de escolas com nomes civis de empresários individuais.
 
-O [manifesto](schools-dataset.json) registra total importado, data e SHA-256 do CSV revisado. O CSV e o banco de consulta não entram no Git do site. A API devolve somente nome, telefones, e-mail e endereço, sem CNPJ, natureza jurídica, sócios ou capital social.
+O [manifesto](schools-dataset.json) registra total importado, data e SHA-256 do CSV revisado. O CSV e o banco de consulta não entram no Git do site. A API devolve nome, telefones, e-mail, endereço, identificador interno da escola e coordenadas quando encontradas, sem CNPJ, natureza jurídica, sócios ou capital social.
 
 ## Gerar e importar novamente
 
@@ -39,8 +39,21 @@ Finalidade do Radar: localizar contatos de estabelecimentos de educação. Não 
 
 Para retirada persistente, mantenha `exclusoes.txt` **privado**, com um CNPJ por linha, e passe `--excluir exclusoes.txt` ao extrator em cada atualização. Publique novamente o banco reduzido após validar o pedido. A lista de exclusões não deve entrar no Git. O canal é manual; a exclusão não acontece só por enviar o e-mail.
 
-## Mapa regional — 4.1.0
+## Mapa de escolas — 4.2.0
 
-Leaflet importado sob demanda; raster OpenStreetMap padrão, sem pré-download ou uso offline dos tiles. Pesquisa/sugestões usam municipios.json no navegador; não utilizam Nominatim. Cidade mostra centro municipal; UF mostra círculos por cidade e país mostra totais estaduais. A base não possui coordenadas prediais: não inventar marcadores para cada estabelecimento. Contatos continuam paginados na API existente. Selecionar sugestão ou popup reaplica os mesmos filtros.
+`src/modules/school-map.js/css` importa Leaflet sob demanda. Sugestões locais em municipios.json; cidade selecionada (inclusive pelo GPS) abre zoom13, UF ajusta limites e país abre o Brasil. Marcadores vermelhos são endereços encontrados, nunca centros municipais disfarçados de escolas. O mapa lê `/api/schools/map` por área visível, respeita cidade/UF e limita4.000 registros por resposta. Se exceder, pede aproximação; não diz que a amostra é o conjunto completo. Contatos carregam por `/api/schools/item/:id` após toque. Escolas no mesmo endereço têm ficha com Anterior/Próxima. Onde fica? sobe ao mapa, aproxima zoom17 e mantém a seleção destacada. Sem coordenadas, mostra aviso e link de pesquisa manual no OpenStreetMap.
 
-Atribuição permanente e referrerPolicy=strict-origin-when-cross-origin nos tiles; demais requisições mantêm no-referrer. Sem chave, cartão, geocodificação em massa ou dependência paga. Serviço comunitário sem SLA: lista/filtros permanecem disponíveis se tiles falharem. Política: https://operations.osmfoundation.org/policies/tiles/ .
+Coordenadas do **IBGE/CNEFE 2022**, cruzadas offline com o cadastro da Receita: município, logradouro normalizado e número exatos. Apenas abreviações inequívocas são expandidas, sem comparação aproximada de nomes. Aceita níveis1/2 (endereço original ou agrupamento de apartamentos), recusa níveis3–6, modificadores de número do CNEFE, número ausente/zero e candidatos divergentes em mais de50m. Complementos separados por hífen (por exemplo sala) mantêm a posição do prédio, sem alegar localização da sala. Não comprova funcionamento atual nem precisão de levantamento topográfico. A cobertura é parcial e aparece no mapa; todos os contatos da Receita permanecem disponíveis.
+
+```powershell
+python scripts/geocode-schools.py --source data/schools-ORIGINAL.sqlite --output data/schools-NOVA-DATA-geo.sqlite --work tmp/school-geocoding
+python -m unittest discover -s tests -p test_school_geocoding.py
+```
+
+Pipeline retomável por UF, dois downloads/processamentos concorrentes, leitura streaming dos CSVs dentro dos ZIPs, sem extrair todo o censo. Fonte oficial fixa; não consulta APIs pagas nem Nominatim. Base de saída nova e local; nunca operar no SQLite ativo. Publicar somente banco reduzido do Radar, conferir hash/integridade local antes do envio, apontar SCHOOLS_DATABASE_PATH ao novo arquivo e reiniciar o host HTTP. Arquivos brutos, catálogo e cache ficam privados/ignorados; código e manifesto agregado entram no Git. A tabela geocode_progress evita repetir UFs concluídas; nova competência exige nova saída.
+
+Fontes: [arquivos oficiais CNEFE](https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/UF/) e [metodologia das coordenadas](https://www.ibge.gov.br/biblioteca/visualizacao/livros/liv102063.pdf). O censo não é atualizado a cada consulta.
+
+Raster OpenStreetMap com atribuição permanente e referrerPolicy=strict-origin-when-cross-origin; sem pré-download, uso offline ou chave. Demais requisições mantêm no-referrer. A consulta do viewport usa a área vista no mapa, não transmite GPS preciso ao servidor. Fonte comunitária sem SLA; lista e filtros permanecem se tiles falharem. [Política dos tiles](https://operations.osmfoundation.org/policies/tiles/).
+
+Cobertura publicada em4.2.0: **93.395 de184.719** estabelecimentos com endereço localizado; Franca/SP: **257 de378**. As27 UFs foram processadas. O [manifesto agregado](school-map-dataset.json) registra contagens por UF e hash do catálogo, sem contatos individuais.

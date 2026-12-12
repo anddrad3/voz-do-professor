@@ -1,6 +1,36 @@
 .school-map-card {
   min-width: 0;
   margin-block: 20px;
+  scroll-margin-top: 110px;
+}
+.school-map-actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  justify-items: start;
+}
+.school-map-detail {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.school-map-detail strong {
+  font-size: 16px;
+}
+.school-map-detail p {
+  margin: 9px 0;
+  color: #343b43;
+}
+.school-map-detail small {
+  color: #4a5158;
+}
+.school-map:has(.leaflet-popup) .leaflet-control-zoom {
+  visibility: hidden;
+}
+.school-map-sharing {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
 }
 .school-map-card > label {
   display: block;

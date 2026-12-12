@@ -1,12 +1,13 @@
 # Mapa técnico — leitura econômica
 
-Atualizado para a implementação 4.1.1 (11/12/2026). Verifique `/api/versions` antes de afirmar que está publicada.
+Atualizado para a implementação 4.2.0 (11/12/2026). Verifique `/api/versions` antes de afirmar que está publicada.
 
 | Tarefa | Leia primeiro | Arquivos de implementação |
 |---|---|---|
 | Notícias não chegaram / Instagram não publicou | [Automação](AUTOMACAO.md) | daily-ai, regional-news, instagram |
 | Instagram, imagem, perfil no celular | [Instagram](INSTAGRAM.md) | [Reels](REELS.md), instagram-* no servidor e src/modules |
 | Visualizações, gráficos, relatos | [Dados e privacidade](DADOS.md) | statistics, views, traffic, domain |
+| Radar, endereços e mapa | [Escolas](../escolas.md) | schools, school-map, scripts/geocode-schools.py |
 | Interface, navegação, tema | [Interface](INTERFACE.md) | app, ui, styles, redesign, modules |
 | Backend, autenticação, segurança | [Arquitetura](ARQUITETURA.md) | server/app, db, security, admin-* |
 | Testar, versionar e publicar | [Operação](OPERACAO.md) | scripts, .github/workflows, shared/releases |

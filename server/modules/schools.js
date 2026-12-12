@@ -31,6 +31,26 @@ export function openSchoolCatalog(path) {
     catalog.prepare("SELECT value FROM school_metadata WHERE key='dataset'").get().value,
   );
   const states = catalog.prepare('SELECT state,total FROM school_states ORDER BY state').all();
+  const hasCoordinates = catalog
+    .prepare('PRAGMA table_info(schools)')
+    .all()
+    .some((r) => r.name === 'latitude');
+  const coordinates = hasCoordinates ? 'latitude,longitude' : 'NULL AS latitude,NULL AS longitude';
+  const geo = JSON.parse(
+    catalog.prepare("SELECT value FROM school_metadata WHERE key='geocoding'").get()?.value ||
+      'null',
+  );
+  const serialize = ({ id, name, phone, phone2, email, address, latitude, longitude }) => ({
+    id,
+    name: name || 'Nome não informado na base',
+    phones: [...new Set([phone, phone2].filter(Boolean))],
+    email,
+    address,
+    location:
+      Number.isFinite(latitude) && Number.isFinite(longitude)
+        ? { lat: latitude, lng: longitude, source: 'IBGE · CNEFE 2022' }
+        : null,
+  });
   return {
     close: () => catalog.close(),
     metadata: () => ({
@@ -40,7 +60,60 @@ export function openSchoolCatalog(path) {
       source: dataset.source,
       coverage: dataset.coverage,
       states,
+      geocoding: geo,
     }),
+    school(id) {
+      const row = catalog
+        .prepare(`SELECT id,name,phone,phone2,email,address,${coordinates} FROM schools WHERE id=?`)
+        .get(id);
+      return row ? serialize(row) : null;
+    },
+    map(input) {
+      const query = z
+        .object({
+          scope: z.enum(['city', 'state', 'country']).default('country'),
+          state: z.enum(SCHOOL_STATES).optional(),
+          city: z.string().trim().min(1).max(100).optional(),
+          south: z.coerce.number().min(-90).max(90),
+          north: z.coerce.number().min(-90).max(90),
+          west: z.coerce.number().min(-180).max(180),
+          east: z.coerce.number().min(-180).max(180),
+        })
+        .strict()
+        .parse(input);
+      querySchema.parse({ scope: query.scope, state: query.state, city: query.city });
+      if (query.south > query.north || query.west > query.east)
+        throw Object.assign(new Error('Área do mapa inválida.'), { status: 400 });
+      const where = [],
+        args = [];
+      if (query.scope !== 'country') {
+        where.push('state=?');
+        args.push(query.state);
+      }
+      if (query.scope === 'city') {
+        where.push('city_key=?');
+        args.push(normalize(query.city));
+      }
+      const region = where.length ? where.join(' AND ') : '1=1';
+      const total = catalog
+        .prepare(`SELECT count(*) AS total FROM schools WHERE ${region}`)
+        .get(...args).total;
+      if (!hasCoordinates) return { total, located: 0, visible: 0, limited: false, items: [] };
+      const located = catalog
+        .prepare(`SELECT count(*) AS total FROM schools WHERE ${region} AND latitude IS NOT NULL`)
+        .get(...args).total;
+      const selection = `${region} AND latitude BETWEEN ? AND ? AND longitude BETWEEN ? AND ?`;
+      const bounds = [...args, query.south, query.north, query.west, query.east];
+      const visible = catalog
+        .prepare(`SELECT count(*) AS total FROM schools WHERE ${selection}`)
+        .get(...bounds).total;
+      const items = catalog
+        .prepare(
+          `SELECT id,latitude AS lat,longitude AS lng FROM schools WHERE ${selection} ORDER BY id LIMIT 4000`,
+        )
+        .all(...bounds);
+      return { total, located, visible, limited: visible > items.length, items };
+    },
     cities: (state) =>
       catalog
         .prepare('SELECT city,total FROM school_cities WHERE state=? ORDER BY city_key')
@@ -68,7 +141,7 @@ export function openSchoolCatalog(path) {
       const page = Math.min(query.page, Math.max(1, pages));
       const rows = catalog
         .prepare(
-          `SELECT name,phone,phone2,email,address FROM schools ${where} ORDER BY id LIMIT ? OFFSET ?`,
+          `SELECT id,name,phone,phone2,email,address,${coordinates} FROM schools ${where} ORDER BY id LIMIT ? OFFSET ?`,
         )
         .all(...args, PAGE_SIZE, (page - 1) * PAGE_SIZE);
       return {
@@ -76,12 +149,7 @@ export function openSchoolCatalog(path) {
         page,
         pages,
         pageSize: PAGE_SIZE,
-        items: rows.map(({ name, phone, phone2, email, address }) => ({
-          name: name || 'Nome não informado na base',
-          phones: [...new Set([phone, phone2].filter(Boolean))],
-          email,
-          address,
-        })),
+        items: rows.map(serialize),
       };
     },
   };
@@ -111,6 +179,13 @@ export function schoolsRouter(
   router.use((req, res, next) => (settings(db).features.school ? next() : res.sendStatus(404)));
   router.use(limiter(120));
   router.get('/metadata', (req, res) => res.json(getCatalog().metadata()));
+  router.get('/map', (req, res) => res.json(getCatalog().map(req.query)));
+  router.get('/item/:id', (req, res) => {
+    const id = z.coerce.number().int().positive().max(100000000).parse(req.params.id);
+    const item = getCatalog().school(id);
+    if (!item) return res.status(404).json({ error: 'Estabelecimento não encontrado.' });
+    res.json(item);
+  });
   router.get('/cities', (req, res) => {
     const { state } = z
       .object({ state: z.enum(SCHOOL_STATES) })
@@ -127,11 +202,9 @@ export function schoolsRouter(
       const cached = postalCache.get(req.params.cep);
       if (cached) return res.json(cached);
       if (activeLookups >= 4)
-        return res
-          .status(429)
-          .json({
-            error: 'Consulta de CEP ocupada. Escolha a cidade manualmente ou tente em instantes.',
-          });
+        return res.status(429).json({
+          error: 'Consulta de CEP ocupada. Escolha a cidade manualmente ou tente em instantes.',
+        });
       activeLookups++;
       try {
         const response = await fetchImpl(`https://viacep.com.br/ws/${req.params.cep}/json/`, {
@@ -154,12 +227,10 @@ export function schoolsRouter(
         postalCache.set(req.params.cep, result);
         res.json(result);
       } catch {
-        res
-          .status(502)
-          .json({
-            error:
-              'O serviço de CEP não respondeu. Você pode selecionar cidade e estado normalmente.',
-          });
+        res.status(502).json({
+          error:
+            'O serviço de CEP não respondeu. Você pode selecionar cidade e estado normalmente.',
+        });
       } finally {
         activeLookups--;
       }
