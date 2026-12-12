@@ -51,7 +51,8 @@ export async function mountSchoolMap(root, region, metadata) {
     container.replaceChildren();
     const L = module.default,
       map = L.map(container, {
-        scrollWheelZoom: false,
+        scrollWheelZoom: true,
+        wheelPxPerZoomLevel: 100,
         zoomControl: false,
         zoomSnap: 0.5,
         zoomDelta: 0.5,
@@ -194,8 +195,7 @@ export async function mountSchoolMap(root, region, metadata) {
       return item;
     };
     const popupSize = () => ({
-      maxWidth: Math.max(100, Math.min(320, container.clientWidth - 60)),
-      maxHeight: Math.max(180, Math.min(340, container.clientHeight - 100)),
+      maxWidth: Math.max(100, Math.min(340, container.clientWidth - 48)),
     });
     const openGroup = async (marker, ids, index = 0) => {
       marker
@@ -363,27 +363,49 @@ export async function mountSchoolMap(root, region, metadata) {
       controller.abort();
       details.clear();
     });
-    let activePopup;
+    let activePopup, fitFrame;
+    const fitPopup = () => {
+      cancelAnimationFrame(fitFrame);
+      fitFrame = requestAnimationFrame(() => {
+        if (!live || !activePopup?.isOpen()) return;
+        const height = `${activePopup.getElement().offsetHeight + 48}px`;
+        if (container.style.getPropertyValue('--school-popup-space') !== height) {
+          container.style.setProperty('--school-popup-space', height);
+          map.invalidateSize({ pan: false });
+          activePopup.update();
+        }
+      });
+    };
+    const popupResize = new ResizeObserver(fitPopup);
     map.on('popupopen', ({ popup }) => {
       activePopup = popup;
+      popupResize.disconnect();
+      popupResize.observe(popup.getElement());
+      fitPopup();
     });
     map.on('popupclose', ({ popup }) => {
-      if (activePopup === popup) activePopup = null;
+      if (activePopup === popup) {
+        activePopup = null;
+        popupResize.disconnect();
+        cancelAnimationFrame(fitFrame);
+        container.style.removeProperty('--school-popup-space');
+      }
     });
     const resize = new ResizeObserver(() => {
       map.invalidateSize({ pan: false });
       const size = popupSize();
-      if (
-        activePopup &&
-        (activePopup.options.maxWidth !== size.maxWidth ||
-          activePopup.options.maxHeight !== size.maxHeight)
-      ) {
+      if (activePopup && activePopup.options.maxWidth !== size.maxWidth) {
         Object.assign(activePopup.options, size);
         activePopup.update();
       }
     });
     resize.observe(container);
-    map.on('unload', () => resize.disconnect());
+    map.on('unload', () => {
+      resize.disconnect();
+      popupResize.disconnect();
+      cancelAnimationFrame(fitFrame);
+      container.style.removeProperty('--school-popup-space');
+    });
   } catch {
     if (container.isConnected)
       container.innerHTML =

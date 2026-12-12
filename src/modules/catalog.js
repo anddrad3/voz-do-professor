@@ -58,7 +58,7 @@ export async function globalSearch(query) {
       `${items.length} resultados em publicações, oportunidades e pesquisas.`,
     ) +
     assistantPanel('search', query) +
-    `<form data-form="global-search" class="filters"><div class="row">${field('q', 'Palavra-chave', query, 'search', 'required')}<button class="button primary">Pesquisar</button></div></form>${viewControls(state)}<div class="masonry">${
+    `<form data-form="global-search" class="filters"><div class="row">${field('q', 'Palavra-chave', query, 'search', 'required')}<button class="button primary">Pesquisar</button></div></form>${viewControls(state)}<div class="masonry" data-catalog-results>${
       items.length
         ? items
             .slice(((state.catalogPage || 1) - 1) * 24, (state.catalogPage || 1) * 24)
@@ -154,7 +154,7 @@ export async function home() {
       ? `<div class="toolbar"><a class="chip active" href="#/inicio">Recentes</a>${TYPES.map((t) => `<button class="chip" data-action="content-category" data-value="${h(t)}">${h(t)}</button>`).join('')}<span class="spacer"></span><a class="button small ghost" href="#/direitos">${icon('sliders-horizontal')}Filtrar</a></div>`
       : '') +
     `<article class="card"><div class="meta">Pesquisa e interesse público</div><h2>Uma plataforma a partir das necessidades do professor</h2><p>O Voz do Professor reúne informação profissional, direitos, oportunidades e experiências docentes para fortalecer a autonomia e a autoria pedagógica. A IA ajuda a organizar informações com fontes; as decisões sobre ensinar continuam com o professor.</p><p>Idealização e desenvolvimento: <strong>Matheus da Silva Andrade</strong>, mestrando em Planejamento e Análise de Políticas Públicas na Unesp/Franca, sob orientação do <strong>Prof. Dr. Genaro Alvarenga Fonseca</strong>.</p><a class="button small" href="#/transparencia">Conheça o projeto e sua metodologia</a></article>` +
-    `${viewControls(state)}<div class="masonry">${posts
+    `${viewControls(state)}<div class="masonry" data-catalog-results>${posts
       .slice(0, 36)
       .map((p) => card(p, state))
       .join(
@@ -244,7 +244,7 @@ export async function catalog(kind) {
   } else out += filters(kind, all);
   if (kind === 'opportunity' && enabled('calendar') && state.showCalendar)
     out += calendar(filtered);
-  out += `<div class="section-title"><span class="small-text muted">${total} ${total === 1 ? 'resultado' : 'resultados'} · ${filtered.length} nesta página</span>${kind === 'opportunity' && enabled('calendar') ? '<button class="button small" data-action="export-calendar">Exportar calendário (.ics)</button>' : ''}</div>${viewControls(state)}<div class="masonry">${filtered.length ? filtered.map((r) => card(r, state)).join('') : empty()}</div>${catalogPagination(page, pages, kind)}`;
+  out += `<div class="section-title"><span class="small-text muted">${total} ${total === 1 ? 'resultado' : 'resultados'} · ${filtered.length} nesta página</span>${kind === 'opportunity' && enabled('calendar') ? '<button class="button small" data-action="export-calendar">Exportar calendário (.ics)</button>' : ''}</div>${viewControls(state)}<div class="masonry" data-catalog-results>${filtered.length ? filtered.map((r) => card(r, state)).join('') : empty()}</div>${catalogPagination(page, pages, kind)}`;
   return out;
 }
 function calendar(items) {

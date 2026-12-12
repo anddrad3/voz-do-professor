@@ -94,7 +94,7 @@ const route = () => {
   } catch {}
   return { area: area || 'direitos', id };
 };
-async function render({ direction = 1, resetScroll = false } = {}) {
+async function render({ direction = 1, resetScroll = false, scrollTarget } = {}) {
   const renderStarted = performance.now();
   const revision = ++version;
   const { area, id } = route();
@@ -232,7 +232,21 @@ async function render({ direction = 1, resetScroll = false } = {}) {
     hydrateViews(area, id);
     arrangeCards();
     enhanceNavigation();
-    if (output) animateContent(main, direction);
+    // Measure the final layout before Genie temporarily transforms the page.
+    if (scrollTarget)
+      (main.querySelector(scrollTarget) || main).scrollIntoView({
+        block: 'start',
+        behavior: 'instant',
+      });
+    const entrance = output ? animateContent(main, direction) : null;
+    if (scrollTarget) {
+      await entrance?.finished.catch(() => {});
+      if (revision !== version) return;
+      (main.querySelector(scrollTarget) || main).scrollIntoView({
+        block: 'start',
+        behavior: 'instant',
+      });
+    }
     document.title =
       (nav.find((n) => n[0] === area)?.[1] ||
         (area === 'termos' ? 'Termos e Condições' : 'Publicação')) + ' · Voz do Professor';
@@ -260,6 +274,15 @@ document.addEventListener('click', async (e) => {
   e.preventDefault();
   const action = el.dataset.action;
   try {
+    if (action === 'home') {
+      state.catalogPage = 1;
+      state.filters.content = {};
+      document.querySelector('#dialog').close();
+      routeTrail.splice(0, routeTrail.length, '#/direitos');
+      if (location.hash === '#/direitos') await render({ resetScroll: true });
+      else location.hash = '#/direitos';
+      return;
+    }
     if (chatAction(action, el.dataset.id)) {
       if (action === 'delete-chat') await render();
       return;
@@ -293,8 +316,7 @@ document.addEventListener('click', async (e) => {
     }
     if (action === 'catalog-page') {
       state.catalogPage = Number(el.dataset.page);
-      await render();
-      document.querySelector('#main').scrollIntoView({ block: 'start' });
+      await render({ scrollTarget: '[data-catalog-results]' });
       return;
     }
     if (action === 'close-dialog') {

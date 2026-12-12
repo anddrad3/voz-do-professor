@@ -1,8 +1,21 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '4.2.3';
+export const PLATFORM_VERSION = '4.3.0';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-12',
+    status: 'Publicada',
+    commits: [],
+    title: 'Navegação do Instagram, fichas completas e efeito líquido',
+    changes: [
+      'Prévia do Instagram abre somente o post escolhido, desde o início, com voltar à grade. Abas Publicados, Imagens, Reels e Fila; vídeos identificados por play. Central de controle ilustrativa por toque ou arraste, sinal redesenhado e brilho apenas da prévia.',
+      'Fichas do Radar sem rolagem interna: contatos reorganizados e mapa com altura adaptativa para nomes e endereços longos. Zoom pela roda do mouse e controles existentes preservados.',
+      'Rastro líquido com refração local por WebGL e contornos que se unem sobre as fotos, substituindo a máscara circular. Limites de resolução, descarte de recursos, movimento reduzido e alternativa acessível por botão.',
+      'Logo volta ao início e reinicia a listagem mesmo na página inicial. Paginação posiciona o usuário no começo dos resultados, incluindo escolas e fila do painel. Módulos, documentação e verificações atualizados.',
+    ],
+  },
+  {
+    version: '4.2.3',
     date: '2026-12-12',
     status: 'Publicada',
     commits: [],

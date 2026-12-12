@@ -1,40 +1,59 @@
 import { motionReduced } from './genie.js';
+import { createLiquidSurface } from './liquid-surface.js';
 let installed = false;
 export function installLiquidReveal() {
   if (installed) return;
   installed = true;
-  let frame = 0,
-    pending,
-    current;
-  const flow = () => {
-    frame = 0;
-    if (!pending?.surface.isConnected || motionReduced() || document.hidden) return;
-    const { surface, x, y } = pending;
-    const box = surface.getBoundingClientRect();
-    if (current?.surface !== surface) current = { surface, x, y };
-    current.x += (x - current.x) * 0.22;
-    current.y += (y - current.y) * 0.22;
-    const distance = Math.hypot(x - current.x, y - current.y);
-    surface.style.setProperty('--reveal-x', `${current.x - box.left}px`);
-    surface.style.setProperty('--reveal-y', `${current.y - box.top}px`);
-    surface.style.setProperty('--reveal-w', `${175 + Math.min(45, distance * 0.2)}px`);
-    surface.style.setProperty('--reveal-h', `${135 - Math.min(22, distance * 0.1)}px`);
-    if (distance > 0.4) frame = requestAnimationFrame(flow);
+  let current;
+  const stop = () => {
+    current?.destroy();
+    current = null;
   };
+  const move = (event) => {
+    const surface = event.target.closest('.record-reveal');
+    if (
+      !surface ||
+      surface.classList.contains('reveal-open') ||
+      event.target.closest('button') ||
+      motionReduced()
+    )
+      return;
+    if (current?.surface !== surface) {
+      stop();
+      current = createLiquidSurface(surface, () => {
+        current = null;
+      });
+    }
+    const image = surface.querySelector(':scope > img');
+    if (!image || !current) return;
+    const box = image.getBoundingClientRect();
+    current.move(
+      ((event.clientX - box.left) * image.clientWidth) / box.width,
+      ((event.clientY - box.top) * image.clientHeight) / box.height,
+    );
+  };
+  document.addEventListener('pointermove', move, { passive: true });
   document.addEventListener(
-    'pointermove',
+    'pointerdown',
     (event) => {
-      const surface = event.target.closest('.record-reveal');
-      if (!surface || event.pointerType === 'touch' || motionReduced()) return;
-      pending = { surface, x: event.clientX, y: event.clientY };
-      if (frame) return;
-      frame = requestAnimationFrame(flow);
+      if (event.pointerType === 'touch') move(event);
     },
     { passive: true },
   );
+  window.addEventListener('scroll', stop, { passive: true });
+  window.addEventListener('hashchange', stop);
+  window.addEventListener('pagehide', stop);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop();
+  });
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', stop);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') stop();
+  });
   document.addEventListener('click', (event) => {
     const button = event.target.closest('[data-reveal-photo]');
     if (!button) return;
+    stop();
     const surface = button.closest('.record-reveal');
     const open = button.getAttribute('aria-expanded') !== 'true';
     button.setAttribute('aria-expanded', String(open));

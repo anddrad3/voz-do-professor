@@ -195,7 +195,7 @@ async function changePage(page) {
     refreshIcons();
     container.scrollIntoView({
       block: 'start',
-      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      behavior: 'instant',
     });
   } catch (error) {
     toast(error.message);

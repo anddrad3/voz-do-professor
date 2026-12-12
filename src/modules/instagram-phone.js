@@ -1,5 +1,7 @@
 import { h, icon, refreshIcons } from '../ui.js';
 import './instagram-phone.css';
+import { phoneSystem } from './instagram-phone-controls.js';
+import { isInstagramReel, filterInstagramPosts } from '../../shared/instagram-presentation.js';
 const profileUrl = 'https://www.instagram.com/voz.professor/';
 const api = import.meta.env.BASE_URL + 'api/admin/instagram/';
 const date = (v) => (v ? new Date(v).toLocaleString('pt-BR') : 'Ainda não publicado');
@@ -31,9 +33,14 @@ export async function mountInstagramPhone(request) {
     scroll = 0;
   const likes = new Set(),
     saves = new Set();
-  let clockTimer, refreshTimer, lastPhotoTap;
+  let clockTimer,
+    refreshTimer,
+    lastPhotoTap,
+    profileScroll = 0;
+  const system = phoneSystem(root);
   cleanup = () => {
     disposed = true;
+    system.destroy();
     clearInterval(clockTimer);
     clearInterval(refreshTimer);
     root.removeEventListener('click', click);
@@ -54,18 +61,21 @@ export async function mountInstagramPhone(request) {
       return queue
         .filter((q) => q.status !== 'published')
         .map((q) => ({ ...q, queued: true, title: q.payload.title }));
-    return (snapshot?.posts || []).map((p) => {
-      const q = queue.find((q) => q.media_id === p.id);
-      const metrics = state?.metrics?.posts?.find((m) => m.id === q?.id) || {};
-      return {
-        ...p,
-        ...metrics,
-        id: p.id,
-        official: p,
-        job: q,
-        title: p.caption?.split('\n')[0] || 'Publicação',
-      };
-    });
+    return filterInstagramPosts(
+      (snapshot?.posts || []).map((p) => {
+        const q = queue.find((q) => q.media_id === p.id);
+        const metrics = state?.metrics?.posts?.find((m) => m.id === q?.id) || {};
+        return {
+          ...p,
+          ...metrics,
+          id: p.id,
+          official: p,
+          job: q,
+          title: p.caption?.split('\n')[0] || 'Publicação',
+        };
+      }),
+      mode,
+    );
   }
   function planned(p) {
     if (!state?.enabled || state.mode !== 'api') return 'Automação pausada / exportação';
@@ -113,18 +123,23 @@ export async function mountInstagramPhone(request) {
     lastPhotoTap = null;
     const p = profile(),
       items = posts();
-    root.innerHTML = `<div class="ig-status"><time data-device-clock></time><div class="ig-island" aria-hidden="true"></div><span aria-hidden="true">▂▄▆ ${icon('wifi')} <b class="ig-battery">100</b></span></div><header class="ig-top">${feed ? `<button data-phone="back" aria-label="Voltar ao perfil">${icon('arrow-left')}</button>` : `<button class="ig-decorative" aria-label="Adicionar (ilustrativo)" aria-disabled="true">${icon('plus')}</button>`}<strong>${feed ? (mode === 'queue' ? 'Fila de publicações' : 'Publicações') : link(profileUrl, 'voz.professor ' + icon('chevron-down'))}</strong><button aria-label="Menu ilustrativo" aria-disabled="true" class="ig-decorative">${icon('ellipsis-vertical')}</button></header><div class="ig-screen">${feed ? items.map(postCard).join('') : `<div class="ig-profile"><div class="ig-profile-top"><div class="ig-avatar"><img src="${avatar()}" width="84" height="84" alt="Foto de perfil do Instagram"><span aria-hidden="true">+</span></div><div><strong>${number(p.media_count)}</strong><span>posts</span></div><div><strong>${number(p.followers_count)}</strong><span>seguidores</span></div><div><strong>1</strong><span>seguindo</span></div></div><strong>${h(p.name || 'Voz do Professor | Notícias')}</strong><p class="ig-bio">${h(p.biography || 'Aguardando leitura da bio oficial.')}</p><a class="ig-site-link" href="${import.meta.env.BASE_URL}" target="_blank" rel="noopener">Voz do Professor · acessar portal</a><div class="ig-profile-buttons"><button data-phone="edit">Editar perfil</button><button data-phone="archives">Ver arquivados</button></div><div class="ig-story" aria-label="Novo story (ilustrativo)"><span>${icon('plus')}</span><small>Novo</small></div></div><div class="ig-tabs" role="tablist"><button role="tab" aria-selected="${mode === 'published'}" data-phone="published">${icon('layout-grid')}<span>Publicados</span></button><button role="tab" aria-selected="${mode === 'queue'}" data-phone="queue">${icon('clock')}<span>Fila de publicações</span></button></div>${mode === 'archives' ? `<div class="ig-note"><h3>Itens arquivados</h3><p>A Meta não disponibiliza os arquivados nesta API. Um post ausente da lista não significa que foi arquivado.</p>${link(profileUrl, 'Abrir o perfil no Instagram')}</div>` : `<div class="ig-photo-grid">${items.map((p) => `<button data-phone="open" data-id="${h(p.id)}" aria-label="Abrir ${h(p.title)}">${photo(p) ? `<img src="${h(photo(p))}" alt="${h(p.title)}" loading="lazy">` : `<span>${h(p.title)}</span>`}${p.queued ? `<small>${h(p.status)}</small>` : ''}</button>`).join('') || '<p class="ig-note">Nenhum item disponível nesta lista.</p>'}</div>`}`}</div><nav class="ig-bottom" aria-label="Perfil na prévia"><button data-phone="home" aria-label="Voltar ao perfil"><img src="${import.meta.env.BASE_URL}logo.png" width="28" height="28" alt="Voz do Professor"></button></nav><p class="ig-phone-notice" role="status">${h(error || (snapshot?.updatedAt ? `Leitura oficial: ${date(snapshot.updatedAt)}${snapshot.hasMore ? ' · 50 posts recentes' : ''}` : 'Aguardando leitura oficial'))}</p>`;
+    root.querySelectorAll('video').forEach((video) => video.pause());
+    root.innerHTML = `${system.status()}<div class="ig-app"><header class="ig-top">${feed ? `<button data-phone="back" aria-label="Voltar ao perfil">${icon('arrow-left')}</button>` : `<button class="ig-decorative" aria-label="Adicionar (ilustrativo)" aria-disabled="true">${icon('plus')}</button>`}<strong>${feed ? (mode === 'queue' ? 'Fila de publicações' : 'Publicações') : link(profileUrl, 'voz.professor ' + icon('chevron-down'))}</strong><button aria-label="Menu ilustrativo" aria-disabled="true" class="ig-decorative">${icon('ellipsis-vertical')}</button></header><div class="ig-screen">${
+      feed
+        ? items
+            .filter((item) => String(item.id) === selectedId)
+            .map(postCard)
+            .join('')
+        : `<div class="ig-profile"><div class="ig-profile-top"><div class="ig-avatar"><img src="${avatar()}" width="84" height="84" alt="Foto de perfil do Instagram"><span aria-hidden="true">+</span></div><div><strong>${number(p.media_count)}</strong><span>posts</span></div><div><strong>${number(p.followers_count)}</strong><span>seguidores</span></div><div><strong>1</strong><span>seguindo</span></div></div><strong>${h(p.name || 'Voz do Professor | Notícias')}</strong><p class="ig-bio">${h(p.biography || 'Aguardando leitura da bio oficial.')}</p><a class="ig-site-link" href="${import.meta.env.BASE_URL}" target="_blank" rel="noopener">Voz do Professor · acessar portal</a><div class="ig-profile-buttons"><button data-phone="edit">Editar perfil</button><button data-phone="archives">Ver arquivados</button></div><div class="ig-story" aria-label="Novo story (ilustrativo)"><span>${icon('plus')}</span><small>Novo</small></div></div><div class="ig-tabs" role="tablist"><button role="tab" aria-selected="${mode === 'published'}" data-phone="published">${icon('layout-grid')}<span>Publicados</span></button><button role="tab" aria-selected="${mode === 'images'}" data-phone="images">${icon('image')}<span>Imagens</span></button><button role="tab" aria-selected="${mode === 'reels'}" data-phone="reels">${icon('clapperboard')}<span>Reels</span></button><button role="tab" aria-selected="${mode === 'queue'}" data-phone="queue">${icon('clock')}<span>Fila de publicações</span></button></div>${mode === 'archives' ? `<div class="ig-note"><h3>Itens arquivados</h3><p>A Meta não disponibiliza os arquivados nesta API. Um post ausente da lista não significa que foi arquivado.</p>${link(profileUrl, 'Abrir o perfil no Instagram')}</div>` : `<div class="ig-photo-grid">${items.map((p) => `<button data-phone="open" data-id="${h(p.id)}" aria-label="Abrir ${h(p.title)}">${photo(p) ? `<img src="${h(photo(p))}" alt="${h(p.title)}" loading="lazy">` : `<span>${h(p.title)}</span>`}${isInstagramReel(p) ? `<span class="ig-reel-badge" aria-label="Reel">${icon('play')}</span>` : ''}${p.queued ? `<small>${h(p.status)}</small>` : ''}</button>`).join('') || '<p class="ig-note">Nenhum item disponível nesta lista.</p>'}</div>`}`
+    }</div><nav class="ig-bottom" aria-label="Perfil na prévia"><button data-phone="home" aria-label="Voltar ao perfil"><img src="${import.meta.env.BASE_URL}logo.png" width="28" height="28" alt="Voz do Professor"></button></nav><p class="ig-phone-notice" role="status">${h(error || (snapshot?.updatedAt ? `Leitura oficial: ${date(snapshot.updatedAt)}${snapshot.hasMore ? ' · 50 posts recentes' : ''}` : 'Aguardando leitura oficial'))}</p></div>${system.panel()}`;
     refreshIcons();
     clockTick();
     const screen = root.querySelector('.ig-screen');
-    if (feed && selectedId) {
-      const el = [...screen.querySelectorAll('[data-post]')].find(
-        (x) => x.dataset.post === selectedId,
-      );
-      if (el) screen.scrollTop = el.offsetTop - screen.offsetTop;
-      selectedId = '';
-    } else screen.scrollTop = scroll;
+    screen.scrollTop = feed ? 0 : scroll;
+    system.sync();
+    if (feed) root.querySelector('[data-phone="back"]')?.focus({ preventScroll: true });
   }
+
   function clockTick() {
     const t = root.querySelector('[data-device-clock]');
     if (t)
@@ -214,17 +229,20 @@ export async function mountInstagramPhone(request) {
       return;
     }
     if (action === 'open') {
+      profileScroll = scroll;
       feed = true;
       selectedId = id;
     } else {
       likes.clear();
       saves.clear();
       feed = false;
-      scroll = 0;
-      if (action === 'published' || action === 'queue' || action === 'archives') mode = action;
+      selectedId = '';
+      scroll = action === 'back' ? profileScroll : 0;
+      if (['published', 'images', 'reels', 'queue', 'archives'].includes(action)) mode = action;
       if (action === 'home') mode = 'published';
     }
     paint();
+    if (action === 'open') root.scrollIntoView({ block: 'start', behavior: 'instant' });
   }
   async function load() {
     try {

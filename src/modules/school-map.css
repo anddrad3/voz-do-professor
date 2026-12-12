@@ -34,7 +34,7 @@
   background: var(--red-soft);
 }
 .school-map-detail h3 {
-  margin: 10px 0 14px;
+  margin: 8px 0 12px;
   font-size: 16px;
   line-height: 1.4;
   letter-spacing: -0.2px;
@@ -42,7 +42,7 @@
 }
 .school-map-detail dl {
   display: grid;
-  gap: 12px;
+  gap: 9px;
   margin: 0;
 }
 .school-contact-row dt {
@@ -56,13 +56,13 @@
   flex: none;
 }
 .school-contact-row dd {
-  margin: 4px 0 0 25px;
+  margin: 3px 0 0;
   color: var(--text);
   line-height: 1.5;
 }
 .school-map-detail footer {
-  margin-top: 16px;
-  padding-top: 12px;
+  margin-top: 12px;
+  padding-top: 10px;
   border-top: 1px solid var(--line);
   font-size: 10px;
   color: var(--muted);
@@ -138,7 +138,7 @@
 }
 .school-map {
   height: clamp(480px, 65svh, 680px);
-  min-height: 400px;
+  min-height: max(400px, var(--school-popup-space, 0px));
   width: 100%;
   isolation: isolate;
   border-radius: 16px;
@@ -162,7 +162,7 @@
   box-shadow: 0 8px 32px #0003;
 }
 .school-map .school-popup .leaflet-popup-content {
-  margin: 18px;
+  margin: 14px;
   font-family:
     ui-sans-serif,
     system-ui,
@@ -171,12 +171,9 @@
     sans-serif;
   color: var(--text);
   overflow-wrap: anywhere;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line) var(--card);
-}
-.school-map .school-popup .leaflet-popup-scrolled {
-  border: 0;
-  padding-right: 6px;
+  height: auto;
+  max-height: none;
+  overflow: visible;
 }
 .school-map .school-popup a {
   color: var(--red);

@@ -10,6 +10,7 @@
   text-align: center;
 }
 .ig-phone {
+  scroll-margin-top: 100px;
   --ig-bg: #fff;
   --ig-text: #121316;
   --ig-line: #e4e5e8;
@@ -130,7 +131,7 @@
   overscroll-behavior: contain;
   scrollbar-width: thin;
   position: relative;
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
 }
 .ig-profile {
   padding: 8px 15px 0;
@@ -224,7 +225,7 @@
 }
 .ig-tabs {
   display: grid;
-  grid-template-columns: 1fr 1.5fr;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   border-bottom: 1px solid var(--ig-line);
   position: sticky;
   top: 0;
@@ -232,9 +233,32 @@
   z-index: 1;
 }
 .ig-tabs button {
+  flex-direction: column;
   border-radius: 0;
   padding: 12px 4px;
-  font-size: 12px;
+  font-size: 10px;
+}
+.ig-tabs button span {
+  min-height: 28px;
+  display: grid;
+  place-items: center;
+  line-height: 1.3;
+}
+.ig-photo-grid button > .ig-reel-badge {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  padding: 5px;
+  border-radius: 8px;
+  color: #fff;
+  background: #0009;
+  display: grid;
+  place-items: center;
+}
+.ig-reel-badge svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
 }
 .ig-tabs [aria-selected='true'] {
   border-bottom: 2px solid currentColor;

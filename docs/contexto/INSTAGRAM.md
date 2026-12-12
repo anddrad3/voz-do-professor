@@ -1,5 +1,11 @@
 # Instagram oficial e prévia
 
+## 4.3.0 — navegação dentro do telefone
+
+`instagram-phone.js` renderiza somente o post selecionado, mantém modo/posição da grade ao voltar e pausa vídeo antes de substituir o DOM. Abrir leva ao topo do telefone e zera rolagem interna, sem uma lista de posts anteriores. `shared/instagram-presentation.js` filtra Imagens/Reels pelos tipos oficiais e pelo asset MP4 da fila; Publicados inclui ambos e sinaliza Reels com play FontAwesome.
+
+`instagram-phone-controls.js/css`: barra com SVG de sinal, relógio local, bateria100 ilustrativa; toque ou arraste para baixo abre central. Toggles só mudam o estado visual em memória. Brilho35–100 aplica camada escura inerte somente à prévia; nunca mexe no sistema real, permissões, rede ou Meta. Fechar/Esc restaura foco, aplicativo atrás fica inert, listeners removidos no cleanup. Controles recebem rótulo de simulação. Sem chamadas Meta novas, alteração de publicação, métricas ou orçamento. Limitações oficiais para edição/arquivamento mantidas.
+
 - `instagram-store.js`: migra tabelas, marco de ativação, histórico protegido, deduplicação, fila, legenda/link portal+fonte.
 - `instagram.js`: máquina de estados; timer60s; janela10–20 Brasília/intervalo30min configuráveis. Uma falha ambígua vira uncertain e exige conciliação; nunca repetir POST cegamente.
 - `instagram-meta.js`: cliente Bearer privado, hosts fixos, timeout/limite. Login unificado; credencial em arquivo privado, gerenciada por `instagram-credentials.js`.

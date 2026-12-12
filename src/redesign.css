@@ -1,4 +1,9 @@
 /* Voz do Professor — shared public and owner design system. */
+[data-catalog-results],
+#school-results,
+#instagram-queue-results {
+  scroll-margin-top: 100px;
+}
 :root {
   font-family:
     ui-sans-serif,

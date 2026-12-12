@@ -1,5 +1,12 @@
 # Interface e navegação
 
+## 4.3.0 — interações e navegação
+
+- Radar: substitui o limite de altura da 4.2.3. Popup sem `maxHeight`, contatos com menos recuos, altura mínima do mapa via `--school-popup-space` medida por ResizeObserver/rAF. Fecha/desmonta removendo observers, frame e variável. Zoom de roda ativado, passo suave; não há rolagem dentro da ficha nem recorte do contato.
+- Logo público (`data-action=home`) reinicia catálogo/página/filtro de conteúdo e vai a Direitos e Notícias, inclusive clicado na mesma rota. Preserva favoritos, tema e localização pessoal. Paginação usa âncoras de resultados com margem para o cabeçalho e scroll instantâneo; Radar e fila da gestão também.
+- Liquid: `visual-effects/liquid-surface.js` refração e 12 rastros fundidos por WebGL, uma superfície ativa, resolução até 1200px/DPR1.5. Sem captura/envio de ponteiro. `liquid-reveal.js` descarta ao rolar, trocar rota, ocultar aba, Esc ou reduced-motion; restaura a imagem em até1.4s sem movimento. Perda de contexto/falha preserva imagem original. Botão Revelar dados permanece funcional por teclado/mobile. Referência visual observada: https://landonorris.com/; implementação e shaders próprios, sem copiar assets.
+- Instagram: guia INSTAGRAM.md para post individual, abas e central simulada. QA deve cobrir desktop/390/320, temas, telefone, nomes longos, reinício pela logo, paginação, aba/foco/voltar e limpeza do canvas.
+
 4.2.3: `modules/school-map-popup.js` renderiza a ficha escapada do Radar, com SVGs locais e contatos sem SDK adicional. `school-map.css` personaliza wrapper, ponta, fechar, conteúdo e navegação Leaflet usando os tokens do tema; acompanha a troca de tema com a ficha aberta. `popupSize()` e ResizeObserver limitam largura/altura ao mapa, com rolagem vertical para contatos longos. QA: temas claro/escuro, 320/390px, desktop, fechar, telefone/e-mail e seleção de escola.
 
 4.2.2: `index.html` mantém o Instagram oficial no cabeçalho fixo (`.header-instagram` em `redesign.css`) e no rodapé. Símbolo + texto no desktop; símbolo com alvo de 44px no mobile, nome acessível e nova aba com noopener/noreferrer. Header flexível em 320px para acomodar logo, Instagram, busca, tema e Minha Sala sem overflow. Sem SDK social, embed ou nova chamada de IA. QA: 320/390/desktop, claro/escuro, destino oficial e navegação por teclado.

@@ -21,6 +21,7 @@ export function animateContent(root, direction = 1) {
     build.pause();
     animation.finished.then(() => build.resume()).catch(() => {});
   }
+  return animation;
 }
 export function installMotion() {
   installLiquidReveal();

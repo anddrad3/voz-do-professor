@@ -63,3 +63,7 @@ Cobertura publicada em4.2.0: **93.395 de184.719** estabelecimentos com endereço
 Substitui o link externo de pesquisa citado na versão4.2.0: sem coordenada, o card mostra somente indisponibilidade. Onde fica? sempre abre o ponto no Radar. A seleção usa círculo vermelho, anel SVG/HTML de44px (três pulsos, estático com movimento reduzido), nome acima do mapa e ficha. FlyTo de750ms é cancelado por nova seleção, retorno à região ou saída da página; respostas antigas não trocam a escola selecionada.
 
 Mapa padrão: desktop480–680px; mobile400–560px conforme altura disponível. Ampliar mapa ocupa até82svh, limitado a900px. Barra externa com zoom em passos de0,5, Ver região e ampliar/reduzir permanece acessível com popup. Pinça habilitada; roda do mouse não captura a rolagem da página. ResizeObserver mantém tiles e pontos alinhados após redimensionar. QA: Onde fica sem navegação externa, anel único, ficha correta, zoom, ampliar/reduzir, retorno à região e largura390px sem overflow.
+
+## Fichas e zoom — 4.3.0
+
+A roda do mouse agora aproxima/afasta o mapa (substitui o comportamento descrito em4.2.1). Pinça e botões continuam disponíveis. Fichas sem maxHeight ou rolagem interna: texto quebra dentro da largura disponível e ResizeObserver amplia a altura do mapa quando necessário. Fechar a ficha restaura a altura padrão. Paginação da lista retorna ao início dos resultados. Dados, cobertura e critérios de localização não mudaram.

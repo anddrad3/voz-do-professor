@@ -124,7 +124,7 @@ function editor(kind, r = {}) {
   );
   return `<article class="card"><h2>Editar registro</h2><p>As notícias, vagas e instituições são atualizadas automaticamente. Este editor serve para correções excepcionais.</p><form data-form="record" class="stack">${textarea('json', 'Dados públicos (JSON)', JSON.stringify(data, null, 2), 'required rows="18"')}<button class="button primary">Salvar rascunho</button><button type="button" class="button" data-action="cancel">Cancelar</button></form></article>`;
 }
-async function render() {
+async function render({ scrollTarget } = {}) {
   clearInterval(dashboardTimer);
   stopInstagramPhone();
   const main = document.querySelector('#main');
@@ -263,7 +263,11 @@ async function render() {
   document.querySelector('.admin-mobile-nav')?.remove();
   document.body.insertAdjacentHTML('beforeend', mobileAdminNav());
   refreshIcons();
-  animateContent(main);
+  const entrance = animateContent(main);
+  if (scrollTarget) {
+    await entrance?.finished.catch(() => {});
+    main.querySelector(scrollTarget)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
 }
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-action]');
@@ -379,7 +383,7 @@ document.addEventListener('click', async (e) => {
       );
       return;
     }
-    await render();
+    await render({ scrollTarget: action === 'ig-page' ? '#instagram-queue-results' : null });
   } catch (error) {
     toast(error.message);
   }

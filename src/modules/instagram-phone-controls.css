@@ -1,0 +1,122 @@
+.ig-phone::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: var(--ig-dim, 0);
+  pointer-events: none;
+  z-index: 60;
+}
+.ig-phone .ig-status {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  height: 47px;
+  border-radius: 0;
+  padding: 8px 18px;
+  font-weight: 650;
+  touch-action: none;
+}
+.ig-status > .ig-island {
+  display: block;
+}
+.ig-status .ig-cellular {
+  width: 18px;
+  height: 14px;
+}
+.ig-status-indicators {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.ig-control-center {
+  position: absolute;
+  inset: 47px 0 0;
+  z-index: 40;
+  padding: 20px 18px;
+  background: color-mix(in srgb, var(--ig-bg) 94%, transparent);
+  backdrop-filter: blur(22px);
+  overflow: auto;
+  animation: ig-controls-enter 0.28s ease-out;
+}
+.ig-control-center[hidden] {
+  display: none;
+}
+.ig-control-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ig-control-center > p {
+  font-size: 11px;
+  opacity: 0.65;
+  margin: 0 0 20px;
+}
+.ig-control-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.ig-phone .ig-control-grid button {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 94px;
+  padding: 14px 6px;
+  background: var(--ig-soft);
+  border-radius: 24px;
+  font-size: 12px;
+}
+.ig-phone .ig-control-grid button[aria-pressed='true'] {
+  background: #1468ce;
+  color: #fff;
+}
+.ig-phone .ig-control-grid button[data-system='plane'][aria-pressed='true'] {
+  background: #b9600d;
+}
+.ig-brightness {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 16px 10px;
+  padding: 20px;
+  margin-block: 16px;
+  background: var(--ig-soft);
+  border-radius: 24px;
+  font-size: 13px;
+}
+.ig-brightness output {
+  float: right;
+}
+.ig-brightness input {
+  grid-column: 1/-1;
+  width: 100%;
+  accent-color: #538fe9;
+  padding: 0;
+}
+.ig-control-music {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 30px 16px;
+  border-radius: 24px;
+  background: var(--ig-soft);
+}
+.ig-control-music span {
+  opacity: 0.6;
+  font-size: 11px;
+}
+@keyframes ig-controls-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-25px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ig-control-center {
+    animation: none;
+  }
+}

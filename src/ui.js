@@ -7,6 +7,9 @@ import {
   faClock,
   faChartPie,
   faWandMagicSparkles,
+  faPlay,
+  faClapperboard,
+  faImage,
 } from '@fortawesome/free-solid-svg-icons';
 const faIcons = {
   'chalkboard-user': faChalkboardUser,
@@ -16,6 +19,9 @@ const faIcons = {
   clock: faClock,
   'chart-pie': faChartPie,
   sparkles: faWandMagicSparkles,
+  play: faPlay,
+  clapperboard: faClapperboard,
+  image: faImage,
 };
 import {
   createIcons,
@@ -70,6 +76,12 @@ import {
   School,
   Phone,
   Mail,
+  Plane,
+  Bluetooth,
+  Signal,
+  LockKeyhole,
+  ChevronUp,
+  Music,
 } from 'lucide';
 const icons = {
   House,
@@ -123,6 +135,12 @@ const icons = {
   School,
   Phone,
   Mail,
+  Plane,
+  Bluetooth,
+  Signal,
+  LockKeyhole,
+  ChevronUp,
+  Music,
 };
 export const h = (v) =>
   String(v ?? '').replace(
