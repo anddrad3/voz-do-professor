@@ -70,7 +70,7 @@ function schoolCard(item) {
   const email = /^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(item.email)
     ? `<a href="mailto:${h(encodeURIComponent(item.email))}">${h(item.email)}</a>`
     : h(item.email || 'Não informado');
-  return `<article class="card school-card"><h2>${h(item.name)}</h2><dl><dt>${icon('phone')}Telefone</dt><dd>${phones}</dd><dt>${icon('mail')}E-mail</dt><dd>${email}</dd><dt>${icon('map-pin')}Endereço</dt><dd>${h(item.address || 'Não informado')}<div class="school-map-actions">${item.location ? `<button type="button" class="button small" data-school-map-id="${item.id}">${icon('map-pin')}Onde fica?</button>` : `<span class="small-text">Endereço ainda sem coordenada verificada.</span><a href="https://www.openstreetmap.org/search?query=${h(encodeURIComponent(item.address))}" target="_blank" rel="noopener noreferrer">Pesquisar endereço no OpenStreetMap</a>`}</div></dd></dl></article>`;
+  return `<article class="card school-card"><h2>${h(item.name)}</h2><dl><dt>${icon('phone')}Telefone</dt><dd>${phones}</dd><dt>${icon('mail')}E-mail</dt><dd>${email}</dd><dt>${icon('map-pin')}Endereço</dt><dd>${h(item.address || 'Não informado')}<div class="school-map-actions">${item.location ? `<button type="button" class="button small" data-school-map-id="${item.id}">${icon('map-pin')}Onde fica?</button>` : `<span class="small-text">Localização ainda indisponível neste mapa: endereço sem coordenada verificada.</span>`}</div></dd></dl></article>`;
 }
 
 function resultsHTML(result) {

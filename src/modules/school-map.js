@@ -15,7 +15,15 @@ export const schoolMapShell = () => `<section class="card school-map-card" data-
   <h2>Explore por região</h2><label for="school-region-search">Pesquisar cidade ou UF</label>
   <input id="school-region-search" type="search" placeholder="Ex.: Franca, Campinas ou SP" autocomplete="off" maxlength="100" aria-controls="school-region-options" aria-describedby="school-map-note">
   <div id="school-region-options" class="school-region-options" aria-label="Regiões encontradas"></div>
-  <div id="school-map" class="school-map" aria-label="Mapa dos endereços dos estabelecimentos de educação"><p>Carregando mapa…</p></div>
+  <div class="school-map-stage">
+  <div class="school-map-tools" role="group" aria-label="Controles do mapa">
+    <button type="button" class="button small" data-school-zoom="in" aria-label="Aproximar mapa">+</button>
+    <button type="button" class="button small" data-school-zoom="out" aria-label="Afastar mapa">−</button>
+    <button type="button" class="button small" data-school-overview>Ver região</button>
+    <button type="button" class="button small" data-school-expand aria-pressed="false">Ampliar mapa</button>
+  </div>
+  <p id="school-map-selection" class="school-map-selection" role="status" hidden></p>
+  <div id="school-map" class="school-map" aria-label="Mapa dos endereços dos estabelecimentos de educação"><p>Carregando mapa…</p></div></div>
   <p id="school-map-note" class="muted">Cada ponto vermelho corresponde a um endereço localizado da base. Aproxime e toque para ver as escolas nesse endereço. Coordenadas: IBGE · CNEFE 2022; cadastros: Receita Federal. Endereços sem correspondência continuam na lista, sem ponto inventado.</p>
   <p id="school-map-status" role="status" class="muted">Localizando escolas na área do mapa…</p>
   <p class="small-text">O mapa carrega imagens do OpenStreetMap, que recebe seu IP e a área visualizada. Sua localização precisa permanece no aparelho. <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Informar erro no mapa</a></p>
@@ -44,6 +52,10 @@ export async function mountSchoolMap(root, region, metadata) {
     const L = module.default,
       map = L.map(container, {
         scrollWheelZoom: false,
+        zoomControl: false,
+        zoomSnap: 0.5,
+        zoomDelta: 0.5,
+        touchZoom: true,
         preferCanvas: true,
         attributionControl: true,
       });
@@ -124,6 +136,9 @@ export async function mountSchoolMap(root, region, metadata) {
         { padding: [24, 24], maxZoom: 12 },
       );
     else map.setView([-14.2, -51.9], 4);
+    const overview = { center: map.getCenter(), zoom: map.getZoom() };
+    const stage = root.querySelector('.school-map-stage');
+    const selection = root.querySelector('#school-map-selection');
     const layer = L.layerGroup().addTo(map),
       selected = L.layerGroup().addTo(map);
     const status = root.querySelector('#school-map-status');
@@ -133,7 +148,44 @@ export async function mountSchoolMap(root, region, metadata) {
     const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let request = 0,
       timer,
-      live = true;
+      live = true,
+      focusTicket = 0,
+      focusEnd;
+    root.querySelectorAll('[data-school-zoom]').forEach((button) =>
+      button.addEventListener(
+        'click',
+        () => {
+          map.setZoom(map.getZoom() + (button.dataset.schoolZoom === 'in' ? 0.5 : -0.5), {
+            animate: !reduced(),
+          });
+        },
+        { signal: controller.signal },
+      ),
+    );
+    root.querySelector('[data-school-overview]').addEventListener(
+      'click',
+      () => {
+        focusTicket++;
+        if (focusEnd) map.off('moveend', focusEnd);
+        focusEnd = null;
+        map.stop();
+        map.closePopup();
+        selected.clearLayers();
+        selection.hidden = true;
+        map.setView(overview.center, overview.zoom, { animate: !reduced() });
+      },
+      { signal: controller.signal },
+    );
+    root.querySelector('[data-school-expand]').addEventListener(
+      'click',
+      (e) => {
+        const expanded = stage.classList.toggle('is-expanded');
+        e.currentTarget.setAttribute('aria-pressed', String(expanded));
+        e.currentTarget.textContent = expanded ? 'Reduzir mapa' : 'Ampliar mapa';
+        map.invalidateSize({ pan: false });
+      },
+      { signal: controller.signal },
+    );
     const detail = async (id) => {
       if (details.has(id)) return details.get(id);
       const item = await api('/schools/item/' + id);
@@ -261,21 +313,48 @@ export async function mountSchoolMap(root, region, metadata) {
         if (!button) return;
         const id = Number(button.dataset.schoolMapId);
         if (!Number.isSafeInteger(id)) return;
+        const ticket = ++focusTicket;
         button.disabled = true;
         try {
           const item = await detail(id);
-          if (!live) return;
+          if (!live || ticket !== focusTicket) return;
           if (!item.location) {
             status.textContent = 'Este endereço ainda não tem coordenada verificada.';
             return;
           }
-          const card = container.closest('.school-map-card');
-          card.scrollIntoView({ behavior: reduced() ? 'instant' : 'smooth', block: 'start' });
+          stage.scrollIntoView({ behavior: reduced() ? 'instant' : 'smooth', block: 'start' });
+          if (focusEnd) map.off('moveend', focusEnd);
+          focusEnd = null;
+          map.stop();
+          map.closePopup();
           selected.clearLayers();
-          map.setView([item.location.lat, item.location.lng], 17, { animate: !reduced() });
+          selection.textContent = 'Escola selecionada: ' + item.name;
+          selection.hidden = false;
+          const point = L.latLng(item.location.lat, item.location.lng);
+          L.marker(point, {
+            interactive: false,
+            keyboard: false,
+            icon: L.divIcon({
+              className: 'school-focus-pin',
+              html: '<span aria-hidden="true"></span>',
+              iconSize: [44, 44],
+              iconAnchor: [22, 22],
+            }),
+          }).addTo(selected);
           const marker = makeMarker({ id, ...item.location }, selected);
-          marker.setStyle({ radius: 9, color: '#761429', weight: 3 });
-          await openGroup(marker, [id]);
+          marker.setStyle({ radius: 10, color: '#fff', weight: 3, fillColor: '#ba1736' });
+          const show = () => {
+            focusEnd = null;
+            if (live && ticket === focusTicket) void openGroup(marker, [id]);
+          };
+          if (reduced() || (map.getZoom() === 17 && map.getCenter().equals(point))) {
+            map.setView(point, 17, { animate: false });
+            show();
+          } else {
+            focusEnd = show;
+            map.once('moveend', show);
+            map.flyTo(point, 17, { duration: 0.75 });
+          }
         } catch {
           if (live) status.textContent = 'Não foi possível abrir esse endereço. Tente novamente.';
         } finally {
@@ -286,12 +365,28 @@ export async function mountSchoolMap(root, region, metadata) {
     );
     map.on('unload', () => {
       live = false;
+      focusTicket++;
+      if (focusEnd) map.off('moveend', focusEnd);
       request++;
       clearTimeout(timer);
       controller.abort();
       details.clear();
     });
-    const resize = new ResizeObserver(() => map.invalidateSize({ pan: false }));
+    let activePopup;
+    map.on('popupopen', ({ popup }) => {
+      activePopup = popup;
+    });
+    map.on('popupclose', ({ popup }) => {
+      if (activePopup === popup) activePopup = null;
+    });
+    const resize = new ResizeObserver(() => {
+      map.invalidateSize({ pan: false });
+      const width = Math.max(100, Math.min(290, container.clientWidth - 55));
+      if (activePopup && activePopup.options.maxWidth !== width) {
+        activePopup.options.maxWidth = width;
+        activePopup.update();
+      }
+    });
     resize.observe(container);
     map.on('unload', () => resize.disconnect());
   } catch {

@@ -57,3 +57,9 @@ Fontes: [arquivos oficiais CNEFE](https://ftp.ibge.gov.br/Cadastro_Nacional_de_E
 Raster OpenStreetMap com atribuição permanente e referrerPolicy=strict-origin-when-cross-origin; sem pré-download, uso offline ou chave. Demais requisições mantêm no-referrer. A consulta do viewport usa a área vista no mapa, não transmite GPS preciso ao servidor. Fonte comunitária sem SLA; lista e filtros permanecem se tiles falharem. [Política dos tiles](https://operations.osmfoundation.org/policies/tiles/).
 
 Cobertura publicada em4.2.0: **93.395 de184.719** estabelecimentos com endereço localizado; Franca/SP: **257 de378**. As27 UFs foram processadas. O [manifesto agregado](school-map-dataset.json) registra contagens por UF e hash do catálogo, sem contatos individuais.
+
+## Ajuste de navegação — 4.2.1
+
+Substitui o link externo de pesquisa citado na versão4.2.0: sem coordenada, o card mostra somente indisponibilidade. Onde fica? sempre abre o ponto no Radar. A seleção usa círculo vermelho, anel SVG/HTML de44px (três pulsos, estático com movimento reduzido), nome acima do mapa e ficha. FlyTo de750ms é cancelado por nova seleção, retorno à região ou saída da página; respostas antigas não trocam a escola selecionada.
+
+Mapa padrão: desktop480–680px; mobile400–560px conforme altura disponível. Ampliar mapa ocupa até82svh, limitado a900px. Barra externa com zoom em passos de0,5, Ver região e ampliar/reduzir permanece acessível com popup. Pinça habilitada; roda do mouse não captura a rolagem da página. ResizeObserver mantém tiles e pontos alinhados após redimensionar. QA: Onde fica sem navegação externa, anel único, ficha correta, zoom, ampliar/reduzir, retorno à região e largura390px sem overflow.

@@ -1,8 +1,19 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '4.2.0';
+export const PLATFORM_VERSION = '4.2.1';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-12',
+    status: 'Publicada',
+    commits: [],
+    title: 'Radar maior e escola destacada no próprio mapa',
+    changes: [
+      'Mapa mais alto no computador e celular, com opção de ampliar, controles de zoom sempre acessíveis e botão Ver região. Aproximação gradual e gesto de pinça no celular.',
+      'Onde fica? permanece no Radar: rola até o mapa, aproxima a escola, abre sua ficha e destaca o ponto com um anel e identificação. Movimento reduzido é respeitado. Retirada a pesquisa externa dos cards; endereços sem coordenada informam a indisponibilidade sem criar pontos fictícios.',
+    ],
+  },
+  {
+    version: '4.2.0',
     date: '2026-12-11',
     status: 'Publicada',
     commits: [],
