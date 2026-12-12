@@ -11,18 +11,61 @@
 }
 .school-map-detail {
   overflow-wrap: anywhere;
-  font-size: 14px;
-  line-height: 1.45;
+  font-size: 13px;
+  line-height: 1.5;
 }
-.school-map-detail strong {
+.school-popup-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 24px;
+  color: var(--red);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.school-popup-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 10px;
+  background: var(--red-soft);
+}
+.school-map-detail h3 {
+  margin: 10px 0 14px;
   font-size: 16px;
+  line-height: 1.4;
+  letter-spacing: -0.2px;
+  color: var(--text);
 }
-.school-map-detail p {
-  margin: 9px 0;
-  color: #343b43;
+.school-map-detail dl {
+  display: grid;
+  gap: 12px;
+  margin: 0;
 }
-.school-map-detail small {
-  color: #4a5158;
+.school-contact-row dt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.school-contact-row dt svg {
+  flex: none;
+}
+.school-contact-row dd {
+  margin: 4px 0 0 25px;
+  color: var(--text);
+  line-height: 1.5;
+}
+.school-map-detail footer {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 10px;
+  color: var(--muted);
 }
 .school-map-stage {
   scroll-margin-top: 100px;
@@ -107,15 +150,76 @@
 .school-map .leaflet-control a {
   color: #292d32;
 }
-.school-map .leaflet-popup-content {
-  color: #292d32;
+.school-map .school-popup .leaflet-popup-content-wrapper,
+.school-map .school-popup .leaflet-popup-tip {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+.school-map .school-popup .leaflet-popup-content-wrapper {
+  border-radius: 20px;
+  padding: 1px;
+  box-shadow: 0 8px 32px #0003;
+}
+.school-map .school-popup .leaflet-popup-content {
+  margin: 18px;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) var(--card);
+}
+.school-map .school-popup .leaflet-popup-scrolled {
+  border: 0;
+  padding-right: 6px;
+}
+.school-map .school-popup a {
+  color: var(--red);
+  text-decoration: none;
+}
+.school-map .school-popup a:hover {
+  text-decoration: underline;
+}
+.school-map .school-popup a.leaflet-popup-close-button {
+  top: 5px;
+  right: 5px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  font:
+    24px/1 ui-sans-serif,
+    system-ui,
+    sans-serif;
+  color: var(--muted);
+  text-decoration: none;
+}
+.school-map .school-popup a.leaflet-popup-close-button:hover {
+  background: var(--raised);
+  color: var(--text);
+}
+.school-map .school-popup :is(a, button):focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+.school-map .school-map-count {
+  margin: 12px 0 8px;
+  font-size: 11px;
+  color: var(--muted);
 }
 .school-map .leaflet-popup-content button {
-  border: 1px solid #a92840;
-  border-radius: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
   padding: 8px 12px;
-  background: #fff;
-  color: #9e223a;
+  min-height: 40px;
+  background: var(--raised);
+  color: var(--text);
   cursor: pointer;
 }
 .school-region-options {

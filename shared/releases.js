@@ -1,8 +1,18 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '4.2.2';
+export const PLATFORM_VERSION = '4.2.3';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-12',
+    status: 'Publicada',
+    commits: [],
+    title: 'Fichas das escolas com o visual do portal',
+    changes: [
+      'Cards dos pontos do Radar acompanham os temas claro e escuro, com ícones, contatos organizados, bordas suaves e botão de fechar mais acessível. Dimensões se adaptam ao mapa no celular, mantendo telefone, e-mail e navegação entre escolas no mesmo endereço.',
+    ],
+  },
+  {
+    version: '4.2.2',
     date: '2026-12-12',
     status: 'Publicada',
     commits: [],

@@ -1,5 +1,5 @@
 import { api, state } from '../api.js';
-import { h } from '../ui.js';
+import { schoolPopupHTML } from './school-map-popup.js';
 import { normalize } from '../../shared/filter.js';
 import './school-map.css';
 
@@ -193,32 +193,22 @@ export async function mountSchoolMap(root, region, metadata) {
       details.set(id, item);
       return item;
     };
-    const popupHTML = (item) => `<div class="school-map-detail"><strong>${h(item.name)}</strong>
-      <p>${h(item.address || 'Endereço não informado')}</p>
-      <p>${
-        item.phones
-          .map((p) => {
-            const digits = p.replace(/\D/g, '');
-            return digits.length >= 8 && digits.length <= 13
-              ? `<a href="tel:${digits}">${h(p)}</a>`
-              : h(p);
-          })
-          .join('<br>') || 'Telefone não informado'
-      }</p>
-      <p>${/^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(item.email) ? `<a href="mailto:${h(encodeURIComponent(item.email))}">${h(item.email)}</a>` : 'E-mail não informado'}</p>
-      <small>Posição do endereço · IBGE/CNEFE 2022</small></div>`;
+    const popupSize = () => ({
+      maxWidth: Math.max(100, Math.min(320, container.clientWidth - 60)),
+      maxHeight: Math.max(180, Math.min(340, container.clientHeight - 100)),
+    });
     const openGroup = async (marker, ids, index = 0) => {
       marker
         .bindPopup('<p>Carregando contato…</p>', {
-          maxWidth: Math.min(290, container.clientWidth - 55),
-          maxHeight: 260,
+          ...popupSize(),
+          className: 'school-popup',
         })
         .openPopup();
       try {
         const item = await detail(ids[index]);
         if (!live || !marker.isPopupOpen()) return;
         const box = document.createElement('div');
-        box.innerHTML = popupHTML(item);
+        box.innerHTML = schoolPopupHTML(item);
         if (ids.length > 1) {
           const controls = document.createElement('div');
           controls.className = 'school-map-sharing';
@@ -233,6 +223,7 @@ export async function mountSchoolMap(root, region, metadata) {
             controls.append(button);
           }
           const count = document.createElement('p');
+          count.className = 'school-map-count';
           count.textContent = `${index + 1} de ${ids.length} estabelecimentos neste endereço`;
           box.append(count, controls);
         }
@@ -381,9 +372,13 @@ export async function mountSchoolMap(root, region, metadata) {
     });
     const resize = new ResizeObserver(() => {
       map.invalidateSize({ pan: false });
-      const width = Math.max(100, Math.min(290, container.clientWidth - 55));
-      if (activePopup && activePopup.options.maxWidth !== width) {
-        activePopup.options.maxWidth = width;
+      const size = popupSize();
+      if (
+        activePopup &&
+        (activePopup.options.maxWidth !== size.maxWidth ||
+          activePopup.options.maxHeight !== size.maxHeight)
+      ) {
+        Object.assign(activePopup.options, size);
         activePopup.update();
       }
     });

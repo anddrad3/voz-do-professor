@@ -1,6 +1,6 @@
 # Mapa técnico — leitura econômica
 
-Atualizado para a implementação 4.2.2 (12/12/2026). Verifique `/api/versions` antes de afirmar que está publicada.
+Atualizado para a implementação 4.2.3 (12/12/2026). Verifique `/api/versions` antes de afirmar que está publicada.
 
 | Tarefa | Leia primeiro | Arquivos de implementação |
 |---|---|---|

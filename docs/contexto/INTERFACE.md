@@ -1,5 +1,7 @@
 # Interface e navegação
 
+4.2.3: `modules/school-map-popup.js` renderiza a ficha escapada do Radar, com SVGs locais e contatos sem SDK adicional. `school-map.css` personaliza wrapper, ponta, fechar, conteúdo e navegação Leaflet usando os tokens do tema; acompanha a troca de tema com a ficha aberta. `popupSize()` e ResizeObserver limitam largura/altura ao mapa, com rolagem vertical para contatos longos. QA: temas claro/escuro, 320/390px, desktop, fechar, telefone/e-mail e seleção de escola.
+
 4.2.2: `index.html` mantém o Instagram oficial no cabeçalho fixo (`.header-instagram` em `redesign.css`) e no rodapé. Símbolo + texto no desktop; símbolo com alvo de 44px no mobile, nome acessível e nova aba com noopener/noreferrer. Header flexível em 320px para acomodar logo, Instagram, busca, tema e Minha Sala sem overflow. Sem SDK social, embed ou nova chamada de IA. QA: 320/390/desktop, claro/escuro, destino oficial e navegação por teclado.
 
 - `src/app.js`: hash router, render, eventos delegados e módulos lazy. `src/api.js`: estado/cache/favoritos, API.
