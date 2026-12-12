@@ -1,8 +1,18 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '4.2.1';
+export const PLATFORM_VERSION = '4.2.2';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-12',
+    status: 'Publicada',
+    commits: [],
+    title: 'Instagram em destaque no cabeçalho',
+    changes: [
+      'Acesso direto ao @voz.professor no cabeçalho fixo de todas as abas: símbolo e nome no computador, botão compacto com símbolo no celular. Abre o perfil em nova aba, com identificação acessível e destaque nos temas claro e escuro.',
+    ],
+  },
+  {
+    version: '4.2.1',
     date: '2026-12-12',
     status: 'Publicada',
     commits: [],

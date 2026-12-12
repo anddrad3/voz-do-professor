@@ -1,5 +1,7 @@
 # Interface e navegação
 
+4.2.2: `index.html` mantém o Instagram oficial no cabeçalho fixo (`.header-instagram` em `redesign.css`) e no rodapé. Símbolo + texto no desktop; símbolo com alvo de 44px no mobile, nome acessível e nova aba com noopener/noreferrer. Header flexível em 320px para acomodar logo, Instagram, busca, tema e Minha Sala sem overflow. Sem SDK social, embed ou nova chamada de IA. QA: 320/390/desktop, claro/escuro, destino oficial e navegação por teclado.
+
 - `src/app.js`: hash router, render, eventos delegados e módulos lazy. `src/api.js`: estado/cache/favoritos, API.
 - `src/ui.js`: escape h(), ícones Lucide/FontAwesome, cards e diálogos. Valores externos devem sempre ser escapados, URLs verificadas.
 - `src/styles.css` + `redesign.css`: tokens/grades/cards/transições e overrides. Antes de alterar medidas, confira ambos.
