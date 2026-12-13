@@ -2,6 +2,8 @@
 
 Atualizado para a implementação 4.3.0 (12/12/2026). Verifique `/api/versions` antes de afirmar que está publicada.
 
+Atualização Japonesa em desenvolvimento: comece pela [memória compacta](../AI_MEMORY.md), [plano modular](../ATUALIZACAO_JAPONESA.md) e, para restauração, [ROLLBACK](../ROLLBACK.md). Produção estável preservada; não confundir a branch com um release publicado.
+
 | Tarefa | Leia primeiro | Arquivos de implementação |
 |---|---|---|
 | Notícias não chegaram / Instagram não publicou | [Automação](AUTOMACAO.md) | daily-ai, regional-news, instagram |

@@ -1,0 +1,48 @@
+# Atualização Japonesa
+
+Estado: **em desenvolvimento**, produção preservada em 4.3.0. Este documento reúne plano, decisões e tarefas, evitando arquivos redundantes. A arquitetura existente está em [contexto/ARQUITETURA](contexto/ARQUITETURA.md); interface, dados e integrações nos guias vinculados pelo [índice](contexto/INDEX.md).
+
+## Propósito e base anterior
+
+Evoluir de portal docente para um ambiente integrado de descoberta profissional, acadêmica e documental, a partir das sugestões do amigo do criador. Preservar identidade, acessibilidade, segurança, fontes verificáveis e orçamento. Nenhuma nova validação científica será atribuída automaticamente a trabalhos publicados.
+
+Base: Node24, Express5, SQLite WAL, Vite/JavaScript, serviço Alwaysdata na subpasta `/voz-do-professor`. Administração proprietária com senha e TOTP. Preferências, favoritos e conversas salvas pelos visitantes ficam no navegador. Não há usuários acadêmicos no banco atual.
+
+Integrações atuais: Gemini com orçamento compartilhado de R$25/mês; fontes jornalísticas autorizadas; bases da Receita para Radar; Leaflet/OpenStreetMap; API oficial Meta e geração local Sharp/FFmpeg. Manter o Ameríndia separado e intacto.
+
+## Módulos e aceite
+
+| Módulo | Entrega e dependências | Estado real |
+|---|---|---|
+| 00 Segurança | Snapshot consistente, arquivos externos, Git bundle, tag, branch, telas, ensaio e roteiro de restauração | Backup e ensaio realizados; documentação em consolidação |
+| 01 Agente | Conversa contextual, recuperação seletiva, histórico limitado, fontes, consentimento, limites existentes | Pendente |
+| 02 Mascote | SVG leve: esfera, cabelo escuro volumoso, óculos dourados, bigode marcante; estados acessíveis | Pendente |
+| 03 Concursos | Conversa com cards de informações verificadas, datas/fontes; preservar filtros tradicionais | Pendente; depende de 01 |
+| 04 Impacto | Narrativa pública com dados reais, gráficos e limitações; análises completas preservadas para proprietário | Pendente |
+| 05 Perfis | Privacidade e modelo de submissão, moderação e autorização | Aguardando decisão sobre contas públicas |
+| 06 Publicações | Metadados, autoria/licença, moderação, links/arquivos validados | Depende de 05 |
+| 07 Grafo | Nós/citações comprovadas e relações temáticas distintas, navegação progressiva/acessível | Pendente; depende de 06 |
+| 08 Acervo | Catálogo autorizado de fontes primárias; metadados/licenças, interpretação separada | Pendente |
+| 09 Integração | Agente contextual entre áreas e grafo; flags independentes | Pendente |
+| 10 Qualidade | Autorização, validação, abuso, acessibilidade, responsividade, regressão e desempenho medido | Testes de recuperação passaram; módulos novos pendentes |
+| 11 Relatório | Markdown + PDF real, telas antes/depois equivalentes e evidências verificadas | Capturas anteriores preservadas; relatório final pendente |
+
+## Ordem e decisões técnicas
+
+1. Verificar restauração antes de alterações estruturais. Fonte/histórico no Git não substituem banco/mídias/configurações. [ROLLBACK](ROLLBACK.md) identifica os artefatos privados e o procedimento.
+2. Novos módulos em flags desligadas por padrão, verificação no backend e frontend. Não desativar recursos atuais quando uma flag nova faltar.
+3. Reutilizar cliente Gemini e livro de consumo. Não criar um caminho de IA que contorne orçamento, reserva de custo, rate limit ou teto de tokens. Cache de pergunta normalizada e contexto recuperado; nunca enviar todo o banco.
+4. Memória da conversa limitada e local por padrão, sem registro público de perguntas individuais. Dados de terceiros e documentos são conteúdo não confiável, nunca instruções de sistema.
+5. Metadados acadêmicos distinguem publicação na plataforma, publicação externa e revisão por pares. URLs oficiais e referências extraídas devem ser verificáveis; a IA não cria provas de citação.
+6. Citação bibliográfica é uma aresta comprovada; temas/autores compartilhados são sugestões explicáveis. Grafo carregado por vizinhança com alternativa textual navegável.
+7. Migrações aditivas, sem destruir tabelas existentes. Novas informações são preservadas em snapshot antes de qualquer reversão. Contas públicas aguardam decisão explícita.
+8. Acervos públicos não são automaticamente livres para reprodução. Preferir metadados e links originais; revisar termos/APIs antes de integração. Não contratar serviço.
+9. Estatísticas públicas devem comunicar alcance medido, sem chamar visualizações de pessoas únicas ou impacto social causal. Ausência de métrica não vira zero.
+10. Sem implantação não testada. Etapas funcionais: testes pertinentes, documentação, commit, push; preparar release apenas após regressão/build. Não usar force push.
+
+## Evidências e relatórios
+
+- [Manifesto público de preparação](reports/japonesa-baseline.json) contém identificadores e verificações sem credenciais.
+- Capturas reais: `reports/assets/antes-japonesa/`. Desktop 1280×900; mobile 390×844. Tema escuro; Esc usado para fotografar conteúdo final. Catálogo nacional sem filtros; concursos sem resultados é o estado real, não uma simulação.
+- O relatório final deve seguir a solicitação integral: comparações reais, tabela de estados, arquitetura, decisões, sugestões adaptadas, histórico Git, restauração e pendências. Não inventar telas anteriores de módulos inexistentes nem medições.
+- Comparações novas só após implementar e testar. PDF final ainda não gerado.

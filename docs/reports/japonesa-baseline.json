@@ -1,0 +1,22 @@
+{
+  "version": "4.3.0",
+  "commit": "bd32098f6bbe30e25073eee60ae2d72d6d8da330",
+  "verifiedFiles": 10277,
+  "sqliteIntegrity": "ok",
+  "foreignKeys": "ok",
+  "runnableRestoration": true,
+  "publicRecords": 245,
+  "schoolCityTotal": 378,
+  "assets": true,
+  "referencedPublicImages": true,
+  "adminUnauthenticatedBlocked": true,
+  "externalCalls": 0,
+  "liveDatabaseReplaced": false,
+  "safetyTag": "seguranca/pre-atualizacao-japonesa-20261213",
+  "branch": "codex/atualizacao-japonesa",
+  "buildId": "4.3.0-bd32098f-f6e8e342",
+  "archiveSha256": "1de573d5b42b63524a82a32b79bf7193bf976cc4f1e6730c657a402af42a20a6",
+  "encryptedSha256": "b9ddc235996b062877f51a58c9845a429ba6977a60f2004be233aaa5141fef80",
+  "nativeDependencyNote": "Linux binaries archived and hashed; Windows rehearsal uses exact locked packages",
+  "cloudCopyConfirmed": false
+}

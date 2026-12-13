@@ -2,6 +2,8 @@
 
 Leia primeiro `docs/contexto/INDEX.md`; abra apenas o guia da área da tarefa. Não leia o repositório inteiro por padrão. Este índice é um mapa, não substitui conferir o código e o estado real da implantação.
 
+Durante a Atualização Japonesa, leia também `docs/AI_MEMORY.md`. Plano modular em `docs/ATUALIZACAO_JAPONESA.md`; qualquer pedido de voltar à versão anterior exige `docs/ROLLBACK.md`, preservação dos dados novos e conferência da tag permanente. Trabalhe na branch exclusiva; não publique módulos não testados.
+
 - Portal Node.js 24 / Express / SQLite, frontend Vite + JavaScript. Produção Alwaysdata na subpasta `/voz-do-professor/`; Ameríndia é outro serviço e deve ser preservado.
 - Sem contas públicas. Relatos chegam por e-mail/PDF; somente o proprietário cadastra o conteúdo autorizado.
 - Nunca imprima/commite `.env`, tokens Meta/Google, senha, TOTP, cookies, bancos ou backups. `tmp/` é privado e ignorado.
