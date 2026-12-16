@@ -28,8 +28,10 @@ Antes da liberação, validar HTTPS, MFA, orçamento, integrações externas e r
 - Há conteúdo cuja fonte só forneceu título; isso limita profundidade dos resumos. Não inventar contexto para completar respostas.
 - O relatório compara a prévia. Atualizar imagens, evidências e PDF depois da homologação.
 
-## Candidata .10 · 16/12/2026
+## Candidata .11 · 16/12/2026
 
-O proprietário optou por **manter Alwaysdata e recorrer ao suporte**. Nenhuma migração para Vercel. A .10 altera só o desenho da .9, com mandíbula mais fina e sorriso. A .8 introduziu ativação transacional, MFA e caixa cifrada. Não recriar segredos nem expor a frase da caixa de moderação. Ver [contas](contexto/CONTAS.md) e [operação](contexto/OPERACAO.md). A troca após testes foi autorizada, mas exige acesso ao reinício do serviço 1091094. Conferir o manifesto online e o destino current antes de agir.
+Mascote arredondada recuperada da .9 sem sombra no queixo (69017ff). [Guia](contexto/AGENTE.md). A .8 introduziu ativação transacional, MFA e caixa cifrada. Preservar chaves e frase privada de moderação.
 
-Cópia privada adicional em migracao-20261216, incluindo snapshot cifrado de 16/12 às 08h45 UTC, arquivos e conferência local das 20 tabelas. Ensaio de abertura da cópia com .10 manteve as linhas das 20 tabelas e a integridade. Não substitui o snapshot fresco no momento da troca. A 4.3.0 permanece referência para restauração.
+O proprietário pausou o acesso ao Alwaysdata e dispensou o contato com suporte. A .11 foi testada localmente. Nenhuma migração contratada ou iniciada. Aguardar nova orientação antes de acessar o provedor ou trocar a implantação. Ver [operação](contexto/OPERACAO.md).
+
+Cópia privada adicional em migracao-20261216, com snapshot de 16/12 às 08h45 UTC e arquivos. Abertura isolada com .10 e .11 preservou os registros das 20 tabelas originais. Antes de qualquer mudança de servidor, reconciliar dados posteriores, custos e fila do Instagram. Manter rotinas desligadas na cópia até confirmar que apenas uma instância poderá executar as tarefas. A 4.3.0 permanece referência para restauração.
