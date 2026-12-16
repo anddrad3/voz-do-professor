@@ -25,7 +25,7 @@ Integrações atuais: Gemini com orçamento compartilhado de R$25/mês; fontes j
 | 08 Acervo | Catálogo autorizado de fontes primárias; metadados/licenças, interpretação separada | Índice inicial de fontes e instituições. Transcrição não implementada |
 | 09 Integração | Agente contextual entre áreas e grafo; flags independentes | Contexto de pesquisa implementado. Consulta externa pendente |
 | 10 Qualidade | Autorização, validação, abuso, acessibilidade, responsividade, regressão e desempenho medido | [Revisão de contas](SEGURANCA_JAPONESA.md) e ciclo no Chrome em ambiente isolado. Regressão final pendente |
-| 11 Relatório | Markdown + PDF real, telas antes/depois equivalentes e evidências verificadas | Capturas anteriores preservadas; relatório final pendente |
+| 11 Relatório | Markdown + PDF real, telas antes/depois equivalentes e evidências verificadas | 20 páginas revisadas na prévia .6. Edição de encerramento após homologação |
 
 ## Ordem e decisões técnicas
 
@@ -45,4 +45,4 @@ Integrações atuais: Gemini com orçamento compartilhado de R$25/mês; fontes j
 - [Manifesto público de preparação](reports/japonesa-baseline.json) contém identificadores e verificações sem credenciais.
 - Capturas reais: `reports/assets/antes-japonesa/`. Desktop 1280×900; mobile 390×844. Tema escuro; Esc usado para fotografar conteúdo final. Catálogo nacional sem filtros; concursos sem resultados é o estado real, não uma simulação.
 - O relatório final deve seguir a solicitação integral: comparações reais, tabela de estados, arquitetura, decisões, sugestões adaptadas, histórico Git, restauração e pendências. Não inventar telas anteriores de módulos inexistentes nem medições.
-- Comparações novas só após implementar e testar. PDF final ainda não gerado.
+- Comparativo da prévia 5.0.0-japonesa.6 em [PDF](reports/Voz_do_Professor_Atualizacao_Japonesa_Antes_e_Depois.pdf) e [Markdown](reports/ATUALIZACAO_JAPONESA_ANTES_E_DEPOIS.md). Capturas posteriores em reports/assets/depois-japonesa. Para reproduzir no Windows, use Python com ReportLab, Pillow e pypdf, fontes Segoe UI e execute `python scripts/report-japanese.py`. Revise todas as páginas com pdftoppm. Na edição de encerramento confira versões, capturas, datas, testes, tabelas e paginação.

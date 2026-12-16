@@ -14,7 +14,9 @@ Código, testes e implantação real prevalecem sobre a documentação.
 
 ## Próximas etapas
 
-Plano e estados por módulo em [ATUALIZACAO_JAPONESA](ATUALIZACAO_JAPONESA.md). Backend de [contas](contexto/CONTAS.md) e [agente](contexto/AGENTE.md) em desenvolvimento. Prévia japonesa.2 integra cadastro, cofre, fila, agente e mascote. Fluxo local validado em Chrome. Consulte [segurança](SEGURANCA_JAPONESA.md). Prévia .3 integra o impacto público e guarda capturas da cópia isolada em reports/assets/depois-japonesa. A prévia .4 traz [hub e acervo](contexto/ACADEMIA.md). A prévia .5 integra mapa e contexto de pesquisa, com IA externa pendente de validação. Prévia .6 com cartões de concursos e ensaio adicional de recuperação por conta. 130 testes Node e fluxo Chrome local passaram. Comparativo em preparação. Cada etapa exige teste, commit e push da branch.
+Último marco comparado **5.0.0-japonesa.6** (43cf04e). [Plano por módulo](ATUALIZACAO_JAPONESA.md), [contas e cofre](contexto/CONTAS.md), [agente e concursos](contexto/AGENTE.md), [hub, fontes e grafo](contexto/ACADEMIA.md), [segurança](SEGURANCA_JAPONESA.md). Impacto público com análise detalhada preservada. 130 testes Node, 3 Python e jornada em Chrome isolado passaram. [Relatório de prévia](reports/Voz_do_Professor_Atualizacao_Japonesa_Antes_e_Depois.pdf) e [fonte editável](reports/ATUALIZACAO_JAPONESA_ANTES_E_DEPOIS.md) com telas reais da cópia isolada.
+
+Antes da liberação, validar HTTPS, MFA, orçamento, integrações externas e restauração na homologação. Provisionar chave de MFA fora do site e configurar a caixa cifrada pelo proprietário, sem transferir a frase. Cada etapa exige teste, commit e push da branch.
 
 ## Decisões e bloqueios
 
@@ -24,4 +26,4 @@ Plano e estados por módulo em [ATUALIZACAO_JAPONESA](ATUALIZACAO_JAPONESA.md). 
 - Novos módulos começam desligados por padrão. Nada de alterar a versão estável ou restaurar um banco antigo em produção como teste.
 - A reversão local não apaga publicações já enviadas à Meta nem desfaz cobranças/credenciais revogadas. Preservar e reconciliar fila, deduplicação e consumo recente antes de reativar automações.
 - Há conteúdo cuja fonte só forneceu título; isso limita profundidade dos resumos. Não inventar contexto para completar respostas.
-- Relatório final PDF e demais módulos **ainda pendentes**. Não apresentar a etapa de preparação como atualização concluída.
+- O relatório compara a prévia. Atualizar imagens, evidências e PDF depois da homologação.
