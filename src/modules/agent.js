@@ -1,6 +1,7 @@
 import './agent.css';
 import { state, enabled, locationFilters, savePrivate } from '../api.js';
-import { h, heading, external, refreshIcons, toast } from '../ui.js';
+import { BRAZIL_STATES } from '../../shared/assistant.js';
+import { h, field, select, heading, external, refreshIcons, toast } from '../ui.js';
 import { formatAiText } from '../../shared/ai-text.js';
 import { TERMS_VERSION } from '../../shared/terms.js';
 import { agentMascot } from './agent-mascot.js';
@@ -42,6 +43,35 @@ export function agentLink(area = 'guide') {
     : '';
 }
 function recordCard(r) {
+  if (r.kind === 'opportunity') {
+    const lines = [
+      ['Instituição', r.organization],
+      ['Área', r.discipline],
+      ['Local', [r.city, r.state].filter(Boolean).join(' · ')],
+      [
+        'Distância aproximada',
+        r.distanceKm != null
+          ? r.distanceKm.toLocaleString('pt-BR') + ' km em linha reta entre sedes municipais'
+          : '',
+      ],
+      [
+        'Remuneração',
+        r.salary != null
+          ? r.salary.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+          : '',
+      ],
+      ['Jornada', r.hours ? r.hours + ' h' : ''],
+      ['Formação', r.education],
+      ['Requisitos', r.requirements],
+      [
+        'Inscrições',
+        r.opens && r.closes ? r.opens + ' a ' + r.closes : r.closes ? 'Até ' + r.closes : '',
+      ],
+      ['Prova', r.examDate],
+      ['Vagas e taxa', 'Consulte o edital. Esses campos não estão estruturados no catálogo.'],
+    ];
+    return `<article class="agent-record"><p class="meta">${h(r.status)}</p><h3><a href="#/detalhe/${encodeURIComponent(r.id)}">${h(r.title)}</a></h3><dl>${lines.map(([label, value]) => `<dt>${label}</dt><dd>${h(value || 'Não informado')}</dd>`).join('')}</dl><small>Atualizado em ${h(new Date(r.updatedAt).toLocaleDateString('pt-BR'))}</small>${external(r.sourceUrl, r.sourceName || 'Consultar fonte')}${external(r.registrationUrl, 'Inscrição')}</article>`;
+  }
   return `<article class="agent-record"><a href="#/${r.kind === 'academic' ? 'academia' : 'detalhe'}/${encodeURIComponent(r.id)}">${h(r.title)}</a><small>${h([r.type, r.city, r.state].filter(Boolean).join(' · '))}</small>${r.salary != null ? `<p>Remuneração no catálogo: ${h(Number(r.salary).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }))}</p>` : ''}${r.closes ? `<p>Prazo registrado: ${h(r.closes)} · confirme situação na fonte</p>` : ''}<small>Atualizado em ${h(new Date(r.updatedAt).toLocaleDateString('pt-BR'))}</small>${r.sourceUrl ? external(r.sourceUrl, r.sourceName || 'Fonte original') : ''}</article>`;
 }
 function turnsMarkup(area) {
@@ -49,7 +79,7 @@ function turnsMarkup(area) {
     .map((turn, index) =>
       turn.role === 'user'
         ? `<article class="agent-turn user"><span class="sr-only">Sua pergunta</span><p>${h(turn.text)}</p></article>`
-        : `<article class="agent-turn assistant" data-agent-answer="${index}"><div class="meta">Assistente IA · ${h(new Date(turn.generatedAt).toLocaleString('pt-BR'))}</div><div class="ai-text">${formatAiText(turn.text)}</div>${turn.records?.length ? `<h3>Referências do catálogo</h3><p class="muted small-text">Correspondências de assunto; não confirmam inscrição aberta ou compatibilidade.</p><div class="agent-records">${turn.records.map(recordCard).join('')}</div>` : ''}<h3>Fontes consultadas na web</h3><ul>${turn.sources.map((s) => `<li>${external(s.url, s.title)}</li>`).join('')}</ul><div class="ai-suggestions"></div><p class="muted small-text">Síntese por IA; confirme informações na fonte. ${h(turn.model)}</p>${enabled('alerts') ? `<button class="button small" data-agent-save="${index}" type="button">Salvar na Minha Sala de Aula</button>` : ''}</article>`,
+        : `<article class="agent-turn assistant" data-agent-answer="${index}"><div class="meta">Assistente IA · ${h(new Date(turn.generatedAt).toLocaleString('pt-BR'))}</div><div class="ai-text">${formatAiText(turn.text)}</div>${turn.records?.length ? `<h3>Referências do catálogo</h3><p class="muted small-text">Confira os dados diretamente nas fontes antes de usar a informação.</p><div class="agent-records">${turn.records.map(recordCard).join('')}</div>` : ''}<h3>Fontes consultadas na web</h3><ul>${turn.sources.map((s) => `<li>${external(s.url, s.title)}</li>`).join('')}</ul><div class="ai-suggestions"></div><p class="muted small-text">Síntese por IA; confirme informações na fonte. ${h(turn.model)}</p>${enabled('alerts') ? `<button class="button small" data-agent-save="${index}" type="button">Salvar na Minha Sala de Aula</button>` : ''}</article>`,
     )
     .join('');
 }
@@ -94,7 +124,7 @@ export function agentPage(area = 'guide') {
       )
       .join(
         '',
-      )}</select></label><small class="agent-region">Região: ${h([region.city, region.state].filter(Boolean).join(' / ') || 'Brasil')}. Ajuste na Minha Sala de Aula ou nos filtros da área. Coordenadas GPS não são enviadas.</small></div><div class="agent-prompts">${examples[area].map((t) => `<button type="button" class="button small" data-agent-prompt="${h(t)}">${h(t)}</button>`).join('')}</div><label>Sua pergunta<textarea name="message" required maxlength="1000" placeholder="Conte o que você procura na educação…"></textarea></label><label class="agent-consent"><input type="checkbox" name="consent" required>Tenho 18 anos ou mais, sou profissional da educação no Brasil e autorizo enviar pergunta, últimos turnos e região ao Google. Não informarei dados pessoais. Concordo com estatísticas agregadas por tema e estado, sem guardar meu texto.</label><p class="muted small-text">A conversa fica na memória desta aba. Entre pela <a href="#/perfil">Minha Sala de Aula</a> para consultar. Só é guardada no cofre se você escolher Salvar. Consultas compartilham os limites e o orçamento do portal.</p><div class="form-actions"><button class="button primary" ${state.config.ai?.interactive === true ? '' : 'disabled'}>Enviar pergunta</button><button type="button" class="button" data-agent-clear>Nova conversa</button></div><div class="agent-status" role="status"></div></form></section>`
+      )}</select></label>${area === 'research' ? '' : `<details class="agent-location"><summary>Região · ${h([region.city, region.state].filter(Boolean).join(' / ') || 'Brasil')}</summary><div class="form-grid">${select('state', 'UF', BRAZIL_STATES, region.state)}${field('city', 'Cidade', region.city || '', 'text', 'maxlength="80"')}<button class="button small" type="button" data-action="geolocate">Usar minha localização</button></div><small>Apenas a cidade e o estado informados acompanham a pergunta. A distância é aproximada entre sedes municipais.</small></details>`}</div><div class="agent-prompts">${examples[area].map((t) => `<button type="button" class="button small" data-agent-prompt="${h(t)}">${h(t)}</button>`).join('')}</div><label>Sua pergunta<textarea name="message" required maxlength="1000" placeholder="Conte o que você procura na educação…"></textarea></label><label class="agent-consent"><input type="checkbox" name="consent" required>Tenho 18 anos ou mais, sou profissional da educação no Brasil e autorizo enviar pergunta, últimos turnos e região ao Google. Não informarei dados pessoais. Concordo com estatísticas agregadas por tema e estado, sem guardar meu texto.</label><p class="muted small-text">A conversa fica na memória desta aba. Entre pela <a href="#/perfil">Minha Sala de Aula</a> para consultar. Só é guardada no cofre se você escolher Salvar. Consultas compartilham os limites e o orçamento do portal.</p><div class="form-actions"><button class="button primary" ${state.config.ai?.interactive === true ? '' : 'disabled'}>Enviar pergunta</button><button type="button" class="button" data-agent-clear>Nova conversa</button></div><div class="agent-status" role="status"></div></form></section>`
   );
 }
 export function hydrateAgent(root) {
@@ -158,6 +188,13 @@ export async function submitAgent(form) {
     );
   const message = form.elements.message.value.trim();
   if (!message || !form.reportValidity()) return;
+  if (area !== 'research') {
+    region.city = form.elements.city.value.trim();
+    region.state = form.elements.state.value;
+    if (region.city && !region.state) throw Error('Selecione a UF da cidade.');
+    if (/\d+\s*(km|quilômetros)/i.test(message) && !region.city)
+      throw Error('Informe sua cidade em Região para buscar por distância.');
+  }
   const history = session(area)
     .slice(-6)
     .map((t) => ({ role: t.role, text: t.text.slice(0, 1000) }));

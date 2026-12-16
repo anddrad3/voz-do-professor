@@ -18,3 +18,6 @@ Não há ferramentas de escrita ou acesso ao admin/e-mail pelo modelo. Instruç�
 Cartões de referências usam campos reais recuperados do catálogo; oportunidades novas da web permanecem na resposta com fontes, sem converter automaticamente texto livre em inscrições confirmadas. A prévia .5 acrescenta contexto acadêmico por seleção no [grafo](ACADEMIA.md). Sem upload de editais.
 
 Testes: `node --test tests/agent.test.js` cobre consentimento, limites, privacidade, SQLi, rascunhos/demos/flags, origem, cache e recusa antes da rede quando orçamento acaba. Testes não cobram IA nem publicam na Meta. Validação visual local e regressão completa devem constar no registro da etapa.
+
+## Concursos
+server/modules/contest-context.js usa cidade e UF autorizadas para aproximar a distância entre sedes da base de municípios já usada pelo Radar. GPS permanece no cliente. Os filtros de raio e remuneração exigem dado confirmado. Busca lexical até 40 candidatos com seis resultados. A extração de critérios é parcial, não promete cobertura de vagas ou entendimento de todas as frases. Taxas e vagas não estruturadas devem ser verificadas no edital. O catálogo continua independente da consulta com IA.

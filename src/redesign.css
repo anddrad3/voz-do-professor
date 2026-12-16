@@ -1142,3 +1142,9 @@ main {
 .footer .instagram-link svg {
   flex: none;
 }
+
+/* Status messages should never intercept taps, including during fade-out. */
+#toast { pointer-events: none; }
+.member-panel :is(input,textarea,button,select), .community :is(input,textarea,button,select) {
+ scroll-margin-block: 6rem 8rem;
+}

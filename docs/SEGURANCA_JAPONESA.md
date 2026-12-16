@@ -13,7 +13,12 @@ Escopo da prévia japonesa.2. Leitura do código, testes de contrato em SQLite i
 | A07 / autenticação | Origem, CSRF, expiração, senha scrypt, TOTP com proteção contra repetição, recuperação única e bloqueio com revogação testados. | MFA do membro opcional e requer chave privada de servidor. MFA da gestão web obrigatório. Revisar recuperação e prazo em dispositivos compartilhados. |
 | A08 / integridade e uploads | Não há envio de anexos no formulário. Aprovação só aceita campos de relato. Alterações extras e categorias inválidas recusadas. O avatar da gestão passa por recodificação. | Verificar futuros anexos separadamente. Publicação depende da revisão humana. |
 | A09 / registro | Eventos de conta e status administrativos sem senhas nem corpo dos relatos. Contagem agregada de usuários ativos por sessão, bloqueados e MFA. | Limpeza oportunista. Falta monitoramento externo e documentação de atendimento a incidentes. |
-| A10 / exceções | Corrigido erro da caixa ainda não criada. Repetidos cadastro, leitura após recarga, moderação, retirada e logout. | Falta ensaio de restauração com novas contas antes de qualquer implantação. |
+| A10 / exceções | Corrigido erro da caixa ainda não criada. Repetidos cadastro, leitura após recarga, moderação, retirada e logout. | Ensaio adicional na prévia .6 com cofre de teste descrito abaixo. Falta ensaio completo em staging. |
 
 ## Evidências
 126 testes Node e 3 Python passaram. Build da subpasta, verificação de sintaxe e fluxo local em Chrome passaram. Páginas de acesso a 390 e 1280 px, cofre em 390 e moderação em 1280 sem transbordamento horizontal. Não foram medidos ganhos de desempenho nem testadas credenciais reais da Meta ou Google. A revisão final permanece aberta. Consulte [contas](contexto/CONTAS.md) e [agente](contexto/AGENTE.md).
+
+## Ampliação na prévia japonesa.6
+A regressão foi ampliada para 130 testes Node. Em banco efêmero foi gerado um snapshot consistente com um item cifrado. O banco original recebeu outra versão. A cópia foi decifrada em outro arquivo, reaberta e validada com integridade e chaves estrangeiras. O cofre recuperado continha o primeiro item, enquanto o original preservou o segundo. O teste não toca a produção.
+
+No Chrome a mensagem de salvamento interceptava cliques em Enviar para revisão. A correção de pointer-events foi validada por nova execução completa com cadastro, envio, aprovação e retirada de perfil acadêmico e relato. A revisão das fichas rejeita campos extras, origens não autorizadas, modificações de outros titulares e URLs que não sejam HTTPS. São links externos revisados manualmente, não garantia de segurança do destino. O agente exclui perfis acadêmicos e material não publicado, e verifica novamente o contexto público ao concluir a geração.

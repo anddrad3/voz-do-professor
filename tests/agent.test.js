@@ -211,3 +211,36 @@ test('conversa compartilha orçamento persistente e reserva antes de qualquer ch
     db.close();
   }
 });
+
+import { contestMatch } from '../server/modules/contest-context.js';
+test('distância municipal, vigência, salário e ausência de informação em concursos', () => {
+  const q = {
+    city: 'Franca',
+    state: 'SP',
+    message: 'Inscrições abertas em 100 km com salários superiores a R$ 5.000',
+  };
+  const r = {
+    city: 'Batatais',
+    state: 'SP',
+    salary: 5200,
+    opens: '2020-01-01',
+    closes: '2099-01-01',
+  };
+  assert.ok(contestMatch(q, r).distanceKm > 20);
+  for (const v of [
+    { salary: null },
+    { city: '' },
+    { city: 'São Paulo' },
+    { salary: 5000 },
+    { closes: '' },
+  ])
+    assert.equal(contestMatch(q, { ...r, ...v }), null);
+  assert.equal(contestMatch({ ...q, message: 'Sem experiência' }, r), null);
+  assert.equal(
+    contestMatch(
+      { ...q, message: 'Sem experiência' },
+      { ...r, requirements: 'Não exige experiência' },
+    ).status,
+    'Inscrições abertas',
+  );
+});

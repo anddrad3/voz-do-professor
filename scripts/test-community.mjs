@@ -6,7 +6,7 @@ import { once } from 'node:events';
 import { randomBytes } from 'node:crypto';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
-const executablePath=process.env.CHROME_PATH;
+const executablePath = process.env.CHROME_PATH;
 process.env = {
   PATH: process.env.PATH,
   SystemRoot: process.env.SystemRoot,
@@ -22,7 +22,14 @@ const { createApp, createAdminApp } = await import('../server/app.js');
 const { settings, setFeatures } = await import('../server/modules/settings.js');
 const { passwordHash } = await import('../server/security.js');
 const db = openDatabase(':memory:');
-setFeatures(db, { ...settings(db).features, members: true, agent: true });
+setFeatures(db, {
+  ...settings(db).features,
+  members: true,
+  agent: true,
+  academic: true,
+  archive: true,
+  knowledge: true,
+});
 const secret = () => randomBytes(24).toString('hex');
 const password = secret(),
   phrase = secret(),
@@ -59,7 +66,7 @@ const fill = async (q, form, fields) => {
   for (const [field, value] of Object.entries(fields))
     await q.fill(form + ' [name="' + field + '"]', value);
 };
-const click = async (q, selector) => q.locator(selector).first().click();
+const click=async(q,selector)=>{try{await q.locator(selector).first().click()}catch(e){console.log('Controle não acionado',selector);throw e;}};
 const shot = async (q, name) => {
   await q.waitForTimeout(180);
   console.log(
@@ -100,6 +107,32 @@ try {
       document.querySelector('[data-form=local-profile] [name=city]')?.defaultValue === 'Franca',
   );
   await shot(p, 'vault-mobile');
+  await click(p, '.academic details summary');
+  const academia = '[data-academic-submit]:visible';
+  await fill(p, academia, {
+    title: 'Autor de teste',
+    summary: 'Pesquisa local sobre a prática docente.',
+    keywords: 'ensino; leitura',
+  });
+  await click(p, academia + ' [name=consent]');
+  await click(p, academia + ' button');
+  await p.waitForSelector('[data-acad-withdraw]');
+  await click(o, '[data-tab=academic]:visible');
+  await click(o, '[data-acad-admin] article input');
+  await click(o, '[data-review=approved]');
+  await o.waitForSelector('[data-review=approved]', { state: 'detached' });
+  assert.equal(
+    db
+      .prepare(
+        "SELECT COUNT(*) n FROM academic_entries WHERE kind='Perfil acadêmico' AND status='approved'",
+      )
+      .get().n,
+    1,
+  );
+  console.log('academic review OK');
+  await click(p, '[data-acad-withdraw]');
+  await p.waitForSelector('[data-acad-withdraw]', { state: 'detached' });
+
   const story = '[data-form=member-story]';
   await fill(p, story, {
     title: 'Teste local',

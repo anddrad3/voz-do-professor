@@ -216,3 +216,24 @@
     transform: none !important;
   }
 }
+
+.agent-location {
+  flex-basis: 100%;
+  width: 100%;
+  min-width: 0;
+}
+.agent-location summary {
+  cursor: pointer;
+  color: var(--red);
+  padding: 0.6rem 0;
+}
+.agent-location .form-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+}
+.agent-record dt {
+  font-weight: 650;
+}
+.agent-record dd {
+  margin: 0.2rem 0 0.65rem;
+  color: var(--muted);
+}
