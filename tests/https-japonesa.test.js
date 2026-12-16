@@ -11,6 +11,8 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { TERMS_VERSION } from '../shared/terms.js';
 import { openDatabase } from '../server/db.js';
 import { createApp } from '../server/app.js';
+import { createPrivateVault } from '../shared/private-vault.js';
+import { launchJapanese } from '../server/modules/japanese-launch.js';
 import { settings, setFeatures } from '../server/modules/settings.js';
 import { passwordHash } from '../server/security.js';
 import { totp, base32 } from '../server/modules/totp.js';
@@ -66,7 +68,7 @@ test('HTTPS isolado na subpasta com segundo fator, sessões separadas e expiraç
     await passwordHash(ownerPassword),
   );
   db.prepare('INSERT INTO admin_factors(user_id,secret) VALUES(?,?)').run('owner', ownerKey);
-  setFeatures(db, { ...settings(db).features, members: true });
+  setFeatures(db, { content: true, survey: false });
   server = createServer({ key, cert });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -82,6 +84,24 @@ test('HTTPS isolado na subpasta com segundo fator, sessões separadas e expiraç
     MEMBER_MFA_KEY_PATH: mfaPath,
     AI_ENABLED: 'false',
   };
+  assert.equal(launchJapanese(db), false);
+  process.env.JAPANESE_LAUNCH = 'true';
+  const inbox = join(directory, 'inbox.json');
+  process.env.JAPANESE_INBOX_SETUP = inbox;
+  writeFileSync(inbox, '{}');
+  assert.throws(() => launchJapanese(db));
+  assert.equal(settings(db).features.members, false);
+  const { publicKey, backup } = await createPrivateVault(randomBytes(32).toString('hex'));
+  writeFileSync(inbox, JSON.stringify({ publicKey, backup }));
+  assert.equal(launchJapanese(db), true);
+  writeFileSync(inbox, '{}');
+  const flags = settings(db).features;
+  for (const name of ['members', 'academic', 'archive', 'knowledge', 'agent'])
+    assert.equal(flags[name], true);
+  assert.equal(flags.survey, false);
+  setFeatures(db, { ...flags, agent: false });
+  assert.equal(launchJapanese(db), false);
+  assert.equal(settings(db).features.agent, false);
   server.on('request', createApp(db));
   const call = (path, body, session, expected = 200) =>
     new Promise((resolve, reject) => {
@@ -132,6 +152,8 @@ test('HTTPS isolado na subpasta com segundo fator, sessões separadas e expiraç
     null,
     201,
   );
+  const published = await call('member/inbox-key', null, first);
+  assert.ok(published.data.publicKey === publicKey && !('backup' in published.data));
   const setup = await call('member/mfa/start', { password: teacher.password }, first);
   const step = Math.floor(Date.now() / 30000);
   const activated = await call(

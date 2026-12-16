@@ -12,6 +12,8 @@ const { createGemini } = await import('./modules/gemini.js');
 const { createInstagram } = await import('./modules/instagram.js');
 const { startAdminBridge, privateDirectory } = await import('./modules/admin-bridge.js');
 const db = openDatabase();
+const { launchJapanese } = await import('./modules/japanese-launch.js');
+launchJapanese(db);
 const { startEncryptedBackups } = await import('./modules/encrypted-backup.js');
 const stopEncryptedBackups = startEncryptedBackups(db);
 // Provision on the HTTP host, which owns SQLite; SSH and HTTP can be separate hosts.

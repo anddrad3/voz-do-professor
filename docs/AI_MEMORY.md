@@ -27,3 +27,6 @@ Antes da liberação, validar HTTPS, MFA, orçamento, integrações externas e r
 - A reversão local não apaga publicações já enviadas à Meta nem desfaz cobranças/credenciais revogadas. Preservar e reconciliar fila, deduplicação e consumo recente antes de reativar automações.
 - Há conteúdo cuja fonte só forneceu título; isso limita profundidade dos resumos. Não inventar contexto para completar respostas.
 - O relatório compara a prévia. Atualizar imagens, evidências e PDF depois da homologação.
+
+## Preparação de publicação · .8
+O proprietário autorizou publicar após os testes. Conferir o manifesto online antes de concluir a troca. Ativação e caixa no módulo japanese-launch.js, teste HTTPS com perfis separados e rejeição de envelope inválido. O código de abertura da caixa é exclusivo do proprietário, protegido pelo Windows. Nunca imprimir frases ou arquivos de chaves. Ver [contas](contexto/CONTAS.md).

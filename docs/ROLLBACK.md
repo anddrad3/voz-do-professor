@@ -55,3 +55,6 @@ Esse teste valida a recuperação do aplicativo/dados, não a disponibilidade fu
 
 ## Regressão com o novo modelo de dados
 `node --test tests/restore-japanese.test.js` usa somente segredos de teste e um SQLite efêmero. Compara o estado cifrado de um cofre na cópia restaurada com um valor posterior no original. Reabre a cópia com a migração idempotente e valida integridade, chaves e decifragem. Nunca utilizar esse teste para trocar o SQLite em produção. Ao reverter depois de uma implantação, preservar também as novas tabelas member_* e academic_*, members, a caixa de moderação e a chave externa do MFA em local privado. Invalidar sessões no ambiente reativado.
+
+## Preparação 5.0.0-japonesa.8
+A referência segue em 4.3.0. Em 16/12/2026, ensaio local adicional abriu uma cópia de teste do banco novo com o código da tag original, validou saúde, catálogo, integridade e chaves estrangeiras, reabriu a cópia com o código novo e recuperou o cofre. Isso não torna as contas acessíveis pela interface antiga. Antes de voltar, copiar também os segredos de MFA, envelope de moderação, confirmações dos membros, tabelas novas e fila atual. O código velho não conhece os recursos da prévia. Não restaurar o banco anterior sobre o atual.

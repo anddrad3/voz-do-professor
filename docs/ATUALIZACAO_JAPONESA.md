@@ -44,6 +44,8 @@ Integrações atuais: Gemini com orçamento compartilhado de R$25/mês; fontes j
 
 5.0.0-japonesa.7 · 16/12/2026. Correção da importação em Minha Sala de Aula, proteção contra troca de sessão durante a cifra e separação entre sair da conta e limpar dados do aparelho. Testes em `tests/vault-snapshot.test.js` e `scripts/test-community.mjs`. Nenhuma mudança de esquema ou dependência.
 
+5.0.0-japonesa.8 · Ativação inicial por JAPANESE_LAUNCH no host HTTP após snapshot automático. A transação respeita ferramentas explicitamente desativadas e nunca substitui a caixa do proprietário. O marcador launch-japanese-v1 impede reativar recursos depois de um desligamento manual. Sem a variável, todos os novos módulos continuam desligados por padrão. Requer chave de membros privada e segundo fator da gestão. JAPANESE_INBOX_SETUP referencia somente a parte pública e o envelope cifrado, criado fora do servidor.
+
 ## Evidências e relatórios
 
 - [Manifesto público de preparação](reports/japonesa-baseline.json) contém identificadores e verificações sem credenciais.
