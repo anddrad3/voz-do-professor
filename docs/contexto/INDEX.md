@@ -1,8 +1,8 @@
 # Mapa técnico — leitura econômica
 
-Atualizado para a implementação 4.3.0 (12/12/2026). Verifique `/api/versions` antes de afirmar que está publicada.
+Atualizado para a versão 5.0.0-japonesa.17 (16/12/2026). Verifique `/api/versions` antes de afirmar que está publicada.
 
-Atualização Japonesa em desenvolvimento: comece pela [memória compacta](../AI_MEMORY.md), [plano modular](../ATUALIZACAO_JAPONESA.md) e, para restauração, [ROLLBACK](../ROLLBACK.md). Produção estável preservada; não confundir a branch com um release publicado.
+Atualização Japonesa publicada: comece pela [memória compacta](../AI_MEMORY.md), [plano modular](../ATUALIZACAO_JAPONESA.md) e, para restauração, [ROLLBACK](../ROLLBACK.md). A tag v5.0.0-japonesa.17 identifica o código publicado. A tag de segurança preserva a 4.3.0.
 
 | Tarefa | Leia primeiro | Arquivos de implementação |
 |---|---|---|

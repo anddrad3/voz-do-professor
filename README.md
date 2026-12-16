@@ -1,12 +1,16 @@
 # Voz do Professor
 
-## Atualização Japonesa · prévia 5.0.0-japonesa.16
+## Atualização Japonesa · 5.0.0-japonesa.17
 
-O site público segue na versão 4.3.0. Esta branch introduz contas opcionais para leitura, com login exigido para salvar, consultar IA e enviar relatos. Também inclui moderação, assistente, estatísticas, hub acadêmico e mapa. Os módulos novos começam desligados. Os textos sobre versões anteriores abaixo preservam o histórico.
+[Portal](https://amerindia.alwaysdata.net/voz-do-professor/) · [Minha Sala de Aula](https://amerindia.alwaysdata.net/voz-do-professor/#/perfil) · [Versão publicada](https://github.com/anddrad3/voz-do-professor/tree/v5.0.0-japonesa.17)
 
-[Comparativo da prévia .16 em PDF](docs/reports/Voz_do_Professor_Atualizacao_Japonesa_Antes_e_Depois.pdf) · [Versão editável](docs/reports/ATUALIZACAO_JAPONESA_ANTES_E_DEPOIS.md) · [Plano e testes](docs/ATUALIZACAO_JAPONESA.md) · [Contas](docs/contexto/CONTAS.md) · [Restauração](docs/ROLLBACK.md)
+O portal reúne notícias, direitos, concursos e relatos de professores. A leitura continua aberta. Crie uma conta na Minha Sala de Aula para pesquisar com IA, salvar conteúdos no cofre cifrado e enviar relatos para moderação. A confirmação do cadastro e a recuperação de senha usam códigos por e-mail.
 
-## Versão publicada
+Em 16/12/2026, o Alwaysdata passou da 4.3.0 à Atualização Japonesa. O assistente, o hub acadêmico, o acervo, o mapa de conhecimento e a análise de impacto foram habilitados. O painel do proprietário mantém autenticação separada.
+
+[Relatório comparativo em PDF](docs/reports/Voz_do_Professor_Atualizacao_Japonesa_Antes_e_Depois.pdf) · [Versão editável](docs/reports/ATUALIZACAO_JAPONESA_ANTES_E_DEPOIS.md) · [Plano e testes](docs/ATUALIZACAO_JAPONESA.md) · [Contas](docs/contexto/CONTAS.md) · [Restauração](docs/ROLLBACK.md)
+
+## Histórico das versões anteriores
 
 Site publicado: [Voz do Professor](https://amerindia.alwaysdata.net/voz-do-professor/).
 

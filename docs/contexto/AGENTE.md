@@ -1,6 +1,6 @@
 # Agente contextual — Atualização Japonesa
 
-Pré-versão 5.0.0-japonesa.1, flag `agent` **false por padrão**. O módulo não foi implantado em produção. O agente exige uma sessão válida e a flag members. Veja [contas](CONTAS.md).
+O agente foi introduzido na .1 e habilitado no Alwaysdata pela .17. A flag `agent` começa desligada em instalações novas. O agente exige uma sessão válida e a flag members. Veja [contas](CONTAS.md).
 
 ## Arquivos e contratos
 

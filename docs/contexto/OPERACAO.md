@@ -14,8 +14,12 @@ Arquivos de transporte/QA no tmp são locais ignorados; não tomar scripts antig
 
 Testes essenciais: ai/experience (orçamento, ciclo), redesign (Meta/dedup/imagens), observatory (views/categorias/retry/cache), admin-web/admin-idle/totp, security-audit/hardening, statistics, schools. Teste produção deve evitar publicação artificial, view falsa ou cobranças não necessárias.
 
-## Transição japonesa.9
+## Produção em 16/12/2026
 
-Usar o pacote 20261216-jp9 validado, que substitui a candidata .8. Ele preserva o local do snapshot pre-jp8-20261216 e as chaves da .8. O script privado de implantação em shared/deploy-ai/switch9.py foi revisto e exige marcador de ensaio da versão. Após confirmar acesso ao reinício do site 1091094, verificar destino 20261212-v430, aplicar switch9.py activate no diretório do app e reiniciar somente o Voz do Professor. O argumento return só cabe em falha confirmada e após preservar alterações recentes. Nunca mover o banco ativo. A primeira abertura pelo serviço HTTP faz o snapshot em shared/backups/pre-jp8-20261216/public.sqlite antes de aplicar migrações. Confirmar existência e integridade em cópia, exportar cifrada para local privado. Conferir versão e sincronização, login sem expor fatores, flags, API, quantidade de conteúdos, tarefas e mídias. Testes de integração com serviços reais devem respeitar custos, consentimento e deduplicação.
+Release 20261216-jp17 (0e2dff3) ativado após ensaio isolado no Alwaysdata. As instruções de ativação das candidatas antigas estão aposentadas. Reiniciar somente 1091094 após apontar current para uma versão previamente validada. O serviço HTTP criou o snapshot em shared/backups/pre-jp17-20261216/public.sqlite antes das migrações. Não reaproveitar esse caminho para outra troca.
+
+Na validação, /api/versions confirmou deployed e synchronized. O catálogo manteve 258 conteúdos e /api/academic retornou 9 itens. As cinco opções novas ficaram ativas. A gestão exigiu autenticação e passou em login MFA e logout. A rotina continua configurada às 08h de Brasília e o Instagram em modo API. Isso não confirma a próxima execução.
+
+O ensaio em banco efêmero usou o SMTP da hospedagem para a própria caixa, com dois envios aceitos, registro, recuperação e login. Confirmar entrega em provedores externos com destinatário autorizado. Preservar MEMBER_MAIL_KEY em todas as atualizações. Ver [contas](CONTAS.md) e [restauração](../ROLLBACK.md).
 
 A chave do MFA de membros tem cópia externa cifrada em pre-jp8-20261216 na pasta privada local. Abrir-frase-de-moderacao.cmd no diretório privado de moderação é para uso exclusivo do proprietário. O envelope cifrado já foi gerado e testado sem enviar sua frase ao servidor. Não o substituir ou recriar em uma retomada.

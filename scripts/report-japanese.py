@@ -41,7 +41,7 @@ def shot(path,x,y,w,height):
  c.drawImage(img,x+(w-a)/2,H-y-b,width=a,height=b,mask='auto')
 def finish(n):
  rect(36,555,770,1,line);text(36,574,'VOZ DO PROFESSOR     /     RELATÓRIO DE EVOLUÇÃO',9,'Bold',grey)
- text(603,574,'PRÉVIA    •    '+preview.split('-')[-1].upper(),9,'Bold',grey)
+ text(603,574,'PORTAL    •    '+preview.split('-')[-1].upper(),9,'Bold',grey)
  text(765,574,f'{n:02} / {len(sections):02}',9,'Bold',red);c.showPage()
 def top(n,title):
  rect(36,26,22,4,red);text(67,32,'ATUALIZAÇÃO JAPONESA',10,'Bold',red)
@@ -56,8 +56,8 @@ def cover():
  text(48,301,'JAPONESA',53,'Bold',white)
  para(51,348,'Relatório de Evolução, Transformação e Comparação de Versões',390,19,'Light',white)
  text(51,437,baseline+'  →  '+preview,17,'Bold','#FF9BA9')
- text(51,492,'Matheus Andrade   /   Prévia de desenvolvimento',12,'Body',white)
- text(51,519,sections[0].split(' · ')[1]+'   •   Produção mantida na versão 4.3.0',11,'Body','#C9D8E6')
+ text(51,492,'Matheus Andrade   /   Edição de publicação',12,'Body',white)
+ text(51,519,sections[0].split(' · ')[1]+'   •   Publicação no Alwaysdata',11,'Body','#C9D8E6')
  c.saveState();c.setStrokeColor(HexColor('#36495B'))
  for radius in (104,151,196,229):c.circle(650,300,radius,stroke=1,fill=0)
  for x,y in [(527,388),(775,232),(623,495),(593,161),(740,335),(466,232)]:

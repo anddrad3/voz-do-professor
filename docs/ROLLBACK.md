@@ -58,3 +58,9 @@ Esse teste valida a recuperação do aplicativo/dados, não a disponibilidade fu
 
 ## Preparação 5.0.0-japonesa.8
 A referência segue em 4.3.0. Em 16/12/2026, ensaio local adicional abriu uma cópia de teste do banco novo com o código da tag original, validou saúde, catálogo, integridade e chaves estrangeiras, reabriu a cópia com o código novo e recuperou o cofre. Isso não torna as contas acessíveis pela interface antiga. Antes de voltar, copiar também os segredos de MFA, envelope de moderação, confirmações dos membros, tabelas novas e fila atual. O código velho não conhece os recursos da prévia. Não restaurar o banco anterior sobre o atual.
+
+## Publicação da .17 em 16/12/2026
+
+O marco anterior continua sendo a 4.3.0. O código da primeira implantação japonesa recebe a tag v5.0.0-japonesa.17, commit 0e2dff3. O release anterior permanece em 20261212-v430. Antes da troca, preservar também o estado mais recente, inclusive contas, chaves de MFA, moderação e MEMBER_MAIL_KEY. Nunca reutilizar um snapshot antigo no lugar dos dados recentes sem reconciliar diferenças.
+
+O snapshot imediatamente anterior à migração da .17 foi gerado pelo host HTTP em shared/backups/pre-jp17-20261216/public.sqlite. A cópia privada local publicacao-jp17/pre17.sqlite.gz.enc passou na decifragem e na migração isolada com integridade e chaves estrangeiras válidas, sem alteração nas 20 tabelas existentes. O diferencial diff.tar.gz.enc na mesma pasta requer a base migracao-20261216/assets-20261216.tar.gz.enc. Conferir o manifesto local para recuperar apenas arquivos vigentes. O diferencial inclui o ambiente das duas versões. A versão integral de 13/12 permanece preservada separadamente.

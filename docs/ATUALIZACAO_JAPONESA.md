@@ -1,6 +1,6 @@
 # Atualização Japonesa
 
-Estado: **em desenvolvimento**, produção preservada em 4.3.0. Este documento reúne plano, decisões e tarefas, evitando arquivos redundantes. A arquitetura existente está em [contexto/ARQUITETURA](contexto/ARQUITETURA.md); interface, dados e integrações nos guias vinculados pelo [índice](contexto/INDEX.md).
+Estado: **5.0.0-japonesa.17 publicada em 16/12/2026**. A tag de segurança preserva a 4.3.0. Este documento reúne plano, decisões e tarefas, evitando arquivos redundantes. A arquitetura existente está em [contexto/ARQUITETURA](contexto/ARQUITETURA.md); interface, dados e integrações nos guias vinculados pelo [índice](contexto/INDEX.md).
 
 ## Propósito e base anterior
 
@@ -15,17 +15,17 @@ Integrações atuais: Gemini com orçamento compartilhado de R$25/mês; fontes j
 | Módulo | Entrega e dependências | Estado real |
 |---|---|---|
 | 00 Segurança | Snapshot consistente, arquivos externos, Git bundle, tag, branch, telas, ensaio e roteiro de restauração | Backup e ensaio realizados; documentação em consolidação |
-| 01 Agente | Conversa contextual, recuperação seletiva, histórico limitado, fontes, consentimento, limites existentes | Integrado em prévia, IA simulada em testes. Falta validação com provedor |
+| 01 Agente | Conversa contextual, recuperação seletiva, histórico limitado, fontes, consentimento, limites existentes | Habilitado no servidor, IA simulada em testes. Falta validação com provedor |
 | 02 Mascote | SVG leve: esfera, cabelo escuro volumoso, óculos prateados sem aro, bigode marcante; estados acessíveis | SVG da .12 validado em dois temas e tamanhos |
 | 03 Concursos | Conversa com cards de informações verificadas, datas/fontes; preservar filtros tradicionais | Filtro tradicional, distância municipal, PDF local e trechos para comparação. Falta validar com Gemini real |
 | 04 Impacto | Narrativa pública com dados reais, gráficos e limitações; análises completas preservadas para proprietário | Prévia .3 testada, detalhes preservados em Análise avançada |
-| 05 Perfis | Contas na Minha Sala de Aula, login para IA/salvos/envios, cofre privado, MFA e moderação | Conta, cofre e fila testados em ambiente isolado. Perfil acadêmico opcional na .4. Falta provisionamento em produção |
+| 05 Perfis | Contas na Minha Sala de Aula, login para IA/salvos/envios, cofre privado, MFA e moderação | Conta, cofre e fila testados em ambiente isolado. Perfil acadêmico opcional na .4. SMTP local e MFA provisionados na .17 |
 | 06 Publicações | Metadados, autoria/licença, moderação, links/arquivos validados | Link ou PDF de leitura e retrato moderados. Sem hospedagem do arquivo ativo original |
 | 07 Grafo | Nós/citações comprovadas e relações temáticas distintas, navegação progressiva/acessível | Navegação, rotas, citações conferidas e inferência por vocabulário controlado |
 | 08 Acervo | Catálogo autorizado de fontes primárias; metadados/licenças, interpretação separada | Nove fontes e busca externa. OCR local de impressos na área de pesquisa, manuscritos ainda exigem conferência humana |
 | 09 Integração | Agente contextual entre áreas e grafo; flags independentes | Contexto de pesquisa implementado. OpenAlex testado. Falta validar o Gemini real |
-| 10 Qualidade | Autorização, validação, abuso, acessibilidade, responsividade, regressão e desempenho medido | [Revisão de contas](SEGURANCA_JAPONESA.md) e jornada local em três motores. Homologação no servidor pendente |
-| 11 Relatório | Markdown + PDF real, telas antes/depois equivalentes e evidências verificadas | Comparativo de prévia. Edição de encerramento após homologação |
+| 10 Qualidade | Autorização, validação, abuso, acessibilidade, responsividade, regressão e desempenho medido | [Revisão de contas](SEGURANCA_JAPONESA.md) e jornada local em três motores. Ensaio no servidor e conferência das rotas públicas concluídos |
+| 11 Relatório | Markdown + PDF real, telas antes/depois equivalentes e evidências verificadas | Relatório de publicação com capturas da .16 e resultados da .17 |
 
 ## Ordem e decisões técnicas
 

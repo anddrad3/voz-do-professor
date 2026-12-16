@@ -1,6 +1,6 @@
 # Hub acadêmico e acervo
 
-A prévia .4 introduz a flag academic. Dentro dela, archive habilita fontes históricas e knowledge reserva a visualização em rede. Todas começam desligadas. Um perfil acadêmico é optativo, separado do identificador de acesso. O autor escolhe se a produção será vinculada ao perfil público. O perfil aprovado é substituído somente na aprovação da próxima revisão.
+A prévia .4 introduz a flag academic. Dentro dela, archive habilita fontes históricas e knowledge reserva a visualização em rede. Todas começam desligadas em instalações novas e estão ativas no portal desde a .17. Um perfil acadêmico é optativo, separado do identificador de acesso. O autor escolhe se a produção será vinculada ao perfil público. O perfil aprovado é substituído somente na aprovação da próxima revisão.
 
 - Contratos em shared/academic.js e server/modules/academic.js. A migração cria academic_entries, academic_terms e academic_reviews. Chaves de pesquisa normalizadas, vínculo privado ao membro, validação Zod, links HTTPS e autorização obrigatória. Máximo de cinco envios por conta em 24 horas. Sem coleta de arquivos nem download automático do link pelo backend. Foto do cofre não é publicada. Revisão por pares é uma declaração, não um selo da plataforma.
 - src/modules/academic.js integra catálogo de 24 itens por página, pesquisa, fichas e submissão em Minha Sala de Aula. A retirada é restrita ao titular ou gestão. O conteúdo editorial é legível pela moderação, sem passar pelo cofre.

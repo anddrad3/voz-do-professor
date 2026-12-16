@@ -3,10 +3,10 @@
 
 Relatório de Evolução, Transformação e Comparação de Versões
 
-4.3.0 → 5.0.0-japonesa.16
+4.3.0 → 5.0.0-japonesa.17
 
-Prévia de desenvolvimento · 16 de dezembro de 2026 · Matheus Andrade
-A última produção verificada é a 4.3.0. Esta edição documenta o ensaio local. A publicação permanece em pausa por decisão do proprietário.
+Edição de publicação · 16 de dezembro de 2026 · Matheus Andrade
+Publicação no Alwaysdata em 16 de dezembro de 2026. O relatório inclui imagens de homologação e conferências realizadas no portal.
 
 ## Leitura rápida
 ### Sumário
@@ -19,9 +19,10 @@ A última produção verificada é a 4.3.0. Esta edição documenta o ensaio loc
 16–18 · Arquitetura, privacidade e testes
 19–21 · Versões, recuperação e próximos passos
 22–25 · Busca, recuperação, leitura local, pesquisa e validação dos módulos recentes
+26 · Publicação no Alwaysdata e conferência da versão
 
 ### Como ler as comparações
-As capturas iniciais foram preservadas antes de modificar o portal. As novas telas foram registradas com os módulos da .16 em ambiente isolado. As telas de moderação e relato ilustram o fluxo de teste. A hospedagem não foi acessada nesta revisão.
+As capturas iniciais foram preservadas antes de modificar o portal. As novas telas foram registradas com os módulos da .16 em ambiente isolado. As telas de moderação e relato ilustram o fluxo de teste. A .17 acrescentou o transporte de e-mail no servidor.
 
 ### Critério de aceite
 Validado indica o comportamento observado no ambiente descrito. Parcial indica que há entregas concretas e pelo menos uma etapa pendente. Recursos externos não foram declarados operacionais sem uma consulta real.
@@ -37,7 +38,7 @@ A consulta em linguagem natural se aproxima do catálogo, com acesso aos links o
 O proprietário decide sobre a divulgação de relatos e trabalhos. Uma referência precisa ser conferida no original. A IA pode sugerir relações e orientar leituras, mas não atesta revisão científica, aprovação de concurso nem impacto social.
 
 ### O que ficou protegido
-A branch mantém a produção independente. Nenhuma nova contratação foi feita. O orçamento configurado de R$ 25 por mês permanece compartilhado. A restauração anterior e um teste adicional de recuperação do cofre foram executados em cópias isoladas.
+A versão anterior segue recuperável pela tag de segurança. Nenhuma nova contratação foi feita. O orçamento configurado de R$ 25 por mês permanece compartilhado. A restauração anterior e um teste adicional de recuperação do cofre foram executados em cópias isoladas.
 
 ## Navegação e descoberta
 ![Antes da Atualização Japonesa](assets/antes-japonesa/direitos-desktop.jpg)
@@ -75,7 +76,7 @@ Uma página vista não equivale a uma pessoa. O maior alcance de um post não é
 ### Antes
 Perfil, favoritos e conversas dependiam do armazenamento daquele navegador. Apagar os dados locais podia eliminar a única cópia.
 ### Depois
-O cadastro exige e-mail confirmado por código. O segundo fator é opcional para membros. A frase do cofre é independente. A entrega por Gmail ainda precisa ser configurada.
+O cadastro exige e-mail confirmado por código. O segundo fator é opcional para membros. A frase do cofre é independente. Os códigos são enviados pelo Alwaysdata.
 ### Por que mudou
 A separação entre login e cofre permite recuperar o acesso sem entregar a chave privada ao administrador. A importação confere a cópia antes de remover dados locais. Notícias salvas continuam no cofre mesmo fora do catálogo.
 
@@ -138,13 +139,13 @@ Na Minha Sala de Aula, o professor escolhe até cinco temas, decide como se iden
 O envio fica cifrado até a revisão. A retirada de autorização remove o relato da exibição pública. As telas mostram um ensaio isolado. Os números do painel não medem a comunidade real.
 
 ## Comparação funcional
-| Área | Versão 4.3.0 | Prévia japonesa | Tipo e benefício | Estado |
+| Área | Versão 4.3.0 | Versão japonesa | Tipo e benefício | Estado |
 | --- | --- | --- | --- | --- |
 | Leitura e navegação | Portal aberto | Acesso público preservado | Preservação do acesso | Validado localmente |
 | Assistente e mascote | Consultas específicas | Diálogo por área e personagem original | Nova orientação durante a leitura | Provedor pendente |
 | Concursos | Filtros e catálogo | Conversa, distância, edital e formação | Pesquisa com contexto | IA real pendente |
 | Estatísticas | Gráficos detalhados | Narrativa e análise avançada | Reformulação da leitura | Validado localmente |
-| Contas e favoritos | Cópia no aparelho | Conta e cofre no servidor | Sincronização cifrada | SMTP pendente |
+| Contas e favoritos | Cópia no aparelho | Conta e cofre no servidor | Sincronização cifrada | SMTP local testado |
 | Relatos | PDF e inclusão manual | Formulário cifrado com revisão | Menos transcrição e retirada direta | Validado localmente |
 | Perfis e trabalhos | Inexistentes | Foto, ficha e cópia PDF | Autoria e moderação | Testado localmente |
 | Mapa | Inexistente | Vizinhança e caminho entre nós | Exploração por relações | Rede limitada a 500 nós por rota |
@@ -193,17 +194,17 @@ O SQLite não dispõe de RLS nativo. A aplicação restringe as consultas pela i
 | Evidência | Resultado observado | Alcance e restrições |
 | --- | --- | --- |
 | Recuperação anterior | 10.277 arquivos conferidos. Integridade e chaves estrangeiras válidas. | Aplicação isolada com 245 conteúdos e 378 estabelecimentos em Franca. Nenhuma troca em produção. |
-| Regressão | 139 testes Node e 3 Python aprovados. Build e sintaxe conferidos. | Ambiente local e branch exclusiva. |
+| Regressão | 140 testes Node e 3 Python aprovados. Build e sintaxe conferidos. | Ambiente local e integração contínua. |
 | Navegadores | Chrome, Firefox e WebKit em 390 e 1.280 px. Axe em quatro áreas do Chrome. | Sem transbordamento detectado. Falta leitor de tela real. |
 | Autorização e MFA | Casos de isolamento de contas, revogação, recuperação única e repetição de código recusada. | Revisão defensiva local. Não constitui certificação contra invasões. |
-| HTTPS local | Segundo fator nos dois papéis, isolamento, cookies protegidos e expiração simulada. | Certificado efêmero local. Proxy e configuração do servidor externo ainda precisam de homologação. |
+| HTTPS local | Segundo fator nos dois papéis, isolamento, cookies protegidos e expiração simulada. | Certificado efêmero local. A gestão também passou em login MFA e logout via HTTPS na hospedagem. |
 | Conteúdo e IA | Escape, validação, prévia de trechos, autorização e limites. | Os testes não garantem imunidade a falhas ou instruções maliciosas. |
 | Custos e dependências | Limites da IA preservados. Auditoria npm de produção sem alertas conhecidos na execução. | Sem checkout, pedidos comerciais, pagamentos ou cupons. Itens de fraude financeira não aplicáveis. |
 | Desempenho | Medição local de abertura da sala em seis combinações de tela e navegador. | Sem comparação de produção ou inferência de ganho percentual. |
 
 ## Histórico e identificação
 ### Referência oficial
-Branch codex/atualizacao-japonesa. Base bd32098, candidata 5.0.0-japonesa.16. Capturas do build 55833b6 e ajustes de interface de 677e425. Esta identificação de prévia não constitui uma nova tag estável.
+A branch codex/atualizacao-japonesa partiu de bd32098. A tag v5.0.0-japonesa.17 marca o código 0e2dff3, integrado à main. As capturas de homologação são da .16, com telas de 55833b6 e ajustes de 677e425.
 
 ### Marcos no GitHub
 653d10e · Preservação da versão anterior, imagens e ensaio isolado.
@@ -233,17 +234,17 @@ Conferir os hashes, abrir o envelope com a chave privada separada e validar o ma
 Conferir integridade, chaves estrangeiras, acesso com MFA, notícias, escolas e arquivos. Reconciliar gasto e ações da Meta para não duplicar envios. Trocar apenas o serviço do Voz do Professor depois de validar. O rollback não desfaz atos externos nem reativa credenciais expiradas.
 
 ## Decisão de publicação
-### O que está pronto para revisão
-As telas, os testes e os commits estão na branch exclusiva. O relatório documenta a prévia. A leitura do site estável continua independente deste trabalho. Não houve alteração contratual ou publicação do novo backend no Alwaysdata.
+### O que entrou no ar
+Em 16 de dezembro de 2026, o serviço Node do Voz do Professor passou a servir a versão .17. O catálogo conservou 258 conteúdos. O portal e a gestão responderam por HTTPS, com acesso administrativo protegido pelo segundo fator.
 
-### O que falta para implantação
-Provisionar o remetente de segurança, conferir as chaves de MFA e moderação e guardar a frase privada. Verificar a capacidade do banco, obter uma cópia atualizada e testar HTTPS, e-mail, Gemini e Meta no ambiente de destino sem duplicar publicações.
+### Como o acesso foi validado
+O servidor aceitou os códigos de cadastro e recuperação enviados para a própria caixa da hospedagem. O ensaio usou contas em memória. A entrega em serviços externos precisa de confirmação.
 
 ### O que permanece parcial
 A cobertura depende das fontes. O OCR é para impressos, com revisão humana. As sugestões do grafo usam conceitos e metadados, sem embeddings. Acessibilidade com tecnologias assistivas, carga em escala e uso das integrações em produção ainda precisam de validação.
 
-### Critério para encerrar a atualização
-Executar uma revisão final de segurança, testar a restauração no ambiente alvo e comparar novamente as telas após ajustes. Só então decidir sobre a liberação dos módulos, registrar a data efetiva e emitir a edição de encerramento.
+### Acompanhamento
+Acompanhar a próxima rotina de notícias, a fila de publicação e as cotas de armazenamento e envio. Guardar a chave de e-mail junto aos backups cifrados. Preservar contas e conteúdos novos antes de qualquer reversão.
 
 ## Pesquisa no próprio cabeçalho
 ![Busca aberta · computador](assets/depois-japonesa/busca-desktop.jpg)
@@ -260,7 +261,7 @@ Funcionalidade inexistente. O navegador guardava itens e preferências. As prime
 Informe identificador e e-mail. Um código numérico de uso único vale por dez minutos e aceita até cinco tentativas. Uma assinatura criptográfica permite conferir o endereço sem mantê-lo em texto no cadastro. O provedor de entrega recebe o endereço para realizar o envio.
 A senha aceita pelo menos oito caracteres com maiúscula, minúscula, número e símbolo. O indicador combina texto e cor. A sugestão de 18 caracteres é gerada no navegador.
 ### Limites e teste
-A troca de senha encerra sessões e mantém o segundo fator. Para abrir salvos, a frase original do cofre permanece necessária. O teste recuperou a senha com transporte simulado, autenticou a conta e confirmou os dados do cofre. A entrega externa depende de ativação.
+A troca de senha encerra sessões e mantém o segundo fator. Para abrir salvos, a frase original do cofre permanece necessária. O teste recuperou a senha com transporte simulado, autenticou a conta e confirmou os dados do cofre. A .17 também passou no ensaio com SMTP da hospedagem.
 [Google · configuração de senha de aplicativo](https://support.google.com/accounts/answer/185833)
 
 ## Do texto impresso ao mapa
@@ -280,3 +281,16 @@ Abertura da sala em uma execução local, do início da navegação até o formu
 ### Preservação e limites
 As 20 tabelas do backup de 16/12 às 05h45 de Brasília mantiveram os mesmos registros na cópia isolada. O PDF de leitura limita a submissão a 25 páginas e não conserva assinatura ou texto selecionável. Para trabalhos longos ou acessíveis, prefira incluir o link original.
 [Pesquisa externa · documentação do OpenAlex](https://help.openalex.org/api/authentication/)
+
+## Publicação no Alwaysdata
+### A versão disponível ao professor
+A tag v5.0.0-japonesa.17 identifica o código publicado. A API confirmou o commit 0e2dff3 e a sincronização com a versão preparada. Os cinco módulos novos estão habilitados. O catálogo tinha 258 conteúdos antes e depois da troca. A consulta acadêmica inicial retornou nove fichas.
+[Ver o código publicado](https://github.com/anddrad3/voz-do-professor/tree/v5.0.0-japonesa.17)
+
+### Evidências de continuidade
+O serviço criou uma cópia consistente antes de abrir as tabelas novas. A cópia cifrada foi recuperada em ambiente privado. O ensaio preservou os registros das 20 tabelas anteriores e passou nas verificações de integridade e chaves estrangeiras. A gestão confirmou o login com segundo fator e o encerramento da sessão.
+[Ver a verificação da main](https://github.com/anddrad3/voz-do-professor/actions/runs/49886648185)
+
+### Automações e custos
+A rotina de conteúdo permaneceu configurada para as 8h de Brasília e a integração do Instagram continuou habilitada em modo API. Não foram disparadas publicações de teste nem consultas pagas para comprovar disponibilidade. A entrega de e-mail em caixas externas depende dos provedores de destino.
+[Acessar Minha Sala de Aula](https://amerindia.alwaysdata.net/voz-do-professor/#/perfil)

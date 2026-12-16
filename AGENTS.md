@@ -5,7 +5,7 @@ Leia primeiro `docs/contexto/INDEX.md`; abra apenas o guia da área da tarefa. N
 Durante a Atualização Japonesa, leia também `docs/AI_MEMORY.md`. Plano modular em `docs/ATUALIZACAO_JAPONESA.md`; qualquer pedido de voltar à versão anterior exige `docs/ROLLBACK.md`, preservação dos dados novos e conferência da tag permanente. Trabalhe na branch exclusiva; não publique módulos não testados.
 
 - Portal Node.js 24 / Express / SQLite, frontend Vite + JavaScript. Produção Alwaysdata na subpasta `/voz-do-professor/`; Ameríndia é outro serviço e deve ser preservado.
-- Produção 4.3.0 sem contas públicas. Na Atualização Japonesa, o usuário autorizou contas pela Minha Sala de Aula: leitura aberta, login para IA/salvos/envio de relatos e moderação pelo proprietário. Não ativar antes dos testes; preservar o fluxo anterior na tag de segurança.
+- Produção 5.0.0-japonesa.17 no Alwaysdata, commit 0e2dff3. A 4.3.0 é o marco de restauração. Contas pela Minha Sala de Aula: leitura aberta, login para IA/salvos/envio de relatos e moderação pelo proprietário. Preserve as chaves de e-mail, MFA e moderação. O histórico do código publicado está na main e na branch exclusiva.
 - Nunca imprima/commite `.env`, tokens Meta/Google, senha, TOTP, cookies, bancos ou backups. `tmp/` é privado e ignorado.
 - Orçamento de IA: R$ 25/mês neste portal; Instagram usa geração local sem IA extra. Não mude faturamento, escopo ou limites sem pedido.
 - Publique somente após testes apropriados e build. Atualize `package.json`, raiz de `package-lock.json` e `shared/releases.js`; build limpo após commit identifica o release.
