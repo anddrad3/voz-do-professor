@@ -106,7 +106,7 @@ function errors(app) {
 }
 export function createApp(
   db,
-  { staticDir = resolve('dist'), automation, gemini, schools, instagram } = {},
+  { staticDir = resolve('dist'), automation, gemini, schools, instagram, mail } = {},
 ) {
   const app = foundation();
   if (process.env.ADMIN_WEB_ENABLED === 'true') {
@@ -130,7 +130,7 @@ export function createApp(
   }
   app.use('/api', memberSession(db));
   app.use('/api/academic', academicPublic(db));
-  app.use('/api/member', membersRouter(db));
+  app.use('/api/member', membersRouter(db,mail));
   const memberAI = (req, res, next) => {
     if (!settings(db).features.members)
       return res.status(403).json({ error: 'Consultas aguardam a habilitação das contas.' });

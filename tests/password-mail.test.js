@@ -1,0 +1,73 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { createApp } from '../server/app.js';
+import { openDatabase } from '../server/db.js';
+import { settings, setFeatures } from '../server/modules/settings.js';
+import { assessPassword, suggestPassword } from '../shared/password.js';
+import { TERMS_VERSION } from '../shared/terms.js';
+import { mail } from './mail-fixture.js';
+import { memberMail } from '../server/modules/member-mail.js';
+
+test('senha: quatro classes, comprimentos, acentos e sugestões locais', () => {
+  for (const s of ['abc123!a', 'ABC123!A', 'Abcdefg!', 'Abcdefg1', 'A1!abcd'])
+    assert.equal(assessPassword(s).valid, false);
+  assert.equal(assessPassword('Áébcde2?').level, 1);
+  for (let i = 0; i < 100; i++) assert.ok(assessPassword(suggestPassword()).valid);
+});
+test('e-mail: endereço confirmado, validade, revogação, segundo fator e uso único', async (t) => {
+  const db = openDatabase(':memory:');
+  setFeatures(db, { ...settings(db).features, members: true });
+  let otp;
+  const conf = {
+    ...mail,
+    send: async (_, code) => {
+      otp = code;
+    },
+  };
+  const server = createApp(db, { mail: conf }).listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => {
+    server.close();
+    db.close();
+  });
+  const post = (url, body) =>
+    fetch('http://127.0.0.1:' + server.address().port + '/api/member/' + url, {
+      method: 'POST',
+      headers: { origin: 'http://127.0.0.1:3001', 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  const who = { username: 'testee', email: 'teacher@example.org' };
+  assert.equal((await post('email-code', { ...who, purpose: 'register' })).status, 202);
+  const input = { ...who, password: 'Professor5!', termsVersion: TERMS_VERSION, mailCode: otp };
+  assert.equal((await post('register', { ...input, password: 'inadequada' })).status, 400);
+  assert.equal((await post('register', input)).status, 201);
+  otp = null;
+  const unknown = await post('email-code', {
+    ...who,
+    email: 'other@example.org',
+    purpose: 'reset',
+  });
+  assert.equal(otp, null);
+  const sent = await post('email-code', { ...who, purpose: 'reset' });
+  assert.deepEqual(await unknown.json(), await sent.json());
+  assert.ok(otp);
+  const reset = { ...who, mailCode: otp, password: suggestPassword() };
+  db.exec('UPDATE member_mail_codes SET expires=0');
+  assert.equal((await post('recover', reset)).status, 400);
+  await post('email-code', { ...who, purpose: 'reset' });
+  reset.mailCode = otp;
+  db.exec("UPDATE members SET mfa_secret='test-encrypted'");
+  assert.equal((await post('recover', reset)).status, 200);
+  assert.equal((await post('recover', reset)).status, 400);
+  assert.equal(db.prepare('SELECT count(*) n FROM member_sessions').get().n, 0);
+  assert.equal(db.prepare('SELECT mfa_secret FROM members').get().mfa_secret, 'test-encrypted');
+  assert.ok(
+    !JSON.stringify(db.prepare('SELECT * FROM member_addresses').all()).includes(who.email),
+  );
+  const service = memberMail(db, conf);
+  await service.issue('reset', who.username, who.email);
+  for (let i = 0; i < 5; i++)
+    assert.throws(() => service.verify('reset', { ...who, mailCode: '00000000' }));
+  assert.throws(() => service.verify('reset', { ...who, mailCode: otp }));
+});

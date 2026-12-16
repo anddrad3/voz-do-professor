@@ -1,3 +1,4 @@
+import {mail,verified} from './mail-fixture.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
@@ -45,7 +46,7 @@ test('contas isolam cofre por sessão, rejeitam BOLA/CSRF/privilégios e expiram
   const previous = process.env.PUBLIC_ORIGIN;
   process.env.PUBLIC_ORIGIN = 'https://portal.example';
   setFeatures(db, { ...defaultFeatures(), members: true, agent: true });
-  const app = createApp(db).listen(0, '127.0.0.1'),
+  const app = createApp(db,{mail}).listen(0, '127.0.0.1'),
     admin = createAdminApp(db).listen(0, '127.0.0.1');
   await Promise.all([once(app, 'listening'), once(admin, 'listening')]);
   const base = `http://127.0.0.1:${app.address().port}/api/member`,
@@ -65,7 +66,7 @@ test('contas isolam cofre por sessão, rejeitam BOLA/CSRF/privilégios e expiram
   const signup = async (name) => {
     const r = await call('/register', 'POST', {
       username: name,
-      password: 'Senha-de-teste-muito-longa',
+      password: 'Senha-de-teste-muito-longa1', ...await verified(db,name),
       termsVersion: TERMS_VERSION,
     });
     assert.equal(r.status, 201);
@@ -180,7 +181,7 @@ import { STORY_CATEGORIES } from '../shared/story-categories.js';
 test('fila privada, moderação, retirada, recuperação única, bloqueio e acesso público', async (t) => {
   const db = openDatabase(':memory:');
   setFeatures(db, { ...defaultFeatures(), members: true });
-  const pub = createApp(db).listen(0, '127.0.0.1'),
+  const pub = createApp(db,{mail}).listen(0, '127.0.0.1'),
     adm = createAdminApp(db).listen(0, '127.0.0.1');
   await Promise.all([once(pub, 'listening'), once(adm, 'listening')]);
   t.after(() => {
@@ -221,7 +222,7 @@ test('fila privada, moderação, retirada, recuperação única, bloqueio e aces
   const register = async (username) => {
     const r = await call(null, '/member/register', {
       username,
-      password: token(),
+      password: token()+'!aA2', ...await verified(db,username),
       termsVersion: TERMS_VERSION,
     });
     assert.equal(r.code, 201);
@@ -283,9 +284,9 @@ test('fila privada, moderação, retirada, recuperação única, bloqueio e aces
   assert.equal((await call(null, '/records/story')).value.length, 0);
   assert.throws(() => publishRecord(db, approval.value.recordId, 'owner'), /retirada/);
   assert.equal((await call(owner, item)).code, 404);
-  const recovery = { username: 'alice', password: token(), recoveryCode: a.recoveryCode };
+  const recovery = { username: 'alice', password: token()+'!aA2', ...await verified(db,'alice','reset') };
   assert.equal((await call(null, '/member/recover', recovery)).code, 200);
-  assert.equal((await call(null, '/member/recover', recovery)).code, 401);
+  assert.equal((await call(null, '/member/recover', recovery)).code, 400);
   assert.equal((await call(a, '/member/submissions')).code, 401);
   assert.equal(
     (await call(owner, queue + 'members/' + b.user.id + '/status', { status: 'blocked' }, 'PUT'))

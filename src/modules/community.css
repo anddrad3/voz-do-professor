@@ -52,3 +52,14 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+.pass-guide{display:grid;gap:.6rem;min-width:0}
+.pass-guide .form-actions{gap:.5rem;flex-wrap:wrap}
+.pass-guide .button{font-size:.85rem}
+.pass-meter{background:var(--line);border-radius:6px;height:5px;overflow:hidden}
+.pass-meter:before{content:'';display:block;height:100%;width:0;transition:width .2s ease}
+[data-level="0"] .pass-meter:before{background:#d8464b;width:33%}
+[data-level="1"] .pass-meter:before{background:#e4ac24;width:66%}
+[data-level="2"] .pass-meter:before{background:#20976b;width:100%}
+.mail-check small,.pass-guide small{line-height:1.45}
+@media(prefers-reduced-motion:reduce){.pass-meter:before{transition:none}}

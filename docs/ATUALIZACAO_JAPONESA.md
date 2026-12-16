@@ -60,3 +60,5 @@ Integrações atuais: Gemini com orçamento compartilhado de R$25/mês; fontes j
 5.0.0-japonesa.11 · Retorno à mascote da .9, retirando somente a sombra no queixo. [Capturas locais](reports/assets/mascote-japonesa-11/) em 390 e 1280 px nos dois temas. Validação em banco isolado, sem alteração da produção.
 
 5.0.0-japonesa.12 · Correção da mascote conforme a marcação do proprietário. O SVG difere da .9 apenas pela remoção do traço de sorriso. [Capturas locais](reports/assets/mascote-japonesa-12/) em 390 e 1280 px nos dois temas. Migração em pausa.
+
+5.0.0-japonesa.13 · Contas e busca. Cadastro confirmado e redefinição por e-mail, indicador de senha e pesquisa no cabeçalho. SMTP real ainda não provisionado.

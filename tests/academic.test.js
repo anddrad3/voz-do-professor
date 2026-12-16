@@ -1,3 +1,4 @@
+import {mail,verified} from './mail-fixture.js';
 import { retrieveContext } from '../server/modules/agent-context.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,7 +14,7 @@ import { primarySources } from '../shared/acervos.js';
 test('hub aceita apenas dados autorizados, distingue conta e perfil e exige aprovação', async (t) => {
   const db = openDatabase(':memory:');
   setFeatures(db, { ...defaultFeatures(), members: true });
-  const pub = createApp(db).listen(0, '127.0.0.1'),
+  const pub = createApp(db,{mail}).listen(0, '127.0.0.1'),
     adm = createAdminApp(db).listen(0, '127.0.0.1');
   await Promise.all([once(pub, 'listening'), once(adm, 'listening')]);
   t.after(() => {
@@ -54,7 +55,7 @@ test('hub aceita apenas dados autorizados, distingue conta e perfil e exige apro
   const register = async (username) => {
     const r = await call(null, '/member/register', {
       username,
-      password: token(),
+      password: token()+'!aA2', ...await verified(db,username),
       termsVersion: TERMS_VERSION,
     });
     assert.equal(r.code, 201);

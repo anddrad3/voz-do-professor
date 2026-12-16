@@ -1,5 +1,6 @@
-export const TERMS_VERSION = '2026-12-12';
+export const TERMS_VERSION = '2026-12-16';
 export const TERMS = [
+  ['E-mail de recuperação','O e-mail informado no cadastro e na recuperação é enviado ao provedor de entrega (Gmail) para receber um código temporário. No banco da conta fica uma assinatura criptográfica vinculada ao identificador. O endereço não é exibido no seu perfil. Recuperar a senha não recupera a frase do cofre nem remove o autenticador.'],
   [
     'Perfil, pesquisas e fontes históricas',
     'Publicar uma ficha acadêmica é opcional. Os metadados e o link informado ficam disponíveis para a gestão em texto aberto e só aparecem no catálogo após revisão. A vinculação ao perfil é opcional. A retirada remove a exibição pública. Compartilhe apenas materiais autorizados. O selo de moderação não significa revisão por pares.',

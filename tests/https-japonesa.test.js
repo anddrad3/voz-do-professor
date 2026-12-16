@@ -1,3 +1,4 @@
+import {mail,verified} from './mail-fixture.js';
 // Isolated HTTPS contract for both roles. Generates only ephemeral test credentials.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -102,7 +103,7 @@ test('HTTPS isolado na subpasta com segundo fator, sessões separadas e expiraç
   setFeatures(db, { ...flags, agent: false });
   assert.equal(launchJapanese(db), false);
   assert.equal(settings(db).features.agent, false);
-  server.on('request', createApp(db));
+  server.on('request', createApp(db,{mail}));
   const call = (path, body, session, expected = 200) =>
     new Promise((resolve, reject) => {
       const req = request(
@@ -145,10 +146,10 @@ test('HTTPS isolado na subpasta com segundo fator, sessões separadas e expiraç
       req.setTimeout(5000, () => req.destroy(Error('Tempo esgotado no ensaio TLS')));
       req.end(body ? JSON.stringify(body) : undefined);
     });
-  const teacher = { username: 'docente', password: randomBytes(24).toString('hex') };
+  const teacher = { username: 'docente', password: randomBytes(24).toString('hex')+'!aA1' };
   const first = await call(
     'member/register',
-    { ...teacher, termsVersion: TERMS_VERSION },
+    { ...teacher, ...await verified(db,teacher.username), termsVersion: TERMS_VERSION },
     null,
     201,
   );

@@ -1,3 +1,4 @@
+import {mail,verified} from './mail-fixture.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
@@ -111,7 +112,7 @@ test('agente aplica origem e flags, reutiliza resposta sem repetir IA e não per
       };
     },
   };
-  const server = createApp(db, { gemini }).listen(0, '127.0.0.1');
+  const server = createApp(db, { gemini,mail }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   const base = `http://127.0.0.1:${server.address().port}/api/agent/conversation`;
   let cookie = '',
@@ -136,7 +137,7 @@ test('agente aplica origem e flags, reutiliza resposta sem repetir IA e não per
       headers: { 'Content-Type': 'application/json', Origin: 'https://portal.example' },
       body: JSON.stringify({
         username: 'teste-agente',
-        password: 'Senha-de-teste-longa',
+        password: 'Senha-de-teste-longa1', ...await verified(db,'teste-agente'),
         termsVersion: TERMS_VERSION,
       }),
     });

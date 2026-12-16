@@ -1,3 +1,4 @@
+import {openSearch,closeSearch} from './modules/header-search.js';
 import { applyTheme, resolvedTheme } from './modules/theme.js';
 import { installTermsGate } from './modules/terms-gate.js';
 import { hydrateViews } from './modules/views.js';
@@ -366,11 +367,7 @@ document.addEventListener('click', async (e) => {
     }
     if (action === 'search') {
       if (!enabled('search')) return;
-      dialog(
-        'Buscar na plataforma',
-        `<form data-form="global-search" class="search-form"><label class="sr-only" for="site-search">Palavra-chave</label><div class="search-input-wrap">${icon('search')}<input id="site-search" name="q" type="search" placeholder="Notícias, direitos, oportunidades…" required autofocus maxlength="120" autocomplete="off"><button class="icon-button" aria-label="Pesquisar">${icon('arrow-right')}</button></div><p class="muted small-text">Pesquise no catálogo. Você também poderá consultar a IA na página de resultados.</p></form>`,
-      );
-      document.querySelector('#dialog').classList.add('search-dialog');
+      openSearch();
       return;
     }
     if (action === 'favorite') {
@@ -594,7 +591,8 @@ document.addEventListener('submit', async (e) => {
       state.filters[form.dataset.kind] = v;
       await render();
     } else if (type === 'global-search') {
-      document.querySelector('#dialog').close();
+      if(!v.q.trim()){form.elements.q.focus();return;}
+      closeSearch();
       const dest = '#/busca/' + encodeURIComponent(v.q.trim());
       if (location.hash === dest) await render();
       else location.hash = dest;

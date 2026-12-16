@@ -17,6 +17,13 @@ export function migrateMembers(db) {
       created_at INTEGER NOT NULL, public_key TEXT, key_backup TEXT,
       recovery_hash TEXT NOT NULL, mfa_secret TEXT, mfa_last_step INTEGER NOT NULL DEFAULT -1
     );
+    CREATE TABLE IF NOT EXISTS member_addresses(
+      member_id TEXT PRIMARY KEY REFERENCES members(id) ON DELETE CASCADE,
+      fingerprint TEXT NOT NULL UNIQUE
+    );
+    CREATE TABLE IF NOT EXISTS member_mail_codes(
+      id TEXT PRIMARY KEY,digest TEXT NOT NULL,expires INTEGER NOT NULL,tries INTEGER NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS member_terms(
       member_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,version TEXT NOT NULL,
       accepted_at INTEGER NOT NULL,PRIMARY KEY(member_id,version)

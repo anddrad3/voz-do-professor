@@ -18,7 +18,12 @@ const username = z
   .min(3)
   .max(40)
   .regex(/^[a-z0-9][a-z0-9_.-]+$/);
-const password = z.string().min(12).max(128);
+import { memberMail, smtpSettings, mailFields } from './member-mail.js';
+import { assessPassword } from '../../shared/password.js';
+const password = z
+  .string()
+  .max(128)
+  .refine((v) => assessPassword(v).valid);
 const path = () => `${(process.env.BASE_PATH || '').replace(/\/$/, '')}/api`;
 const safeMember = (m) => ({ id: m.id, username: m.username, mfaEnabled: !!m.mfa_secret });
 const idSchema = z.string().uuid();
@@ -120,7 +125,8 @@ function signIn(db, res, m) {
   });
   return { user: safeMember(m), csrf, expiresAt: at + 8 * 3600000, idleMinutes: 15 };
 }
-export function membersRouter(db) {
+export function membersRouter(db, mailConfig = smtpSettings()) {
+  const mail = memberMail(db, mailConfig);
   const r = Router(),
     mfa = memberMfa(db, loadMemberMfaKey());
   let hashing = 0;
@@ -153,12 +159,16 @@ export function membersRouter(db) {
       mfaAvailable: mfa.available,
     }),
   );
-  const auth = z.object({ username, password, termsVersion: z.literal(TERMS_VERSION) }).strict();
+  mail.install(r, username, budget);
+  const auth = z
+    .object({ username, password, ...mailFields, termsVersion: z.literal(TERMS_VERSION) })
+    .strict();
   r.post('/register', async (req, res) => {
     const input = auth.parse(req.body);
     requireStorage(db);
     budget(db, 'registration:' + clientAddress(req), 5, 86400000);
     budget(db, 'registration:global', 100, 86400000);
+    const fingerprint = mail.verify('register', input);
     if (hashing >= 2) return res.status(429).json({ error: 'Aguarde antes de tentar novamente.' });
     if (db.prepare('SELECT 1 FROM members WHERE username=?').get(input.username))
       return res
@@ -181,8 +191,9 @@ export function membersRouter(db) {
         TERMS_VERSION,
         Date.now(),
       );
+      db.prepare('INSERT INTO member_addresses VALUES(?,?)').run(id, fingerprint);
       event(db, id, 'registered');
-      res.status(201).json({ ...signIn(db, res, m), recoveryCode: recovery });
+      res.status(201).json(signIn(db, res, m));
     } finally {
       hashing--;
     }
@@ -230,13 +241,55 @@ export function membersRouter(db) {
   });
   r.post('/recover', async (req, res) => {
     const input = z
+      .object({ username, password, ...mailFields })
+      .strict()
+      .parse(req.body);
+    budget(db, 'reset-ip:' + clientAddress(req), 12, 900000);
+    budget(db, 'reset-user:' + input.username, 8, 900000);
+    if (hashing >= 2) return res.status(429).json({ error: 'Aguarde um instante.' });
+    const fingerprint = mail.verify('reset', input);
+    const m = db
+      .prepare(
+        "SELECT m.id,m.password FROM members m JOIN member_addresses a ON m.id=a.member_id WHERE a.fingerprint=? AND m.username=? AND m.status='active'",
+      )
+      .get(fingerprint, input.username);
+    if (!m) return res.status(400).json({ error: 'Pedido inválido ou expirado.' });
+    hashing++;
+    try {
+      const digest = await passwordHash(input.password);
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        const changed = db
+          .prepare(
+            "UPDATE members SET password=?, recovery_hash=? WHERE id=? AND password=? AND status='active'",
+          )
+          .run(digest, hash(token()), m.id, m.password);
+        if (!changed.changes)
+          throw Object.assign(Error('Solicite um novo código.'), { status: 409 });
+        db.prepare('DELETE FROM member_sessions WHERE member_id=?').run(m.id);
+        db.prepare('DELETE FROM member_mfa_pending WHERE member_id=?').run(m.id);
+        event(db, m.id, 'password-reset');
+        db.exec('COMMIT');
+      } catch (e) {
+        db.exec('ROLLBACK');
+        throw e;
+      }
+      res.json({ ok: true });
+    } finally {
+      hashing--;
+    }
+  });
+  r.post('/recover-legacy', async (req, res) => {
+    const input = z
       .object({ username, password, recoveryCode: z.string().regex(/^[a-f0-9]{64}$/) })
       .strict()
       .parse(req.body);
     budget(db, 'recover:' + clientAddress(req), 5, 15 * 60000);
     budget(db, 'recover-user:' + input.username, 5, 15 * 60000);
     const member = db
-      .prepare("SELECT * FROM members WHERE username=? AND status='active' AND recovery_hash=?")
+      .prepare(
+        "SELECT * FROM members WHERE username=? AND status='active' AND recovery_hash=? AND NOT EXISTS (SELECT 1 FROM member_addresses WHERE member_id=members.id)",
+      )
       .get(input.username, hash(input.recoveryCode));
     if (!member) return res.status(401).json({ error: 'Não foi possível recuperar esta conta.' });
     if (hashing >= 2) return res.status(429).json({ error: 'Aguarde antes de tentar novamente.' });
@@ -277,7 +330,10 @@ export function membersRouter(db) {
     res.json({ ok: true });
   });
   r.post('/mfa/start', async (req, res) => {
-    const input = z.object({ password }).strict().parse(req.body);
+    const input = z
+      .object({ password: z.string().min(1).max(128) })
+      .strict()
+      .parse(req.body);
     budget(db, 'mfa:' + req.member.id, 5, 15 * 60000);
     if (
       !(await passwordMatches(input.password, req.member.password)) ||

@@ -45,7 +45,12 @@
               <circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none" /></svg
             ><span>Instagram</span>
           </a>
-          <button class="icon-button" data-action="search" aria-label="Buscar na plataforma">
+          <form id="header-query" data-form="global-search" role="search" class="inline-search" hidden>
+            <input type="search" name="q" id="site-search" aria-label="Buscar no portal" required maxlength="120" placeholder="Buscar no portal…" autocomplete="off" />
+            <button type="submit" aria-label="Pesquisar"><i data-lucide="arrow-right"></i></button>
+            <button type="button" aria-label="Fechar busca" data-close-search><i data-lucide="x"></i></button>
+          </form>
+          <button class="icon-button" aria-expanded="false" aria-controls="header-query" data-action="search" aria-label="Buscar na plataforma">
             <i data-lucide="search"></i></button
           ><button
             class="icon-button"
