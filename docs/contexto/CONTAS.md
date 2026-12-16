@@ -25,3 +25,7 @@ Na .8 o processo HTTP pode importar uma única vez um envelope de caixa gerado l
 - Configuração privada no servidor: MEMBER_MAIL_FROM (Gmail), MEMBER_MAIL_APP_PASSWORD (senha de app exclusiva com verificação em duas etapas), MEMBER_MAIL_KEY (chave independente de alta entropia com ao menos 32 caracteres, guardar junto ao backup protegido). Não trocar a chave sem plano de recadastramento. SMTP TLS 465. Sem cobrança contratada pelo portal. Confirmar elegibilidade e testar entrega antes de ativar. https://support.google.com/accounts/answer/185833
 - Senha nova de 8 a 128 caracteres com maiúscula, minúscula, algarismo e símbolo. Sugestão aleatória local de 18 caracteres. A frase privada do cofre não é recuperável pelo e-mail.
 - Testes em tests/password-mail.test.js e scripts/test-community.mjs com transporte em memória. Busca em src/modules/header-search.js, sem diálogo.
+
+## Remetente da hospedagem · .17
+
+O modo explícito MEMBER_MAIL_PROVIDER=alwaysdata usa MEMBER_MAIL_FROM da própria conta em alwaysdata.net e TLS 465 no SMTP correspondente, sem transmitir senha do Gmail. Requer a mesma MEMBER_MAIL_KEY privada em cada release posterior. O modo Gmail permanece disponível para outras implantações. O provedor pode limitar entregas. Testar na própria caixa com códigos de uso único em ambiente isolado antes de ativar. [Documentação do SMTP](https://help.alwaysdata.com/en/docs/emails/use-an-email-address/).

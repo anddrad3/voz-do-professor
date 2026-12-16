@@ -7,7 +7,7 @@ import { settings, setFeatures } from '../server/modules/settings.js';
 import { assessPassword, suggestPassword } from '../shared/password.js';
 import { TERMS_VERSION } from '../shared/terms.js';
 import { mail } from './mail-fixture.js';
-import { memberMail } from '../server/modules/member-mail.js';
+import { memberMail, smtpSettings } from '../server/modules/member-mail.js';
 
 test('senha: quatro classes, comprimentos, acentos e sugestões locais', () => {
   for (const s of ['abc123!a', 'ABC123!A', 'Abcdefg!', 'Abcdefg1', 'A1!abcd'])
@@ -102,4 +102,20 @@ test('leituras da sala respeitam limite por titular sem consumir a cota de escri
   assert.equal(use(write, 'a'), 200);
   assert.equal(use(write, 'b'), 200);
   assert.equal(use(write, 'a'), 429);
+});
+
+test('SMTP da hospedagem exige modo explícito, domínio local e chave forte', () => {
+  const local = {
+    MEMBER_MAIL_PROVIDER: 'alwaysdata',
+    MEMBER_MAIL_FROM: 'escola@alwaysdata.net',
+    MEMBER_MAIL_KEY: 'x'.repeat(32),
+  };
+  assert.equal(typeof smtpSettings(local).send, 'function');
+  assert.equal(smtpSettings({ ...local, MEMBER_MAIL_KEY: '' }), null);
+  assert.equal(smtpSettings({ ...local, MEMBER_MAIL_FROM: 'teste@example.org' }), null);
+  assert.equal(smtpSettings({ ...local, MEMBER_MAIL_PROVIDER: 'gmail' }), null);
+  assert.equal(
+    smtpSettings({ ...local, MEMBER_MAIL_PROVIDER: 'outro', MEMBER_MAIL_APP_PASSWORD: 'test' }),
+    null,
+  );
 });

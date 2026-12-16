@@ -68,3 +68,5 @@ Integrações atuais: Gemini com orçamento compartilhado de R$25/mês; fontes j
 5.0.0-japonesa.15 · Produção acadêmica. Foto pública opcional, revisão de perfil, cópia PDF para leitura e sugestões de referências conferidas antes da publicação.
 
 5.0.0-japonesa.16 · Rotas de pesquisa. Caminhos entre fichas, conceitos do resumo, acervo ampliado, descoberta no OpenAlex e Brasiliana USP e revisão da matriz de requisitos.
+
+5.0.0-japonesa.17 · Provedor SMTP local da hospedagem para cadastro e recuperação. Ver [contas](contexto/CONTAS.md).

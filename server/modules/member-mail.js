@@ -4,18 +4,25 @@ import nodemailer from 'nodemailer';
 import { clientAddress } from '../security.js';
 export const address = z.string().trim().toLowerCase().max(254).email();
 export const mailFields = { email: address, mailCode: z.string().regex(/^[0-9]{8}$/) };
-export function smtpSettings() {
+export function smtpSettings(env = process.env) {
   const {
     MEMBER_MAIL_FROM: from,
     MEMBER_MAIL_APP_PASSWORD: pass,
     MEMBER_MAIL_KEY: key,
-  } = process.env;
-  if (!address.safeParse(from).success || !pass || !key || key.length < 32) return null;
+    MEMBER_MAIL_PROVIDER: provider = 'gmail',
+  } = env;
+  if (!address.safeParse(from).success || !key || key.length < 32) return null;
+  // The hosted relay authenticates the originating account. Never forward Gmail credentials.
+  const local = provider === 'alwaysdata';
+  if (
+    local ? !/^[a-z0-9][a-z0-9-]{0,62}@alwaysdata[.]net$/.test(from) : provider !== 'gmail' || !pass
+  )
+    return null;
   const smtp = nodemailer.createTransport({
-    host: 'smtp.gmail.com',
+    host: local ? 'smtp-' + from.split('@')[0] + '.alwaysdata.net' : 'smtp.gmail.com',
     port: 465,
     secure: true,
-    auth: { user: from, pass },
+    ...(local ? {} : { auth: { user: from, pass } }),
     connectionTimeout: 8000,
     greetingTimeout: 8000,
     socketTimeout: 12000,
@@ -107,12 +114,10 @@ export function memberMail(db, config) {
       if (ok) {
         void issue(purpose, name, email);
       }
-      res
-        .status(202)
-        .json({
-          message:
-            'Se os dados estiverem corretos, o código chegará por e-mail. Verifique também o spam.',
-        });
+      res.status(202).json({
+        message:
+          'Se os dados estiverem corretos, o código chegará por e-mail. Verifique também o spam.',
+      });
     });
   }
   return { install, verify, issue, enabled: !!config };
