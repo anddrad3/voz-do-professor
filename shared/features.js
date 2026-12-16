@@ -21,8 +21,18 @@ export const FEATURES = {
   versions: 'Versões e mudanças públicas',
   viewModes: 'Alternar grade e lista',
   citations: 'Copiar citações',
+  agent: 'Agente contextual · Atualização Japonesa',
+  members: 'Contas e cofre privado · Atualização Japonesa',
 };
 export const FEATURE_HELP = {
+  members: [
+    'Atualização Japonesa',
+    'Login na Minha Sala de Aula, cofre privado e envio moderado de relatos. Leitura pública continua aberta. Começa desativado.',
+  ],
+  agent: [
+    'Atualização Japonesa',
+    'Conversa contextual com fontes e mascote. Usa o mesmo orçamento e limites da IA. Começa desativada; não cria contas públicas.',
+  ],
   content: [
     'Conteúdo público',
     'Oculta Direitos e Notícias, suas publicações e consultas de notícias, legislação e piso. Os registros ficam guardados.',
@@ -113,5 +123,5 @@ export const FEATURE_HELP = {
   ],
 };
 export const defaultFeatures = () =>
-  Object.fromEntries(Object.keys(FEATURES).map((k) => [k, true]));
+  Object.fromEntries(Object.keys(FEATURES).map((k) => [k, !['agent', 'members'].includes(k)]));
 export const featureForKind = (k) => (k === 'story' ? 'voice' : k);

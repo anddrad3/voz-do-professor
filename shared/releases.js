@@ -1,8 +1,22 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '4.3.0';
+export const PLATFORM_VERSION = '5.0.0-japonesa.1';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-12',
+    status: 'Em desenvolvimento',
+    commits: ['653d10e'],
+    title: 'Atualização Japonesa · base protegida e agente contextual',
+    changes: [
+      'Backup integral cifrado, tag permanente da versão 4.3.0, documentação compacta e ensaio isolado de restauração. Produção estável preservada.',
+      'Agente conversacional em módulo desligado por padrão: contexto limitado, referências do catálogo público, busca com fontes e o mesmo controle de orçamento. Conversas somente na memória da aba, com salvamento no cofre mediante autorização.',
+      'Backend de contas com recuperação, segundo fator opcional, cofre cifrado e fila de relatos com revisão e retirada de autorização.',
+      'Mascote vetorial original com cabelo escuro, óculos dourados e bigode marcante; estados leves, temas e movimento reduzido. Filtros tradicionais preservados.',
+      'Pré-versão em desenvolvimento: hub acadêmico, grafo, acervo e relatório final não estão concluídos.',
+    ],
+  },
+  {
+    version: '4.3.0',
     date: '2026-12-12',
     status: 'Publicada',
     commits: [],

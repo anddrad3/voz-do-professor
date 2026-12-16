@@ -14,11 +14,12 @@ Código, testes e implantação real prevalecem sobre a documentação.
 
 ## Próximas etapas
 
-Plano e estados por módulo em [ATUALIZACAO_JAPONESA](ATUALIZACAO_JAPONESA.md). Concluir módulo de segurança/documentação; depois agente/mascote, concursos e narrativa pública de estatísticas. Cada etapa exige teste, commit e push da branch.
+Plano e estados por módulo em [ATUALIZACAO_JAPONESA](ATUALIZACAO_JAPONESA.md). Backend de [contas](contexto/CONTAS.md) e [agente](contexto/AGENTE.md) em desenvolvimento. Oito testes locais passaram. Integrar telas, validar fluxos, depois concursos e narrativa pública de estatísticas. Cada etapa exige teste, commit e push da branch.
 
 ## Decisões e bloqueios
 
-- O site atual **não tem contas públicas**. Está pendente a escolha do proprietário entre contas de pesquisadores moderadas e cadastro mediado por e-mail. Não inferir consentimento para criar autenticação pública; avançar nos módulos independentes.
+- Decisão posterior confirmada pelo proprietário: **criar contas** na Minha Sala de Aula. Leitura pública aberta; IA, salvos e envio de relatos exigem login. Substituir persistência privada local por backend SQLite, com criptografia ponta a ponta para dados privados e envio de relatos à moderação. Não há mais pendência de escolha do modelo de contas.
+- Novo escopo de segurança: isolamento por usuário no backend (SQLite não tem RLS nativo), MFA, rate limiting, validação, auditoria OWASP e retestes. Conteúdos enviados deliberadamente à IA/publicação deixam o cofre privado; não chamar o banco inteiro de E2EE.
 - Preservar os R$25/mês de IA e o mesmo serviço Gemini com seu controle de gastos. Instagram continua sem IA adicional.
 - Novos módulos começam desligados por padrão. Nada de alterar a versão estável ou restaurar um banco antigo em produção como teste.
 - A reversão local não apaga publicações já enviadas à Meta nem desfaz cobranças/credenciais revogadas. Preservar e reconciliar fila, deduplicação e consumo recente antes de reativar automações.

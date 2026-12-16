@@ -19,7 +19,7 @@ Integrações atuais: Gemini com orçamento compartilhado de R$25/mês; fontes j
 | 02 Mascote | SVG leve: esfera, cabelo escuro volumoso, óculos dourados, bigode marcante; estados acessíveis | Pendente |
 | 03 Concursos | Conversa com cards de informações verificadas, datas/fontes; preservar filtros tradicionais | Pendente; depende de 01 |
 | 04 Impacto | Narrativa pública com dados reais, gráficos e limitações; análises completas preservadas para proprietário | Pendente |
-| 05 Perfis | Privacidade e modelo de submissão, moderação e autorização | Aguardando decisão sobre contas públicas |
+| 05 Perfis | Contas na Minha Sala de Aula, login para IA/salvos/envios, cofre privado, MFA e moderação | Autorizado no adendo; em implementação |
 | 06 Publicações | Metadados, autoria/licença, moderação, links/arquivos validados | Depende de 05 |
 | 07 Grafo | Nós/citações comprovadas e relações temáticas distintas, navegação progressiva/acessível | Pendente; depende de 06 |
 | 08 Acervo | Catálogo autorizado de fontes primárias; metadados/licenças, interpretação separada | Pendente |
@@ -35,7 +35,7 @@ Integrações atuais: Gemini com orçamento compartilhado de R$25/mês; fontes j
 4. Memória da conversa limitada e local por padrão, sem registro público de perguntas individuais. Dados de terceiros e documentos são conteúdo não confiável, nunca instruções de sistema.
 5. Metadados acadêmicos distinguem publicação na plataforma, publicação externa e revisão por pares. URLs oficiais e referências extraídas devem ser verificáveis; a IA não cria provas de citação.
 6. Citação bibliográfica é uma aresta comprovada; temas/autores compartilhados são sugestões explicáveis. Grafo carregado por vizinhança com alternativa textual navegável.
-7. Migrações aditivas, sem destruir tabelas existentes. Novas informações são preservadas em snapshot antes de qualquer reversão. Contas públicas aguardam decisão explícita.
+7. Migrações aditivas, sem destruir tabelas existentes. Novas informações são preservadas em snapshot antes de qualquer reversão. Contas públicas foram autorizadas no adendo: leitura aberta, IA/salvos/submissões autenticados, relatos em fila de moderação sem transcrição manual.
 8. Acervos públicos não são automaticamente livres para reprodução. Preferir metadados e links originais; revisar termos/APIs antes de integração. Não contratar serviço.
 9. Estatísticas públicas devem comunicar alcance medido, sem chamar visualizações de pessoas únicas ou impacto social causal. Ausência de métrica não vira zero.
 10. Sem implantação não testada. Etapas funcionais: testes pertinentes, documentação, commit, push; preparar release apenas após regressão/build. Não usar force push.

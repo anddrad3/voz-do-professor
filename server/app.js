@@ -16,6 +16,9 @@ import { admin } from './modules/admin.js';
 import { adminAuth } from './modules/admin-auth.js';
 import { mediaDirectory } from './modules/news-media.js';
 import { assistantRouter } from './modules/assistant.js';
+import { agentRouter } from './modules/agent.js';
+import { membersRouter, memberSession, requireMember, memberCsrf } from './modules/member-auth.js';
+import { communityAdmin } from './modules/community.js';
 import { statistics, defaultPeriod, periodSchema } from './modules/statistics.js';
 import { instagramDirectory } from './modules/instagram.js';
 import { catalogPage } from './modules/catalog.js';
@@ -123,11 +126,19 @@ export function createApp(
       next();
     });
   }
-  if (gemini) app.use('/api/assistant', assistantRouter(db, gemini));
+  app.use('/api', memberSession(db));
+  app.use('/api/member', membersRouter(db));
+  const memberAI = (req, res, next) => {
+    if (!settings(db).features.members)
+      return res.status(403).json({ error: 'Consultas aguardam a habilitação das contas.' });
+    requireMember(req, res, next);
+  };
+  if (gemini) app.use('/api/assistant', memberAI, memberCsrf, assistantRouter(db, gemini));
+  app.use('/api/agent', memberAI, memberCsrf, agentRouter(db, gemini));
   app.use('/api/traffic', trafficRouter(db));
   app.use('/api/views', viewsRouter(db));
   app.use('/api/schools', schoolsRouter(db, schools));
-  // Only bounded AI and aggregate counters accept public POSTs; no visitor accounts or uploads.
+  // All write-capable routes above have their own authentication or aggregate validation.
   app.use((req, res, next) => {
     if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method))
       return res.status(405).json({ error: 'Este site não recebe dados de visitantes.' });
@@ -360,6 +371,7 @@ export function createAdminApp(db, { staticDir = resolve('dist'), automation, in
   });
   app.use(express.json({ limit: '100kb' }), sessionMiddleware(db), csrf);
   app.use('/api/admin/auth', adminAuth(db));
+  app.use('/api/admin/community', communityAdmin(db));
   app.use('/api/admin', admin(db, { automation, instagram }));
   app.use('/api', (req, res) => res.sendStatus(404));
   app.use(

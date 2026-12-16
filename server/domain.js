@@ -204,6 +204,7 @@ export function audit(db, id, actor, action, data) {
   );
 }
 export function publishRecord(db, id, reviewer) {
+  if(db.prepare("SELECT 1 FROM member_submissions WHERE record_id=? AND status='withdrawn'").get(id))throw Object.assign(Error('A autorização foi retirada.'),{status:409});
   const record = unpack(db.prepare('SELECT * FROM records WHERE id=?').get(id));
   if (!record) throw Object.assign(new Error('Registro não encontrado.'), { status: 404 });
   if (

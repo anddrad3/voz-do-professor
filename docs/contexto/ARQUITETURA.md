@@ -12,4 +12,4 @@
 - `modules/imports.js`, `scripts/import-schools.py`, `extrair_escolas.py`: importação RFB, ativos, nomes fantasia antes da razão social; atenção a dados identificáveis.
 - `modules/releases.js`, `requirements.js`: versão pública resumida sem GitHub; admin tem histórico completo e 66 requisitos.
 
-Não há checkout, preços comerciais, cupons, pagamento público, contas de visitantes ou RLS nativo do SQLite. Autorização é feita nas rotas/queries. Segurança não é garantia de invulnerabilidade. Ver relatório de auditoria antes de ampliar superfícies.
+Na estável 4.3.0 não há checkout, preços comerciais, cupons, pagamento público, contas de visitantes ou RLS nativo do SQLite. Autorização é feita nas rotas/queries. Segurança não é garantia de invulnerabilidade. Ver relatório de auditoria antes de ampliar superfícies.

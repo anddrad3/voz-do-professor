@@ -15,7 +15,7 @@ export function deploymentInfo({
 } = {}) {
   const valid =
     build &&
-    /^\d+\.\d+\.\d+$/.test(build.version) &&
+    /^\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/.test(build.version) &&
     /^[a-f0-9]{40}$/.test(build.commit || '') &&
     Number.isFinite(Date.parse(build.builtAt)) &&
     typeof build.buildId === 'string';

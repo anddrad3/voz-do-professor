@@ -361,6 +361,12 @@ export function createGemini(
   }
   return {
     generate,
+    async converse(prompt, address) {
+      const client = createHmac('sha256', config.key || 'disabled')
+        .update(providerDay(clock()) + '|' + address)
+        .digest('hex');
+      return generate(prompt, { grounded: true, client });
+    },
     async ask(input, address) {
       const q = questionSchema.parse(input);
       // No raw IP, question or response is stored; rotating hash only controls abuse.

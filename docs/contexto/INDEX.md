@@ -11,6 +11,7 @@ Atualização Japonesa em desenvolvimento: comece pela [memória compacta](../AI
 | Visualizações, gráficos, relatos | [Dados e privacidade](DADOS.md) | statistics, views, traffic, domain |
 | Radar, endereços e mapa | [Escolas](../escolas.md) | schools, school-map, scripts/geocode-schools.py |
 | Interface, navegação, tema | [Interface](INTERFACE.md) | app, ui, styles, redesign, modules |
+| Contas e agente na branch japonesa | [Contas](CONTAS.md) e [Agente](AGENTE.md) | member-*, community, agent-* |
 | Backend, autenticação, segurança | [Arquitetura](ARQUITETURA.md) | server/app, db, security, admin-* |
 | Testar, versionar e publicar | [Operação](OPERACAO.md) | scripts, .github/workflows, shared/releases |
 | Requisitos originais | `docs/requisitos.json` e `docs/requisitos.md` | 66 requisitos; `server/modules/requirements.js` adapta o estado atual |
