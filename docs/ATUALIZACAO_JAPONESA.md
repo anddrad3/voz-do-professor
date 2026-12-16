@@ -58,3 +58,5 @@ Integrações atuais: Gemini com orçamento compartilhado de R$25/mês; fontes j
 - Comparativo da prévia 5.0.0-japonesa.7 em [PDF](reports/Voz_do_Professor_Atualizacao_Japonesa_Antes_e_Depois.pdf) e [Markdown](reports/ATUALIZACAO_JAPONESA_ANTES_E_DEPOIS.md). Capturas posteriores em reports/assets/depois-japonesa. Para reproduzir no Windows, use Python com ReportLab, Pillow e pypdf, fontes Segoe UI e execute `python scripts/report-japanese.py`. Revise todas as páginas com pdftoppm. Na edição de encerramento confira versões, capturas, datas, testes, tabelas e paginação.
 
 5.0.0-japonesa.11 · Retorno à mascote da .9, retirando somente a sombra no queixo. [Capturas locais](reports/assets/mascote-japonesa-11/) em 390 e 1280 px nos dois temas. Validação em banco isolado, sem alteração da produção.
+
+5.0.0-japonesa.12 · Correção da mascote conforme a marcação do proprietário. O SVG difere da .9 apenas pela remoção do traço de sorriso. [Capturas locais](reports/assets/mascote-japonesa-12/) em 390 e 1280 px nos dois temas. Migração em pausa.

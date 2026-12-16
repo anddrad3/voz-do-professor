@@ -28,10 +28,10 @@ Antes da liberação, validar HTTPS, MFA, orçamento, integrações externas e r
 - Há conteúdo cuja fonte só forneceu título; isso limita profundidade dos resumos. Não inventar contexto para completar respostas.
 - O relatório compara a prévia. Atualizar imagens, evidências e PDF depois da homologação.
 
-## Candidata .11 · 16/12/2026
+## Candidata .12 · 16/12/2026
 
-Mascote arredondada recuperada da .9 sem sombra no queixo (69017ff). [Guia](contexto/AGENTE.md). A .8 introduziu ativação transacional, MFA e caixa cifrada. Preservar chaves e frase privada de moderação.
+Mascote da .9 com o sombreado original e sem o traço marrom abaixo do bigode (e1a0f3f). [Guia](contexto/AGENTE.md). A .8 introduziu ativação transacional, MFA e caixa cifrada. Preservar chaves e frase privada de moderação.
 
-O proprietário pausou o acesso ao Alwaysdata e dispensou o contato com suporte. A .11 foi testada localmente. Nenhuma migração contratada ou iniciada. Aguardar nova orientação antes de acessar o provedor ou trocar a implantação. Ver [operação](contexto/OPERACAO.md).
+O proprietário pausou o acesso ao Alwaysdata e dispensou o contato com suporte. A mascote da .12 foi testada localmente em dois tamanhos e dois temas. Nenhuma migração contratada ou iniciada. Aguardar nova orientação antes de acessar o provedor ou trocar a implantação. Ver [operação](contexto/OPERACAO.md).
 
 Cópia privada adicional em migracao-20261216, com snapshot de 16/12 às 08h45 UTC e arquivos. Abertura isolada com .10 e .11 preservou os registros das 20 tabelas originais. Antes de qualquer mudança de servidor, reconciliar dados posteriores, custos e fila do Instagram. Manter rotinas desligadas na cópia até confirmar que apenas uma instância poderá executar as tarefas. A 4.3.0 permanece referência para restauração.
