@@ -1,3 +1,4 @@
+import { canReadSnapshot } from './vault-snapshot.js';
 import { photoField, editedPhoto } from './photo-editor.js';
 import { greeting } from './personalization.js';
 import { state, loadRecords, localAlerts, savePrivate, enabled } from '../api.js';
@@ -30,7 +31,9 @@ export async function profile(options = {}) {
       ['content', 'school', 'opportunity', 'story', 'survey'].map((k) => loadRecords(k)),
     )
   ).flat();
-  const saved = new Map(state.savedRecords.map((r) => [r.id, r]));
+  const saved = new Map(
+    state.savedRecords.filter((r) => canReadSnapshot(r, enabled)).map((r) => [r.id, r]),
+  );
   all.filter((r) => state.favorites.has(r.id)).forEach((r) => saved.set(r.id, r));
   const favorites = [...saved.values()].filter((r) => state.favorites.has(r.id));
   favorites.forEach((r) => state.records.set(r.id, r));

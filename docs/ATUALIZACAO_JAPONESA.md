@@ -40,6 +40,10 @@ Integrações atuais: Gemini com orçamento compartilhado de R$25/mês; fontes j
 9. Estatísticas públicas devem comunicar alcance medido, sem chamar visualizações de pessoas únicas ou impacto social causal. Ausência de métrica não vira zero.
 10. Sem implantação não testada. Etapas funcionais: testes pertinentes, documentação, commit, push; preparar release apenas após regressão/build. Não usar force push.
 
+## Revisões posteriores à primeira comparação
+
+5.0.0-japonesa.7 · 16/12/2026. Correção da importação em Minha Sala de Aula, proteção contra troca de sessão durante a cifra e separação entre sair da conta e limpar dados do aparelho. Testes em `tests/vault-snapshot.test.js` e `scripts/test-community.mjs`. Nenhuma mudança de esquema ou dependência.
+
 ## Evidências e relatórios
 
 - [Manifesto público de preparação](reports/japonesa-baseline.json) contém identificadores e verificações sem credenciais.

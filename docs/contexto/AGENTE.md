@@ -4,9 +4,9 @@ Pré-versão 5.0.0-japonesa.1, flag `agent` **false por padrão**. O módulo nã
 
 ## Arquivos e contratos
 
-- `server/modules/agent-context.js`: Zod estrito; pergunta1000 caracteres,6 turnos de até1000, região sem GPS, confirmações/versão dos termos. Rejeita formatos comuns de contatos/CPF, sem alegar identificar todo dado pessoal.
-- Recuperação lexical em SQLite parametrizada: somente conteúdos e concursos públicos publicados, excluindo relatos e piso salarial, sem demos, respeitando ferramentas habilitadas, até40 candidatos e6 trechos de700 caracteres. Não é busca semântica nem um grafo ainda. Salário/datas ausentes permanecem ausentes.
-- `server/modules/agent.js`: POST `/api/agent/conversation`, origem exata, JSON12KB, limite de frequência, flags antes e depois da chamada. Cache15min/20 respostas em memória, separado por usuário, conexão e contexto; não escreve perguntas/respostas no banco.
+- `server/modules/agent-context.js`: Zod estrito; pergunta com até 1000 caracteres, 6 turnos de até 1000, região sem GPS, confirmações/versão dos termos. Rejeita formatos comuns de contatos/CPF, sem alegar identificar todo dado pessoal.
+- Recuperação lexical em SQLite parametrizada: somente conteúdos e concursos públicos publicados, excluindo relatos e piso salarial, sem demos, respeitando ferramentas habilitadas, até 40 candidatos e 6 trechos de 700 caracteres. O modo acadêmico recebe contexto separado do grafo. Salário/datas ausentes permanecem ausentes.
+- `server/modules/agent.js`: POST `/api/agent/conversation`, origem exata, JSON de 12 KB, limite de frequência, flags antes e depois da chamada. Cache de 15 min com 20 respostas em memória, separado por usuário, conexão e contexto; não escreve perguntas/respostas no banco.
 - `gemini.converse`: mesma geração, hash rotativo da conexão, reserva de gastos, limites, pausa e verificação de fontes de `ask`. Nenhum novo serviço ou faturamento.
 - `src/modules/agent.js`: área `#/assistente/{news,law,salary,jobs,contests,guide}`, perguntas livres e sugestões, referências do catálogo e fontes web, histórico na memória da aba; salvamento explícito reaproveita Minha Sala de Aula. Filtros tradicionais permanecem.
 - `agent-mascot.js` + `agent.css`: SVG original, cabelo volumoso, óculos dourados e bigode de alto contraste. Estados e movimento reduzido; avatar decorativo, identidade textual informa que é IA, não o criador.

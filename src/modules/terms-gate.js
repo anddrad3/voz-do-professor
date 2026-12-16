@@ -32,7 +32,8 @@ export function installTermsGate() {
   window.addEventListener('storage', (event) => {
     if (event.key === KEY || event.key === null) accepted = event.newValue === TERMS_VERSION;
   });
-  window.addEventListener('voz-local-cleared', () => {
+  window.addEventListener('voz-local-cleared', (event) => {
+    if (event.detail?.sessionOnly) return;
     accepted = false;
   });
 }

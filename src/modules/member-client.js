@@ -5,7 +5,9 @@ import {
   sealPrivate,
   openPrivate,
 } from '../../shared/private-vault.js';
+import { vaultSnapshot, readLegacyVault } from './vault-snapshot.js';
 import { toast } from '../ui.js';
+let generation = 0;
 let deadline = 0,
   expiryTimer;
 let session = null,
@@ -41,6 +43,7 @@ function arm(idleDeadline = Date.now() + 900000) {
   expiryTimer = setTimeout(() => lockMember(), Math.max(0, deadline - Date.now()));
 }
 export function lockMember() {
+  generation++;
   const active = !!session;
   clearTimeout(expiryTimer);
   session = null;
@@ -49,6 +52,7 @@ export function lockMember() {
   revision = 0;
   state.memberUser = null;
   state.vaultReady = false;
+  state.view = 'grid';
   state.favorites = new Set();
   state.savedRecords = [];
   state.chats = [];
@@ -58,7 +62,7 @@ export function lockMember() {
   state.filters = {};
   state.currentAlerts = [];
   if (active) {
-    window.dispatchEvent(new Event('voz-local-cleared'));
+    window.dispatchEvent(new CustomEvent('voz-local-cleared', { detail: { sessionOnly: true } }));
     window.dispatchEvent(new Event('voz-session-ended'));
   }
 }
@@ -86,24 +90,32 @@ export async function memberHeaders() {
 }
 export async function unlockMember(phrase) {
   if (!session?.user) throw Error('Entre na sua conta primeiro.');
-  const user = session.user.id;
+  const user = session.user.id,
+    current = generation;
+  const check = () => {
+    if (current !== generation || session?.user.id !== user) throw Error('Sessão alterada.');
+  };
+  let recipient, key;
   const keys = await memberRequest('/keys');
   if (keys.publicKey) {
-    publicKey = keys.publicKey;
-    privateKey = await unlockPrivateVault(publicKey, keys.backup, phrase);
+    recipient = keys.publicKey;
+    key = await unlockPrivateVault(recipient, keys.backup, phrase);
   } else {
     const created = await createPrivateVault(phrase);
+    check();
     await memberRequest('/keys', 'POST', { publicKey: created.publicKey, backup: created.backup });
-    privateKey = created.privateKey;
-    publicKey = created.publicKey;
+    key = created.privateKey;
+    recipient = created.publicKey;
   }
 
+  check();
   const item = await memberRequest('/vault/' + itemId);
+  check();
+  const data = item ? await unpackState(await openPrivate(item.envelope, key, context())) : {};
+  check();
+  privateKey = key;
+  publicKey = recipient;
   revision = item?.revision || 0;
-  const data = item
-    ? await unpackState(await openPrivate(item.envelope, privateKey, context()))
-    : {};
-  if (session?.user?.id !== user || !privateKey) throw Error('Sessão alterada.');
   applyPrivate(data);
   state.vaultReady = true;
   return !!item;
@@ -164,17 +176,18 @@ export async function savePrivateState(data) {
   const recipient = publicKey,
     owner = session.user.id,
     ctx = context();
-  const snapshot = structuredClone({
-    ...data,
-    savedRecords: (data.savedRecords || []).filter((r) => r?.kind === 'school'),
-  });
+  const snapshot = vaultSnapshot(data);
+  const current = generation;
+  const active = () => current === generation && owner === session?.user?.id && state.vaultReady;
   saving = saving
     .catch(() => {})
     .then(async () => {
-      if (owner !== session?.user?.id || !state.vaultReady) throw Error('Cofre bloqueado.');
-      const envelope = await sealPrivate(await packState(snapshot), recipient, ctx),
-        result = await memberRequest('/vault/' + itemId, 'PUT', { envelope, revision });
-      if (owner === session?.user?.id && state.vaultReady) revision = result.revision;
+      if (!active()) throw Error('Cofre bloqueado.');
+      const envelope = await sealPrivate(await packState(snapshot), recipient, ctx);
+      if (!active()) throw Error('Cofre bloqueado.');
+      const result = await memberRequest('/vault/' + itemId, 'PUT', { envelope, revision });
+      if (!active()) throw Error('Sessão alterada.');
+      revision = result.revision;
     });
   return saving;
 }
@@ -183,20 +196,13 @@ export async function importOldLocal() {
     throw Error('Importação disponível apenas em um cofre vazio para evitar substituir itens.');
   if (
     !confirm(
-      'Importar os itens antigos deste aparelho para esta conta e remover a cópia local após salvar?',
+      'Importar seus dados para esta conta? Notícias, escolas e vagas mantêm cópias privadas. Relatos e pesquisas ficam só como referências. A cópia antiga deste navegador será removida após a conferência.',
     )
   )
     return;
   const raw = localStorage.getItem('voz-local-v2');
   if (!raw) throw Error('Nenhum dado antigo encontrado neste navegador.');
-  const data = JSON.parse(raw);
-  if (
-    !Array.isArray(data.favorites) ||
-    data.favorites.length > 100 ||
-    data.chats?.length > 20 ||
-    data.readAlerts?.length > 1000
-  )
-    throw Error('Os dados antigos excedem os limites do cofre. A cópia local foi preservada.');
+  const data = readLegacyVault(raw);
   const id = session.user.id;
   await savePrivateState(data);
   const result = await memberRequest('/vault/' + itemId);
@@ -204,6 +210,8 @@ export async function importOldLocal() {
     throw Error('A importação não foi confirmada. Cópia antiga preservada.');
   const migrated = await unpackState(await openPrivate(result.envelope, privateKey, context()));
   if (!state.vaultReady || session?.user?.id !== id) throw Error('Sessão alterada.');
+  if (JSON.stringify(migrated) !== JSON.stringify(data))
+    throw Error('Os itens não conferem. A cópia antiga foi preservada.');
   applyPrivate(migrated);
   if (localStorage.getItem('voz-local-v2') === raw) localStorage.removeItem('voz-local-v2');
 }

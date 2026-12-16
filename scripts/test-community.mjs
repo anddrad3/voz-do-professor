@@ -66,7 +66,14 @@ const fill = async (q, form, fields) => {
   for (const [field, value] of Object.entries(fields))
     await q.fill(form + ' [name="' + field + '"]', value);
 };
-const click=async(q,selector)=>{try{await q.locator(selector).first().click()}catch(e){console.log('Controle não acionado',selector);throw e;}};
+const click = async (q, selector) => {
+  try {
+    await q.locator(selector).first().click();
+  } catch (e) {
+    console.log('Controle não acionado', selector);
+    throw e;
+  }
+};
 const shot = async (q, name) => {
   await q.waitForTimeout(180);
   console.log(
@@ -100,6 +107,34 @@ try {
   await p.waitForSelector('[data-member-action=dismiss-recovery]', { state: 'detached' });
   await fill(p, '[data-form=member-unlock]', { phrase: phrase2 });
   await click(p, '[data-form=member-unlock] button');
+  const archived = 'Notícia preservada no cofre';
+  const legacy = {
+    favorites: ['antiga', 'retirado'],
+    savedRecords: [
+      {
+        id: 'antiga',
+        kind: 'content',
+        title: archived,
+        type: 'Notícia',
+        summary: 'Texto de teste.',
+        updatedAt: new Date().toISOString(),
+      },
+      { id: 'retirado', kind: 'story', title: 'Relato retirado' },
+    ],
+  };
+  await p.waitForSelector('[data-member-action=import-local]');
+  const tooMany = JSON.stringify({ favorites: Array.from({ length: 101 }, (_, i) => String(i)) });
+  await p.evaluate((raw) => localStorage.setItem('voz-local-v2', raw), tooMany);
+  await click(p, '[data-member-action=import-local]');
+  await p.waitForFunction(() =>
+    document.querySelector('#toast')?.textContent.includes('preservada'),
+  );
+  assert.equal(await p.evaluate(() => localStorage.getItem('voz-local-v2')), tooMany);
+  await p.evaluate((data) => localStorage.setItem('voz-local-v2', JSON.stringify(data)), legacy);
+  await click(p, '[data-member-action=import-local]');
+  await p.waitForSelector('[data-record="antiga"]');
+  assert.equal(await p.evaluate(() => localStorage.getItem('voz-local-v2')), null);
+  assert.equal(await p.locator('[data-record="retirado"]').count(), 0);
   await fill(p, '[data-form=local-profile]', { name: 'Professor', city: 'Franca' });
   await click(p, '[data-form=local-profile] button.primary');
   await p.waitForFunction(
@@ -158,9 +193,23 @@ try {
   await click(p, '[data-form=member-unlock] button');
   await p.waitForSelector('[data-form=local-profile]');
   assert.equal(await p.inputValue('[data-form=local-profile] [name=city]'), 'Franca');
+  assert.ok((await p.innerText('[data-record="antiga"]')).includes(archived));
+  assert.equal(await p.locator('[data-record="retirado"]').count(), 0);
   await click(p, '[data-member-action=logout]');
   await p.waitForSelector(reg);
-  console.log('smoke OK');
+  assert.equal(await p.locator('[data-record="antiga"]').count(), 0);
+  assert.equal(await p.isVisible('[data-accept-terms]'), false);
+  await fill(p, reg, { username: 'outra-conta', password: secret() });
+  await click(p, reg + ' [name=terms]');
+  await click(p, reg + ' button');
+  await p.waitForSelector('[data-form=member-unlock]');
+  await fill(p, '[data-form=member-unlock]', { phrase: secret() });
+  await click(p, '[data-form=member-unlock] button');
+  await p.waitForSelector('[data-form=local-profile]');
+  assert.equal(await p.inputValue('[data-form=local-profile] [name=city]'), '');
+  assert.equal(await p.locator('[data-record="antiga"]').count(), 0);
+  assert.equal((await p.innerText('body')).includes(archived), false);
+  console.log('smoke OK, private migration and account switch OK');
 } catch (e) {
   console.error('Falha na interface', e.name, e.message.split('\n')[0]);
   process.exitCode = 1;

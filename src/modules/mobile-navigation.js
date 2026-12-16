@@ -152,7 +152,8 @@ function install() {
     expanded = false;
     draw();
   });
-  window.addEventListener('voz-local-cleared', () => {
+  window.addEventListener('voz-local-cleared', (event) => {
+    if (event.detail?.sessionOnly) return;
     order = [];
     expanded = false;
     draw();
