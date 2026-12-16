@@ -26,3 +26,9 @@ No Chrome a mensagem de salvamento interceptava cliques em Enviar para revisão.
 ## Migração e isolamento na prévia .7
 
 133 testes Node, 3 Python, build da subpasta e check passaram. Auditoria de dependências de produção sem alertas nessa execução. Chrome isolado confirmou rejeição de 101 favoritos sem apagar o armazenamento, importação de notícia ausente no catálogo, manutenção do cartão após salvar o perfil e recarregar, ocultação de relato retirado e ausência dos itens e da cidade ao criar outra conta no mesmo navegador. O primeiro ensaio da segunda conta encontrou reapresentação dos termos ao sair. A correção separa limpeza da sessão e limpeza do dispositivo. Reteste passou.
+
+### Ensaio HTTPS separado · 16/12/2026
+
+`node --test tests/https-japonesa.test.js` usa OpenSSL (no Windows aceita o binário do Git), certificado efêmero com verificação TLS no cliente, 127.0.0.1, SQLite em memória e origens distintas das reais. O modo de produção fica restrito ao processo de teste. A chave de MFA é temporária e a chave TLS só circula em memória. Nenhuma conta ou integração de produção participa.
+
+Cobertura adicional de ativação, rotação da sessão, exigência de segundo fator nos dois papéis, escopos de cookies Secure/HttpOnly/SameSite, ausência de cache, HSTS e expiração simulada após 15 min. 134 testes Node e 3 Python passaram no total. O ensaio não comprova configuração do proxy reverso ou certificados públicos no Alwaysdata.

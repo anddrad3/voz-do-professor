@@ -98,6 +98,8 @@ try {
   await fill(o, '[data-inbox]', { phrase, confirm: phrase });
   await click(o, '[data-inbox] button');
   await o.waitForSelector('[data-op=lock]');
+  await o.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await shot(o, 'community-empty');
   console.log('owner inbox ok');
   const reg = '[data-form=member-register]';
   await fill(p, reg, { username: 'professor', password });
@@ -107,6 +109,12 @@ try {
   await p.waitForSelector('[data-member-action=dismiss-recovery]', { state: 'detached' });
   await fill(p, '[data-form=member-unlock]', { phrase: phrase2 });
   await click(p, '[data-form=member-unlock] button');
+  await p.waitForSelector('[data-form=local-profile]');
+  await p.locator('[data-form=member-story]').evaluate((form) =>
+    form.closest('article').scrollIntoView({ block: 'start', behavior: 'instant' }),
+  );
+  await p.evaluate(() => window.scrollBy({ top: -82, behavior: 'instant' }));
+  await shot(p, 'story-empty');
   const archived = 'Notícia preservada no cofre';
   const legacy = {
     favorites: ['antiga', 'retirado'],
