@@ -28,13 +28,8 @@ Antes da liberação, validar HTTPS, MFA, orçamento, integrações externas e r
 - Há conteúdo cuja fonte só forneceu título; isso limita profundidade dos resumos. Não inventar contexto para completar respostas.
 - O relatório compara a prévia. Atualizar imagens, evidências e PDF depois da homologação.
 
-## Preparação de publicação · .8
-O proprietário autorizou publicar após os testes. Conferir o manifesto online antes de concluir a troca. Ativação e caixa no módulo japanese-launch.js, teste HTTPS com perfis separados e rejeição de envelope inválido. O código de abertura da caixa é exclusivo do proprietário, protegido pelo Windows. Nunca imprimir frases ou arquivos de chaves. Ver [contas](contexto/CONTAS.md).
+## Candidata .10 · 16/12/2026
 
-### Estado de implantação 16/12
-Pacote 5.0.0-japonesa.8 do commit 9c74ae0, build 5.0.0-japonesa.8-9c74ae0b-85ee874c, validado no diretório releases/20261216-jp8, sem apontar current. Passaram CI 49767647392, 134 testes Node, 3 Python, fluxo Chrome e ensaio na hospedagem com banco em memória. Se o painel recusar Google (403 Invalid token), autenticar antes da troca. Conferir primeiro /api/versions e readlink current para saber se a etapa já foi concluída. O pacote .8 foi substituído como candidato pela revisão .9 abaixo. Seguir contexto/OPERACAO.md. Não regenerar chaves nem usar a frase do usuário em ferramentas.
+O proprietário optou por **manter Alwaysdata e recorrer ao suporte**. Nenhuma migração para Vercel. A .10 altera só o desenho da .9, com mandíbula mais fina e sorriso. A .8 introduziu ativação transacional, MFA e caixa cifrada. Não recriar segredos nem expor a frase da caixa de moderação. Ver [contas](contexto/CONTAS.md) e [operação](contexto/OPERACAO.md). A troca após testes foi autorizada, mas exige acesso ao reinício do serviço 1091094. Conferir o manifesto online e o destino current antes de agir.
 
-## Revisão visual .9 · 16/12/2026
-Nova mascote em src/modules/agent-mascot.js com bigode, sem barba, tom de pele mais claro, lentes retangulares sem aro e metal prateado. Texto em src/modules/agent.js. Preservar a identificação de IA. Ensaio em Chrome nas larguras 390 e 1280, claro e escuro. Esta revisão substitui a .8 como candidata à publicação. Não recriar o par de chaves, a frase ou o envelope da .8.
-
-Candidata atual **5.0.0-japonesa.9-b753551f-71540d28**, commit b753551, CI 49768798809 aprovado, 134 testes Node + 3 Python e ensaio no Alwaysdata em memória passaram. Preparada em releases/20261216-jp9, com marcador verified-local. No último teste público 4.3.0 ainda estava ativa. Próxima etapa depende da sessão no painel da hospedagem para reinício controlado.
+Cópia privada adicional em migracao-20261216, incluindo snapshot cifrado de 16/12 às 08h45 UTC, arquivos e conferência local das 20 tabelas. Ensaio de abertura da cópia com .10 manteve as linhas das 20 tabelas e a integridade. Não substitui o snapshot fresco no momento da troca. A 4.3.0 permanece referência para restauração.

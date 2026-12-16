@@ -48,6 +48,8 @@ Integrações atuais: Gemini com orçamento compartilhado de R$25/mês; fontes j
 
 5.0.0-japonesa.9 · Revisão da identidade solicitada pelo criador. Mantém a ilustração em SVG e substitui a armação fechada por ponte e fixações prateadas, reflexo nas lentes retangulares, rosto mais claro e somente o bigode. A apresentação da IA deixou de citar o nome do autor. O comparativo .7 continua sendo um registro daquela prévia.
 
+5.0.0-japonesa.10 · Revisão do contorno do rosto, com uma única linha de queixo, leve sorriso e brilho nos olhos. [Capturas](reports/assets/mascote-japonesa-10/) em tema claro e escuro. O responsável manteve a hospedagem no Alwaysdata. Abertura da cópia isolada de 16/12 às 08h45 UTC com o novo código preservou os registros originais das 20 tabelas. Ensaio sem acesso a serviços de publicação.
+
 ## Evidências e relatórios
 
 - [Manifesto público de preparação](reports/japonesa-baseline.json) contém identificadores e verificações sem credenciais.

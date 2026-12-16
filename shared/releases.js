@@ -1,11 +1,21 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '5.0.0-japonesa.9';
+export const PLATFORM_VERSION = '5.0.0-japonesa.10';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
     date: '2026-12-16',
     status: 'Liberação gradual',
-    commits: ['ab2ddbc'],
+    commits: ['ea0326c'],
+    title: 'Atualização Japonesa · Expressão da mascote',
+    changes: [
+      'Rosto mais fino, sem a segunda curva sob o queixo, com sorriso aberto e brilho nos olhos.',
+    ],
+  },
+  {
+    version: '5.0.0-japonesa.9',
+    date: '2026-12-16',
+    status: 'Liberação gradual',
+    commits: ['b753551'],
     title: 'Atualização Japonesa · Identidade do assistente',
     changes: [
       'Mascote com lentes retangulares sem aro, detalhes prateados, pele mais clara e apenas o bigode.',
