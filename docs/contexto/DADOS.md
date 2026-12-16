@@ -17,3 +17,6 @@ Página estatísticas/painel/detalhe atualiza15s apenas visível; polling não i
 Frontend: `statistics.js` gráficos e filtros; `statistics-pdf.js` exportação local; `transparency.js`, `shared/terms.js` explicações. `admin.js` seleção editorial. Nunca enviar relato/contato privado à IA para categorizar.
 
 Formulário de relato: scripts/generate-forms.py lê as 50 categorias de shared/story-categories.js via Node; gera duas páginas AcroForm com checkboxes categoria_01 a categoria_50, até cinco escolhas orientadas no texto. Nada é transmitido pelo PDF. Saída publicada em public/formularios/voz-do-professor.pdf; gerar com --email vozdoprofessoroficial@gmail.com.
+
+## Prévia japonesa.3
+`server/modules/impact.js` calcula rankings somente de notícias públicas com visualizações no período e UF selecionados. Os totais de curtidas e comentários usam os posts do recorte presentes na captura mais recente da Meta, se realizada no período. Nunca expor o objeto bruto do perfil. `src/modules/impact.js` apresenta as leituras, grupos de consultas já suprimidos abaixo de cinco, temas de relatos e amostras de Instagram separadas, sem inferir pessoas únicas. Acompanhamento avançado e PDF estatístico permanecem acessíveis. `tests/impact.test.js` cobre ausência versus zero, UF, data e rascunhos. O relatório comparativo da atualização é outro documento.

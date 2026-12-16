@@ -1,8 +1,19 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '5.0.0-japonesa.2';
+export const PLATFORM_VERSION = '5.0.0-japonesa.3';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-12',
+    status: 'Em desenvolvimento',
+    commits: ['533aee4'],
+    title: 'Atualização Japonesa · A educação em números',
+    changes: [
+      'Leitura editorial das publicações e visualizações, principais assuntos, notícias mais lidas e indicadores oficiais disponíveis da rede social.',
+      'Gráficos detalhados, metodologia e PDF de estatísticas continuam em Análise avançada e nos filtros.',
+    ],
+  },
+  {
+    version: '5.0.0-japonesa.2',
     date: '2026-12-12',
     status: 'Em desenvolvimento',
     commits: ['0629db7'],

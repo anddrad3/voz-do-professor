@@ -18,7 +18,7 @@ Integrações atuais: Gemini com orçamento compartilhado de R$25/mês; fontes j
 | 01 Agente | Conversa contextual, recuperação seletiva, histórico limitado, fontes, consentimento, limites existentes | Integrado em prévia, IA simulada em testes. Falta validação com provedor |
 | 02 Mascote | SVG leve: esfera, cabelo escuro volumoso, óculos dourados, bigode marcante; estados acessíveis | Vetor integrado. Validação visual parcial |
 | 03 Concursos | Conversa com cards de informações verificadas, datas/fontes; preservar filtros tradicionais | Parcial. Cartões e conversa disponíveis, falta distância e validação de editais |
-| 04 Impacto | Narrativa pública com dados reais, gráficos e limitações; análises completas preservadas para proprietário | Pendente |
+| 04 Impacto | Narrativa pública com dados reais, gráficos e limitações; análises completas preservadas para proprietário | Prévia .3 testada, detalhes preservados em Análise avançada |
 | 05 Perfis | Contas na Minha Sala de Aula, login para IA/salvos/envios, cofre privado, MFA e moderação | Conta, cofre e fila testados em ambiente isolado. Falta perfil acadêmico e provisionamento em produção |
 | 06 Publicações | Metadados, autoria/licença, moderação, links/arquivos validados | Depende de 05 |
 | 07 Grafo | Nós/citações comprovadas e relações temáticas distintas, navegação progressiva/acessível | Pendente; depende de 06 |

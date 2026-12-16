@@ -19,6 +19,7 @@ import { assistantRouter } from './modules/assistant.js';
 import { agentRouter } from './modules/agent.js';
 import { membersRouter, memberSession, requireMember, memberCsrf } from './modules/member-auth.js';
 import { communityAdmin } from './modules/community.js';
+import {impactSummary} from './modules/impact.js';
 import { statistics, defaultPeriod, periodSchema } from './modules/statistics.js';
 import { instagramDirectory } from './modules/instagram.js';
 import { catalogPage } from './modules/catalog.js';
@@ -203,7 +204,7 @@ export function createApp(
     if (!settings(db).features.statistics) return res.sendStatus(404);
     const period = Object.keys(req.query).length ? periodSchema.parse(req.query) : defaultPeriod();
     const { digest, ...report } = statistics(db, period);
-    res.json(report);
+    res.json({...report,impact:impactSummary(db,report,settings(db).features)});
   });
   app.get('/media/:file', (req, res) => {
     if (
