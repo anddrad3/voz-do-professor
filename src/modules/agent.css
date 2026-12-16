@@ -237,3 +237,10 @@
   margin: 0.2rem 0 0.65rem;
   color: var(--muted);
 }
+
+.agent-form details[data-reader][open]{display:grid;gap:.8rem}
+.agent-form [data-reader] label{display:grid;gap:.45rem;min-width:0}
+.agent-form [data-reader] label.check{display:flex;align-items:flex-start;gap:.7rem}
+.agent-form [data-reader] input[type=file]{font-size:.88rem;padding:.65rem}
+.agent-form [data-reader] [data-rank]{justify-self:start;margin:.55rem 0}
+.agent-form [data-reader] [data-read-status]:empty{display:none}

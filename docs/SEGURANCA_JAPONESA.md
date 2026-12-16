@@ -35,7 +35,7 @@ Cobertura adicional de ativação, rotação da sessão, exigência de segundo f
 
 ## Verificação da candidata .16
 
-Ensaio em 16/12/2026 com 138 testes Node, 3 Python e npm audit das dependências de produção sem avisos na execução. Abertura isolada da cópia mais recente com hashes das linhas das 20 tabelas legadas idênticos. Não é atestado de segurança. Os controles comerciais de preços, pedidos, cartões e cupons continuam fora do domínio do produto.
+Ensaio em 16/12/2026 com 139 testes Node, 3 Python e npm audit das dependências de produção sem avisos na execução. Abertura isolada da cópia mais recente com hashes das linhas das 20 tabelas legadas idênticos. Não é atestado de segurança. Os controles comerciais de preços, pedidos, cartões e cupons continuam fora do domínio do produto.
 
 - E-mail confirmado com código temporário no cadastro e na troca de senha. Transporte simulado nos testes. A redefinição invalida sessões sem remover o MFA de contas cadastradas com e-mail. O retorno da solicitação de recuperação é genérico. Consulte [configuração](contexto/CONTAS.md). Referência [OWASP Forgot Password](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html).
 - Testes de anexos cobrem revisão, bloqueio de visualização pendente, retirada, limite de formato e entrega de cópia regenerada. Não exibir documento original ativo. A página do leitor não envia o arquivo para a IA. O consentimento só permite compartilhar uma seleção. OCR não equivale à autenticação de um documento.

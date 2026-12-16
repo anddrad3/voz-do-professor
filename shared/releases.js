@@ -5,7 +5,7 @@ export const RELEASES = [
     version: PLATFORM_VERSION,
     date: '2026-12-16',
     status: 'Em validação',
-    commits: [],
+    commits: ['f767dc1','55833b6'],
     title: 'Atualização Japonesa · Rotas de pesquisa',
     changes: ['Caminhos entre fichas, conceitos do resumo, acervo ampliado, descoberta no OpenAlex e Brasiliana USP e revisão da matriz de requisitos.'],
   },

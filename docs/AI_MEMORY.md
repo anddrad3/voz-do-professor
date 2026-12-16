@@ -41,3 +41,5 @@ Cópia privada adicional em migracao-20261216, com snapshot de 16/12 às 08h45 U
 .15 · Foto pública opcional, revisão de perfil, cópia PDF para leitura e sugestões de referências conferidas antes da publicação.
 
 .16 · Caminhos entre fichas, conceitos do resumo, acervo ampliado, descoberta no OpenAlex e Brasiliana USP e revisão da matriz de requisitos.
+
+Validação de 16/12 · 139 testes Node, 3 Python, Chrome, Firefox e WebKit em duas larguras. No teste de redefinição da senha por e-mail simulado o cofre reabriu com a frase original. A separação entre leituras por usuário e escritas por rede corrigiu o 429. Repetir com SMTP real na homologação. Sem acesso ao Alwaysdata durante estas revisões.

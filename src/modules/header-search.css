@@ -82,3 +82,7 @@
 .header .inline-search:focus-within {
   box-shadow: 0 0 0 3px var(--red-soft);
 }
+
+/* Um único botão de fechar em navegadores com limpeza nativa. */
+.header .inline-search input::-webkit-search-cancel-button { appearance:none; }
+.header .inline-search input { appearance:none; }
