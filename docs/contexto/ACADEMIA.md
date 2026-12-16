@@ -1,0 +1,9 @@
+# Hub acadêmico e acervo
+
+A prévia .4 introduz a flag academic. Dentro dela, archive habilita fontes históricas e knowledge reserva a visualização em rede. Todas começam desligadas. Um perfil acadêmico é optativo, separado do identificador de acesso. O autor escolhe se a produção será vinculada ao perfil público. Para substituir uma ficha, retire a anterior e submeta uma nova revisão.
+
+- Contratos em shared/academic.js e server/modules/academic.js. A migração cria academic_entries, academic_terms e academic_reviews. Chaves de pesquisa normalizadas, vínculo privado ao membro, validação Zod, links HTTPS e autorização obrigatória. Máximo de cinco envios por conta em 24 horas. Sem coleta de arquivos nem download automático do link pelo backend. Foto do cofre não é publicada. Revisão por pares é uma declaração, não um selo da plataforma.
+- src/modules/academic.js integra catálogo de 24 itens por página, pesquisa, fichas e submissão em Minha Sala de Aula. A retirada é restrita ao titular ou gestão. O conteúdo editorial é legível pela moderação, sem passar pelo cofre.
+- src/modules/academic-admin.js usa a sessão privada e exige conferência humana da autoria, da licença e das referências antes de publicar. Nunca confirmar citação só pela coincidência de palavras. A retirada preserva histórico de revisão. Testes em tests/academic.test.js.
+- shared/acervos.js referencia as instituições e três fontes legais históricas nos portais da Câmara e Planalto. Os endereços de cada documento acompanham a ficha. Trata-se de índice com descrição editorial, sem cópia de digitalizações, sem OCR e sem pressupor permissão para reproduzir. Fontes iniciais semeadas uma vez, identificadores constantes, retirada persistente. Disponibilidade das instituições externas pode variar.
+- Reversão segue ../ROLLBACK.md. Preservar o SQLite com registros e decisões posteriores antes de restaurar. Não enviar fichas privadas para o Git.

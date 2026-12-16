@@ -1,0 +1,48 @@
+.academic {
+  display: grid;
+  gap: 1.2rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.academic-cards {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+.academic .card,
+.academic details {
+  min-width: 0;
+}
+.academic summary {
+  font-weight: 650;
+  cursor: pointer;
+  padding-block: 0.7rem;
+}
+.academic-line {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  padding: 0.9rem 0;
+}
+.academic-text {
+  white-space: pre-wrap;
+  line-height: 1.55;
+}
+.academic dt {
+  font-weight: 650;
+  margin-top: 0.65rem;
+}
+.academic dd {
+  margin: 0.1rem 0;
+  color: var(--muted);
+}
+.academic h2 a {
+  color: var(--text);
+}
+.academic code {
+  font-size: 0.85em;
+  white-space: normal;
+}

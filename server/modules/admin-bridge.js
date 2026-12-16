@@ -28,7 +28,12 @@ export function validateBridgeRequest(request, basePath = '') {
     /^\/api\/admin\/community\/(?:members\?page=[1-9]\d{0,3}|submissions\?status=(?:pending|approved|withdrawn|rejected)&page=[1-9]\d{0,3}|submissions\/[a-f0-9-]{36}|inbox-key)$/.test(
       relative,
     );
+  const academicRead =
+    /^\/api\/admin\/academic\?status=(?:pending|approved|withdrawn|rejected)&page=[1-9]\d{0,3}$/.test(
+      relative,
+    );
   if (
+    !academicRead &&
     !communityRead &&
     relative.includes('?') &&
     !/^\/api\/admin\/instagram\?page=[1-9]\d{0,3}$/.test(relative)
@@ -37,6 +42,8 @@ export function validateBridgeRequest(request, basePath = '') {
   const path = relative.split('?')[0];
   const read = ['GET', 'HEAD'].includes(method);
   const allowed =
+    (read && academicRead) ||
+    (method === 'POST' && /^\/api\/admin\/academic\/[a-f0-9-]{36}\/review$/.test(relative)) ||
     (read && communityRead) ||
     (method === 'PUT' &&
       /^\/api\/admin\/community\/members\/[a-f0-9-]{36}\/status$/.test(relative)) ||

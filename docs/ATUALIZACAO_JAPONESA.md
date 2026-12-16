@@ -19,10 +19,10 @@ Integrações atuais: Gemini com orçamento compartilhado de R$25/mês; fontes j
 | 02 Mascote | SVG leve: esfera, cabelo escuro volumoso, óculos dourados, bigode marcante; estados acessíveis | Vetor integrado. Validação visual parcial |
 | 03 Concursos | Conversa com cards de informações verificadas, datas/fontes; preservar filtros tradicionais | Parcial. Cartões e conversa disponíveis, falta distância e validação de editais |
 | 04 Impacto | Narrativa pública com dados reais, gráficos e limitações; análises completas preservadas para proprietário | Prévia .3 testada, detalhes preservados em Análise avançada |
-| 05 Perfis | Contas na Minha Sala de Aula, login para IA/salvos/envios, cofre privado, MFA e moderação | Conta, cofre e fila testados em ambiente isolado. Falta perfil acadêmico e provisionamento em produção |
-| 06 Publicações | Metadados, autoria/licença, moderação, links/arquivos validados | Depende de 05 |
+| 05 Perfis | Contas na Minha Sala de Aula, login para IA/salvos/envios, cofre privado, MFA e moderação | Conta, cofre e fila testados em ambiente isolado. Perfil acadêmico opcional na .4. Falta provisionamento em produção |
+| 06 Publicações | Metadados, autoria/licença, moderação, links/arquivos validados | Fichas por link autorizado e revisão integradas. Sem uploads |
 | 07 Grafo | Nós/citações comprovadas e relações temáticas distintas, navegação progressiva/acessível | Pendente; depende de 06 |
-| 08 Acervo | Catálogo autorizado de fontes primárias; metadados/licenças, interpretação separada | Pendente |
+| 08 Acervo | Catálogo autorizado de fontes primárias; metadados/licenças, interpretação separada | Índice inicial de fontes e instituições. Transcrição não implementada |
 | 09 Integração | Agente contextual entre áreas e grafo; flags independentes | Pendente |
 | 10 Qualidade | Autorização, validação, abuso, acessibilidade, responsividade, regressão e desempenho medido | [Revisão de contas](SEGURANCA_JAPONESA.md) e ciclo no Chrome em ambiente isolado. Regressão final pendente |
 | 11 Relatório | Markdown + PDF real, telas antes/depois equivalentes e evidências verificadas | Capturas anteriores preservadas; relatório final pendente |

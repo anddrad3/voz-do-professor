@@ -1,6 +1,10 @@
 export const TERMS_VERSION = '2026-12-12';
 export const TERMS = [
   [
+    'Perfil, pesquisas e fontes históricas',
+    'Publicar uma ficha acadêmica é opcional. Os metadados e o link informado ficam disponíveis para a gestão em texto aberto e só aparecem no catálogo após revisão. A vinculação ao perfil é opcional. A retirada remove a exibição pública. Compartilhe apenas materiais autorizados. O selo de moderação não significa revisão por pares.',
+  ],
+  [
     'Envio de relatos pelo portal',
     'Seu texto é cifrado para a gestão antes do envio. A gestão pode relacionar o envio à sua conta. O anonimato se aplica à publicação. Ao aprovar, o responsável envia ao servidor o relato para publicação em texto aberto. Não inclua dados de terceiros. A retirada na Minha Sala de Aula remove a publicação do portal. Revisões, backups e cópias externas podem persistir. Para pedidos sobre sua conta, use o contato em Transparência.',
   ],

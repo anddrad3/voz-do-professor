@@ -6,6 +6,7 @@ import { settings } from './settings.js';
 import { TERMS_VERSION } from '../../shared/terms.js';
 import { memberVault, requireStorage } from './member-store.js';
 import { memberMfa, loadMemberMfaKey } from './member-mfa.js';
+import { academicMember } from './academic.js';
 import { memberSubmissions } from './community.js';
 import { b64, keyBackupSchema, envelopeSchema } from './member-contracts.js';
 export { keyBackupSchema, envelopeSchema } from './member-contracts.js';
@@ -353,6 +354,7 @@ export function membersRouter(db) {
     if (!memberVault(db, req.member.id).remove(id)) return res.sendStatus(404);
     res.json({ ok: true });
   });
+  r.use('/academic', academicMember(db));
   r.use(memberSubmissions(db));
   return r;
 }

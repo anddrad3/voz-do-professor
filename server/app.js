@@ -18,8 +18,9 @@ import { mediaDirectory } from './modules/news-media.js';
 import { assistantRouter } from './modules/assistant.js';
 import { agentRouter } from './modules/agent.js';
 import { membersRouter, memberSession, requireMember, memberCsrf } from './modules/member-auth.js';
+import { academicPublic, academicAdmin } from './modules/academic.js';
 import { communityAdmin } from './modules/community.js';
-import {impactSummary} from './modules/impact.js';
+import { impactSummary } from './modules/impact.js';
 import { statistics, defaultPeriod, periodSchema } from './modules/statistics.js';
 import { instagramDirectory } from './modules/instagram.js';
 import { catalogPage } from './modules/catalog.js';
@@ -128,6 +129,7 @@ export function createApp(
     });
   }
   app.use('/api', memberSession(db));
+  app.use('/api/academic', academicPublic(db));
   app.use('/api/member', membersRouter(db));
   const memberAI = (req, res, next) => {
     if (!settings(db).features.members)
@@ -204,7 +206,7 @@ export function createApp(
     if (!settings(db).features.statistics) return res.sendStatus(404);
     const period = Object.keys(req.query).length ? periodSchema.parse(req.query) : defaultPeriod();
     const { digest, ...report } = statistics(db, period);
-    res.json({...report,impact:impactSummary(db,report,settings(db).features)});
+    res.json({ ...report, impact: impactSummary(db, report, settings(db).features) });
   });
   app.get('/media/:file', (req, res) => {
     if (
@@ -372,6 +374,7 @@ export function createAdminApp(db, { staticDir = resolve('dist'), automation, in
   });
   app.use(express.json({ limit: '100kb' }), sessionMiddleware(db), csrf);
   app.use('/api/admin/auth', adminAuth(db));
+  app.use('/api/admin/academic', academicAdmin(db));
   app.use('/api/admin/community', communityAdmin(db));
   app.use('/api/admin', admin(db, { automation, instagram }));
   app.use('/api', (req, res) => res.sendStatus(404));

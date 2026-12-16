@@ -22,9 +22,18 @@ export const FEATURES = {
   viewModes: 'Alternar grade e lista',
   citations: 'Copiar citações',
   agent: 'Agente contextual · Atualização Japonesa',
+  academic: 'Hub acadêmico',
+  archive: 'Acervo histórico',
+  knowledge: 'Mapa de conhecimento',
   members: 'Contas e cofre privado · Atualização Japonesa',
 };
 export const FEATURE_HELP = {
+  academic: [
+    'Atualização Japonesa',
+    'Catálogo público com perfis e trabalhos aprovados. Envio exige conta.',
+  ],
+  archive: ['Atualização Japonesa', 'Fontes históricas e acervos, dentro do hub acadêmico.'],
+  knowledge: ['Atualização Japonesa', 'Mapa de relações entre itens publicados no hub.'],
   members: [
     'Atualização Japonesa',
     'Login na Minha Sala de Aula, cofre privado e envio moderado de relatos. Leitura pública continua aberta. Começa desativado.',
@@ -123,5 +132,10 @@ export const FEATURE_HELP = {
   ],
 };
 export const defaultFeatures = () =>
-  Object.fromEntries(Object.keys(FEATURES).map((k) => [k, !['agent', 'members'].includes(k)]));
+  Object.fromEntries(
+    Object.keys(FEATURES).map((k) => [
+      k,
+      !['agent', 'members', 'academic', 'archive', 'knowledge'].includes(k),
+    ]),
+  );
 export const featureForKind = (k) => (k === 'story' ? 'voice' : k);

@@ -1,0 +1,353 @@
+import { primarySources } from '../../shared/acervos.js';
+import { Router } from 'express';
+import { randomUUID } from 'node:crypto';
+import { z } from 'zod';
+import { requireAdmin, limiter } from '../security.js';
+import { normalize } from '../../shared/filter.js';
+import { kinds, origins, categories } from '../../shared/academic.js';
+import { settings } from './settings.js';
+import { requireStorage } from './member-store.js';
+
+export function migrateAcademic(db) {
+  db.exec(`CREATE TABLE IF NOT EXISTS academic_entries(
+ id TEXT PRIMARY KEY,member_id TEXT REFERENCES members(id),kind TEXT NOT NULL,
+ status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('approved','pending','rejected','withdrawn')),
+ data TEXT NOT NULL, searchable TEXT NOT NULL, created INTEGER NOT NULL, reviewed INTEGER, note TEXT NOT NULL DEFAULT '',reviewer TEXT);
+ CREATE INDEX IF NOT EXISTS acad_status ON academic_entries(status,created DESC);
+ CREATE INDEX IF NOT EXISTS acad_owner ON academic_entries(member_id,created DESC);
+ CREATE TABLE IF NOT EXISTS academic_terms(entry_id TEXT NOT NULL REFERENCES academic_entries(id) ON DELETE CASCADE,
+ kind TEXT NOT NULL, term TEXT NOT NULL,PRIMARY KEY(entry_id,kind,term));
+ CREATE INDEX IF NOT EXISTS acad_lookup ON academic_terms(term,kind);
+ CREATE TABLE IF NOT EXISTS academic_reviews(entry_id TEXT NOT NULL, decision TEXT NOT NULL,actor TEXT NOT NULL, at INTEGER NOT NULL);`);
+  for (const [key, title, date, institution, summary, keywords, url] of primarySources) {
+    if (db.prepare('SELECT 1 FROM academic_entries WHERE id=?').get(key)) continue;
+    const d = {
+      kind: 'Fonte histórica',
+      title,
+      date,
+      institution,
+      summary,
+      keywords,
+      url,
+      area: 'História',
+      authors: ['Império do Brasil'],
+      period: 'Brasil Império',
+      place: 'Brasil',
+      license: 'Índice de metadados. Consulte o acervo para condições de reprodução.',
+      origin: 'Documento de acervo',
+    };
+    transaction(db, () => {
+      db.prepare(
+        "INSERT INTO academic_entries(id,kind,status,data,searchable,created,reviewed) VALUES(?,?,'approved',?,?,?,?)",
+      ).run(
+        key,
+        d.kind,
+        JSON.stringify(d),
+        normalize([title, summary, ...keywords, d.area, d.period, d.institution].join(' ')),
+        Date.now(),
+        Date.now(),
+      );
+      indexEntry(db, key, d);
+    });
+  }
+}
+const short = z.string().trim().max(240);
+const link = z
+  .string()
+  .trim()
+  .url()
+  .max(1600)
+  .refine((v) => {
+    if (!URL.canParse(v)) return false;
+    const u = new URL(v);
+    return (
+      u.protocol === 'https:' &&
+      !u.username &&
+      !u.password &&
+      u.hostname.includes('.') &&
+      !u.hostname.endsWith('.local')
+    );
+  });
+const orcid = z
+  .string()
+  .regex(/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/)
+  .refine((v) => {
+    const raw = v.replaceAll('-', '');
+    let sum = 0;
+    for (const n of raw.slice(0, -1)) sum = (sum + Number(n)) * 2;
+    const c = (12 - (sum % 11)) % 11;
+    return raw.at(-1) === (c === 10 ? 'X' : String(c));
+  });
+const date = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .refine((v) => !isNaN(Date.parse(v)) && new Date(v).toISOString().startsWith(v));
+const base = {
+  title: short.min(2),
+  summary: z.string().trim().min(20).max(3500),
+  area: z.enum(categories),
+  keywords: z.array(short.min(2).max(70)).min(1).max(12),
+  institution: short.default(''),
+  consent: z.literal(true),
+};
+export const academicSchema = z.union([
+  z
+    .object({
+      ...base,
+      kind: z.literal(kinds[0]),
+      education: short.default(''),
+      orcid: orcid.or(z.literal('')).default(''),
+      url: link.or(z.literal('')).default(''),
+    })
+    .strict(),
+  z
+    .object({
+      ...base,
+      kind: z.enum(kinds.slice(1)),
+      authors: z.array(short.min(2)).min(1).max(12),
+      url: link,
+      license: short.min(3),
+      origin: z.enum(origins),
+      date: date.or(z.literal('')).default(''),
+      period: short.default(''),
+      place: short.default(''),
+      doi: z
+        .string()
+        .trim()
+        .max(200)
+        .regex(/^(?:10\.\d{4,9}\/\S+)?$/i)
+        .default(''),
+      references: z.string().trim().max(4500).default(''),
+      cites: z.array(z.string().uuid()).max(20).default([]),
+      showProfile: z.boolean().default(false),
+    })
+    .strict()
+    .refine(
+      (d) => !d.cites.length || d.references.length > 0,
+      'Inclua as referências que sustentam a relação.',
+    )
+    .refine(
+      (d) => d.kind !== 'Fonte histórica' || (d.institution && d.origin === 'Documento de acervo'),
+      'Informe o acervo e marque documento de acervo.',
+    ),
+]);
+const id = z.string().uuid(),
+  page = z.coerce.number().int().min(1).max(10000).default(1);
+const allowed = (db, kind) => {
+  const flags = settings(db).features;
+  return flags.academic && (kind !== 'Fonte histórica' || flags.archive);
+};
+const blocked = (res) => res.status(403).json({ error: 'Esta área está desativada.' });
+const missing = (res) => res.status(404).json({ error: 'Item indisponível.' });
+const visible = (db) => (settings(db).features.archive ? '1' : "kind<>'Fonte histórica'");
+const terms = (s) => [...new Set(s.map((x) => normalize(x).trim()).filter(Boolean))];
+function indexEntry(db, item, d) {
+  const put = db.prepare('INSERT OR IGNORE INTO academic_terms VALUES(?,?,?)');
+  for (const word of terms(d.keywords)) put.run(item, 'topic', word);
+  for (const author of terms(d.authors || [d.title])) put.run(item, 'author', author);
+  for (const target of d.cites || []) put.run(item, 'citation', target);
+  if (d.period) put.run(item, 'period', normalize(d.period));
+  put.run(item, 'area', d.area);
+}
+function transaction(db, fn) {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const v = fn();
+    db.exec('COMMIT');
+    return v;
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
+}
+const compact = (row) => {
+  const d = JSON.parse(row.data);
+  return {
+    id: row.id,
+    title: d.title,
+    kind: d.kind,
+    area: d.area,
+    authors: d.authors || [],
+    keywords: d.keywords,
+    summary: d.summary.slice(0, 280),
+    url: d.url,
+    updatedAt: new Date(row.reviewed).toISOString(),
+  };
+};
+export function getAcademic(db, key) {
+  if (!allowed(db)) return null;
+  const row = db
+    .prepare("SELECT * FROM academic_entries WHERE id=? AND status='approved'")
+    .get(key);
+  if (!row || !allowed(db, row.kind)) return null;
+  const { consent, cites, showProfile, ...data } = JSON.parse(row.data);
+  const profile = data.kind === kinds[0];
+  const links = db.prepare(
+    `SELECT id,data,reviewed FROM academic_entries WHERE member_id=? AND status='approved' AND ${visible(db)} AND id<>? AND ${profile ? "json_extract(data,'$.showProfile')=1" : "kind='Perfil acadêmico'"} ORDER BY created DESC LIMIT 12`,
+  );
+  return {
+    id: key,
+    ...data,
+    updatedAt: new Date(row.reviewed).toISOString(),
+    linked: profile || showProfile ? links.all(row.member_id, key).map(compact) : [],
+  };
+}
+export function searchAcademic(db, { q = '', kind = '', offset = 0, limit = 24 } = {}) {
+  if (!allowed(db)) return [];
+  const words = terms(q.split(/\s+/)).slice(0, 6);
+  return db
+    .prepare(
+      `SELECT id,data,reviewed FROM academic_entries WHERE status='approved' AND ${visible(db)} AND (?='' OR kind=?) ${words.map(() => 'AND instr(searchable,?)>0').join(' ')} ORDER BY created DESC,id LIMIT ? OFFSET ?`,
+    )
+    .all(kind, kind, ...words, limit, offset)
+    .map(compact);
+}
+export function academicPublic(db) {
+  const r = Router();
+  r.use(limiter(80));
+  r.get('/', (req, res) => {
+    if (!allowed(db)) return blocked(res);
+    const input = z
+      .object({ page, q: short.default(''), kind: z.enum(['', ...kinds]).default('') })
+      .strict()
+      .parse(req.query);
+    const result = searchAcademic(db, { ...input, offset: (input.page - 1) * 24, limit: 25 });
+    res.json({ items: result.slice(0, 24), more: result.length > 24 });
+  });
+  r.get('/:id', (req, res) => {
+    const d = getAcademic(db, id.parse(req.params.id));
+    if (!d) return missing(res);
+    res.json(d);
+  });
+  return r;
+}
+export function academicMember(db) {
+  const r = Router();
+  r.get('/', (req, res) =>
+    res.json(
+      db
+        .prepare(
+          "SELECT id,json_extract(data,'$.title') title,kind,status,note,created FROM academic_entries WHERE member_id=? ORDER BY created DESC LIMIT 100",
+        )
+        .all(req.member.id),
+    ),
+  );
+  r.post('/', limiter(5), (req, res) => {
+    const d = academicSchema.parse(req.body);
+    if (!allowed(db, d.kind)) return blocked(res);
+    requireStorage(db);
+    const member = req.member.id,
+      at = Date.now(),
+      key = randomUUID();
+    if (
+      db
+        .prepare('SELECT count(*) n FROM academic_entries WHERE member_id=? AND created>?')
+        .get(member, at - 86400000).n >= 5
+    )
+      return res.status(429).json({ error: 'Limite de cinco envios acadêmicos em 24 horas.' });
+    if (
+      d.kind === kinds[0] &&
+      db
+        .prepare(
+          "SELECT 1 FROM academic_entries WHERE member_id=? AND kind=? AND status IN ('pending','approved')",
+        )
+        .get(member, d.kind)
+    )
+      return res.status(409).json({ error: 'Retire o perfil anterior antes de enviar outro.' });
+    for (const target of d.cites || []) if (!getAcademic(db, target)) return missing(res);
+    const searchable = normalize(
+      [
+        d.title,
+        d.summary,
+        d.area,
+        ...d.keywords,
+        ...(d.authors || []),
+        d.institution,
+        d.orcid,
+        d.doi,
+        d.period,
+        d.place,
+      ].join(' '),
+    );
+    transaction(db, () => {
+      db.prepare(
+        'INSERT INTO academic_entries(id,member_id,kind,data,searchable,created) VALUES(?,?,?,?,?,?)',
+      ).run(key, member, d.kind, JSON.stringify(d), searchable, at);
+      indexEntry(db, key, d);
+    });
+    res.status(201).json({ id: key, status: 'pending' });
+  });
+  r.post('/:id/withdraw', (req, res) => {
+    const key = id.parse(req.params.id);
+    const n = transaction(db, () => {
+      const changed = db
+        .prepare(
+          "UPDATE academic_entries SET status='withdrawn',reviewed=? WHERE id=? AND member_id=? AND status IN ('pending','approved')",
+        )
+        .run(Date.now(), key, req.member.id).changes;
+      if (changed)
+        db.prepare("INSERT INTO academic_reviews VALUES(?,'withdrawn',?,?)").run(
+          key,
+          req.member.id,
+          Date.now(),
+        );
+      return changed;
+    });
+    if (!n) return missing(res);
+    res.json({ ok: true });
+  });
+  return r;
+}
+export function academicAdmin(db) {
+  const r = Router();
+  r.use(requireAdmin);
+  r.get('/', (req, res) => {
+    const status = z
+      .enum(['pending', 'approved', 'withdrawn', 'rejected'])
+      .default('pending')
+      .parse(req.query.status);
+    const rows = db
+      .prepare(
+        'SELECT id,data,created,note FROM academic_entries WHERE status=? ORDER BY created,id LIMIT 11 OFFSET ?',
+      )
+      .all(status, (page.parse(req.query.page) - 1) * 10);
+    res.json(rows.map((row) => ({ ...row, data: JSON.parse(row.data) })));
+  });
+  r.post('/:id/review', (req, res) => {
+    const key = id.parse(req.params.id),
+      input = z
+        .object({
+          decision: z.enum(['approved', 'rejected', 'withdrawn']),
+          note: z.string().trim().max(500).default(''),
+          verified: z.boolean().default(false),
+        })
+        .strict()
+        .parse(req.body);
+    const row = db.prepare('SELECT * FROM academic_entries WHERE id=?').get(key);
+    if (!row) return missing(res);
+    if (input.decision === 'approved') {
+      if (!input.verified || !allowed(db, row.kind)) return blocked(res);
+      for (const target of JSON.parse(row.data).cites || [])
+        if (!getAcademic(db, target)) return missing(res);
+    }
+    const expected = input.decision === 'withdrawn' ? 'approved' : 'pending';
+    const n = transaction(db, () => {
+      const updated = db
+        .prepare(
+          'UPDATE academic_entries SET status=?,reviewer=?,reviewed=?,note=? WHERE id=? AND status=?',
+        )
+        .run(input.decision, req.user.id, Date.now(), input.note, key, expected);
+      if (updated.changes)
+        db.prepare('INSERT INTO academic_reviews VALUES(?,?,?,?)').run(
+          key,
+          input.decision,
+          req.user.id,
+          Date.now(),
+        );
+      return updated.changes;
+    });
+    if (!n) return res.status(409).json({ error: 'A situação deste item mudou.' });
+    res.json({ ok: true });
+  });
+  return r;
+}

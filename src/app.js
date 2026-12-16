@@ -62,6 +62,7 @@ const nav = [
   ['oportunidades', 'Oportunidades', 'briefcase-business', 'opportunity'],
   ['concursos', 'Concursos públicos', 'calendar-days', 'contests'],
   ['voz', 'Voz do Professor', 'messages-square', 'voice'],
+  ['academia', 'Hub acadêmico', 'library', 'academic'],
   ['estatisticas', 'Estatísticas', 'chart-pie', 'statistics'],
   ['perfil', 'Minha Sala de Aula', 'chalkboard-user', 'preferences'],
   ['versoes', 'Estatísticas para Nerds', 'clock', 'versions'],
@@ -182,6 +183,9 @@ async function render({ direction = 1, resetScroll = false, scrollTarget } = {})
         case 'voz':
           output = await voice();
           break;
+        case 'academia':
+          output = await (await import('./modules/academic.js')).academicPage(id);
+          break;
         case 'estatisticas':
           output = await statisticsPage();
           break;
@@ -243,6 +247,8 @@ async function render({ direction = 1, resetScroll = false, scrollTarget } = {})
     main.querySelectorAll('.view-controls').forEach((b) => (b.hidden = !enabled('viewModes')));
     main.dataset.view = state.view;
     hydrateSavedChats(main);
+    if (enabled('academic') && ['perfil', 'alertas', 'academia'].includes(area))
+      (await import('./modules/academic.js')).mountAcademic(main, render);
     if (area === 'assistente' && enabled('agent'))
       (await import('./modules/agent.js')).hydrateAgent(main);
     hydrateRadar(main);

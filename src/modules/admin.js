@@ -86,6 +86,7 @@ const tabs = [
   ['dashboard', 'Visão geral'],
   ['story', 'Relatos'],
   ['community', 'Comunidade'],
+  ['academic', 'Produção acadêmica'],
   ['features', 'Ferramentas'],
   ['automation', 'Automação'],
   ['instagram', 'Instagram Automático'],
@@ -176,6 +177,8 @@ async function render({ scrollTarget } = {}) {
       .join(
         '',
       )}</div><div class="grid"><article class="card"><div class="meta">Rotina editorial</div><h2>Informação, todos os dias.</h2><p>Atualização prevista às 08h, horário de Brasília.</p><p>Última execução: ${h(d.latest?.day || 'Ainda não registrada')} · ${h(d.latest?.status || 'Aguardando')}</p><button class="button" data-action="tab" data-tab="automation">Acompanhar automação</button></article><article class="card"><div class="meta">Instagram</div><h2>Uma nova voz, com referência.</h2><p>${d.instagram?.configured ? 'Integração configurada. Confira o estado da fila.' : 'API oficial aguardando cadastro e autorização no Meta for Developers. Nenhuma publicação histórica será enviada.'}</p><button class="button" data-action="tab" data-tab="instagram">Abrir Instagram Automático</button></article></div><article class="card"><h2>Backup de recuperação cifrado</h2><p>${d.encryptedBackup?.status === 'ok' ? 'Última cópia concluída: ' + h(new Date(d.encryptedBackup.at).toLocaleString('pt-BR')) : d.encryptedBackup?.status === 'failed' ? 'A última cópia falhou. Verifique a hospedagem.' : 'Aguardando a primeira cópia.'}</p><p class="muted">X25519 + AES-256-GCM. Recuperação exige a chave privada guardada fora da hospedagem; a cópia não inclui fotos ou arquivos de configuração.</p></article><article class="card" id="admin-live-views"><h2>Visualizações do portal</h2><strong data-total>${d.views.total}</strong><p>Atualiza a cada 15 segundos. Conta páginas vistas, não pessoas únicas. Desde ${h(d.views.since || 'o primeiro acesso registrado')}.</p></article>${releaseCard(d.release, typeof __BUILD_INFO__ === 'undefined' ? null : __BUILD_INFO__)}`;
+  } else if (tab === 'academic') {
+    body = await (await import('./academic-admin.js')).reviewPage(request);
   } else if (tab === 'community') {
     body = await communityPage(request);
   } else if (tab === 'instagram') {
@@ -263,6 +266,7 @@ async function render({ scrollTarget } = {}) {
         if (target) target.textContent = d.total.toLocaleString('pt-BR');
       } catch {}
     }, 15000);
+  if (tab === 'academic') (await import('./academic-admin.js')).mountReview(request, render);
   if (tab === 'community') mountCommunity(request, render);
   if (tab === 'instagram') void mountInstagramPhone(request);
   enhanceNavigation(main);
