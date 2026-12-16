@@ -30,3 +30,6 @@ Antes da liberação, validar HTTPS, MFA, orçamento, integrações externas e r
 
 ## Preparação de publicação · .8
 O proprietário autorizou publicar após os testes. Conferir o manifesto online antes de concluir a troca. Ativação e caixa no módulo japanese-launch.js, teste HTTPS com perfis separados e rejeição de envelope inválido. O código de abertura da caixa é exclusivo do proprietário, protegido pelo Windows. Nunca imprimir frases ou arquivos de chaves. Ver [contas](contexto/CONTAS.md).
+
+### Estado de implantação 16/12
+Pacote 5.0.0-japonesa.8 do commit 9c74ae0, build 5.0.0-japonesa.8-9c74ae0b-85ee874c, validado no diretório releases/20261216-jp8, sem apontar current. Passaram CI 49767647392, 134 testes Node, 3 Python, fluxo Chrome e ensaio na hospedagem com banco em memória. Se o painel recusar Google (403 Invalid token), autenticar antes da troca. Conferir primeiro /api/versions e readlink current para saber se a etapa já foi concluída. Se o site ainda estiver em 4.3.0, manter o pacote existente e seguir contexto/OPERACAO.md. Não regenerar chaves nem usar a frase do usuário em ferramentas.
