@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { randomUUID, createPublicKey } from 'node:crypto';
 import { z } from 'zod';
+import { requireStorage } from './member-store.js';
 import { settings } from './settings.js';
 import { hash, requireAdmin } from '../security.js';
 import { envelopeSchema, keyBackupSchema } from './member-contracts.js';
@@ -49,6 +50,7 @@ export function memberSubmissions(db) {
   r.post('/submissions/:id', (req, res) => {
     if (!settings(db).features.voice)
       return res.status(403).json({ error: 'Envio de relatos desativado.' });
+    requireStorage(db);
     const id = identifier.parse(req.params.id),
       { keyId, envelope } = z
         .object({ keyId: z.string().regex(/^[a-f0-9]{64}$/), envelope: envelopeSchema })
@@ -113,6 +115,15 @@ export function communityAdmin(db) {
     res.json({
       page,
       total: db.prepare('SELECT COUNT(*) n FROM members').get().n,
+      blocked: db.prepare("SELECT COUNT(*) n FROM members WHERE status='blocked'").get().n,
+      protected: db.prepare('SELECT COUNT(*) n FROM members WHERE mfa_secret IS NOT NULL').get().n,
+      pending: db.prepare("SELECT COUNT(*) n FROM member_submissions WHERE status='pending'").get()
+        .n,
+      active: db
+        .prepare(
+          'SELECT count(distinct member_id) n FROM member_sessions WHERE expires>? AND last_activity>?',
+        )
+        .get(Date.now(), Date.now() - 900000).n,
       items: db
         .prepare(
           'SELECT id,username,status,created_at,mfa_secret IS NOT NULL AS mfa FROM members ORDER BY created_at DESC LIMIT 40 OFFSET ?',

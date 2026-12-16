@@ -1,0 +1,210 @@
+import './agent.css';
+import { state, enabled, locationFilters, savePrivate } from '../api.js';
+import { h, heading, external, refreshIcons, toast } from '../ui.js';
+import { formatAiText } from '../../shared/ai-text.js';
+import { TERMS_VERSION } from '../../shared/terms.js';
+import { agentMascot } from './agent-mascot.js';
+import { attachSuggestions } from './assistant.js';
+
+const areas = {
+  news: 'Notícias de educação',
+  law: 'Direitos e legislação',
+  salary: 'Piso e carreira',
+  jobs: 'Vagas privadas',
+  contests: 'Concursos públicos',
+  guide: 'Usar a plataforma',
+};
+const examples = {
+  contests: [
+    'Procure concursos para professores de Filosofia.',
+    'Quais inscrições encerram nesta semana?',
+  ],
+  jobs: ['Procure vagas privadas para professores na minha região.'],
+  law: ['Onde encontro a legislação educacional vigente?'],
+  news: ['Quais são as notícias de educação mais recentes?'],
+  salary: ['Qual é o piso nacional do magistério e a jornada de referência?'],
+  guide: ['Como salvo uma notícia na Minha Sala de Aula?'],
+};
+const conversations = new Map();
+let aborter;
+const session = (area) => {
+  if (!conversations.has(area)) conversations.set(area, []);
+  return conversations.get(area);
+};
+export function agentLink(area = 'guide') {
+  return enabled('agent') && enabled('ai')
+    ? `<a class="button agent-shortcut" href="#/assistente/${h(area)}">${agentMascot()}Conversar com o assistente</a>`
+    : '';
+}
+function recordCard(r) {
+  return `<article class="agent-record"><a href="#/detalhe/${encodeURIComponent(r.id)}">${h(r.title)}</a><small>${h([r.type, r.city, r.state].filter(Boolean).join(' · '))}</small>${r.salary != null ? `<p>Remuneração no catálogo: ${h(Number(r.salary).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }))}</p>` : ''}${r.closes ? `<p>Prazo registrado: ${h(r.closes)} · confirme situação na fonte</p>` : ''}<small>Atualizado em ${h(new Date(r.updatedAt).toLocaleDateString('pt-BR'))}</small>${r.sourceUrl ? external(r.sourceUrl, r.sourceName || 'Fonte original') : ''}</article>`;
+}
+function turnsMarkup(area) {
+  return session(area)
+    .map((turn, index) =>
+      turn.role === 'user'
+        ? `<article class="agent-turn user"><span class="sr-only">Sua pergunta</span><p>${h(turn.text)}</p></article>`
+        : `<article class="agent-turn assistant" data-agent-answer="${index}"><div class="meta">Assistente IA · ${h(new Date(turn.generatedAt).toLocaleString('pt-BR'))}</div><div class="ai-text">${formatAiText(turn.text)}</div>${turn.records?.length ? `<h3>Referências do catálogo</h3><p class="muted small-text">Correspondências de assunto; não confirmam inscrição aberta ou compatibilidade.</p><div class="agent-records">${turn.records.map(recordCard).join('')}</div>` : ''}<h3>Fontes consultadas na web</h3><ul>${turn.sources.map((s) => `<li>${external(s.url, s.title)}</li>`).join('')}</ul><div class="ai-suggestions"></div><p class="muted small-text">Síntese por IA; confirme informações na fonte. ${h(turn.model)}</p>${enabled('alerts') ? `<button class="button small" data-agent-save="${index}" type="button">Salvar na Minha Sala de Aula</button>` : ''}</article>`,
+    )
+    .join('');
+}
+export function agentPage(area = 'guide') {
+  if (!enabled('agent') || !enabled('ai'))
+    return heading(
+      'Atualização Japonesa',
+      'Assistente indisponível',
+      'Esta ferramenta ainda não está habilitada.',
+    );
+  if (!Object.hasOwn(areas, area)) area = 'guide';
+  const region = locationFilters(
+    { news: 'content', law: 'content', salary: 'content', jobs: 'jobs', contests: 'contests' }[
+      area
+    ] || 'content',
+  );
+  return (
+    heading(
+      'Inteligência a serviço de quem ensina',
+      'Vamos pesquisar juntos',
+      'Uma conversa sobre educação, com contexto e fontes verificáveis.',
+    ) +
+    `<section class="agent-shell" data-agent-area="${area}" data-cs="skip"><header class="agent-intro">${agentMascot()}<div><h2>Assistente Voz do Professor</h2><p>Sou uma IA inspirada na identidade do projeto. Não sou o Matheus.</p></div></header><div class="agent-turns">${turnsMarkup(area)}</div><form data-form="agent" class="agent-form"><div class="agent-context"><label>Área<select name="area">${Object.entries(
+      areas,
+    )
+      .map(
+        ([key, value]) =>
+          `<option value="${key}" ${key === area ? 'selected' : ''}>${value}</option>`,
+      )
+      .join(
+        '',
+      )}</select></label><small class="agent-region">Região: ${h([region.city, region.state].filter(Boolean).join(' / ') || 'Brasil')}. Ajuste na Minha Sala de Aula ou nos filtros da área. Coordenadas GPS não são enviadas.</small></div><div class="agent-prompts">${examples[area].map((t) => `<button type="button" class="button small" data-agent-prompt="${h(t)}">${h(t)}</button>`).join('')}</div><label>Sua pergunta<textarea name="message" required maxlength="1000" placeholder="Conte o que você procura na educação…"></textarea></label><label class="agent-consent"><input type="checkbox" name="consent" required>Tenho 18 anos ou mais, sou profissional da educação no Brasil e autorizo enviar pergunta, últimos turnos e região ao Google. Não informarei dados pessoais. Concordo com estatísticas agregadas por tema e estado, sem guardar meu texto.</label><p class="muted small-text">A conversa fica na memória desta aba. Entre pela <a href="#/perfil">Minha Sala de Aula</a> para consultar. Só é guardada no cofre se você escolher Salvar. Consultas compartilham os limites e o orçamento do portal.</p><div class="form-actions"><button class="button primary" ${state.config.ai?.interactive === true ? '' : 'disabled'}>Enviar pergunta</button><button type="button" class="button" data-agent-clear>Nova conversa</button></div><div class="agent-status" role="status"></div></form></section>`
+  );
+}
+export function hydrateAgent(root) {
+  const shell = root.querySelector('[data-agent-area]');
+  if (!shell) return;
+  const area = shell.dataset.agentArea;
+  shell
+    .querySelectorAll('[data-agent-answer]')
+    .forEach((el) =>
+      attachSuggestions(el, session(area)[Number(el.dataset.agentAnswer)]?.searchSuggestions),
+    );
+  shell.querySelectorAll('[data-agent-prompt]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const input = shell.querySelector('textarea');
+      input.value = b.dataset.agentPrompt;
+      input.focus();
+    }),
+  );
+  shell.querySelector('[name="area"]').addEventListener('change', (e) => {
+    location.hash = '#/assistente/' + e.target.value;
+  });
+  shell.querySelector('[data-agent-clear]').addEventListener('click', () => {
+    aborter?.abort();
+    conversations.delete(area);
+    shell.querySelector('.agent-turns').replaceChildren();
+    shell.querySelector('textarea').value = '';
+    shell.querySelector('.agent-status').textContent = 'Conversa apagada desta aba.';
+  });
+  shell.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-agent-save]');
+    if (!b || !enabled('alerts')) return;
+    const t = session(area)[Number(b.dataset.agentSave)];
+    if (!t) return;
+    if (!state.vaultReady) {
+      toast('Abra o cofre na Minha Sala de Aula antes de salvar.');
+      return;
+    }
+    state.chats = [
+      ...(state.chats || []),
+      {
+        id: crypto.randomUUID(),
+        title: 'Conversa · ' + areas[area],
+        text: t.text,
+        sources: t.sources,
+        generatedAt: t.generatedAt,
+        model: t.model,
+        searchSuggestions: t.searchSuggestions,
+      },
+    ].slice(-20);
+    void savePrivate().catch(() => {});
+  });
+}
+export async function submitAgent(form) {
+  if (form.dataset.busy) return;
+  const shell = form.closest('[data-agent-area]'),
+    area = shell.dataset.agentArea,
+    region = locationFilters(
+      { news: 'content', law: 'content', salary: 'content', jobs: 'jobs', contests: 'contests' }[
+        area
+      ] || 'content',
+    );
+  const message = form.elements.message.value.trim();
+  if (!message || !form.reportValidity()) return;
+  const history = session(area)
+    .slice(-6)
+    .map((t) => ({ role: t.role, text: t.text.slice(0, 1000) }));
+  const list = shell.querySelector('.agent-turns'),
+    status = form.querySelector('.agent-status'),
+    mascot = shell.querySelector('.agent-mascot');
+  const buttons = [...form.querySelectorAll('button,select')];
+  const controller = new AbortController();
+  aborter?.abort();
+  aborter = controller;
+  form.dataset.busy = 'true';
+  buttons.forEach((b) => (b.disabled = true));
+  mascot.dataset.state = 'searching';
+  status.textContent = 'Consultando catálogo e fontes. Você pode continuar navegando.';
+  try {
+    const response = await fetch(`${import.meta.env.BASE_URL}api/agent/conversation`, {
+      method: 'POST',
+      credentials: 'same-origin',
+      referrerPolicy: 'no-referrer',
+      signal: controller.signal,
+      headers: await (await import('./member-client.js')).memberHeaders(),
+      body: JSON.stringify({
+        area,
+        message,
+        history,
+        state: region.state || '',
+        city: region.city || '',
+        consent: true,
+        eligible: true,
+        statisticsConsent: true,
+        termsVersion: TERMS_VERSION,
+      }),
+    });
+    const answer = await response.json();
+    if (!response.ok) throw Error(answer.error || 'Não foi possível concluir a consulta.');
+    if (controller.signal.aborted) return;
+    const turns = session(area);
+    turns.push({ role: 'user', text: message }, { role: 'assistant', ...answer });
+    if (turns.length > 12) turns.splice(0, turns.length - 12);
+    if (!shell.isConnected) return;
+    list.innerHTML = turnsMarkup(area);
+    list
+      .querySelectorAll('[data-agent-answer]')
+      .forEach((el) =>
+        attachSuggestions(el, turns[Number(el.dataset.agentAnswer)].searchSuggestions),
+      );
+    form.elements.message.value = '';
+    mascot.dataset.state = 'found';
+    status.textContent = answer.cached
+      ? 'Resposta recente recuperada, sem nova chamada à IA.'
+      : 'Resposta concluída. Confira as fontes antes de decidir.';
+    refreshIcons();
+  } catch (error) {
+    if (error.name !== 'AbortError') {
+      status.textContent = error.message;
+      mascot.dataset.state = 'difficulty';
+    }
+  } finally {
+    delete form.dataset.busy;
+    buttons.forEach((b) => (b.disabled = false));
+    if (aborter === controller) aborter = null;
+  }
+}
+if (typeof window !== 'undefined')
+  window.addEventListener('voz-local-cleared', () => {
+    aborter?.abort();
+    conversations.clear();
+  });

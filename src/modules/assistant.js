@@ -1,6 +1,6 @@
 import { TERMS_VERSION } from '../../shared/terms.js';
 import { greeting } from './personalization.js';
-import { state, saveLocal, enabled, locationFilters } from '../api.js';
+import { state, savePrivate, enabled, locationFilters } from '../api.js';
 import { formatAiText } from '../../shared/ai-text.js';
 import { h, heading, field, select, icon, toast, refreshIcons, empty, external } from '../ui.js';
 import {
@@ -14,6 +14,11 @@ import {
 } from '../../shared/assistant.js';
 let current = null;
 const recentAnswers = new Map();
+if (typeof window !== 'undefined')
+  window.addEventListener('voz-local-cleared', () => {
+    current = null;
+    recentAnswers.clear();
+  });
 export function attachSuggestions(root, html) {
   if (!html || html.length > 50000) return;
   const frame = document.createElement('iframe');
@@ -95,7 +100,7 @@ export function savedChats() {
   state.chats = (state.chats || [])
     .filter((c) => Date.parse(c.generatedAt) > Date.now() - 90 * 86400000)
     .slice(-20);
-  return `<h2>Consultas que você salvou</h2><p class="muted">Até 20 consultas por 90 dias, somente neste navegador. Limpar os dados locais apaga o histórico. Nenhum chat é salvo no servidor.</p><div class="masonry">${state.chats.map((c) => `<section data-saved-chat="${h(c.id)}">${answerMarkup(c, true)}<button class="button small" data-action="delete-chat" data-id="${h(c.id)}">Apagar esta consulta</button></section>`).join('') || empty('Nenhuma consulta salva', 'Após uma resposta da IA, use Salvar na Minha Sala de Aula.')}</div>`;
+  return `<h2>Consultas que você salvou</h2><p class="muted">Veja até 20 consultas dos últimos 90 dias. Os itens salvos são cifrados no cofre.</p><div class="masonry">${state.chats.map((c) => `<section data-saved-chat="${h(c.id)}">${answerMarkup(c, true)}<button class="button small" data-action="delete-chat" data-id="${h(c.id)}">Apagar esta consulta</button></section>`).join('') || empty('Nenhuma consulta salva', 'Após uma resposta da IA, use Salvar na Minha Sala de Aula.')}</div>`;
 }
 export async function submitAssistant(form, submitter) {
   if (form.dataset.busy) return;
@@ -128,10 +133,13 @@ export async function submitAssistant(form, submitter) {
       ].includes(k),
     ),
   );
+  const headers = await (await import('./member-client.js')).memberHeaders();
+  const owner = state.memberUser.id;
   // Repeat an identical question locally for six hours without charging a new API call.
   const fingerprint = JSON.stringify(
     Object.fromEntries(
       Object.entries({
+        owner,
         ...values,
         consent: undefined,
         eligible: undefined,
@@ -162,13 +170,14 @@ export async function submitAssistant(form, submitter) {
     }
     const response = await fetch(`${import.meta.env.BASE_URL}api/assistant/ask`, {
       method: 'POST',
-      credentials: 'omit',
+      credentials: 'same-origin',
       referrerPolicy: 'no-referrer',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify(values),
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Consulta indisponível.');
+    if (state.memberUser?.id !== owner) return;
     current = {
       id: crypto.randomUUID(),
       title: `${AI_TOPICS[values.topic]} · ${[values.city, values.state].filter(Boolean).join(' / ') || 'Brasil'}`,
@@ -190,20 +199,15 @@ export async function submitAssistant(form, submitter) {
     buttons.forEach((b) => (b.disabled = false));
   }
 }
-export function chatAction(action, id) {
+export async function chatAction(action, id) {
   if (action === 'save-chat' && current && enabled('alerts')) {
     state.chats = [...(state.chats || []).filter((c) => c.id !== current.id), current].slice(-20);
-    saveLocal();
-    toast(
-      state.cacheWarning
-        ? 'Salvo apenas nesta sessão: armazenamento bloqueado.'
-        : 'Consulta salva na Minha Sala de Aula deste navegador.',
-    );
+    await savePrivate();
     return true;
   }
   if (action === 'delete-chat') {
     state.chats = (state.chats || []).filter((c) => c.id !== id);
-    saveLocal();
+    await savePrivate();
     return true;
   }
   return false;

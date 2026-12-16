@@ -1,0 +1,139 @@
+// Run against an isolated checkout after npm run build. Never connects to a deployed app.
+import { mkdir } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
+const { chromium } = await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_ENTRY)).href);
+import { once } from 'node:events';
+import { randomBytes } from 'node:crypto';
+import { resolve } from 'node:path';
+import assert from 'node:assert/strict';
+const executablePath=process.env.CHROME_PATH;
+process.env = {
+  PATH: process.env.PATH,
+  SystemRoot: process.env.SystemRoot,
+  TEMP: process.env.TEMP,
+  NODE_ENV: 'development',
+  BASE_PATH: '/voz-do-professor',
+  ADMIN_WEB_ENABLED: 'false',
+  DEMO_MODE: 'false',
+  AI_ENABLED: 'false',
+};
+const { openDatabase } = await import('../server/db.js');
+const { createApp, createAdminApp } = await import('../server/app.js');
+const { settings, setFeatures } = await import('../server/modules/settings.js');
+const { passwordHash } = await import('../server/security.js');
+const db = openDatabase(':memory:');
+setFeatures(db, { ...settings(db).features, members: true, agent: true });
+const secret = () => randomBytes(24).toString('hex');
+const password = secret(),
+  phrase = secret(),
+  phrase2 = secret();
+db.prepare('INSERT INTO admin_users VALUES(?,?,?)').run(
+  'owner',
+  'Gestão',
+  await passwordHash(password),
+);
+const a = createApp(db).listen(0, '127.0.0.1'),
+  b = createAdminApp(db).listen(0, '127.0.0.1');
+await Promise.all([once(a, 'listening'), once(b, 'listening')]);
+const site = (process.env.PUBLIC_ORIGIN = 'http://127.0.0.1:' + a.address().port);
+const panel = (process.env.ADMIN_ORIGIN = 'http://127.0.0.1:' + b.address().port);
+const browser = await chromium.launch({ executablePath, headless: true });
+const dir = 'tmp/japonesa/browser/';
+await mkdir(dir, { recursive: true });
+const c = await browser.newContext({
+  reducedMotion: 'reduce',
+  viewport: { width: 1280, height: 900 },
+});
+const p = await c.newPage(),
+  o = await c.newPage();
+for (const q of [p, o]) {
+  q.setDefaultTimeout(5000);
+  q.on('dialog', (d) => d.accept());
+  await q.route('**/*', (route) =>
+    [site, panel].includes(new URL(route.request().url()).origin)
+      ? route.continue()
+      : route.abort(),
+  );
+}
+const fill = async (q, form, fields) => {
+  for (const [field, value] of Object.entries(fields))
+    await q.fill(form + ' [name="' + field + '"]', value);
+};
+const click = async (q, selector) => q.locator(selector).first().click();
+const shot = async (q, name) => {
+  await q.waitForTimeout(180);
+  console.log(
+    name,
+    'overflow',
+    await q.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+  );
+  await q.screenshot({ path: dir + name + '.png' });
+};
+try {
+  await p.goto(site + '/voz-do-professor/#/perfil');
+  await p.waitForSelector('[data-form=member-register]');
+  await shot(p, 'register');
+  await p.locator('[data-form=member-login] input').first().click();
+  if (await p.locator('[data-accept-terms]').isVisible()) await click(p, '[data-accept-terms]');
+  await p.setViewportSize({ width: 390, height: 844 });
+  await shot(p, 'register-mobile');
+  await o.goto(panel + '/voz-do-professor/painel');
+  await fill(o, '[data-form=login]', { password });
+  await click(o, '[data-form=login] button');
+  await click(o, '[data-tab=community]:visible');
+  await fill(o, '[data-inbox]', { phrase, confirm: phrase });
+  await click(o, '[data-inbox] button');
+  await o.waitForSelector('[data-op=lock]');
+  console.log('owner inbox ok');
+  const reg = '[data-form=member-register]';
+  await fill(p, reg, { username: 'professor', password });
+  await click(p, reg + ' [name=terms]');
+  await click(p, reg + ' button');
+  await click(p, '[data-member-action=dismiss-recovery]');
+  await p.waitForSelector('[data-member-action=dismiss-recovery]', { state: 'detached' });
+  await fill(p, '[data-form=member-unlock]', { phrase: phrase2 });
+  await click(p, '[data-form=member-unlock] button');
+  await fill(p, '[data-form=local-profile]', { name: 'Professor', city: 'Franca' });
+  await click(p, '[data-form=local-profile] button.primary');
+  await p.waitForFunction(
+    () =>
+      document.querySelector('[data-form=local-profile] [name=city]')?.defaultValue === 'Franca',
+  );
+  await shot(p, 'vault-mobile');
+  const story = '[data-form=member-story]';
+  await fill(p, story, {
+    title: 'Teste local',
+    body: 'A sala de aula tem uma biblioteca que ajuda na leitura.',
+  });
+  await click(p, story + ' [name=categories]');
+  await click(p, story + ' [name=consent]');
+  await click(p, story + ' button.primary');
+  await p.waitForSelector('[data-member-withdraw]');
+  console.log('submitted');
+  await click(o, '[data-tab=community]:visible');
+  await click(o, '[data-op=read]');
+  await click(o, '[data-preview] input');
+  await shot(o, 'preview');
+  await click(o, '[data-op=approve]');
+  await o.waitForSelector('[data-op=read]', { state: 'detached' });
+  console.log('approved');
+  await p.reload();
+  await p.waitForSelector('[data-member-withdraw]');
+  await click(p, '[data-member-withdraw]');
+  await p.waitForSelector('[data-member-withdraw]', { state: 'detached' });
+  await fill(p, '[data-form=member-unlock]', { phrase: phrase2 });
+  await click(p, '[data-form=member-unlock] button');
+  await p.waitForSelector('[data-form=local-profile]');
+  assert.equal(await p.inputValue('[data-form=local-profile] [name=city]'), 'Franca');
+  await click(p, '[data-member-action=logout]');
+  await p.waitForSelector(reg);
+  console.log('smoke OK');
+} catch (e) {
+  console.error('Falha na interface', e.name, e.message.split('\n')[0]);
+  process.exitCode = 1;
+} finally {
+  await browser.close();
+  a.close();
+  b.close();
+  db.close();
+}

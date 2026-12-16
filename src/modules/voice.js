@@ -10,9 +10,12 @@ export async function voice() {
     heading(
       'Sua experiência importa',
       'Voz do Professor',
-      'Você escreve no PDF, salva no seu aparelho e envia pelo seu próprio e-mail. Nada é enviado por este site.',
+      'Compartilhe sua vivência com a comunidade. Todo relato passa por moderação antes de ser publicado.',
     ) +
-    `<article class="card"><h2>Relato, sugestão ou remoção</h2><p>Baixe o formulário, escolha o tipo de pedido e preencha fora do site. Para relatos, marque até 5 das 50 categorias na segunda página do PDF. Nome opcional; você pode pedir publicação anônima. Para remover ou corrigir um relato, indique o link ou código da publicação.</p><p>Destinatário: <strong>${h(state.config.contactEmail)}</strong></p>${state.config.contactEmail.endsWith('.invalid') ? notice('E-mail demonstrativo: ainda não recebe mensagens. Aguarde o endereço real antes de enviar.') : ''}<div class="form-actions">${formLinks()}</div><p class="small-text muted">Não há upload nem formulário de texto online. O remetente do e-mail é visível ao administrador e ao provedor de e-mail, mesmo se a publicação for anônima.</p></article>` +
+    (enabled('members')
+      ? '<article class="card"><h2>Enviar pelo portal</h2><p>Escolha até cinco temas e decida se deseja assinar. Acompanhe a revisão e retire a autorização pela sua conta.</p><a href="#/perfil" class="button primary">Abrir Minha Sala de Aula</a></article>'
+      : '') +
+    `<article class="card"><h2>Alternativa por e-mail · relato, sugestão ou remoção</h2><p>Baixe o formulário, escolha o tipo de pedido e preencha fora do site. Para relatos, marque até 5 das 50 categorias na segunda página do PDF. Nome opcional; você pode pedir publicação anônima. Para remover ou corrigir um relato, indique o link ou código da publicação.</p><p>Destinatário: <strong>${h(state.config.contactEmail)}</strong></p>${state.config.contactEmail.endsWith('.invalid') ? notice('E-mail demonstrativo: ainda não recebe mensagens. Aguarde o endereço real antes de enviar.') : ''}<div class="form-actions">${formLinks()}</div><p class="small-text muted">Não há upload nem formulário de texto online. O remetente do e-mail é visível ao administrador e ao provedor de e-mail, mesmo se a publicação for anônima.</p></article>` +
     `<div class="section-title"><h2>Relatos publicados</h2></div>${viewControls(state)}<div class="masonry">${stories.map((r) => card(r, state)).join('') || empty('Nenhum relato publicado', 'Somente relatos autorizados e adicionados pelo responsável aparecem aqui.')}</div>` +
     (enabled('survey')
       ? `<div class="section-title"><h2>Temas de escuta</h2></div>${viewControls(state)}<div class="masonry">${surveys.map((r) => card(r, state)).join('')}</div>`

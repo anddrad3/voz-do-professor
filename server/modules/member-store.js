@@ -1,4 +1,14 @@
 // Additive migration. Never drops or rewrites the pre-Japanese application's tables.
+// Leave headroom for editorial work and the 32 MiB encrypted snapshot.
+export function requireStorage(db) {
+  const { bytes } = db
+    .prepare('SELECT page_count*page_size AS bytes FROM pragma_page_count(),pragma_page_size()')
+    .get();
+  if (bytes >= 24 * 1024 * 1024)
+    throw Object.assign(Error('Espaço de armazenamento temporariamente indisponível.'), {
+      status: 503,
+    });
+}
 export function migrateMembers(db) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS members (
@@ -6,6 +16,10 @@ export function migrateMembers(db) {
       status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','blocked')),
       created_at INTEGER NOT NULL, public_key TEXT, key_backup TEXT,
       recovery_hash TEXT NOT NULL, mfa_secret TEXT, mfa_last_step INTEGER NOT NULL DEFAULT -1
+    );
+    CREATE TABLE IF NOT EXISTS member_terms(
+      member_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,version TEXT NOT NULL,
+      accepted_at INTEGER NOT NULL,PRIMARY KEY(member_id,version)
     );
     CREATE TABLE IF NOT EXISTS member_sessions (
       token TEXT PRIMARY KEY, member_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
@@ -57,6 +71,7 @@ export function memberVault(db, memberId) {
         throw Object.assign(Error('O item mudou em outro dispositivo. Reabra antes de salvar.'), {
           status: 409,
         });
+      requireStorage(db);
       const size = JSON.stringify(envelope).length;
       const used = db
         .prepare(

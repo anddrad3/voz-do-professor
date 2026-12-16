@@ -17,7 +17,8 @@ import {
   api,
   loadRecords,
   enabled,
-  saveLocal,
+  savePrivate,
+  invalidateRecords,
   clearLocal,
   localAlerts,
   locationFilters,
@@ -65,6 +66,7 @@ const nav = [
   ['perfil', 'Minha Sala de Aula', 'chalkboard-user', 'preferences'],
   ['versoes', 'Estatísticas para Nerds', 'clock', 'versions'],
   ['transparencia', 'Transparência', 'shield-check', null],
+  ['assistente', 'Assistente IA', 'messages-square', 'agent'],
 ];
 let version = 0,
   speechId = null;
@@ -135,8 +137,7 @@ async function render({ direction = 1, resetScroll = false, scrollTarget } = {})
     )
     .join('');
   document.querySelector('[data-action="search"]').hidden = !enabled('search');
-  document.querySelector('#account-link').hidden =
-    !enabled('preferences') && !enabled('favorites') && !enabled('alerts');
+  document.querySelector('#account-link').hidden = !enabled('members');
   document.querySelector('#theme-toggle').hidden = !enabled('theme');
   document.querySelector('.menu-control').hidden = !any;
   document.querySelector('[data-action="menu-toggle"]').hidden = !any || !enabled('navigation');
@@ -156,14 +157,13 @@ async function render({ direction = 1, resetScroll = false, scrollTarget } = {})
     let output = '';
     const feature = nav.find((n) => n[0] === area)?.[3] || (area === 'busca' ? 'search' : null);
     if (!any) output = '';
-    else if (
-      feature &&
-      !enabled(feature) &&
-      !(area === 'perfil' && (enabled('favorites') || enabled('alerts')))
-    )
+    else if (feature && !enabled(feature) && !(area === 'perfil' && enabled('members')))
       output = empty('Área indisponível', 'Esta ferramenta está desativada no momento.');
     else
       switch (area) {
+        case 'assistente':
+          output = (await import('./modules/agent.js')).agentPage(id || 'guide');
+          break;
         case 'busca':
           output = await globalSearch(id);
           break;
@@ -207,6 +207,21 @@ async function render({ direction = 1, resetScroll = false, scrollTarget } = {})
         default:
           output = empty('Página não encontrada');
       }
+    if (
+      enabled('agent') &&
+      enabled('ai') &&
+      ['direitos', 'concursos', 'oportunidades', 'transparencia', 'detalhe'].includes(area)
+    ) {
+      const agentArea =
+        area === 'concursos'
+          ? 'contests'
+          : area === 'oportunidades'
+            ? 'jobs'
+            : area === 'direitos' || area === 'detalhe'
+              ? 'news'
+              : 'guide';
+      output = (await import('./modules/agent.js')).agentLink(agentArea) + output;
+    }
     if (revision !== version) return;
     await leaveContent(main, direction);
     if (revision !== version) return;
@@ -228,6 +243,8 @@ async function render({ direction = 1, resetScroll = false, scrollTarget } = {})
     main.querySelectorAll('.view-controls').forEach((b) => (b.hidden = !enabled('viewModes')));
     main.dataset.view = state.view;
     hydrateSavedChats(main);
+    if (area === 'assistente' && enabled('agent'))
+      (await import('./modules/agent.js')).hydrateAgent(main);
     hydrateRadar(main);
     hydrateViews(area, id);
     arrangeCards();
@@ -283,13 +300,21 @@ document.addEventListener('click', async (e) => {
       else location.hash = '#/direitos';
       return;
     }
-    if (chatAction(action, el.dataset.id)) {
+    if (
+      ['favorite', 'save-chat', 'delete-chat', 'read-all', 'read-notification'].includes(action) &&
+      !state.vaultReady
+    ) {
+      toast('Entre e desbloqueie seu cofre para salvar.');
+      location.hash = '#/perfil';
+      return;
+    }
+    if (await chatAction(action, el.dataset.id)) {
       if (action === 'delete-chat') await render();
       return;
     }
     if (action === 'view') {
       state.view = el.dataset.view === 'list' ? 'list' : 'grid';
-      saveLocal();
+      if (state.vaultReady) await savePrivate();
       await render();
       return;
     }
@@ -339,7 +364,7 @@ document.addEventListener('click', async (e) => {
     if (action === 'favorite') {
       if (!enabled('favorites')) return;
       const id = el.dataset.id;
-      toggleFavorite(id);
+      await toggleFavorite(id);
       document.querySelectorAll('[data-action="favorite"]').forEach((b) => {
         if (b.dataset.id !== id) return;
         const saved = state.favorites.has(id);
@@ -350,11 +375,7 @@ document.addEventListener('click', async (e) => {
           (b.classList.contains('icon-button') ? '' : saved ? 'Salvo' : 'Salvar');
       });
       refreshIcons();
-      toast(
-        state.cacheWarning
-          ? 'Salvo apenas nesta sessão: armazenamento bloqueado.'
-          : 'Favoritos atualizados neste navegador.',
-      );
+
       if (route().area === 'perfil') await render();
       return;
     }
@@ -374,7 +395,7 @@ document.addEventListener('click', async (e) => {
             : [el.dataset.id]),
         ]),
       ];
-      saveLocal();
+      await savePrivate();
       await render();
       return;
     }
@@ -488,6 +509,32 @@ document.addEventListener('click', async (e) => {
     toast(error.message);
   }
 });
+window.addEventListener('voz-session-ended', () => {
+  document.querySelector('#dialog')?.close();
+  document.querySelector('#dialog-content')?.replaceChildren();
+  invalidateRecords();
+  document.querySelector('#main')?.replaceChildren();
+  void render();
+});
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-member-action],[data-member-withdraw]');
+  if (!b || b.disabled) return;
+  b.disabled = true;
+  try {
+    if (b.dataset.memberWithdraw) {
+      if (!confirm('Retirar a autorização deste relato e remover a publicação do portal?')) return;
+      await (
+        await import('./modules/member-client.js')
+      ).memberRequest('/submissions/' + b.dataset.memberWithdraw + '/withdraw', 'POST', {});
+      invalidateRecords();
+    } else await (await import('./modules/member-profile.js')).memberAction(b.dataset.memberAction);
+    await render();
+  } catch (err) {
+    toast(err.message);
+  } finally {
+    b.disabled = false;
+  }
+});
 document.addEventListener('submit', async (e) => {
   const form = e.target.closest('form[data-form]');
   if (!form) return;
@@ -495,7 +542,23 @@ document.addEventListener('submit', async (e) => {
   const type = form.dataset.form,
     v = Object.fromEntries(new FormData(form));
   try {
-    if (type === 'assistant') {
+    if (type.startsWith('member-')) {
+      if (form.dataset.busy) return;
+      form.dataset.busy = '1';
+      try {
+        if (type === 'member-story') {
+          await (await import('./modules/member-submissions.js')).submitStory(form);
+          toast('Relato recebido para moderação.');
+        } else await (await import('./modules/member-profile.js')).submitMember(type, form);
+        await render();
+      } finally {
+        delete form.dataset.busy;
+      }
+      return;
+    }
+    if (type === 'agent') {
+      await (await import('./modules/agent.js')).submitAgent(form);
+    } else if (type === 'assistant') {
       state.catalogPage = 1;
       if (e.submitter?.value === 'catalog') {
         const allowed = ['country', 'state', 'city', 'q', 'level', 'network'];
@@ -525,11 +588,6 @@ document.addEventListener('submit', async (e) => {
       else location.hash = dest;
     } else if (await submitProfile(type, form, v)) {
       await render();
-      toast(
-        state.cacheWarning
-          ? 'Armazenamento indisponível: alterações valem nesta sessão.'
-          : 'Preferências salvas somente neste navegador.',
-      );
     }
   } catch (error) {
     toast(error.message);

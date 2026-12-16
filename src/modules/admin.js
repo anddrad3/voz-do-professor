@@ -9,6 +9,7 @@ import { releaseCard } from './release-view.js';
 import { instagramPanel } from './instagram-admin.js';
 import { createIdleGuard } from './admin-idle.js';
 import { IDLE_MINUTES } from '../../shared/admin-session.js';
+import { communityPage, mountCommunity, resetCommunity } from './community-admin.js';
 let adminExpanded = false;
 let instagramPage = 1,
   releaseState = null;
@@ -44,6 +45,7 @@ let session = null,
 let dashboardTimer;
 let logoutMessage = '';
 function clearSession(message = '') {
+  resetCommunity();
   idleGuard.stop(true);
   session = csrf = owner = config = editing = releaseState = null;
   items = [];
@@ -74,7 +76,7 @@ async function request(path, body, method = 'POST') {
   } catch {
     throw new Error('Painel indisponível. Confira sua conexão e tente novamente.');
   }
-  if (value.code === 'SESSION_EXPIRED' && session)
+  if (value?.code === 'SESSION_EXPIRED' && session)
     clearSession('Sua sessão expirou. Entre novamente para continuar.');
   if (!r.ok) throw new Error(value.error || 'Operação recusada.');
   if (startedSession && startedSession !== session) throw new Error('Sessão encerrada.');
@@ -83,6 +85,7 @@ async function request(path, body, method = 'POST') {
 const tabs = [
   ['dashboard', 'Visão geral'],
   ['story', 'Relatos'],
+  ['community', 'Comunidade'],
   ['features', 'Ferramentas'],
   ['automation', 'Automação'],
   ['instagram', 'Instagram Automático'],
@@ -173,6 +176,8 @@ async function render({ scrollTarget } = {}) {
       .join(
         '',
       )}</div><div class="grid"><article class="card"><div class="meta">Rotina editorial</div><h2>Informação, todos os dias.</h2><p>Atualização prevista às 08h, horário de Brasília.</p><p>Última execução: ${h(d.latest?.day || 'Ainda não registrada')} · ${h(d.latest?.status || 'Aguardando')}</p><button class="button" data-action="tab" data-tab="automation">Acompanhar automação</button></article><article class="card"><div class="meta">Instagram</div><h2>Uma nova voz, com referência.</h2><p>${d.instagram?.configured ? 'Integração configurada. Confira o estado da fila.' : 'API oficial aguardando cadastro e autorização no Meta for Developers. Nenhuma publicação histórica será enviada.'}</p><button class="button" data-action="tab" data-tab="instagram">Abrir Instagram Automático</button></article></div><article class="card"><h2>Backup de recuperação cifrado</h2><p>${d.encryptedBackup?.status === 'ok' ? 'Última cópia concluída: ' + h(new Date(d.encryptedBackup.at).toLocaleString('pt-BR')) : d.encryptedBackup?.status === 'failed' ? 'A última cópia falhou. Verifique a hospedagem.' : 'Aguardando a primeira cópia.'}</p><p class="muted">X25519 + AES-256-GCM. Recuperação exige a chave privada guardada fora da hospedagem; a cópia não inclui fotos ou arquivos de configuração.</p></article><article class="card" id="admin-live-views"><h2>Visualizações do portal</h2><strong data-total>${d.views.total}</strong><p>Atualiza a cada 15 segundos. Conta páginas vistas, não pessoas únicas. Desde ${h(d.views.since || 'o primeiro acesso registrado')}.</p></article>${releaseCard(d.release, typeof __BUILD_INFO__ === 'undefined' ? null : __BUILD_INFO__)}`;
+  } else if (tab === 'community') {
+    body = await communityPage(request);
   } else if (tab === 'instagram') {
     body = await instagramPanel(request, instagramPage);
   } else if (tab === 'profile') {
@@ -258,6 +263,7 @@ async function render({ scrollTarget } = {}) {
         if (target) target.textContent = d.total.toLocaleString('pt-BR');
       } catch {}
     }, 15000);
+  if (tab === 'community') mountCommunity(request, render);
   if (tab === 'instagram') void mountInstagramPhone(request);
   enhanceNavigation(main);
   document.querySelector('.admin-mobile-nav')?.remove();
@@ -327,6 +333,7 @@ document.addEventListener('click', async (e) => {
       tab = b.dataset.tab;
       editing = null;
     } else if (action === 'logout') {
+      resetCommunity();
       await request('/auth/logout', {});
       clearSession();
     } else if (action === 'new') editing = '';

@@ -14,7 +14,7 @@ Código, testes e implantação real prevalecem sobre a documentação.
 
 ## Próximas etapas
 
-Plano e estados por módulo em [ATUALIZACAO_JAPONESA](ATUALIZACAO_JAPONESA.md). Backend de [contas](contexto/CONTAS.md) e [agente](contexto/AGENTE.md) em desenvolvimento. Oito testes locais passaram. Integrar telas, validar fluxos, depois concursos e narrativa pública de estatísticas. Cada etapa exige teste, commit e push da branch.
+Plano e estados por módulo em [ATUALIZACAO_JAPONESA](ATUALIZACAO_JAPONESA.md). Backend de [contas](contexto/CONTAS.md) e [agente](contexto/AGENTE.md) em desenvolvimento. Prévia japonesa.2 integra cadastro, cofre, fila, agente e mascote. Fluxo local validado em Chrome. Consulte [segurança](SEGURANCA_JAPONESA.md). Próximos módulos incluem concursos, impacto e produção acadêmica. Cada etapa exige teste, commit e push da branch.
 
 ## Decisões e bloqueios
 
@@ -24,4 +24,4 @@ Plano e estados por módulo em [ATUALIZACAO_JAPONESA](ATUALIZACAO_JAPONESA.md). 
 - Novos módulos começam desligados por padrão. Nada de alterar a versão estável ou restaurar um banco antigo em produção como teste.
 - A reversão local não apaga publicações já enviadas à Meta nem desfaz cobranças/credenciais revogadas. Preservar e reconciliar fila, deduplicação e consumo recente antes de reativar automações.
 - Há conteúdo cuja fonte só forneceu título; isso limita profundidade dos resumos. Não inventar contexto para completar respostas.
-- Relatório final PDF e módulos funcionais **ainda pendentes**. Não apresentar a etapa de preparação como atualização concluída.
+- Relatório final PDF e demais módulos **ainda pendentes**. Não apresentar a etapa de preparação como atualização concluída.

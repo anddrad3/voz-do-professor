@@ -6,9 +6,9 @@ export const FEATURES = {
   statistics: 'Estatísticas públicas',
   voice: 'Relatos e formulários',
   survey: 'Pesquisas em PDF',
-  alerts: 'Alertas locais',
-  favorites: 'Favoritos locais',
-  preferences: 'Preferências locais',
+  alerts: 'Alertas da conta',
+  favorites: 'Favoritos da conta',
+  preferences: 'Preferências da conta',
   search: 'Busca',
   audio: 'Leitura em voz alta',
   calendar: 'Calendário',
@@ -31,7 +31,7 @@ export const FEATURE_HELP = {
   ],
   agent: [
     'Atualização Japonesa',
-    'Conversa contextual com fontes e mascote. Usa o mesmo orçamento e limites da IA. Começa desativada; não cria contas públicas.',
+    'Conversa contextual com fontes e mascote. Usa o mesmo orçamento e limites da IA. Começa desativada; exige conta ativa.',
   ],
   content: [
     'Conteúdo público',

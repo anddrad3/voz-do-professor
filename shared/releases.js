@@ -1,8 +1,20 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '5.0.0-japonesa.1';
+export const PLATFORM_VERSION = '5.0.0-japonesa.2';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-12',
+    status: 'Em desenvolvimento',
+    commits: ['0629db7'],
+    title: 'Atualização Japonesa · Minha Sala de Aula e Comunidade',
+    changes: [
+      'Cadastro e acesso pela Minha Sala de Aula. Leitura aberta, favoritos cifrados, IA autenticada e recuperação de acesso com código único.',
+      'Relatos pelo portal com até cinco categorias, anonimato público opcional, fila privada e retirada pelo autor. Gestão de contas, indicadores e moderação no painel.',
+      'O formulário em PDF segue disponível como alternativa. A versão de produção está preservada.',
+    ],
+  },
+  {
+    version: '5.0.0-japonesa.1',
     date: '2026-12-12',
     status: 'Em desenvolvimento',
     commits: ['653d10e'],

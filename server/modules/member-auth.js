@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { token, hash, passwordHash, passwordMatches, clientAddress, limiter } from '../security.js';
 import { settings } from './settings.js';
 import { TERMS_VERSION } from '../../shared/terms.js';
-import { memberVault } from './member-store.js';
+import { memberVault, requireStorage } from './member-store.js';
 import { memberMfa, loadMemberMfaKey } from './member-mfa.js';
 import { memberSubmissions } from './community.js';
 import { b64, keyBackupSchema, envelopeSchema } from './member-contracts.js';
@@ -147,12 +147,15 @@ export function membersRouter(db) {
       user: req.member ? safeMember(req.member) : null,
       csrf: req.memberSession?.csrf || null,
       idleMinutes: 15,
+      expiresAt: req.memberSession?.expires,
+      idleDeadline: req.memberSession ? req.memberSession.last_activity + 900000 : null,
       mfaAvailable: mfa.available,
     }),
   );
   const auth = z.object({ username, password, termsVersion: z.literal(TERMS_VERSION) }).strict();
   r.post('/register', async (req, res) => {
     const input = auth.parse(req.body);
+    requireStorage(db);
     budget(db, 'registration:' + clientAddress(req), 5, 86400000);
     budget(db, 'registration:global', 100, 86400000);
     if (hashing >= 2) return res.status(429).json({ error: 'Aguarde antes de tentar novamente.' });
@@ -172,6 +175,11 @@ export function membersRouter(db) {
         'INSERT INTO members(id,username,password,created_at,recovery_hash) VALUES(?,?,?,?,?)',
       ).run(id, input.username, digest, Date.now(), hash(recovery));
       const m = db.prepare('SELECT * FROM members WHERE id=?').get(id);
+      db.prepare('INSERT INTO member_terms(member_id,version,accepted_at) VALUES(?,?,?)').run(
+        id,
+        TERMS_VERSION,
+        Date.now(),
+      );
       event(db, id, 'registered');
       res.status(201).json({ ...signIn(db, res, m), recoveryCode: recovery });
     } finally {

@@ -6,8 +6,8 @@ import {
   clearLocal,
   locationFilters,
   toggleFavorite,
-  saveLocal,
-  restoreLocal,
+  savePrivate,
+  setPrivateSaver,
 } from '../src/api.js';
 import { catalog } from '../src/modules/catalog.js';
 import { assistantPanel } from '../src/modules/assistant.js';
@@ -47,7 +47,7 @@ test('piso e concursos têm um único formulário, geolocalização e região he
     clearLocal();
   }
 });
-test('favorito conserva cópia local e remoção elimina cópia', () => {
+test('favorito requer conta e cofre, sem cópia persistente no navegador', () => {
   const store = new Map();
   globalThis.localStorage = {
     getItem: (k) => store.get(k),
@@ -57,14 +57,25 @@ test('favorito conserva cópia local e remoção elimina cópia', () => {
   try {
     clearLocal();
     state.records.set('n', { id: 'n', title: 'Notícia', kind: 'content' });
+    assert.throws(() => toggleFavorite('n'), /cofre/);
+    assert.equal(state.favorites.size, 0);
+    state.config.features.members = true;
+    state.memberUser = { id: 'teste' };
+    state.vaultReady = true;
+    let snapshot;
+    setPrivateSaver((v) => {
+      snapshot = v;
+    });
     toggleFavorite('n');
-    saveLocal();
-    state.savedRecords = [];
-    restoreLocal();
+    assert.deepEqual(snapshot.favorites, ['n']);
+    assert.equal(store.size, 0);
     assert.equal(state.savedRecords[0].title, 'Notícia');
     toggleFavorite('n');
     assert.equal(state.savedRecords.length, 0);
   } finally {
+    state.memberUser = null;
+    state.vaultReady = false;
+    setPrivateSaver(null);
     delete globalThis.localStorage;
     clearLocal();
   }

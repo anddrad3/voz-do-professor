@@ -1,5 +1,9 @@
-export const TERMS_VERSION = '2026-12-02';
+export const TERMS_VERSION = '2026-12-12';
 export const TERMS = [
+  [
+    'Envio de relatos pelo portal',
+    'Seu texto é cifrado para a gestão antes do envio. A gestão pode relacionar o envio à sua conta. O anonimato se aplica à publicação. Ao aprovar, o responsável envia ao servidor o relato para publicação em texto aberto. Não inclua dados de terceiros. A retirada na Minha Sala de Aula remove a publicação do portal. Revisões, backups e cópias externas podem persistir. Para pedidos sobre sua conta, use o contato em Transparência.',
+  ],
   [
     'Visualizações e categorias dos relatos',
     'Com as estatísticas habilitadas e após este aceite, registramos apenas contagens por dia, área pública e código da publicação, sem nome, IP, localização ou identificador do visitante no contador. Cada página conta no máximo uma vez por aba a cada 30 minutos. Respeitamos Do Not Track e Global Privacy Control. Esses totais agregados não identificáveis permanecem no histórico do projeto, não representam pessoas únicas e podem conter acessos automatizados. Categorias dos relatos são editoriais, escolhidas pelo responsável sobre o texto autorizado, não diagnósticos nem inferências sobre autores.',
@@ -10,7 +14,7 @@ export const TERMS = [
   ],
   [
     'Finalidade e acesso',
-    'O Voz do Professor é uma plataforma informativa de pesquisa, idealizada por Matheus da Silva Andrade. O acesso público é gratuito e não exige conta. As consultas com IA se destinam a profissionais da educação maiores de 18 anos no Brasil.',
+    'O Voz do Professor é uma plataforma informativa de pesquisa, idealizada por Matheus da Silva Andrade. A leitura pública é gratuita. Consultas com IA, salvos e envio online de relatos exigem uma conta. As consultas com IA se destinam a profissionais da educação maiores de 18 anos no Brasil.',
   ],
   [
     'Consultas e fontes',
@@ -18,7 +22,7 @@ export const TERMS = [
   ],
   [
     'Envio ao Google',
-    'Uma consulta com IA envia ao Google o tema, a pergunta objetiva e os filtros informados, inclusive cidade e estado. Não inclua nomes, contatos, documentos, currículos ou dados de terceiros. Nome e foto do seu perfil local não são enviados à IA. O uso do provedor segue suas condições e política de privacidade.',
+    'Uma consulta com IA envia ao Google o tema, a pergunta e o histórico recente da conversa e os filtros informados, inclusive cidade e estado. Não inclua nomes, contatos, documentos, currículos ou dados de terceiros. Nome e foto do seu perfil privado não são enviados à IA. O uso do provedor segue suas condições e política de privacidade.',
   ],
   [
     'Estatísticas agregadas',
@@ -26,11 +30,11 @@ export const TERMS = [
   ],
   [
     'Armazenamento e limites',
-    'Nome, foto, região, favoritos e consultas salvas permanecem no navegador e podem ser vistos por quem usa o mesmo dispositivo. Limpar os dados locais os apaga; não há sincronização entre dispositivos. O servidor usa contadores e um hash temporário da conexão para limitar abuso e gastos; a hospedagem e o provedor podem manter seus próprios registros. Consultas e atualizações dependem de cotas, orçamento e disponibilidade.',
+    'O cofre guarda nome, foto, região, favoritos e consultas salvas de forma cifrada no servidor. Guarde sua frase privada separadamente. Se a perder, o conteúdo não poderá ser recuperado. Limpar o navegador não apaga o cofre. O cadastro guarda o identificador, uma derivação da senha, o controle de recuperação e dados de segurança. A gestão pode bloquear contas e consultar metadados dos envios. Eventos de acesso são mantidos por até 90 dias. O servidor usa contadores e um hash temporário da conexão para limitar abuso e gastos; a hospedagem e o provedor podem manter seus próprios registros. Consultas e atualizações dependem de cotas, orçamento e disponibilidade.',
   ],
   [
     'Relatos e responsabilidade',
-    'Relatos, sugestões e pedidos de remoção são enviados por você ao e-mail indicado no PDF. O remetente fica visível ao responsável e ao provedor de e-mail. Apenas o texto autorizado e a identificação pública escolhida são publicados após revisão. Não envie dados identificáveis de alunos ou de terceiros sem autorização. Solicite correção ou retirada informando o link da publicação.',
+    'Como alternativa ao formulário online, você pode enviar relatos, sugestões e pedidos de remoção por e-mail conforme o PDF. O remetente fica visível ao responsável e ao provedor de e-mail. Apenas o texto autorizado e a identificação pública escolhida são publicados após revisão. Não envie dados identificáveis de alunos ou de terceiros sem autorização. Solicite correção ou retirada informando o link da publicação.',
   ],
   [
     'Uso responsável e atualizações',

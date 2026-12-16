@@ -18,48 +18,27 @@ export const state = {
   view: 'grid',
 };
 const KEY = 'voz-local-v2';
-export function restoreLocal() {
-  try {
-    const v = JSON.parse(localStorage.getItem(KEY) || '{}');
-    state.favorites = new Set(Array.isArray(v.favorites) ? v.favorites : []);
-    state.profile = v.profile || {};
-    state.savedRecords = Array.isArray(v.savedRecords)
-      ? v.savedRecords.filter((r) => r && typeof r.id === 'string').slice(-100)
-      : [];
-    state.view = v.view === 'list' ? 'list' : 'grid';
-    state.preferences = { ...state.preferences, ...v.preferences };
-    state.readAlerts = Array.isArray(v.readAlerts) ? v.readAlerts : [];
-    state.chats = Array.isArray(v.chats)
-      ? v.chats
-          .filter(
-            (c) =>
-              c &&
-              typeof c.text === 'string' &&
-              Date.parse(c.generatedAt) > Date.now() - 90 * 86400000,
-          )
-          .slice(-20)
-      : [];
-  } catch {
-    state.cacheWarning = true;
-  }
+let privateSaver = null;
+export function setPrivateSaver(save) {
+  privateSaver = save;
 }
-export function saveLocal() {
-  try {
-    localStorage.setItem(
-      KEY,
-      JSON.stringify({
-        favorites: [...state.favorites],
-        profile: state.profile,
-        savedRecords: state.savedRecords,
-        view: state.view,
-        preferences: state.preferences,
-        readAlerts: state.readAlerts.slice(-1000),
-        chats: state.chats,
-      }),
-    );
-  } catch {
-    state.cacheWarning = true;
-  }
+export function savePrivate() {
+  if (!enabled('members') || !state.memberUser || !state.vaultReady || !privateSaver)
+    throw Error('Entre na Minha Sala de Aula e desbloqueie o cofre para salvar.');
+  return privateSaver({
+    favorites: [...state.favorites],
+    profile: state.profile,
+    savedRecords: state.savedRecords,
+    view: state.view,
+    preferences: state.preferences,
+    readAlerts: state.readAlerts.slice(-1000),
+    chats: state.chats,
+  });
+}
+export function invalidateRecords() {
+  recordCache.clear();
+  publicCache.clear();
+  state.records.clear();
 }
 export function clearLocal() {
   state.favorites.clear();
@@ -163,7 +142,6 @@ export function localAlerts(items) {
       read: state.readAlerts.includes(`${r.id}:${r.revision}`),
     }));
 }
-restoreLocal();
 
 export function locationFilters(kind) {
   return {
@@ -174,10 +152,14 @@ export function locationFilters(kind) {
   };
 }
 export function toggleFavorite(id) {
+  if (!enabled('members') || !state.memberUser || !state.vaultReady || !privateSaver)
+    throw Error('Entre na Minha Sala de Aula e desbloqueie o cofre para salvar.');
   if (state.favorites.has(id)) {
     state.favorites.delete(id);
     state.savedRecords = state.savedRecords.filter((r) => r.id !== id);
   } else {
+    if (state.favorites.size >= 100)
+      throw Error('O limite é de 100 favoritos. Remova um antes de continuar.');
     state.favorites.add(id);
     const record = state.records.get(id);
     if (record)
@@ -186,5 +168,5 @@ export function toggleFavorite(id) {
         { ...record, savedAt: new Date().toISOString() },
       ].slice(-100);
   }
-  saveLocal();
+  return savePrivate();
 }

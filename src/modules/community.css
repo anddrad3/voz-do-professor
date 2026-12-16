@@ -1,0 +1,54 @@
+.community,
+.member-panel {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.community .section-title,
+.member-panel .section-title {
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+.community .card,
+.member-panel .card,
+.member-panel fieldset {
+  min-width: 0;
+}
+.community-row {
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+}
+.community-text {
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+.member-panel .story-category-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+  gap: 0.6rem;
+}
+.member-panel fieldset {
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  padding: 1rem;
+}
+.member-panel .story-category-options label {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+.member-panel input[type='checkbox'] {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: none;
+}
+.member-panel .member-access {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 1rem;
+}
+.member-panel code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

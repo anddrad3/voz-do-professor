@@ -2,14 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   state,
-  saveLocal,
-  restoreLocal,
+  savePrivate,
+  setPrivateSaver,
   clearLocal,
   localAlerts,
   loadRecords,
 } from '../src/api.js';
 
-test('preferências e alertas persistem apenas no navegador; consulta não envia localização', async () => {
+test('preferências e alertas dependem do cofre; consulta não envia localização', async () => {
   const values = new Map();
   globalThis.localStorage = {
     setItem: (k, v) => values.set(k, v),
@@ -22,9 +22,17 @@ test('preferências e alertas persistem apenas no navegador; consulta não envia
     state.profile = { country: 'BR', city: 'Recife', lat: -8, lng: -34 };
     state.favorites.add('x');
     state.readAlerts = ['x:1'];
-    saveLocal();
-    state.profile = {};
-    restoreLocal();
+    assert.throws(() => savePrivate(), /cofre/);
+    state.config.features.members = true;
+    state.memberUser = { id: 'teste' };
+    state.vaultReady = true;
+    let snapshot;
+    setPrivateSaver((v) => {
+      snapshot = v;
+    });
+    savePrivate();
+    assert.deepEqual(snapshot.favorites, ['x']);
+    assert.equal(values.size, 0);
     assert.equal(state.profile.city, 'Recife');
     assert.ok(state.favorites.has('x'));
     const items = [
@@ -47,20 +55,22 @@ test('preferências e alertas persistem apenas no navegador; consulta não envia
     assert.equal(values.size, 0);
     assert.equal(state.favorites.size, 0);
   } finally {
+    state.memberUser = null;
+    state.vaultReady = false;
+    setPrivateSaver(null);
     globalThis.fetch = originalFetch;
     delete globalThis.localStorage;
   }
 });
 
-test('cache bloqueado mantém uso em memória', () => {
+test('sem cofre não há fallback local', () => {
   globalThis.localStorage = {
     setItem() {
       throw new Error('blocked');
     },
   };
   state.profile = { city: 'Recife' };
-  saveLocal();
-  assert.equal(state.cacheWarning, true);
+  assert.throws(() => savePrivate(), /cofre/);
   assert.equal(state.profile.city, 'Recife');
   delete globalThis.localStorage;
 });

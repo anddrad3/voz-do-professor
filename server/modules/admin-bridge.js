@@ -24,11 +24,26 @@ export function validateBridgeRequest(request, basePath = '') {
   )
     throw new Error('Invalid path');
   const relative = url.slice(basePath.length);
-  if (relative.includes('?') && !/^\/api\/admin\/instagram\?page=[1-9]\d{0,3}$/.test(relative))
+  const communityRead =
+    /^\/api\/admin\/community\/(?:members\?page=[1-9]\d{0,3}|submissions\?status=(?:pending|approved|withdrawn|rejected)&page=[1-9]\d{0,3}|submissions\/[a-f0-9-]{36}|inbox-key)$/.test(
+      relative,
+    );
+  if (
+    !communityRead &&
+    relative.includes('?') &&
+    !/^\/api\/admin\/instagram\?page=[1-9]\d{0,3}$/.test(relative)
+  )
     throw new Error('Invalid query');
   const path = relative.split('?')[0];
   const read = ['GET', 'HEAD'].includes(method);
   const allowed =
+    (read && communityRead) ||
+    (method === 'PUT' &&
+      /^\/api\/admin\/community\/members\/[a-f0-9-]{36}\/status$/.test(relative)) ||
+    (method === 'POST' &&
+      /^\/api\/admin\/(?:auth\/activity|community\/(?:inbox-key|submissions\/[a-f0-9-]{36}\/review))$/.test(
+        relative,
+      )) ||
     (read &&
       (/^\/$|^\/logo\.png$|^\/theme-init\.js$|^\/instagram-profile\.(?:jpg|svg)$|^\/assets\/[A-Za-z0-9_-]+\.(?:js|css)$/.test(
         path,
