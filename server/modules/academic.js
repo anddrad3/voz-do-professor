@@ -1,3 +1,4 @@
+import { knowledge, concepts, reasonLabels } from './knowledge.js';
 import { primarySources } from '../../shared/acervos.js';
 import { Router } from 'express';
 import { randomUUID } from 'node:crypto';
@@ -143,6 +144,7 @@ const visible = (db) => (settings(db).features.archive ? '1' : "kind<>'Fonte his
 const terms = (s) => [...new Set(s.map((x) => normalize(x).trim()).filter(Boolean))];
 function indexEntry(db, item, d) {
   const put = db.prepare('INSERT OR IGNORE INTO academic_terms VALUES(?,?,?)');
+  for (const term of concepts(normalize(d.keywords.join(' ')))) put.run(item, 'concept', term);
   for (const word of terms(d.keywords)) put.run(item, 'topic', word);
   for (const author of terms(d.authors || [d.title])) put.run(item, 'author', author);
   for (const target of d.cites || []) put.run(item, 'citation', target);
@@ -213,6 +215,15 @@ export function academicPublic(db) {
       .parse(req.query);
     const result = searchAcademic(db, { ...input, offset: (input.page - 1) * 24, limit: 25 });
     res.json({ items: result.slice(0, 24), more: result.length > 24 });
+  });
+  r.get('/:id/graph', (req, res) => {
+    const opts = z
+      .object({ type: z.enum(['all', ...Object.keys(reasonLabels)]).default('all'), page })
+      .strict()
+      .parse(req.query);
+    const result = knowledge(db, id.parse(req.params.id), opts);
+    if (!result) return missing(res);
+    res.json(result);
   });
   r.get('/:id', (req, res) => {
     const d = getAcademic(db, id.parse(req.params.id));

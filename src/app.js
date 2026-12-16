@@ -62,6 +62,7 @@ const nav = [
   ['oportunidades', 'Oportunidades', 'briefcase-business', 'opportunity'],
   ['concursos', 'Concursos públicos', 'calendar-days', 'contests'],
   ['voz', 'Voz do Professor', 'messages-square', 'voice'],
+  ['mapa', 'Mapa do conhecimento', 'network', 'knowledge'],
   ['academia', 'Hub acadêmico', 'library', 'academic'],
   ['estatisticas', 'Estatísticas', 'chart-pie', 'statistics'],
   ['perfil', 'Minha Sala de Aula', 'chalkboard-user', 'preferences'],
@@ -183,6 +184,9 @@ async function render({ direction = 1, resetScroll = false, scrollTarget } = {})
         case 'voz':
           output = await voice();
           break;
+        case 'mapa':
+          output = await (await import('./modules/knowledge.js')).mapPage(id);
+          break;
         case 'academia':
           output = await (await import('./modules/academic.js')).academicPage(id);
           break;
@@ -247,6 +251,8 @@ async function render({ direction = 1, resetScroll = false, scrollTarget } = {})
     main.querySelectorAll('.view-controls').forEach((b) => (b.hidden = !enabled('viewModes')));
     main.dataset.view = state.view;
     hydrateSavedChats(main);
+    if (area === 'mapa' && enabled('knowledge'))
+      (await import('./modules/knowledge.js')).mountMap(main);
     if (enabled('academic') && ['perfil', 'alertas', 'academia'].includes(area))
       (await import('./modules/academic.js')).mountAcademic(main, render);
     if (area === 'assistente' && enabled('agent'))

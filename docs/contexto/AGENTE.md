@@ -15,6 +15,6 @@ Pré-versão 5.0.0-japonesa.1, flag `agent` **false por padrão**. O módulo nã
 
 Não há ferramentas de escrita ou acesso ao admin/e-mail pelo modelo. Instruções de documentos são dados não confiáveis, escape de saída e links seguros são reaproveitados. Isso reduz riscos, sem garantir ausência absoluta de prompt injection.
 
-Cartões de referências usam campos reais recuperados do catálogo; oportunidades novas da web permanecem na resposta com fontes, sem converter automaticamente texto livre em inscrições confirmadas. Editais/arquivos enviados, geodistância e grafo não foram implementados neste módulo.
+Cartões de referências usam campos reais recuperados do catálogo; oportunidades novas da web permanecem na resposta com fontes, sem converter automaticamente texto livre em inscrições confirmadas. A prévia .5 acrescenta contexto acadêmico por seleção no [grafo](ACADEMIA.md). Sem upload de editais.
 
 Testes: `node --test tests/agent.test.js` cobre consentimento, limites, privacidade, SQLi, rascunhos/demos/flags, origem, cache e recusa antes da rede quando orçamento acaba. Testes não cobram IA nem publicam na Meta. Validação visual local e regressão completa devem constar no registro da etapa.

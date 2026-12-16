@@ -1,3 +1,4 @@
+import { retrieveContext } from '../server/modules/agent-context.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
@@ -125,10 +126,28 @@ test('hub aceita apenas dados autorizados, distingue conta e perfil e exige apro
   }
   const results = (await call(null, '/academic?q=pesquisa')).value.items;
   assert.equal(results.length, 1);
+  const workId = results[0].id;
+  const graph = (await call(null, '/academic/' + workId + '/graph?type=citation')).value;
+  assert.equal(graph.nodes.length, 2);
+  assert.equal(graph.edges[0].reasons[0].type, 'citation');
+  const reverse = (await call(null, '/academic/' + primarySources[0][0] + '/graph?type=citation'))
+    .value;
+  assert.equal(reverse.edges[0].reasons[0].type, 'citedBy');
+  const thematic = (await call(null, '/academic/' + primarySources[0][0] + '/graph?type=topic'))
+    .value;
+  assert.ok(thematic.edges.length >= 1);
+  assert.ok(thematic.edges.every((e) => e.reasons.every((r) => r.type === 'topic')));
+  const research = { area: 'research', focus: [workId, primarySources[0][0]] };
+  const context = retrieveContext(db, research, features);
+  assert.equal(context[1].relationToFirst[0].type, 'citation');
+  assert.ok(!JSON.stringify(context).includes(a.user.id));
   const url = '/member/academic/' + results[0].id + '/withdraw';
   assert.equal((await call(b, url, {})).code, 404);
   assert.equal((await call(a, url, {})).code, 200);
   assert.equal((await call(null, '/academic/' + results[0].id)).code, 404);
+  assert.deepEqual(retrieveContext(db, research, features), []);
+  setFeatures(db, { ...features, knowledge: false });
+  assert.equal((await call(null, '/academic/' + primarySources[0][0] + '/graph')).code, 404);
   setFeatures(db, { ...features, archive: false });
   assert.equal((await call(null, '/academic/' + primarySources[0][0])).code, 404);
 });

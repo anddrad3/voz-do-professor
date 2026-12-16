@@ -13,8 +13,13 @@ const areas = {
   jobs: 'Vagas privadas',
   contests: 'Concursos públicos',
   guide: 'Usar a plataforma',
+  research: 'Pesquisa acadêmica',
 };
 const examples = {
+  research: [
+    'Como essas pesquisas se conectam? Diferencie citações de relações temáticas.',
+    'Encontre fontes históricas para aprofundar essa pesquisa.',
+  ],
   contests: [
     'Procure concursos para professores de Filosofia.',
     'Quais inscrições encerram nesta semana?',
@@ -37,7 +42,7 @@ export function agentLink(area = 'guide') {
     : '';
 }
 function recordCard(r) {
-  return `<article class="agent-record"><a href="#/detalhe/${encodeURIComponent(r.id)}">${h(r.title)}</a><small>${h([r.type, r.city, r.state].filter(Boolean).join(' · '))}</small>${r.salary != null ? `<p>Remuneração no catálogo: ${h(Number(r.salary).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }))}</p>` : ''}${r.closes ? `<p>Prazo registrado: ${h(r.closes)} · confirme situação na fonte</p>` : ''}<small>Atualizado em ${h(new Date(r.updatedAt).toLocaleDateString('pt-BR'))}</small>${r.sourceUrl ? external(r.sourceUrl, r.sourceName || 'Fonte original') : ''}</article>`;
+  return `<article class="agent-record"><a href="#/${r.kind === 'academic' ? 'academia' : 'detalhe'}/${encodeURIComponent(r.id)}">${h(r.title)}</a><small>${h([r.type, r.city, r.state].filter(Boolean).join(' · '))}</small>${r.salary != null ? `<p>Remuneração no catálogo: ${h(Number(r.salary).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }))}</p>` : ''}${r.closes ? `<p>Prazo registrado: ${h(r.closes)} · confirme situação na fonte</p>` : ''}<small>Atualizado em ${h(new Date(r.updatedAt).toLocaleDateString('pt-BR'))}</small>${r.sourceUrl ? external(r.sourceUrl, r.sourceName || 'Fonte original') : ''}</article>`;
 }
 function turnsMarkup(area) {
   return session(area)
@@ -48,7 +53,17 @@ function turnsMarkup(area) {
     )
     .join('');
 }
+let focus = [];
 export function agentPage(area = 'guide') {
+  const selected = /^research-([a-f0-9-]{36}(?:_[a-f0-9-]{36})?)$/.exec(area);
+  const keys = selected ? selected[1].split('_') : [];
+  if (selected) area = 'research';
+  if (keys.join() !== focus.join()) {
+    aborter?.abort();
+    conversations.delete('research');
+    focus = keys;
+  }
+  if (area === 'research' && !enabled('academic')) area = 'guide';
   if (!enabled('agent') || !enabled('ai'))
     return heading(
       'Atualização Japonesa',
@@ -67,6 +82,9 @@ export function agentPage(area = 'guide') {
       'Vamos pesquisar juntos',
       'Uma conversa sobre educação, com contexto e fontes verificáveis.',
     ) +
+    (focus.length
+      ? `<p class="agent-shortcut">Fichas em contexto · ${focus.map((id, i) => `<a href="#/academia/${id}">Documento ${i + 1}</a>`).join(' · ')}. Somente metadados públicos e relações são enviados ao consultar.</p>`
+      : '') +
     `<section class="agent-shell" data-agent-area="${area}" data-cs="skip"><header class="agent-intro">${agentMascot()}<div><h2>Assistente Voz do Professor</h2><p>Sou uma IA inspirada na identidade do projeto. Não sou o Matheus.</p></div></header><div class="agent-turns">${turnsMarkup(area)}</div><form data-form="agent" class="agent-form"><div class="agent-context"><label>Área<select name="area">${Object.entries(
       areas,
     )
@@ -165,8 +183,9 @@ export async function submitAgent(form) {
         area,
         message,
         history,
-        state: region.state || '',
-        city: region.city || '',
+        focus: area === 'research' ? focus : [],
+        state: area === 'research' ? '' : region.state || '',
+        city: area === 'research' ? '' : region.city || '',
         consent: true,
         eligible: true,
         statisticsConsent: true,

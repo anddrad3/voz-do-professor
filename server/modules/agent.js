@@ -38,6 +38,16 @@ export function agentRouter(db, gemini) {
       if (!gemini?.status().interactiveEnabled)
         return res.status(503).json({ error: 'Consultas temporariamente indisponíveis.' });
       const records = retrieveContext(db, q, features);
+      if (
+        q.area === 'research' &&
+        q.focus?.length &&
+        !q.focus.every((id) => records.some((row) => row.id === id))
+      )
+        return res
+          .status(409)
+          .json({
+            error: 'Escolha trabalhos públicos disponíveis no mapa. Perfis não são enviados à IA.',
+          });
       const address = clientAddress(req) || 'unknown';
       const key = createHash('sha256')
         .update(JSON.stringify({ member: req.member.id, address, q, records, features }))
@@ -57,6 +67,13 @@ export function agentRouter(db, gemini) {
       )
         return res.status(401).json({ error: 'Sessão encerrada.' });
       const latest = settings(db).features;
+      if (
+        q.area === 'research' &&
+        JSON.stringify(records) !== JSON.stringify(retrieveContext(db, q, latest))
+      )
+        return res
+          .status(409)
+          .json({ error: 'O acervo foi alterado. Selecione a ficha novamente.' });
       if (
         !latest.agent ||
         !latest.ai ||
@@ -78,7 +95,7 @@ export function agentRouter(db, gemini) {
       cache.set(key, { expires: now + 15 * 60000, answer: result });
       while (cache.size > 20) cache.delete(cache.keys().next().value);
       recordQuery(db, {
-        topic: q.area === 'guide' ? 'search' : q.area,
+        topic: ['guide', 'research'].includes(q.area) ? 'search' : q.area,
         state: q.state,
         statisticsConsent: q.statisticsConsent,
       });

@@ -14,7 +14,7 @@ Código, testes e implantação real prevalecem sobre a documentação.
 
 ## Próximas etapas
 
-Plano e estados por módulo em [ATUALIZACAO_JAPONESA](ATUALIZACAO_JAPONESA.md). Backend de [contas](contexto/CONTAS.md) e [agente](contexto/AGENTE.md) em desenvolvimento. Prévia japonesa.2 integra cadastro, cofre, fila, agente e mascote. Fluxo local validado em Chrome. Consulte [segurança](SEGURANCA_JAPONESA.md). Prévia .3 integra o impacto público e guarda capturas da cópia isolada em reports/assets/depois-japonesa. A prévia .4 traz [hub e acervo](contexto/ACADEMIA.md). Próximos módulos incluem o grafo e a integração acadêmica do agente. Cada etapa exige teste, commit e push da branch.
+Plano e estados por módulo em [ATUALIZACAO_JAPONESA](ATUALIZACAO_JAPONESA.md). Backend de [contas](contexto/CONTAS.md) e [agente](contexto/AGENTE.md) em desenvolvimento. Prévia japonesa.2 integra cadastro, cofre, fila, agente e mascote. Fluxo local validado em Chrome. Consulte [segurança](SEGURANCA_JAPONESA.md). Prévia .3 integra o impacto público e guarda capturas da cópia isolada em reports/assets/depois-japonesa. A prévia .4 traz [hub e acervo](contexto/ACADEMIA.md). A prévia .5 integra mapa e contexto de pesquisa, com IA externa pendente de validação. Próximas etapas incluem concursos e comparativo. Cada etapa exige teste, commit e push da branch.
 
 ## Decisões e bloqueios
 

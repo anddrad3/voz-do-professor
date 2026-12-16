@@ -1,0 +1,118 @@
+.network {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.network-find {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  align-items: end;
+}
+.network-find .field {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.network-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(16rem, 1fr);
+  gap: 1rem;
+}
+.network-layout .card {
+  margin: 0;
+  min-width: 0;
+}
+.network-layout .button {
+  margin: 0.3rem;
+}
+.network-sky {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background:
+    radial-gradient(circle, #283343 1.2px, transparent 1.5px) 0 0 / 22px 22px,
+    #101824;
+  border: 1px solid var(--line);
+  display: grid;
+  align-content: center;
+  min-height: 320px;
+  padding-bottom: 40px;
+}
+.network-sky svg[data-graph] {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 600/490;
+  min-height: 265px;
+  max-height: 640px;
+  touch-action: none;
+  cursor: grab;
+}
+.network-sky line {
+  stroke: #9aaabd;
+  stroke-width: 2;
+  stroke-dasharray: 6 7;
+}
+.network-sky line.verified {
+  stroke: #ff8d97;
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+.network-sky line.picked {
+  stroke-width: 5;
+  stroke: white;
+}
+.network-sky g[data-n] {
+  cursor: pointer;
+}
+.network-sky text {
+  text-anchor: middle;
+  fill: #101824;
+  font: 700 19px system-ui;
+}
+.network-sky .node-title {
+  fill: white;
+  font-size: 19px;
+  paint-order: stroke;
+  stroke: #101824;
+  stroke-width: 5;
+}
+.network-sky g.picked circle:last-of-type,
+.network-sky g:focus circle:last-of-type {
+  stroke: white;
+  stroke-width: 4;
+}
+.network-zoom {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  display: flex;
+  gap: 6px;
+}
+.network-zoom button {
+  min-height: 42px;
+  min-width: 42px;
+  border: 1px solid #536477;
+  background: #1b2737;
+  color: white;
+  border-radius: 0.8rem;
+}
+.network-item {
+  width: 100%;
+  display: grid;
+  text-align: left;
+  gap: 0.3rem;
+  color: var(--text);
+  background: transparent;
+  padding: 1rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+.network-item span {
+  color: var(--muted);
+}
+@media (max-width: 800px) {
+  .network-layout {
+    grid-template-columns: 100%;
+  }
+}

@@ -21,9 +21,9 @@ Integrações atuais: Gemini com orçamento compartilhado de R$25/mês; fontes j
 | 04 Impacto | Narrativa pública com dados reais, gráficos e limitações; análises completas preservadas para proprietário | Prévia .3 testada, detalhes preservados em Análise avançada |
 | 05 Perfis | Contas na Minha Sala de Aula, login para IA/salvos/envios, cofre privado, MFA e moderação | Conta, cofre e fila testados em ambiente isolado. Perfil acadêmico opcional na .4. Falta provisionamento em produção |
 | 06 Publicações | Metadados, autoria/licença, moderação, links/arquivos validados | Fichas por link autorizado e revisão integradas. Sem uploads |
-| 07 Grafo | Nós/citações comprovadas e relações temáticas distintas, navegação progressiva/acessível | Pendente; depende de 06 |
+| 07 Grafo | Nós/citações comprovadas e relações temáticas distintas, navegação progressiva/acessível | Navegação e distinção de relações na .5. Afinidade por vocabulário controlado |
 | 08 Acervo | Catálogo autorizado de fontes primárias; metadados/licenças, interpretação separada | Índice inicial de fontes e instituições. Transcrição não implementada |
-| 09 Integração | Agente contextual entre áreas e grafo; flags independentes | Pendente |
+| 09 Integração | Agente contextual entre áreas e grafo; flags independentes | Contexto de pesquisa implementado. Consulta externa pendente |
 | 10 Qualidade | Autorização, validação, abuso, acessibilidade, responsividade, regressão e desempenho medido | [Revisão de contas](SEGURANCA_JAPONESA.md) e ciclo no Chrome em ambiente isolado. Regressão final pendente |
 | 11 Relatório | Markdown + PDF real, telas antes/depois equivalentes e evidências verificadas | Capturas anteriores preservadas; relatório final pendente |
 
