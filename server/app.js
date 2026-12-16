@@ -325,7 +325,7 @@ export function createApp(
   // accidentally copied into the build directory. Do not turn file probes into SPA pages.
   app.use((req, res, next) => {
     const safe =
-      /^\/assets\/[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:js|css|woff2?)$/.test(req.path) ||
+      /^\/assets\/[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:js|mjs|css|woff2?|traineddata\.gz)$/.test(req.path) ||
       [
         '/logo.png',
         '/theme-init.js',
@@ -336,6 +336,7 @@ export function createApp(
         '/formularios/voz-do-professor.pdf',
         '/guias/guia-voz-do-professor.pdf',
       ].includes(req.path);
+    if (safe && /^\/assets\/worker\.min[-\w]*\.js$/.test(req.path)) res.set('Content-Security-Policy',"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'");
     if (safe)
       return express.static(staticDir, {
         index: false,
@@ -381,7 +382,7 @@ export function createAdminApp(db, { staticDir = resolve('dist'), automation, in
   app.use(
     '/assets',
     (req, res, next) => {
-      if (!/^\/[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:js|css|woff2?)$/.test(req.path))
+      if (!/^\/[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:js|mjs|css|woff2?|traineddata\.gz)$/.test(req.path))
         return res.sendStatus(404);
       next();
     },

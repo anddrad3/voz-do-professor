@@ -28,7 +28,7 @@ Antes da liberação, validar HTTPS, MFA, orçamento, integrações externas e r
 - Há conteúdo cuja fonte só forneceu título; isso limita profundidade dos resumos. Não inventar contexto para completar respostas.
 - O relatório compara a prévia. Atualizar imagens, evidências e PDF depois da homologação.
 
-## Candidata .13 · 16/12/2026
+## Candidata .14 · 16/12/2026
 
 Mascote da .9 com o sombreado original e sem o traço marrom abaixo do bigode (e1a0f3f). [Guia](contexto/AGENTE.md). A .8 introduziu ativação transacional, MFA e caixa cifrada. Preservar chaves e frase privada de moderação.
 
@@ -37,3 +37,5 @@ O proprietário pausou o acesso ao Alwaysdata e dispensou o contato com suporte.
 Cópia privada adicional em migracao-20261216, com snapshot de 16/12 às 08h45 UTC e arquivos. Abertura isolada com .10 e .11 preservou os registros das 20 tabelas originais. Antes de qualquer mudança de servidor, reconciliar dados posteriores, custos e fila do Instagram. Manter rotinas desligadas na cópia até confirmar que apenas uma instância poderá executar as tarefas. A 4.3.0 permanece referência para restauração.
 
 .13 · Cadastro confirmado e redefinição por e-mail, indicador de senha e pesquisa no cabeçalho. SMTP real ainda não provisionado.
+
+.14 · Seleção de trechos de editais, comparação de formação e OCR local de impressos em português com revisão antes de enviar à IA.

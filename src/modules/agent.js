@@ -1,4 +1,5 @@
 import './agent.css';
+import {reader,mountReader,userExcerpt} from './document-reader.js';
 import { state, enabled, locationFilters, savePrivate } from '../api.js';
 import { BRAZIL_STATES } from '../../shared/assistant.js';
 import { h, field, select, heading, external, refreshIcons, toast } from '../ui.js';
@@ -124,12 +125,13 @@ export function agentPage(area = 'guide') {
       )
       .join(
         '',
-      )}</select></label>${area === 'research' ? '' : `<details class="agent-location"><summary>Região · ${h([region.city, region.state].filter(Boolean).join(' / ') || 'Brasil')}</summary><div class="form-grid">${select('state', 'UF', BRAZIL_STATES, region.state)}${field('city', 'Cidade', region.city || '', 'text', 'maxlength="80"')}<button class="button small" type="button" data-action="geolocate">Usar minha localização</button></div><small>Apenas a cidade e o estado informados acompanham a pergunta. A distância é aproximada entre sedes municipais.</small></details>`}</div><div class="agent-prompts">${examples[area].map((t) => `<button type="button" class="button small" data-agent-prompt="${h(t)}">${h(t)}</button>`).join('')}</div><label>Sua pergunta<textarea name="message" required maxlength="1000" placeholder="Conte o que você procura na educação…"></textarea></label><label class="agent-consent"><input type="checkbox" name="consent" required>Tenho 18 anos ou mais, sou profissional da educação no Brasil e autorizo enviar pergunta, últimos turnos e região ao Google. Não informarei dados pessoais. Concordo com estatísticas agregadas por tema e estado, sem guardar meu texto.</label><p class="muted small-text">A conversa fica na memória desta aba. Entre pela <a href="#/perfil">Minha Sala de Aula</a> para consultar. Só é guardada no cofre se você escolher Salvar. Consultas compartilham os limites e o orçamento do portal.</p><div class="form-actions"><button class="button primary" ${state.config.ai?.interactive === true ? '' : 'disabled'}>Enviar pergunta</button><button type="button" class="button" data-agent-clear>Nova conversa</button></div><div class="agent-status" role="status"></div></form></section>`
+      )}</select></label>${area === 'research' ? '' : `<details class="agent-location"><summary>Região · ${h([region.city, region.state].filter(Boolean).join(' / ') || 'Brasil')}</summary><div class="form-grid">${select('state', 'UF', BRAZIL_STATES, region.state)}${field('city', 'Cidade', region.city || '', 'text', 'maxlength="80"')}<button class="button small" type="button" data-action="geolocate">Usar minha localização</button></div><small>Apenas a cidade e o estado informados acompanham a pergunta. A distância é aproximada entre sedes municipais.</small></details>`}</div><div class="agent-prompts">${examples[area].map((t) => `<button type="button" class="button small" data-agent-prompt="${h(t)}">${h(t)}</button>`).join('')}</div><label>Sua pergunta<textarea name="message" required maxlength="1000" placeholder="Conte o que você procura na educação…"></textarea></label>${reader(area)}<label class="agent-consent"><input type="checkbox" name="consent" required>Tenho 18 anos ou mais, sou profissional da educação no Brasil e autorizo enviar pergunta, últimos turnos e região ao Google. Não informarei dados pessoais. Concordo com estatísticas agregadas por tema e estado, sem guardar meu texto.</label><p class="muted small-text">A conversa fica na memória desta aba. Entre pela <a href="#/perfil">Minha Sala de Aula</a> para consultar. Só é guardada no cofre se você escolher Salvar. Consultas compartilham os limites e o orçamento do portal.</p><div class="form-actions"><button class="button primary" ${state.config.ai?.interactive === true ? '' : 'disabled'}>Enviar pergunta</button><button type="button" class="button" data-agent-clear>Nova conversa</button></div><div class="agent-status" role="status"></div></form></section>`
   );
 }
 export function hydrateAgent(root) {
   const shell = root.querySelector('[data-agent-area]');
   if (!shell) return;
+  mountReader(shell);
   const area = shell.dataset.agentArea;
   shell
     .querySelectorAll('[data-agent-answer]')
@@ -138,7 +140,7 @@ export function hydrateAgent(root) {
     );
   shell.querySelectorAll('[data-agent-prompt]').forEach((b) =>
     b.addEventListener('click', () => {
-      const input = shell.querySelector('textarea');
+      const input = shell.querySelector('[name=message]');
       input.value = b.dataset.agentPrompt;
       input.focus();
     }),
@@ -219,6 +221,7 @@ export async function submitAgent(form) {
       body: JSON.stringify({
         area,
         message,
+        ...userExcerpt(form),
         history,
         focus: area === 'research' ? focus : [],
         state: area === 'research' ? '' : region.state || '',
@@ -232,6 +235,7 @@ export async function submitAgent(form) {
     const answer = await response.json();
     if (!response.ok) throw Error(answer.error || 'Não foi possível concluir a consulta.');
     if (controller.signal.aborted) return;
+    const use=form.querySelector('[data-use]');if(use)use.checked=false;
     const turns = session(area);
     turns.push({ role: 'user', text: message }, { role: 'assistant', ...answer });
     if (turns.length > 12) turns.splice(0, turns.length - 12);

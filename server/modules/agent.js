@@ -29,7 +29,7 @@ export function agentRouter(db, gemini) {
         return res.status(403).json({ error: 'Agente indisponível nesta versão.' });
       next();
     },
-    json({ limit: '12kb' }),
+    json({ limit: '32kb' }),
     async (req, res) => {
       const q = conversationSchema.parse(req.body),
         features = settings(db).features;

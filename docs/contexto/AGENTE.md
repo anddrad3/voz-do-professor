@@ -21,3 +21,6 @@ Testes: `node --test tests/agent.test.js` cobre consentimento, limites, privacid
 
 ## Concursos
 server/modules/contest-context.js usa cidade e UF autorizadas para aproximar a distância entre sedes da base de municípios já usada pelo Radar. GPS permanece no cliente. Os filtros de raio e remuneração exigem dado confirmado. Busca lexical até 40 candidatos com seis resultados. A extração de critérios é parcial, não promete cobertura de vagas ou entendimento de todas as frases. Taxas e vagas não estruturadas devem ser verificadas no edital. O catálogo continua independente da consulta com IA.
+
+## Leitor local · .14
+Em Concursos e Pesquisa, document-reader.js importa local-doc.js (PDF.js até 12 MB e 160 páginas) ou local-ocr.js (Tesseract português local, JPEG ou PNG até 6 MB). Apenas os trechos revistos e a formação opcional seguem na pergunta com consentimento separado. Nada é publicado nesta leitura. OCR de impressos é incerto e não certifica manuscritos. A chave de cache inclui o trecho. O consentimento é desmarcado após envio. Trabalhador, núcleo e idioma são servidos pelo portal, sob demanda. Teste Chrome em 390 px com PDF e imagem gerados para teste, sem chamada ao Google.
