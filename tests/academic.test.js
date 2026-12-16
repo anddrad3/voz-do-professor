@@ -75,7 +75,7 @@ test('hub aceita apenas dados autorizados, distingue conta e perfil e exige apro
   };
   setFeatures(db, features);
   migrateAcademic(db);
-  assert.equal((await call(null, '/academic')).value.items.length, 3);
+  assert.equal((await call(null, '/academic')).value.items.length, primarySources.length);
   const profile = {
     title: 'Perfil editorial',
     kind: 'Perfil acadêmico',
@@ -189,6 +189,12 @@ test('hub aceita apenas dados autorizados, distingue conta e perfil e exige apro
   const results = (await call(null, '/academic?q=pesquisa')).value.items;
   assert.equal(results.length, 1);
   const workId = results[0].id;
+  const trail = await call(
+    null,
+    '/academic/' + workId + '/path/' + primarySources[2][0] + '?type=all',
+  );
+  assert.equal(trail.value.steps[0].id, workId);
+  assert.equal(trail.value.steps.at(-1).id, primarySources[2][0]);
   const graph = (await call(null, '/academic/' + workId + '/graph?type=citation')).value;
   assert.equal(graph.nodes.length, 2);
   assert.equal(graph.edges[0].reasons[0].type, 'citation');
@@ -212,4 +218,28 @@ test('hub aceita apenas dados autorizados, distingue conta e perfil e exige apro
   assert.equal((await call(null, '/academic/' + primarySources[0][0] + '/graph')).code, 404);
   setFeatures(db, { ...features, archive: false });
   assert.equal((await call(null, '/academic/' + primarySources[0][0])).code, 404);
+});
+
+test('matriz de requisitos mantém os códigos e o novo modelo de acesso', async () => {
+  const { requirementInfo } = await import('../server/modules/requirements.js');
+  const rows = requirementInfo();
+  assert.equal(new Set(rows.map((r) => r.id)).size, 66);
+  assert.ok(rows.every((r) => r.status && r.current));
+  assert.match(rows.find((r) => r.id === '5.1').current, /SMTP/);
+});
+test('descoberta externa limita a origem e mantém apenas metadados', async () => {
+  const { openWorks } = await import('../server/modules/research-discovery.js');
+  const items = await openWorks('ensino', async (url) => {
+    assert.equal(url.origin, 'https://api.openalex.org');
+    return new Response(
+      JSON.stringify({
+        results: [
+          { id: 'https://openalex.org/W1', display_name: 'Teste local', abstract: 'privado' },
+          { id: 'invalid', display_name: 'inválido' },
+        ],
+      }),
+    );
+  });
+  assert.equal(items.length, 1);
+  assert.equal(items[0].abstract, undefined);
 });

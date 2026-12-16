@@ -47,6 +47,11 @@ export async function academicPage(id) {
     `<section class="academic" data-cs="skip">
  <div class="form-actions"><a class="button primary" href="#/perfil">Enviar produção ou perfil</a>${enabled('knowledge') ? '<a class="button" href="#/mapa">Mapa do conhecimento</a>' : ''}</div>
  <form data-acad-search class="card form-grid">${field('q', 'Título, autoria ou tema', search.q, 'search', 'maxlength="240"')}${select('kind', 'Tipo de registro', options(), search.kind)}<button class="button">Pesquisar</button></form>
+ <details class="card"><summary>Ampliar a pesquisa em bibliotecas e no OpenAlex</summary>
+ <form data-discover class="stack"><label>Tema ou autoria<input name="term" minlength="3" maxlength="100" required placeholder="Ex. História da escola pública"></label>
+ <small>O tema pesquisado será enviado à fonte escolhida. Use apenas termos públicos. Resultados externos não passam por moderação do portal.</small>
+ <div class="form-actions"><button class="button primary">Consultar OpenAlex</button>
+ <button class="button" value="usp" name="library">Buscar na Brasiliana USP ↗</button></div><div data-discovered aria-live="polite"></div></form></details>
  ${enabled('archive') ? `<details class="card"><summary>Acervo histórico · bibliotecas e arquivos</summary><p>Consulte a instituição para saber se a reprodução é autorizada. A disponibilidade depende de cada acervo.</p>${collections.map(([name, info, url]) => `<div class="academic-line">${external(url, name)}<span>${h(info)}</span></div>`).join('')}<button type="button" class="button" data-acad-archive>Ver fontes históricas indexadas</button></details>` : ''}
  <p class="muted">O portal modera metadados e links. A declaração sobre revisão por pares é do autor. Consulte o periódico ou repositório para confirmar.</p>
  ${items.length ? list(items) : empty('Nenhum registro para este recorte', 'Experimente outro tema ou remova o filtro.')}
@@ -54,6 +59,33 @@ export async function academicPage(id) {
   );
 }
 export function mountAcademic(root, render) {
+  root.querySelector('[data-discover]')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const box = e.target.querySelector('[data-discovered]'),
+      q = e.target.elements.term.value.trim();
+    if (e.submitter?.value === 'usp') {
+      window.open(
+        'https://digital.bbm.usp.br/simple-search?query=' + encodeURIComponent(q),
+        '_blank',
+        'noopener,noreferrer',
+      );
+      return;
+    }
+    box.textContent = 'Consultando OpenAlex…';
+    try {
+      const items = await api('/academic/discovery?' + new URLSearchParams({ q }));
+      box.innerHTML =
+        items
+          .map(
+            (d) =>
+              `<article class="academic-line"><div>${external(d.url, d.title)}<p>${h(d.authors.join(' · '))} · ${h(d.year || 'Data indisponível')}</p></div></article>`,
+          )
+          .join('') || 'Nenhum resultado externo.';
+    } catch {
+      box.textContent =
+        'Pesquisa externa indisponível. Use de 3 a 100 letras e números ou tente novamente mais tarde.';
+    }
+  });
   root.querySelector('[data-acad-search]')?.addEventListener('submit', (e) => {
     e.preventDefault();
     search = { ...Object.fromEntries(new FormData(e.target)), page: 1 };

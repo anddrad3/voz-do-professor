@@ -1,4 +1,6 @@
 import { prepareMedia, sendMedia, photo, scans } from './academic-media.js';
+import { connectionPath } from './research-path.js';
+import { openWorks } from './research-discovery.js';
 import { knowledge, concepts, reasonLabels } from './knowledge.js';
 import { primarySources } from '../../shared/acervos.js';
 import { Router } from 'express';
@@ -15,6 +17,7 @@ export function migrateAcademic(db) {
  id TEXT PRIMARY KEY,member_id TEXT REFERENCES members(id),kind TEXT NOT NULL,
  status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('approved','pending','rejected','withdrawn')),
  data TEXT NOT NULL, searchable TEXT NOT NULL, created INTEGER NOT NULL, reviewed INTEGER, note TEXT NOT NULL DEFAULT '',reviewer TEXT);
+ CREATE TABLE IF NOT EXISTS academic_migrations(name TEXT PRIMARY KEY);
  CREATE TABLE IF NOT EXISTS academic_media(entry_id TEXT PRIMARY KEY REFERENCES academic_entries(id) ON DELETE CASCADE, type TEXT NOT NULL, body BLOB NOT NULL);
  CREATE TRIGGER IF NOT EXISTS academic_purge AFTER UPDATE OF status ON academic_entries WHEN new.status IN ('withdrawn','rejected') BEGIN DELETE FROM academic_media WHERE entry_id=new.id; END;
  CREATE INDEX IF NOT EXISTS acad_status ON academic_entries(status,created DESC);
@@ -34,8 +37,8 @@ export function migrateAcademic(db) {
       keywords,
       url,
       area: 'História',
-      authors: ['Império do Brasil'],
-      period: 'Brasil Império',
+      authors: [date < '1889' ? 'Império do Brasil' : 'Brasil'],
+      period: date < '1889' ? 'Brasil Império' : 'Brasil República',
       place: 'Brasil',
       license: 'Índice de metadados. Consulte o acervo para condições de reprodução.',
       origin: 'Documento de acervo',
@@ -52,6 +55,13 @@ export function migrateAcademic(db) {
         Date.now(),
       );
       indexEntry(db, key, d);
+    });
+  }
+  if (!db.prepare("SELECT 1 FROM academic_migrations WHERE name='concepts-v2'").get()) {
+    transaction(db, () => {
+      for (const r of db.prepare('SELECT id,data FROM academic_entries').all())
+        indexEntry(db, r.id, JSON.parse(r.data));
+      db.prepare("INSERT INTO academic_migrations(name) VALUES('concepts-v2')").run();
     });
   }
 }
@@ -151,7 +161,8 @@ const visible = (db) => (settings(db).features.archive ? '1' : "kind<>'Fonte his
 const terms = (s) => [...new Set(s.map((x) => normalize(x).trim()).filter(Boolean))];
 function indexEntry(db, item, d) {
   const put = db.prepare('INSERT OR IGNORE INTO academic_terms VALUES(?,?,?)');
-  for (const term of concepts(normalize(d.keywords.join(' ')))) put.run(item, 'concept', term);
+  for (const term of concepts(normalize([d.title, d.summary, ...d.keywords].join(' '))))
+    put.run(item, 'concept', term);
   for (const word of terms(d.keywords)) put.run(item, 'topic', word);
   for (const author of terms(d.authors || [d.title])) put.run(item, 'author', author);
   for (const target of d.cites || []) put.run(item, 'citation', target);
@@ -227,6 +238,26 @@ export function academicPublic(db) {
     const key = id.parse(req.params.id);
     if (!getAcademic(db, key)) return missing(res);
     return sendMedia(db, key, res);
+  });
+  r.get('/discovery', limiter(6), async (req, res) => {
+    if (!allowed(db)) return blocked(res);
+    try {
+      res.json(await openWorks(req.query.q));
+    } catch (e) {
+      if (e instanceof z.ZodError) throw e;
+      res
+        .status(503)
+        .json({ error: 'OpenAlex indisponível. A pesquisa interna continua disponível.' });
+    }
+  });
+  r.get('/:id/path/:target', limiter(10), (req, res) => {
+    const type = z
+      .enum(['all', ...Object.keys(reasonLabels)])
+      .default('all')
+      .parse(req.query.type);
+    const route = connectionPath(db, id.parse(req.params.id), id.parse(req.params.target), type);
+    if (!route) return missing(res);
+    res.json(route);
   });
   r.get('/:id/graph', (req, res) => {
     const opts = z

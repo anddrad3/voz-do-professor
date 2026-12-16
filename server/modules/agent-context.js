@@ -89,8 +89,6 @@ export function retrieveContext(db, q, features) {
   if (q.area === 'research') {
     if (!features.academic) return [];
     const graph = q.focus.length && features.knowledge ? knowledge(db, q.focus[0]) : null;
-    if (q.document && !['research', 'contests'].includes(q.area))
-      ctx.addIssue({ code: 'custom', message: 'Documento fora da área.' });
     if (q.focus.length && !graph) return [];
     let rows = graph?.nodes || [];
     if (graph && q.focus[1] && !rows.some((n) => n.id === q.focus[1])) {

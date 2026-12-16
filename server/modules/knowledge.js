@@ -13,6 +13,16 @@ export function concepts(words) {
   const taxonomy = [
     ['educação pública', /ensino|escol|instrucao|educa|docenc|magisterio/],
     ['direitos e sociedade', /cidadania|igualdade|direito|escrav|abolicao/],
+    ['currículo e didática',/curricul|didatic|plano de aula|planejamento pedagog|metodologia de ensino/],
+    ['saúde de professores',/saude mental|ansiedade|burnout|esgotamento|adoecimento/],
+    ['educação inclusiva',/inclusao|inclusiv|acessibilidade|autis|deficiencia|educacao especial/],
+    ['alfabetização',/alfabetiz|letramento|leitura e escrita/],
+    ['formação pedagógica',/formacao docente|formacao de professor|licenciatura|estagio docente/],
+    ['tecnologia educacional',/plataforma digital|tecnolog|inteligencia artificial|informatica/],
+    ['educação e desigualdade',/discriminacao|desigualdade|racismo|equidade|vulnerabilidade/],
+    ['avaliação escolar',/avaliacao|aprendizagem|desempenho|rendimento escolar/],
+    ['história e memória',/histor|memoria|arquiv|documental|patrimonio/],
+    ['educação e cidadania',/republic|constituicao|cidadania|participacao social/],
     ['trabalho docente', /salari|piso|carreira|docente|trabalh/],
   ];
   return taxonomy.filter(([, re]) => re.test(words)).map(([name]) => name);

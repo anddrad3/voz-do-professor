@@ -1,6 +1,6 @@
 {
   "name": "voz-do-professor",
-  "version": "5.0.0-japonesa.15",
+  "version": "5.0.0-japonesa.16",
   "private": true,
   "type": "module",
   "engines": {
@@ -36,6 +36,8 @@
   "devDependencies": {
     "@fortawesome/fontawesome-svg-core": "^7.3.1",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
+    "axe-core": "4.14.1",
+    "playwright-core": "1.66.0",
     "prettier": "^3.6.2",
     "vite": "^6.4.1"
   }

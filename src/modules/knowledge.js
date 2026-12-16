@@ -43,12 +43,12 @@ export async function mapPage(id) {
     `
  <section class="network" data-network data-cs="skip">
  <form data-find class="network-find">${field('q', 'Título, autoria ou palavra-chave', '', 'search', 'maxlength="200"')}<button class="button">Buscar</button>${select('type', 'Conexões', labels, 'all', false)}</form>
- <div data-hits></div><div class="network-layout">
+ <div data-hits></div><div data-route aria-live="polite"></div><div class="network-layout">
  <div class="network-sky"><svg viewBox="0 0 600 490" width="600" height="490" role="group" aria-label="Rede interativa. Selecione um nó para ver a ficha." data-graph></svg>
  <div class="network-zoom"><button aria-label="Aproximar" data-zoom="1.3">+</button><button aria-label="Afastar" data-zoom=".77">−</button><button data-zoom="0">Centralizar</button></div></div>
  <aside class="card" data-selection aria-live="polite"></aside></div>
  <div data-trail class="form-actions"></div><div data-index></div>
- <p class="muted">A cor representa a área do conhecimento. A afinidade conceitual usa um vocabulário temático, sem leitura automática da obra. Nomes coincidentes podem ser de pessoas diferentes.</p></section>`
+ <p class="muted">A cor representa a área do conhecimento. A afinidade usa conceitos do título, resumo e palavras-chave. Pesquise uma segunda ficha para traçar um caminho. Nomes coincidentes podem ser de pessoas diferentes.</p></section>`
   );
 }
 export function mountMap(main) {
@@ -102,7 +102,7 @@ export function mountMap(main) {
         (2 * Math.PI * (i - 1)) / Math.max(count, 1) - Math.PI / 2 + (count === 2 ? 0.78 : 0.4);
       return i ? [Math.cos(a) * (count < 6 ? 166 : 200), Math.sin(a) * 166] : [0, 0];
     });
-    svg.innerHTML = `<g data-world><circle fill="none" stroke="#324151" r="166"/><circle fill="none" stroke="#2a3543" r="217"/>${model.edges.map((e, j) => `<line data-edge="${j + 1}" class="${e.reasons.some((r) => ['citation', 'citedBy'].includes(r.type)) ? 'verified' : ''}" x1="0" y1="0" x2="${points[j + 1][0]}" y2="${points[j + 1][1]}"/>`).join('')}${nodes.map((n, i) => `<g data-n="${i}" role="button" tabindex="0" aria-label="${h(n.title)}" transform="translate(${points[i].join(' ')})"><circle opacity=".12" fill="${paint(n.area)}" r="${i ? 43 : 55}"/><circle r="${i ? 27 : 36}" fill="${paint(n.area)}"/><text y="6">${i || '●'}</text><title>${h(n.title)}</title>${count <= 5 ? `<text class="node-title" y="${i ? 48 : 62}">${h(n.title.length > 20 ? n.title.slice(0, 18) + '…' : n.title)}</text>` : ''}</g>`).join('')}</g>`;
+    svg.innerHTML = `<g data-world><circle fill="none" stroke="#324151" r="166"/><circle fill="none" stroke="#2a3543" r="217"/>${model.edges.map((e, j) => `<line data-edge="${j + 1}" class="${e.reasons.some((r) => ['citation', 'citedBy'].includes(r.type)) ? 'verified' : ''}" x1="0" y1="0" x2="${points[j + 1][0]}" y2="${points[j + 1][1]}"/>`).join('')}${nodes.map((n, i) => `<g data-n="${i}" role="button" tabindex="0" aria-label="${i ? i+' · ' : ''}${h(n.title)}" transform="translate(${points[i].join(' ')})"><circle opacity=".12" fill="${paint(n.area)}" r="${i ? 43 : 55}"/><circle r="${i ? 27 : 36}" fill="${paint(n.area)}"/><text y="6">${i || '●'}</text><title>${h(n.title)}</title>${count <= 5 ? `<text class="node-title" y="${i ? 48 : 62}">${h(n.title.length > 20 ? n.title.slice(0, 18) + '…' : n.title)}</text>` : ''}</g>`).join('')}</g>`;
     zoom(0);
     choose(0);
     el('[data-index]').innerHTML =
@@ -118,6 +118,7 @@ export function mountMap(main) {
   }
   async function load(key, num = 1) {
     const version = ++epoch;
+    el('[data-route]').replaceChildren();
     try {
       const next = await api(
         '/academic/' +
@@ -146,7 +147,8 @@ export function mountMap(main) {
       el('[data-hits]').innerHTML =
         result.items
           .map(
-            (r) => `<button class="button small" data-search-id="${r.id}">${h(r.title)}</button>`,
+            (r) =>
+              `<button class="button small" data-search-id="${r.id}">${h(r.title)}</button> ${current !== r.id ? `<button class="button small" data-target-id="${r.id}" aria-label="Traçar caminho até ${h(r.title)}">Traçar caminho</button>` : ''}`,
           )
           .join('') || 'Nenhuma ficha encontrada.';
     } catch (err) {
@@ -198,6 +200,28 @@ export function mountMap(main) {
     if (d.pick) {
       choose(Number(d.pick));
       el('[data-selection]').scrollIntoView({ block: 'nearest' });
+    }
+    if (d.targetId) {
+      const box = el('[data-route]'),
+        start = current;
+      box.textContent = 'Buscando conexões…';
+      api(
+        '/academic/' +
+          encodeURIComponent(start) +
+          '/path/' +
+          encodeURIComponent(d.targetId) +
+          '?type=' +
+          encodeURIComponent(form.elements.type.value),
+      )
+        .then(({ steps, capped }) => {
+          if (start !== current) return;
+          box.innerHTML = steps.length
+            ? `<article class="card"><h2>Caminho entre as fichas</h2><ol>${steps.map((n) => `<li>${n.reason ? h(n.reason) + ' → ' : ''}<button class="button small" data-search-id="${h(n.id)}">${h(n.title)}</button></li>`).join('')}</ol><small>Afinidade não comprova citação. ${capped ? 'Percurso limitado aos primeiros 500 nós.' : ''}</small></article>`
+            : capped
+              ? 'Busca limitada a 500 nós. Refine as conexões.'
+              : 'Nenhum caminho neste filtro.';
+        })
+        .catch(() => (box.textContent = 'Não foi possível traçar o caminho.'));
     }
     if (d.searchId) {
       trail = [];

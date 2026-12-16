@@ -17,12 +17,12 @@ const groups = {
     'Concursos publicados têm cobertura parcial. Oportunidades privadas são consultas individuais com fontes; resultados e prazos devem ser conferidos na origem.',
   ],
   4: [
-    'Adaptado para participação por e-mail',
-    'O site não coleta formulários nem respostas. O participante envia o PDF por e-mail e o proprietário publica somente relatos autorizados.',
+    'Relato online e alternativa por e-mail',
+    'O professor autenticado envia um relato cifrado com categoria para moderação. A alternativa por PDF continua disponível.',
   ],
   5: [
-    'Adaptado para armazenamento local',
-    'Sem cadastro ou conta de visitante. Preferências, foto, nome, região, favoritos e chats salvos ficam neste navegador, sem sincronização entre aparelhos.',
+    'Minha Sala de Aula e cofre privado',
+    'A conta sincroniza o cofre cifrado após desbloqueio. Tema, aceite e ordem da navegação continuam no aparelho.',
   ],
   6: [
     'Disponível na administração privada',
@@ -84,23 +84,26 @@ const specific = {
   ],
   4.13: [
     'PDF enviado por e-mail',
-    'Sugestões e pedidos de remoção usam o mesmo formulário offline. Fotos podem ser anexadas à mensagem, nunca enviadas ao site.',
+    'Sugestões e pedidos de remoção usam o mesmo formulário offline. Fotos de relatos podem ser anexadas ao e-mail. A foto do perfil acadêmico é opcional e moderada.',
   ],
   4.14: [
     'Minimização de dados',
     'Anonimato na publicação não oculta o remetente do e-mail. O site mantém apenas dados necessários e agregados; a hospedagem e serviços externos têm políticas próprias.',
   ],
   5.1: [
-    'Cadastro retirado por decisão do projeto',
-    'A navegação pública não exige login. O aceite dos termos é guardado localmente.',
+    'Cadastro com confirmação por e-mail',
+    'Leitura aberta. IA, envio de relatos e salvos exigem conta. Verificação e recuperação dependem de SMTP configurado.',
   ],
+  5.4: ['Central em Minha Sala de Aula','Acompanhamento depende dos itens salvos. Não há notificações push pelo sistema operacional.'],
+  5.5: ['Preferências pessoais','Configurações do cofre e filtros. O e-mail de segurança não é usado para campanhas.'],
+  5.7: ['Controle de privacidade','O usuário pode remover itens e retirar submissões. O anonimato do texto publicado não oculta o vínculo da conta para a moderação.'],
   6.3: [
     'Revisão humana dos relatos',
     'Relatos e correções manuais exigem revisão do proprietário. Notícias automáticas usam fontes permitidas e resumos por IA identificados.',
   ],
   6.5: [
     'Rotina diária com orçamento limitado',
-    'Catálogo programado para 08h de Brasília, sem prometer resultados quando as fontes falham ou o orçamento se esgota. O Radar permanece suspenso.',
+    'Catálogo programado para 08h de Brasília, sem prometer resultados quando as fontes falham ou o orçamento se esgota. O Radar consulta a base cadastral importada.',
   ],
   6.6: [
     'Validações técnicas',

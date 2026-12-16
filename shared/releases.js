@@ -1,11 +1,19 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '5.0.0-japonesa.15';
+export const PLATFORM_VERSION = '5.0.0-japonesa.16';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
     date: '2026-12-16',
     status: 'Em validação',
     commits: [],
+    title: 'Atualização Japonesa · Rotas de pesquisa',
+    changes: ['Caminhos entre fichas, conceitos do resumo, acervo ampliado, descoberta no OpenAlex e Brasiliana USP e revisão da matriz de requisitos.'],
+  },
+  {
+    version: '5.0.0-japonesa.15',
+    date: '2026-12-16',
+    status: 'Em validação',
+    commits: ['da2ac7b'],
     title: 'Atualização Japonesa · Produção acadêmica',
     changes: ['Foto pública opcional, revisão de perfil, cópia PDF para leitura e sugestões de referências conferidas antes da publicação.'],
   },
@@ -13,7 +21,7 @@ export const RELEASES = [
     version: '5.0.0-japonesa.14',
     date: '2026-12-16',
     status: 'Em validação',
-    commits: [],
+    commits: ['5d385e5'],
     title: 'Atualização Japonesa · Leitura local',
     changes: ['Seleção de trechos de editais, comparação de formação e OCR local de impressos em português com revisão antes de enviar à IA.'],
   },
@@ -21,7 +29,7 @@ export const RELEASES = [
     version: '5.0.0-japonesa.13',
     date: '2026-12-16',
     status: 'Em validação',
-    commits: [],
+    commits: ['68c1cf5'],
     title: 'Atualização Japonesa · Contas e busca',
     changes: ['Cadastro confirmado e redefinição por e-mail, indicador de senha e pesquisa no cabeçalho. SMTP real ainda não provisionado.'],
   },
