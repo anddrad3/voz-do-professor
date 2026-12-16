@@ -46,6 +46,8 @@ Integrações atuais: Gemini com orçamento compartilhado de R$25/mês; fontes j
 
 5.0.0-japonesa.8 · Ativação inicial por JAPANESE_LAUNCH no host HTTP após snapshot automático. A transação respeita ferramentas explicitamente desativadas e nunca substitui a caixa do proprietário. O marcador launch-japanese-v1 impede reativar recursos depois de um desligamento manual. Sem a variável, todos os novos módulos continuam desligados por padrão. Requer chave de membros privada e segundo fator da gestão. JAPANESE_INBOX_SETUP referencia somente a parte pública e o envelope cifrado, criado fora do servidor.
 
+5.0.0-japonesa.9 · Revisão da identidade solicitada pelo criador. Mantém a ilustração em SVG e substitui a armação fechada por ponte e fixações prateadas, reflexo nas lentes retangulares, rosto mais claro e somente o bigode. A apresentação da IA deixou de citar o nome do autor. O comparativo .7 continua sendo um registro daquela prévia.
+
 ## Evidências e relatórios
 
 - [Manifesto público de preparação](reports/japonesa-baseline.json) contém identificadores e verificações sem credenciais.

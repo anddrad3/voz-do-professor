@@ -115,7 +115,7 @@ export function agentPage(area = 'guide') {
     (focus.length
       ? `<p class="agent-shortcut">Fichas em contexto · ${focus.map((id, i) => `<a href="#/academia/${id}">Documento ${i + 1}</a>`).join(' · ')}. Somente metadados públicos e relações são enviados ao consultar.</p>`
       : '') +
-    `<section class="agent-shell" data-agent-area="${area}" data-cs="skip"><header class="agent-intro">${agentMascot()}<div><h2>Assistente Voz do Professor</h2><p>Sou uma IA inspirada na identidade do projeto. Não sou o Matheus.</p></div></header><div class="agent-turns">${turnsMarkup(area)}</div><form data-form="agent" class="agent-form"><div class="agent-context"><label>Área<select name="area">${Object.entries(
+    `<section class="agent-shell" data-agent-area="${area}" data-cs="skip"><header class="agent-intro">${agentMascot()}<div><h2>Assistente Voz do Professor</h2><p>Sou uma IA inspirada na identidade do projeto.</p></div></header><div class="agent-turns">${turnsMarkup(area)}</div><form data-form="agent" class="agent-form"><div class="agent-context"><label>Área<select name="area">${Object.entries(
       areas,
     )
       .map(

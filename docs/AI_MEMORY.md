@@ -33,3 +33,6 @@ O proprietário autorizou publicar após os testes. Conferir o manifesto online 
 
 ### Estado de implantação 16/12
 Pacote 5.0.0-japonesa.8 do commit 9c74ae0, build 5.0.0-japonesa.8-9c74ae0b-85ee874c, validado no diretório releases/20261216-jp8, sem apontar current. Passaram CI 49767647392, 134 testes Node, 3 Python, fluxo Chrome e ensaio na hospedagem com banco em memória. Se o painel recusar Google (403 Invalid token), autenticar antes da troca. Conferir primeiro /api/versions e readlink current para saber se a etapa já foi concluída. Se o site ainda estiver em 4.3.0, manter o pacote existente e seguir contexto/OPERACAO.md. Não regenerar chaves nem usar a frase do usuário em ferramentas.
+
+## Revisão visual .9 · 16/12/2026
+Nova mascote em src/modules/agent-mascot.js com bigode, sem barba, tom de pele mais claro, lentes retangulares sem aro e metal prateado. Texto em src/modules/agent.js. Preservar a identificação de IA. Ensaio em Chrome nas larguras 390 e 1280, claro e escuro. Esta revisão substitui a .8 como candidata à publicação. Não recriar o par de chaves, a frase ou o envelope da .8.
