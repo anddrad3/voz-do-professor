@@ -129,6 +129,10 @@ export function membersRouter(db, mailConfig = smtpSettings()) {
   const mail = memberMail(db, mailConfig);
   const r = Router(),
     mfa = memberMfa(db, loadMemberMfaKey());
+  // Rebuilding the classroom reads several resources. Keep writes, OTP and
+  // unauthenticated requests on their original per-network limits.
+  const networkLimit = limiter(90),
+    memberReads = limiter(90, 60000, (req) => req.member.id);
   let hashing = 0;
   r.use(
     (req, res, next) => {
@@ -145,7 +149,10 @@ export function membersRouter(db, mailConfig = smtpSettings()) {
       }
       next();
     },
-    limiter(90),
+    (req, res, next) =>
+      req.member && req.method === 'GET'
+        ? memberReads(req, res, next)
+        : networkLimit(req, res, next),
     memberCsrf,
     (req, res, next) =>
       req.member && req.path === '/academic' && req.method === 'POST'

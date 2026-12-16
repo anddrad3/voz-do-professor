@@ -69,7 +69,7 @@ export function clientAddress(req) {
     return real;
   return remote;
 }
-export function limiter(limit = 30, windowMs = 60000) {
+export function limiter(limit = 30, windowMs = 60000, identify = clientAddress) {
   const entries = new Map();
   const salt = token();
   let nextCleanup = 0;
@@ -79,7 +79,7 @@ export function limiter(limit = 30, windowMs = 60000) {
       for (const [k, v] of entries) if (v.until < at) entries.delete(k);
       nextCleanup = at + Math.min(10000, windowMs);
     }
-    const key = hash(salt + clientAddress(req));
+    const key = hash(salt + identify(req));
     if (!entries.has(key) && entries.size >= 4096)
       return res
         .set('Retry-After', '60')

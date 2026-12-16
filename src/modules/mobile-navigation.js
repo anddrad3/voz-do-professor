@@ -48,12 +48,15 @@ function install() {
   bar.className = 'mobile-navigation';
   bar.setAttribute('aria-label', 'Navegação no celular');
   document.body.append(bar);
-  new ResizeObserver(() =>
-    document.body.style.setProperty(
-      '--mobile-nav-height',
-      `${bar.getBoundingClientRect().height}px`,
-    ),
-  ).observe(bar);
+  let sizeFrame = 0;
+  new ResizeObserver(() => {
+    cancelAnimationFrame(sizeFrame);
+    sizeFrame = requestAnimationFrame(() => {
+      const height = Math.ceil(bar.getBoundingClientRect().height) + 'px';
+      if (document.body.style.getPropertyValue('--mobile-nav-height') !== height)
+        document.body.style.setProperty('--mobile-nav-height', height);
+    });
+  }).observe(bar);
   bar.addEventListener('click', (event) => {
     if (Date.now() < suppressUntil) {
       event.preventDefault();

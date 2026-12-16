@@ -32,3 +32,20 @@ No Chrome a mensagem de salvamento interceptava cliques em Enviar para revisão.
 `node --test tests/https-japonesa.test.js` usa OpenSSL (no Windows aceita o binário do Git), certificado efêmero com verificação TLS no cliente, 127.0.0.1, SQLite em memória e origens distintas das reais. O modo de produção fica restrito ao processo de teste. A chave de MFA é temporária e a chave TLS só circula em memória. Nenhuma conta ou integração de produção participa.
 
 Cobertura adicional de ativação, rotação da sessão, exigência de segundo fator nos dois papéis, escopos de cookies Secure/HttpOnly/SameSite, ausência de cache, HSTS e expiração simulada após 15 min. 134 testes Node e 3 Python passaram no total. O ensaio não comprova configuração do proxy reverso ou certificados públicos no Alwaysdata.
+
+## Verificação da candidata .16
+
+Ensaio em 16/12/2026 com 138 testes Node, 3 Python e npm audit das dependências de produção sem avisos na execução. Abertura isolada da cópia mais recente com hashes das linhas das 20 tabelas legadas idênticos. Não é atestado de segurança. Os controles comerciais de preços, pedidos, cartões e cupons continuam fora do domínio do produto.
+
+- E-mail confirmado com código temporário no cadastro e na troca de senha. Transporte simulado nos testes. A redefinição invalida sessões sem remover o MFA de contas cadastradas com e-mail. O retorno da solicitação de recuperação é genérico. Consulte [configuração](contexto/CONTAS.md). Referência [OWASP Forgot Password](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html).
+- Testes de anexos cobrem revisão, bloqueio de visualização pendente, retirada, limite de formato e entrega de cópia regenerada. Não exibir documento original ativo. A página do leitor não envia o arquivo para a IA. O consentimento só permite compartilhar uma seleção. OCR não equivale à autenticação de um documento.
+- Após build, executar node scripts/test-reader.mjs, node scripts/test-matrix.mjs e node scripts/test-community.mjs com CHROME_PATH e PLAYWRIGHT_ENTRY apontando para Chrome e node_modules/playwright-core/index.mjs. Instalar Firefox e WebKit pelo CLI do Playwright para a matriz. O teste usa origens de loopback. Axe-core inspeciona o conteúdo principal no Chromium. Não substitui leitores de tela e aparelhos reais.
+- Após correções nos rótulos do SVG e na medição das barras, a matriz local passou em Chrome, Firefox e WebKit, em 390 e 1280 px. Seguem necessários homologação no host, confirmação do SMTP e validação com tecnologias assistivas.
+
+### Resposta a incidentes
+1. Registrar horário, módulos, alteração e impacto observado sem códigos, senhas ou dados pessoais. Interromper a função afetada nas flags e pausar publicações se a fila estiver incerta.
+2. Preservar evidências e nova cópia consistente protegida pelo processo HTTP. Conferir registros agregados e validade das sessões. Não exportar bancos para Git.
+3. Revogar credenciais afetadas junto ao provedor, invalidar sessões comprometidas e revisar autorizações. Preservar cópia protegida das chaves de decifração antes de substituí-las. A chave HMAC de e-mail não pode ser substituída sem coordenar novo vínculo.
+4. Validar a correção em cópia isolada, conferir integridade, testar autenticação e reconciliar fila e custos. Retomar um módulo de cada vez. Registrar o resultado e avaliar as comunicações cabíveis com o responsável.
+
+A jornada completa de troca de senha encontrou HTTP 429 ao carregar os relatos depois de abrir o cofre. Leituras GET com sessão válida agora têm 90 requisições por minuto por titular, separadas das escritas e das requisições anônimas por conexão. O identificador vem da sessão verificada no servidor. Mantidas as cotas específicas de cadastro, login, envio, código e redefinição.

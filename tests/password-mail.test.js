@@ -71,3 +71,35 @@ test('e-mail: endereço confirmado, validade, revogação, segundo fator e uso �
     assert.throws(() => service.verify('reset', { ...who, mailCode: '00000000' }));
   assert.throws(() => service.verify('reset', { ...who, mailCode: otp }));
 });
+
+test('leituras da sala respeitam limite por titular sem consumir a cota de escrita', async () => {
+  const { limiter } = await import('../server/security.js');
+  const read = limiter(2, 60000, (r) => r.member.id),
+    write = limiter(2, 60000, (r) => 'same-network');
+  const use = (fn, id) => {
+    let status = 0;
+    fn(
+      { member: { id } },
+      {
+        set() {
+          return this;
+        },
+        status(code) {
+          status = code;
+          return { json: () => code };
+        },
+      },
+      () => {
+        status = 200;
+      },
+    );
+    return status;
+  };
+  assert.equal(use(read, 'a'), 200);
+  assert.equal(use(read, 'a'), 200);
+  assert.equal(use(read, 'a'), 429);
+  assert.equal(use(read, 'b'), 200);
+  assert.equal(use(write, 'a'), 200);
+  assert.equal(use(write, 'b'), 200);
+  assert.equal(use(write, 'a'), 429);
+});

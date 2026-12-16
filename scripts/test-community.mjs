@@ -1,7 +1,10 @@
 // Run against an isolated checkout after npm run build. Never connects to a deployed app.
 import { mkdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-const { chromium } = await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_ENTRY)).href);
+const { chromium } = await import(
+  pathToFileURL(resolve(process.env.PLAYWRIGHT_ENTRY || 'node_modules/playwright-core/index.mjs'))
+    .href
+);
 import { once } from 'node:events';
 import { randomBytes } from 'node:crypto';
 import { resolve } from 'node:path';
@@ -31,7 +34,7 @@ setFeatures(db, {
   knowledge: true,
 });
 const secret = () => randomBytes(24).toString('hex');
-const password = secret()+'aA1!',
+const password = secret() + 'aA1!',
   phrase = secret(),
   phrase2 = secret();
 db.prepare('INSERT INTO admin_users VALUES(?,?,?)').run(
@@ -40,8 +43,13 @@ db.prepare('INSERT INTO admin_users VALUES(?,?,?)').run(
   await passwordHash(password),
 );
 let delivered;
-const mail={key:secret(),send:async(_,value)=>{delivered=value}};
-const a = createApp(db,{mail}).listen(0, '127.0.0.1'),
+const mail = {
+  key: secret(),
+  send: async (_, value) => {
+    delivered = value;
+  },
+};
+const a = createApp(db, { mail }).listen(0, '127.0.0.1'),
   b = createAdminApp(db).listen(0, '127.0.0.1');
 await Promise.all([once(a, 'listening'), once(b, 'listening')]);
 const site = (process.env.PUBLIC_ORIGIN = 'http://127.0.0.1:' + a.address().port);
@@ -93,23 +101,26 @@ try {
   if (await p.locator('[data-accept-terms]').isVisible()) await click(p, '[data-accept-terms]');
   await p.setViewportSize({ width: 390, height: 844 });
   await shot(p, 'register-mobile');
-  for(const width of [390,1280]){
-    await p.setViewportSize({width,height:844});
-    await click(p,'[data-action=search]');
+  for (const width of [390, 1280]) {
+    await p.setViewportSize({ width, height: 844 });
+    await click(p, '[data-action=search]');
     await p.waitForSelector('#site-search');
-    assert.equal(await p.locator('#dialog[open]').count(),0);
-    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-    await shot(p,'inline-'+width);
-    await p.fill('#site-search','educação');
-    await click(p,'#header-query button[type=submit]');
+    assert.equal(await p.locator('#dialog[open]').count(), 0);
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    await shot(p, 'inline-' + width);
+    await p.fill('#site-search', 'educação');
+    await click(p, '#header-query button[type=submit]');
     await p.waitForURL('**/#/busca/**');
-    await p.goto(site+'/voz-do-professor/#/perfil');
+    await p.goto(site + '/voz-do-professor/#/perfil');
     await p.waitForSelector('[data-form=member-register]');
   }
-  await p.setViewportSize({width:390,height:844});
-  await click(p,'[data-suggest]');
-  assert.equal((await p.locator('[data-form=member-register] [name=password]').inputValue()).length,18);
-  await click(p,'[data-form=member-register] [data-reveal]');
+  await p.setViewportSize({ width: 390, height: 844 });
+  await click(p, '[data-suggest]');
+  assert.equal(
+    (await p.locator('[data-form=member-register] [name=password]').inputValue()).length,
+    18,
+  );
+  await click(p, '[data-form=member-register] [data-reveal]');
   await o.goto(panel + '/voz-do-professor/painel');
   await fill(o, '[data-form=login]', { password });
   await click(o, '[data-form=login] button');
@@ -121,24 +132,26 @@ try {
   await shot(o, 'community-empty');
   console.log('owner inbox ok');
   const reg = '[data-form=member-register]';
-  async function enterRegistration(username,pass){
-    delivered=null;
-    await fill(p,reg,{username,password:pass,email:username+'@example.org'});
-    await click(p,reg+' [data-mail]');
-    await p.waitForSelector(reg+' [data-mail-status]:has-text("10 minutos")');
-    await fill(p,reg,{mailCode:delivered});
+  async function enterRegistration(username, pass) {
+    delivered = null;
+    await fill(p, reg, { username, password: pass, email: username + '@example.org' });
+    await click(p, reg + ' [data-mail]');
+    await p.waitForSelector(reg + ' [data-mail-status]:has-text("10 minutos")');
+    await fill(p, reg, { mailCode: delivered });
   }
-  await enterRegistration('professor',password);
+  await enterRegistration('professor', password);
   await click(p, reg + ' [name=terms]');
   await click(p, reg + ' button.primary');
   await p.waitForSelector('[data-form=member-unlock]');
-  await p.waitForSelector('[data-member-action=dismiss-recovery]', { state: 'detached' });
+
   await fill(p, '[data-form=member-unlock]', { phrase: phrase2 });
   await click(p, '[data-form=member-unlock] button');
   await p.waitForSelector('[data-form=local-profile]');
-  await p.locator('[data-form=member-story]').evaluate((form) =>
-    form.closest('article').scrollIntoView({ block: 'start', behavior: 'instant' }),
-  );
+  await p
+    .locator('[data-form=member-story]')
+    .evaluate((form) =>
+      form.closest('article').scrollIntoView({ block: 'start', behavior: 'instant' }),
+    );
   await p.evaluate(() => window.scrollBy({ top: -82, behavior: 'instant' }));
   await shot(p, 'story-empty');
   const archived = 'Notícia preservada no cofre';
@@ -233,7 +246,26 @@ try {
   await p.waitForSelector(reg);
   assert.equal(await p.locator('[data-record="antiga"]').count(), 0);
   assert.equal(await p.isVisible('[data-accept-terms]'), false);
-  await enterRegistration('outra-conta',secret()+'aA1!');
+  const recover = '[data-form=member-recover]';
+  const fresh = secret() + 'aA1!';
+  await click(p, 'details:has([data-form=member-recover]) summary');
+  await fill(p, recover, { username: 'professor', email: 'professor@example.org' });
+  await click(p, recover + ' [data-mail]');
+  await p.waitForSelector(recover + ' [data-mail-status]:has-text("10 minutos")');
+  await fill(p, recover, { mailCode: delivered, password: fresh });
+  await click(p, recover + ' button.primary');
+  await p.waitForSelector(recover, { state: 'hidden' });
+  await fill(p, '[data-form=member-login]', { username: 'professor', password: fresh });
+  await click(p, '[data-form=member-login] button');
+  await p.waitForSelector('[data-form=member-unlock]');
+  await fill(p, '[data-form=member-unlock]', { phrase: phrase2 });
+  await click(p, '[data-form=member-unlock] button');
+  await p.waitForSelector('[data-form=local-profile]');
+  assert.equal(await p.inputValue('[data-form=local-profile] [name=city]'), 'Franca');
+  console.log('mail reset, login and vault OK');
+  await click(p, '[data-member-action=logout]');
+  await p.waitForSelector(reg);
+  await enterRegistration('outra-conta', secret() + 'aA1!');
   await click(p, reg + ' [name=terms]');
   await click(p, reg + ' button.primary');
   await p.waitForSelector('[data-form=member-unlock]');

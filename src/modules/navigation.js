@@ -1,7 +1,11 @@
 import { icon } from '../ui.js';
 const rails = new Map();
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const observer = new ResizeObserver(() => rails.forEach(({ update }) => update()));
+let measurement = 0;
+const observer = new ResizeObserver(() => {
+  cancelAnimationFrame(measurement);
+  measurement = requestAnimationFrame(() => rails.forEach(({ update }) => update()));
+});
 
 function rail(node) {
   const wrapper = document.createElement('div');
