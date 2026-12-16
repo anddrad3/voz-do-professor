@@ -64,3 +64,5 @@ Integrações atuais: Gemini com orçamento compartilhado de R$25/mês; fontes j
 5.0.0-japonesa.13 · Contas e busca. Cadastro confirmado e redefinição por e-mail, indicador de senha e pesquisa no cabeçalho. SMTP real ainda não provisionado.
 
 5.0.0-japonesa.14 · Leitura local. Seleção de trechos de editais, comparação de formação e OCR local de impressos em português com revisão antes de enviar à IA.
+
+5.0.0-japonesa.15 · Produção acadêmica. Foto pública opcional, revisão de perfil, cópia PDF para leitura e sugestões de referências conferidas antes da publicação.

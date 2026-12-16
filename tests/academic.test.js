@@ -1,4 +1,4 @@
-import {mail,verified} from './mail-fixture.js';
+import { mail, verified } from './mail-fixture.js';
 import { retrieveContext } from '../server/modules/agent-context.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -14,7 +14,7 @@ import { primarySources } from '../shared/acervos.js';
 test('hub aceita apenas dados autorizados, distingue conta e perfil e exige aprovação', async (t) => {
   const db = openDatabase(':memory:');
   setFeatures(db, { ...defaultFeatures(), members: true });
-  const pub = createApp(db,{mail}).listen(0, '127.0.0.1'),
+  const pub = createApp(db, { mail }).listen(0, '127.0.0.1'),
     adm = createAdminApp(db).listen(0, '127.0.0.1');
   await Promise.all([once(pub, 'listening'), once(adm, 'listening')]);
   t.after(() => {
@@ -55,7 +55,8 @@ test('hub aceita apenas dados autorizados, distingue conta e perfil e exige apro
   const register = async (username) => {
     const r = await call(null, '/member/register', {
       username,
-      password: token()+'!aA2', ...await verified(db,username),
+      password: token() + '!aA2',
+      ...(await verified(db, username)),
       termsVersion: TERMS_VERSION,
     });
     assert.equal(r.code, 201);
@@ -125,6 +126,66 @@ test('hub aceita apenas dados autorizados, distingue conta e perfil e exige apro
     assert.equal(entry.member_id, undefined);
     if (input === work) assert.equal(entry.linked[0].title, profile.title);
   }
+  const sharp = (await import('sharp')).default;
+  const img = (
+    await sharp({ create: { width: 120, height: 160, channels: 3, background: 'white' } })
+      .jpeg()
+      .toBuffer()
+  ).toString('base64');
+  const fileUrl = (id) =>
+    'http://127.0.0.1:' + pub.address().port + '/api/academic/' + id + '/media';
+  const doc = await call(b, '/member/academic', {
+    ...work,
+    title: 'Documento anexo',
+    url: '',
+    pages: [img],
+    cites: [],
+    keywords: ['Origem'],
+  });
+  assert.equal(doc.code, 201);
+  assert.equal((await fetch(fileUrl(doc.value.id))).status, 404);
+  assert.equal(
+    (
+      await call(owner, '/admin/academic/' + doc.value.id + '/review', {
+        decision: 'approved',
+        verified: true,
+      })
+    ).code,
+    200,
+  );
+  const result = await fetch(fileUrl(doc.value.id));
+  assert.equal(result.headers.get('content-type'), 'application/pdf');
+  assert.equal(
+    Buffer.from(await result.arrayBuffer())
+      .subarray(0, 5)
+      .toString(),
+    '%PDF-',
+  );
+  assert.equal((await call(b, '/member/academic/' + doc.value.id + '/withdraw', {})).code, 200);
+  assert.equal((await fetch(fileUrl(doc.value.id))).status, 404);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM academic_media').get().n, 0);
+  const photo = await call(a, '/member/academic', { ...profile, portrait: img });
+  assert.equal(photo.code, 201);
+  assert.equal(
+    (
+      await call(owner, '/admin/academic/' + photo.value.id + '/review', {
+        decision: 'approved',
+        verified: true,
+      })
+    ).code,
+    200,
+  );
+  assert.match((await fetch(fileUrl(photo.value.id))).headers.get('content-type'), /image\/jpeg/);
+  assert.equal(
+    (await call(null, '/academic?kind=' + encodeURIComponent(profile.kind))).value.items.length,
+    1,
+  );
+  const refs = await call(a, '/member/academic/references', { text: primarySources[0][1] });
+  assert.ok(refs.value.some((r) => r.id === primarySources[0][0]));
+  assert.equal(
+    (await call(b, '/member/academic', { ...profile, portrait: 'A'.repeat(120) })).code,
+    400,
+  );
   const results = (await call(null, '/academic?q=pesquisa')).value.items;
   assert.equal(results.length, 1);
   const workId = results[0].id;

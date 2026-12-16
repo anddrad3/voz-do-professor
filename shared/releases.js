@@ -1,8 +1,16 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '5.0.0-japonesa.14';
+export const PLATFORM_VERSION = '5.0.0-japonesa.15';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-16',
+    status: 'Em validação',
+    commits: [],
+    title: 'Atualização Japonesa · Produção acadêmica',
+    changes: ['Foto pública opcional, revisão de perfil, cópia PDF para leitura e sugestões de referências conferidas antes da publicação.'],
+  },
+  {
+    version: '5.0.0-japonesa.14',
     date: '2026-12-16',
     status: 'Em validação',
     commits: [],

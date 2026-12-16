@@ -1,3 +1,4 @@
+import { attachment } from './academic-files.js';
 import { sheet } from './academic.js';
 import { h, toast } from '../ui.js';
 import { statusLabel } from '../../shared/academic.js';
@@ -20,7 +21,7 @@ export async function reviewPage(request) {
          id,
          data,
          note,
-       }) => `<article class="card" data-id="${id}">${sheet(data)}<p>${h(data.url)}</p><p>${h(note)}</p>
+       }) => `<article class="card" data-id="${id}">${attachment(id, data, true)}${sheet(data)}<p>${h(data.url)}</p><p>${h(note)}</p>
  ${(data.cites || []).map((k) => `<a class="button small" href="./#/academia/${encodeURIComponent(k)}" target="_blank" rel="noopener">Conferir ficha ${h(k)}</a>`).join('')}
  ${status === 'pending' ? '<label class="check"><input type="checkbox"> Conferi autoria, destino, licença e citações no original. A aprovação é editorial.</label><div class="form-actions"><button class="button primary" data-review="approved">Aprovar e publicar</button><button class="button" data-review="rejected">Recusar</button></div>' : status === 'approved' ? '<button class="button" data-review="withdrawn">Retirar do catálogo</button>' : ''}</article>`,
      )

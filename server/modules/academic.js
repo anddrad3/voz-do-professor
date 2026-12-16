@@ -1,3 +1,4 @@
+import { prepareMedia, sendMedia, photo, scans } from './academic-media.js';
 import { knowledge, concepts, reasonLabels } from './knowledge.js';
 import { primarySources } from '../../shared/acervos.js';
 import { Router } from 'express';
@@ -14,6 +15,8 @@ export function migrateAcademic(db) {
  id TEXT PRIMARY KEY,member_id TEXT REFERENCES members(id),kind TEXT NOT NULL,
  status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('approved','pending','rejected','withdrawn')),
  data TEXT NOT NULL, searchable TEXT NOT NULL, created INTEGER NOT NULL, reviewed INTEGER, note TEXT NOT NULL DEFAULT '',reviewer TEXT);
+ CREATE TABLE IF NOT EXISTS academic_media(entry_id TEXT PRIMARY KEY REFERENCES academic_entries(id) ON DELETE CASCADE, type TEXT NOT NULL, body BLOB NOT NULL);
+ CREATE TRIGGER IF NOT EXISTS academic_purge AFTER UPDATE OF status ON academic_entries WHEN new.status IN ('withdrawn','rejected') BEGIN DELETE FROM academic_media WHERE entry_id=new.id; END;
  CREATE INDEX IF NOT EXISTS acad_status ON academic_entries(status,created DESC);
  CREATE INDEX IF NOT EXISTS acad_owner ON academic_entries(member_id,created DESC);
  CREATE TABLE IF NOT EXISTS academic_terms(entry_id TEXT NOT NULL REFERENCES academic_entries(id) ON DELETE CASCADE,
@@ -97,6 +100,8 @@ export const academicSchema = z.union([
       ...base,
       kind: z.literal(kinds[0]),
       education: short.default(''),
+      portrait: photo.optional(),
+      keepPhoto: z.boolean().default(false),
       orcid: orcid.or(z.literal('')).default(''),
       url: link.or(z.literal('')).default(''),
     })
@@ -106,7 +111,8 @@ export const academicSchema = z.union([
       ...base,
       kind: z.enum(kinds.slice(1)),
       authors: z.array(short.min(2)).min(1).max(12),
-      url: link,
+      url: link.or(z.literal('')).default(''),
+      pages: scans.optional(),
       license: short.min(3),
       origin: z.enum(origins),
       date: date.or(z.literal('')).default(''),
@@ -123,6 +129,7 @@ export const academicSchema = z.union([
       showProfile: z.boolean().default(false),
     })
     .strict()
+    .refine((d) => d.url || d.pages?.length, 'Anexe um trabalho ou informe um link autorizado.')
     .refine(
       (d) => !d.cites.length || d.references.length > 0,
       'Inclua as referências que sustentam a relação.',
@@ -216,6 +223,11 @@ export function academicPublic(db) {
     const result = searchAcademic(db, { ...input, offset: (input.page - 1) * 24, limit: 25 });
     res.json({ items: result.slice(0, 24), more: result.length > 24 });
   });
+  r.get('/:id/media', (req, res) => {
+    const key = id.parse(req.params.id);
+    if (!getAcademic(db, key)) return missing(res);
+    return sendMedia(db, key, res);
+  });
   r.get('/:id/graph', (req, res) => {
     const opts = z
       .object({ type: z.enum(['all', ...Object.keys(reasonLabels)]).default('all'), page })
@@ -243,8 +255,63 @@ export function academicMember(db) {
         .all(req.member.id),
     ),
   );
-  r.post('/', limiter(5), (req, res) => {
-    const d = academicSchema.parse(req.body);
+  r.post('/references', limiter(10), (req, res) => {
+    if (!allowed(db) || !settings(db).features.knowledge) return blocked(res);
+    const { text } = z
+      .object({ text: z.string().max(15000) })
+      .strict()
+      .parse(req.body);
+    const refs = normalize(text);
+    const hits = db
+      .prepare(
+        `SELECT id,data,reviewed FROM academic_entries WHERE status='approved' AND ${visible(db)} AND kind<>? AND
+    (length(json_extract(data,'$.title'))>=16 OR length(json_extract(data,'$.doi'))>0) ORDER BY reviewed DESC LIMIT 3000`,
+      )
+      .iterate(kinds[0]);
+    const out = [];
+    for (const row of hits) {
+      const work = JSON.parse(row.data);
+      if (
+        (work.doi && refs.includes(normalize(work.doi))) ||
+        (work.title.length >= 16 && refs.includes(normalize(work.title)))
+      ) {
+        out.push({ id: row.id, title: work.title });
+        if (out.length >= 20) break;
+      }
+    }
+    res.json(out);
+  });
+  r.post('/', limiter(5), async (req, res) => {
+    const parsed = academicSchema.parse(req.body);
+    if (!allowed(db, parsed.kind)) return blocked(res);
+    requireStorage(db);
+    const media = await prepareMedia(parsed);
+    if (
+      !db
+        .prepare(
+          "SELECT 1 FROM member_sessions s JOIN members m ON s.member_id=m.id WHERE s.token=? AND m.id=? AND m.status='active' AND s.expires>? AND s.last_activity>?",
+        )
+        .get(req.memberSession.token, req.member.id, Date.now(), Date.now() - 900000) ||
+      !settings(db).features.members
+    )
+      return blocked(res);
+    const { portrait, pages, keepPhoto, ...d } = parsed;
+    if (media) d.media = media.type;
+    if (!media && keepPhoto) {
+      const last = db
+        .prepare(
+          "SELECT a.id FROM academic_entries a JOIN academic_media b ON a.id=b.entry_id WHERE a.member_id=? AND a.status='approved' AND b.type='jpeg'",
+        )
+        .get(req.member.id);
+      if (last) d.media = 'jpeg';
+    }
+    const used = db
+      .prepare(
+        'SELECT (page_count-freelist_count)*page_size bytes FROM pragma_page_count(),pragma_freelist_count(),pragma_page_size()',
+      )
+      .get().bytes;
+    if (used + (media?.body.length || 0) > 23 * 1024 * 1024)
+      return res.status(413).json({ error: 'Espaço insuficiente. Envie um link autorizado.' });
     if (!allowed(db, d.kind)) return blocked(res);
     requireStorage(db);
     const member = req.member.id,
@@ -259,12 +326,10 @@ export function academicMember(db) {
     if (
       d.kind === kinds[0] &&
       db
-        .prepare(
-          "SELECT 1 FROM academic_entries WHERE member_id=? AND kind=? AND status IN ('pending','approved')",
-        )
+        .prepare("SELECT 1 FROM academic_entries WHERE member_id=? AND kind=? AND status='pending'")
         .get(member, d.kind)
     )
-      return res.status(409).json({ error: 'Retire o perfil anterior antes de enviar outro.' });
+      return res.status(409).json({ error: 'Já existe uma revisão de perfil pendente.' });
     for (const target of d.cites || []) if (!getAcademic(db, target)) return missing(res);
     const searchable = normalize(
       [
@@ -284,6 +349,12 @@ export function academicMember(db) {
       db.prepare(
         'INSERT INTO academic_entries(id,member_id,kind,data,searchable,created) VALUES(?,?,?,?,?,?)',
       ).run(key, member, d.kind, JSON.stringify(d), searchable, at);
+      if (media)
+        db.prepare('INSERT INTO academic_media VALUES(?,?,?)').run(key, media.type, media.body);
+      else if (d.media === 'jpeg')
+        db.prepare(
+          "INSERT INTO academic_media SELECT ?,b.type,b.body FROM academic_media b JOIN academic_entries a ON a.id=b.entry_id WHERE a.member_id=? AND a.status='approved' AND b.type='jpeg' LIMIT 1",
+        ).run(key, member);
       indexEntry(db, key, d);
     });
     res.status(201).json({ id: key, status: 'pending' });
@@ -312,6 +383,7 @@ export function academicMember(db) {
 export function academicAdmin(db) {
   const r = Router();
   r.use(requireAdmin);
+  r.get('/:id/media', (req, res) => sendMedia(db, id.parse(req.params.id), res, true));
   r.get('/', (req, res) => {
     const status = z
       .enum(['pending', 'approved', 'withdrawn', 'rejected'])
@@ -348,6 +420,19 @@ export function academicAdmin(db) {
           'UPDATE academic_entries SET status=?,reviewer=?,reviewed=?,note=? WHERE id=? AND status=?',
         )
         .run(input.decision, req.user.id, Date.now(), input.note, key, expected);
+      if (updated.changes && input.decision === 'approved' && row.kind === kinds[0]) {
+        const prior = db
+          .prepare(
+            "UPDATE academic_entries SET status='withdrawn',reviewed=?,reviewer=? WHERE member_id=? AND kind=? AND id<>? AND status='approved' RETURNING id",
+          )
+          .all(Date.now(), req.user.id, row.member_id, row.kind, key);
+        for (const item of prior)
+          db.prepare("INSERT INTO academic_reviews VALUES(?,'withdrawn',?,?)").run(
+            item.id,
+            req.user.id,
+            Date.now(),
+          );
+      }
       if (updated.changes)
         db.prepare('INSERT INTO academic_reviews VALUES(?,?,?,?)').run(
           key,

@@ -46,3 +46,6 @@
   font-size: 0.85em;
   white-space: normal;
 }
+
+.academic-photo{border-radius:50%;object-fit:cover;border:2px solid var(--line)}
+.academic input[type=file],.agent-location input[type=file]{max-width:100%;min-width:0;width:100%}

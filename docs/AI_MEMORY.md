@@ -28,7 +28,7 @@ Antes da liberação, validar HTTPS, MFA, orçamento, integrações externas e r
 - Há conteúdo cuja fonte só forneceu título; isso limita profundidade dos resumos. Não inventar contexto para completar respostas.
 - O relatório compara a prévia. Atualizar imagens, evidências e PDF depois da homologação.
 
-## Candidata .14 · 16/12/2026
+## Candidata .15 · 16/12/2026
 
 Mascote da .9 com o sombreado original e sem o traço marrom abaixo do bigode (e1a0f3f). [Guia](contexto/AGENTE.md). A .8 introduziu ativação transacional, MFA e caixa cifrada. Preservar chaves e frase privada de moderação.
 
@@ -39,3 +39,5 @@ Cópia privada adicional em migracao-20261216, com snapshot de 16/12 às 08h45 U
 .13 · Cadastro confirmado e redefinição por e-mail, indicador de senha e pesquisa no cabeçalho. SMTP real ainda não provisionado.
 
 .14 · Seleção de trechos de editais, comparação de formação e OCR local de impressos em português com revisão antes de enviar à IA.
+
+.15 · Foto pública opcional, revisão de perfil, cópia PDF para leitura e sugestões de referências conferidas antes da publicação.

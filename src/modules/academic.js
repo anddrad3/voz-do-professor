@@ -4,6 +4,7 @@ import { kinds, origins, categories, statusLabel } from '../../shared/academic.j
 import { collections } from '../../shared/acervos.js';
 import { memberRequest } from './member-client.js';
 import './academic.css';
+import { attachment, uploadControl, bindFiles, readFile } from './academic-files.js';
 const profile = kinds[0];
 const options = () => kinds.filter((k) => k !== 'Fonte histórica' || enabled('archive'));
 const path = (id) => '#/academia/' + encodeURIComponent(id);
@@ -34,7 +35,7 @@ export const sheet = (d) =>
 export async function academicPage(id) {
   if (id) {
     const d = await api('/academic/' + encodeURIComponent(id));
-    return `<section class="academic"><a class="button small" href="#/academia">Voltar à pesquisa</a><article class="card"><h1>Ficha acadêmica</h1>${sheet(d)}<p class="muted">Entrada revisada em ${h(new Date(d.updatedAt).toLocaleDateString('pt-BR'))}. A moderação do portal não equivale a revisão científica.</p><p>Código para citar no mapa <code>${h(d.id)}</code></p><div class="form-actions">${enabled('knowledge') ? `<a class="button primary" href="#/mapa/${d.id}">Explorar conexões</a>` : ''}</div></article>${d.linked.length ? '<h2>Perfil e produções vinculadas</h2>' + list(d.linked) : ''}</section>`;
+    return `<section class="academic"><a class="button small" href="#/academia">Voltar à pesquisa</a><article class="card"><h1>Ficha acadêmica</h1>${attachment(d.id, d)}${sheet(d)}<p class="muted">Entrada revisada em ${h(new Date(d.updatedAt).toLocaleDateString('pt-BR'))}. A moderação do portal não equivale a revisão científica.</p><p>Código para citar no mapa <code>${h(d.id)}</code></p><div class="form-actions">${enabled('knowledge') ? `<a class="button primary" href="#/mapa/${d.id}">Explorar conexões</a>` : ''}</div></article>${d.linked.length ? '<h2>Perfil e produções vinculadas</h2>' + list(d.linked) : ''}</section>`;
   }
   const { items, more } = await api('/academic?' + new URLSearchParams(search));
   return (
@@ -68,6 +69,34 @@ export function mountAcademic(root, render) {
       void render({ resetScroll: true });
     };
   for (const form of root.querySelectorAll('[data-academic-submit]')) {
+    bindFiles(form);
+    const edit = form.querySelector('[data-edit-profile]');
+    if (edit)
+      edit.onclick = async () => {
+        try {
+          const entry = await api('/academic/' + edit.dataset.editProfile);
+          for (const field of [
+            'title',
+            'education',
+            'institution',
+            'orcid',
+            'url',
+            'summary',
+            'keywords',
+            'area',
+          ]) {
+            const input = form.elements[field];
+            if (input)
+              input.value = Array.isArray(entry[field])
+                ? entry[field].join('; ')
+                : entry[field] || '';
+          }
+          form.querySelector('[data-preserve]').hidden = !entry.media;
+          form.elements.title.focus();
+        } catch {
+          toast('Não foi possível recuperar o perfil.');
+        }
+      };
     form.onsubmit = async (e) => {
       e.preventDefault();
       const data = Object.fromEntries(new FormData(form));
@@ -79,9 +108,10 @@ export function mountAcademic(root, render) {
         data.cites = split(data.cites);
         data.showProfile = !!data.showProfile;
       }
-      const b = form.querySelector('button');
+      const b = form.querySelector('button.primary');
       b.disabled = true;
       try {
+        await readFile(form, data);
         await memberRequest('/academic', 'POST', data);
         form.reset();
         await render();
@@ -110,19 +140,28 @@ const split = (s) =>
     .map((x) => x.trim())
     .filter(Boolean);
 const required = (name, label) => field(name, label, '', 'text', 'required maxlength="240"');
-function form(person) {
-  const label = person ? 'Criar perfil acadêmico' : 'Compartilhar uma produção';
+function form(person, existing) {
+  const label = person
+    ? existing
+      ? 'Editar perfil acadêmico'
+      : 'Criar perfil acadêmico'
+    : 'Compartilhar uma produção';
   return `<details><summary>${label}</summary><form class="stack" data-academic-submit>
+ ${existing ? `<button type="button" class="button small" data-edit-profile="${h(existing.id)}">Carregar perfil atual</button><small>A versão pública permanece até a aprovação da nova ficha.</small>` : ''}
  ${person ? '<input type="hidden" name="kind" value="Perfil acadêmico">' : select('kind', 'Tipo', options().slice(1), '', false)}
  ${required('title', person ? 'Nome público' : 'Título')}${person ? field('education', 'Formação') + field('orcid', 'ORCID (opcional)') : required('authors', 'Autores separados por ponto e vírgula')}
  ${field('institution', 'Instituição ou acervo')}${select('area', 'Área de conhecimento', categories, '', false)}
  ${textarea('summary', person ? 'Biografia, interesses e contribuições' : 'Resumo ou descrição da fonte', '', 'required minlength="20" maxlength="3500"')}
  ${required('keywords', 'Palavras-chave separadas por ponto e vírgula')}
- ${field('url', person ? 'Página institucional (opcional)' : 'Link autorizado para o original', '', 'url', (person ? '' : 'required ') + 'maxlength="1600" placeholder="https://"')}
+ ${field('url', person ? 'Página institucional (opcional)' : 'Link autorizado para o original', '', 'url', 'maxlength="1600" placeholder="https://"')}
  ${person ? '' : select('origin', 'Tipo de publicação', origins, '', false) + field('doi', 'DOI (opcional)') + field('date', 'Data de publicação', '', 'date') + field('period', 'Período histórico') + field('place', 'Local de origem') + required('license', 'Licença ou condições de uso') + textarea('references', 'Referências bibliográficas', '', 'maxlength="4500"') + field('cites', 'Códigos das fichas citadas, separados por ponto e vírgula') + check('showProfile', 'Vincular ao meu perfil acadêmico público, inclusive se criado depois')}
- ${check('consent', 'Tenho autorização para divulgar estes metadados e o link. Concordo em torná-los públicos após moderação.')}<button class="button primary">Enviar para revisão</button></form></details>`;
+ ${uploadControl(person)}
+ ${check('consent', 'Tenho autorização para divulgar estes dados, arquivos e links. Concordo em torná-los públicos após moderação.')}<button class="button primary">Enviar para revisão</button></form></details>`;
 }
 export async function myAcademic() {
   const rows = await memberRequest('/academic');
-  return `<article class="card academic"><h2>Produção acadêmica</h2><p>Estes campos são destinados à publicação. A equipe lê os dados para moderação. Não inclua dados privados. Hospede o arquivo em um repositório autorizado e informe o link HTTPS.</p>${form(true)}${form(false)}${rows.map((r) => `<div class="academic-line"><span>${h(r.title)} · ${h(statusLabel[r.status])} ${h(r.note)}</span>${r.status === 'approved' ? `<a href="${path(r.id)}">Ficha</a>` : ''}${['pending', 'approved'].includes(r.status) ? `<button class="button small" data-acad-withdraw="${r.id}">Retirar</button>` : ''}</div>`).join('')}</article>`;
+  return `<article class="card academic"><h2>Produção acadêmica</h2><p>Estes campos são destinados à publicação. A equipe lê os dados para moderação. Não inclua dados privados. Anexe uma cópia de leitura ou informe o link HTTPS de um repositório autorizado.</p>${form(
+    true,
+    rows.find((r) => r.kind === profile && r.status === 'approved'),
+  )}${form(false)}${rows.map((r) => `<div class="academic-line"><span>${h(r.title)} · ${h(statusLabel[r.status])} ${h(r.note)}</span>${r.status === 'approved' ? `<a href="${path(r.id)}">Ficha</a>` : ''}${['pending', 'approved'].includes(r.status) ? `<button class="button small" data-acad-withdraw="${r.id}">Retirar</button>` : ''}</div>`).join('')}</article>`;
 }
