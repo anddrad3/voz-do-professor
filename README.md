@@ -4,7 +4,7 @@
 
 O site público segue na versão 4.3.0. Esta branch introduz contas opcionais para leitura, com login exigido para salvar, consultar IA e enviar relatos. Também inclui moderação, assistente, estatísticas, hub acadêmico e mapa. Os módulos novos começam desligados. Os textos sobre versões anteriores abaixo preservam o histórico.
 
-[Comparativo da prévia .6 em PDF](docs/reports/Voz_do_Professor_Atualizacao_Japonesa_Antes_e_Depois.pdf) · [Versão editável](docs/reports/ATUALIZACAO_JAPONESA_ANTES_E_DEPOIS.md) · [Plano e testes](docs/ATUALIZACAO_JAPONESA.md) · [Contas](docs/contexto/CONTAS.md) · [Restauração](docs/ROLLBACK.md)
+[Comparativo da prévia .7 em PDF](docs/reports/Voz_do_Professor_Atualizacao_Japonesa_Antes_e_Depois.pdf) · [Versão editável](docs/reports/ATUALIZACAO_JAPONESA_ANTES_E_DEPOIS.md) · [Plano e testes](docs/ATUALIZACAO_JAPONESA.md) · [Contas](docs/contexto/CONTAS.md) · [Restauração](docs/ROLLBACK.md)
 
 ## Versão publicada
 

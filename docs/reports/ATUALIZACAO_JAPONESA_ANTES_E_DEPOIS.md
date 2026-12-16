@@ -3,9 +3,9 @@
 
 Relatório de Evolução, Transformação e Comparação de Versões
 
-4.3.0 → 5.0.0-japonesa.6
+4.3.0 → 5.0.0-japonesa.7
 
-Prévia de desenvolvimento · 15 de dezembro de 2026 · Matheus Andrade
+Prévia de desenvolvimento · 16 de dezembro de 2026 · Matheus Andrade
 A produção continua na 4.3.0. Este relatório registra o estado testado da branch. A data de conclusão da implantação permanece em aberto.
 
 ## Leitura rápida
@@ -14,12 +14,13 @@ A produção continua na 4.3.0. Este relatório registra o estado testado da bra
 04–07 · Navegação, concursos, estatísticas e Minha Sala de Aula
 08–09 · Assistente, mascote e experiência móvel
 10–12 · Hub acadêmico, acervo e mapa de conhecimento
-13–14 · Quadro de funcionalidades e sugestões de origem
-15–17 · Arquitetura, privacidade e testes
-18–20 · Versões, recuperação e próximos passos
+13 · Relatos e moderação
+14–15 · Quadro de funcionalidades e sugestões de origem
+16–18 · Arquitetura, privacidade e testes
+19–21 · Versões, recuperação e próximos passos
 
 ### Como ler as comparações
-As imagens “antes” foram registradas na versão estável antes de alterar o código. As telas “depois” vêm do build local 43cf04e, com módulos ligados para o ensaio e cópia isolada do catálogo. São capturas reais em tema escuro. A atualização não foi implantada no Alwaysdata.
+As imagens “antes” foram registradas na versão estável antes de alterar o código. As telas “depois” vêm do build local 73d950d, com módulos ligados para o ensaio e cópia isolada do catálogo. As comparações usam tema escuro. A página 13 mostra os formulários em tema claro, sem dados pessoais. A atualização não foi implantada no Alwaysdata.
 
 ### Critério de aceite
 Validado indica o comportamento observado no ambiente descrito. Parcial indica que há entregas concretas e pelo menos uma etapa pendente. Recursos externos não foram declarados operacionais sem uma consulta real.
@@ -75,7 +76,7 @@ Perfil, favoritos e conversas dependiam do armazenamento daquele navegador. Apag
 ### Depois
 O leitor pode criar uma conta por identificador, guardar um código de recuperação e abrir um cofre com frase independente. O segundo fator é opcional para membros.
 ### Por que mudou
-A separação entre login e cofre permite recuperar o acesso sem entregar a chave privada ao administrador. A importação voluntária para cofre vazio verifica a cópia antes de remover a entrada local.
+A separação entre login e cofre permite recuperar o acesso sem entregar a chave privada ao administrador. A importação confere a cópia antes de remover dados locais. Notícias salvas continuam no cofre mesmo fora do catálogo.
 
 ## Assistente e identidade visual
 ![Assistente contextual · desktop](assets/depois-japonesa/assistente-desktop.jpg)
@@ -125,6 +126,16 @@ Uma linha contínua identifica citação conferida em moderação. Linhas tracej
 ### Limite de interpretação
 A coincidência de nomes não comprova identidade. As sugestões usam vocabulário e metadados. O caminho registra a exploração feita pelo usuário. A visualização não calcula automaticamente o menor caminho entre quaisquer obras.
 
+## Do relato à revisão pelo proprietário
+![Comunidade · painel de teste vazio](assets/depois-japonesa/community-empty.png)
+![Envio no celular](assets/depois-japonesa/story-empty.png)
+### Antes
+O professor preenchia um PDF e enviava por e-mail. A gestão precisava transcrever os dados. A opção de contato por e-mail permanece para fotos e outros pedidos.
+### Depois
+Na Minha Sala de Aula, o professor escolhe até cinco temas, decide como se identificar publicamente e autoriza a revisão. A gestão abre a caixa, confere o texto e aprova ou recusa.
+### Controle do professor
+O envio fica cifrado até a revisão. A retirada de autorização remove o relato da exibição pública. As telas mostram um ensaio isolado. Os números do painel não medem a comunidade real.
+
 ## Comparação funcional
 | Área | Versão 4.3.0 | Prévia japonesa | Tipo e benefício | Estado |
 | --- | --- | --- | --- | --- |
@@ -169,7 +180,7 @@ AGENTS.md e AI_MEMORY.md direcionam para os guias de contas, dados, agente e aca
 Os itens privados são cifrados no navegador antes da sincronização. O envelope combina ECDH P-256, HKDF e AES-256-GCM. A chave privada recuperável é protegida por uma frase independente da senha de login. Esquecer a frase torna os itens inacessíveis. Tema, ordem da barra e preferências visuais continuam no dispositivo.
 
 ### 02   Relatos e moderação
-O professor escolhe o anonimato público e até cinco das 50 categorias. Antes da decisão, o relato é cifrado para a caixa do proprietário. A gestão pode identificar a conta remetente. Aprovar envia o texto autorizado para validação e publicação. A retirada despublica o registro, sem apagar retroativamente cópias externas.
+O professor pode escolher o anonimato público e até cinco das 50 categorias. Antes da decisão, o relato é cifrado para a caixa do proprietário. A gestão pode identificar a conta remetente. Aprovar envia o texto autorizado para validação e publicação. A retirada despublica o registro, sem apagar retroativamente cópias externas.
 
 ### 03   Conteúdo compartilhado
 Credenciais de acesso, estado de sessão e metadados não recebem a mesma proteção ponta a ponta do cofre. Fichas acadêmicas são legíveis para a moderação. Perguntas consentidas seguem para o provedor. Um navegador comprometido continua sendo um risco.
@@ -181,16 +192,17 @@ O SQLite não dispõe de RLS nativo. A aplicação restringe as consultas pela i
 | Evidência | Resultado observado | Alcance e restrições |
 | --- | --- | --- |
 | Recuperação anterior | 10.277 arquivos conferidos. Integridade e chaves estrangeiras válidas. | Aplicação isolada com 245 conteúdos e 378 estabelecimentos em Franca. Nenhuma troca em produção. |
-| Regressão | 130 testes Node e 3 Python aprovados. Build e sintaxe aprovados. | O código da prévia passou na verificação do GitHub Actions. |
-| Chrome isolado | Cadastro, cofre após recarga, envio, aprovação e retirada de perfil e relato. | Nenhum transbordamento lateral nas capturas de 390 e 1.280 pixels. Falta matriz de navegadores e leitores de tela. |
+| Regressão | 134 testes Node e 3 Python aprovados. Build e sintaxe aprovados. | O código da prévia passou na verificação do GitHub Actions. |
+| Chrome isolado | Troca de contas, migração de favoritos, recarga, envio, aprovação e retirada de perfil e relato. | Nenhum transbordamento lateral nas capturas de 390 e 1.280 pixels. Falta matriz de navegadores e leitores de tela. |
 | Autorização e MFA | Casos de isolamento de contas, revogação, recuperação única e repetição de código recusada. | Revisão defensiva local. Não constitui certificação contra invasões. |
+| HTTPS local | Segundo fator nos dois papéis, isolamento, cookies protegidos e expiração simulada. | Certificado efêmero local. Proxy e configuração do servidor externo ainda precisam de homologação. |
 | Conteúdo e IA | Validação de entrada, SQL parametrizado, escape, contexto limitado e segregação da gestão. | Sem anexos no novo fluxo. Resistência a instruções indiretas exige acompanhamento contínuo. |
 | Custos e dependências | Limites da IA preservados. Auditoria npm de produção sem alertas conhecidos na execução. | Sem checkout, pedidos comerciais, pagamentos ou cupons. Itens de fraude financeira não aplicáveis. |
 | Desempenho | Carga por páginas e limites de contexto. | Tempos comparáveis, ganho percentual, consumo real de tokens e desempenho em escala não mensurados. |
 
 ## Histórico e identificação
 ### Referência oficial
-Branch codex/atualizacao-japonesa • main preservada em bd32098. Código comparado 43cf04edc4c95d8038a7563b152652b62f9ab44c. Build 5.0.0-japonesa.6-43cf04ed-4e88c907. A prévia usa o identificador de versão e o hash do código, sem marcar um lançamento estável.
+Branch codex/atualizacao-japonesa • main preservada em bd32098. Código comparado 73d950df82293620cb54829eeaafe4babad576cd. Build 5.0.0-japonesa.7-73d950df-4bc5a4ea. A prévia usa o identificador de versão e o hash do código, sem marcar um lançamento estável.
 
 ### Marcos no GitHub
 653d10e · Preservação da versão anterior, imagens e ensaio isolado.
@@ -199,7 +211,8 @@ Branch codex/atualizacao-japonesa • main preservada em bd32098. Código compar
 640f4a2 · Apresentação pública dos indicadores e análise avançada.
 de34d3d · Hub acadêmico, moderação e acervo histórico.
 ab0e353 · Mapa e recuperação de contexto por relações.
-43cf04e · Concursos, correção de interação móvel e ensaio posterior do cofre.
+43cf04e · Concursos e recuperação do cofre. e24e56d · Primeira edição do relatório.
+73d950d · Preservação dos favoritos na migração. 2836a33 · Ensaio HTTPS e MFA.
 
 ### Documentos para continuidade
 AGENTS.md → docs/AI_MEMORY.md → docs/contexto/INDEX.md. Consulte também ATUALIZACAO_JAPONESA.md, SEGURANCA_JAPONESA.md e ROLLBACK.md. O diretório docs/reports/assets separa as telas anteriores das novas.

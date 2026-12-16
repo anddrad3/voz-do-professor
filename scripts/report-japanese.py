@@ -26,6 +26,7 @@ c=canvas.Canvas(str(out),pagesize=(W,H),pageCompression=1)
 c.setTitle('Voz do Professor | Atualização Japonesa · Antes e depois')
 c.setAuthor('Voz do Professor')
 sections=src.split('\n## ')
+baseline,preview=sections[0].splitlines()[5].split(' → ')
 def rect(x,y,w,h,clr):
  c.setFillColor(HexColor(clr)); c.rect(x,H-y-h,w,h,stroke=0,fill=1)
 def text(x,y,s,pt=12,font='Body',clr=ink):
@@ -40,11 +41,11 @@ def shot(path,x,y,w,height):
  c.drawImage(img,x+(w-a)/2,H-y-b,width=a,height=b,mask='auto')
 def finish(n):
  rect(36,555,770,1,line);text(36,574,'VOZ DO PROFESSOR     /     RELATÓRIO DE EVOLUÇÃO',9,'Bold',grey)
- text(603,574,'PRÉVIA    •    JAPONESA.6',9,'Bold',grey)
+ text(603,574,'PRÉVIA    •    '+preview.split('-')[-1].upper(),9,'Bold',grey)
  text(765,574,f'{n:02} / {len(sections):02}',9,'Bold',red);c.showPage()
 def top(n,title):
  rect(36,26,22,4,red);text(67,32,'ATUALIZAÇÃO JAPONESA',10,'Bold',red)
- text(659,32,'4.3.0    /    5.0.0-japonesa.6',11,'Body',grey)
+ text(659,32,baseline+'    /    '+preview,11,'Body',grey)
  text(36,77,title,27,'Bold');c.bookmarkPage(str(n));c.addOutlineEntry(title,str(n))
 def cover():
  rect(0,0,W,H,ink)
@@ -54,7 +55,7 @@ def cover():
  text(48,244,'ATUALIZAÇÃO',47,'Bold',white)
  text(48,301,'JAPONESA',53,'Bold',white)
  para(51,348,'Relatório de Evolução, Transformação e Comparação de Versões',390,19,'Light',white)
- text(51,437,'4.3.0  →  5.0.0-japonesa.6',17,'Bold','#FF9BA9')
+ text(51,437,baseline+'  →  '+preview,17,'Bold','#FF9BA9')
  text(51,492,'Matheus Andrade   /   Prévia de desenvolvimento',12,'Body',white)
  text(51,519,sections[0].split(' · ')[1]+'   •   Produção mantida na versão 4.3.0',11,'Body','#C9D8E6')
  c.saveState();c.setStrokeColor(HexColor('#36495B'))
@@ -83,7 +84,7 @@ def table(lines):
 def sections_of(body):
  return [(t.split('\n')[0].strip(),t.strip().split('\n')[1:]) for t in ('\n'+body).split('\n### ')[1:]]
 def visual(n,images,blocks):
- quad=len(images)==4;mix=n in (8,10,11,12)
+ quad=len(images)==4;mix=len(images)==2 and (images[1][1].endswith('-mobile.jpg') or images[1][1].endswith('story-empty.png'))
  for i,(label,path) in enumerate(images):
   x,w=(36+i*194,182) if quad else ((36,537) if i==0 else (598,185)) if mix else (36+i*394,376)
   text(x,105,label.upper(),9.5,'Bold',red if i or mix else grey)
