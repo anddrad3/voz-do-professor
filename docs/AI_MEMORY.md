@@ -1,3 +1,7 @@
+## Portal 6 · 19/12/2026
+
+Comece por [Portal 6](contexto/PORTAL6.md) para sala, gestão, comentários, mascote, Trabalhos, filtros e mídia. Issue #1. Branch codex/portal-6. Referência anterior 155f5da, tag v5.0.0-japonesa.17. Migrações aditivas. Preservar snapshots e dados novos. A implantação real deve ser conferida em api/versions. As notas da Atualização Japonesa abaixo descrevem o histórico anterior.
+
 # Memória de continuidade
 
 Leia primeiro `contexto/INDEX.md`, depois este arquivo e somente o guia da tarefa.

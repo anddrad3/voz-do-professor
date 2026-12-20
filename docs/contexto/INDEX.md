@@ -1,3 +1,5 @@
+**Portal 6** · [Sala, gestão, assistente, navegação e Instagram](PORTAL6.md). Consulte antes dos guias históricos para essas áreas.
+
 # Mapa técnico — leitura econômica
 
 Atualizado para a versão 5.0.0-japonesa.17 (16/12/2026). Verifique `/api/versions` antes de afirmar que está publicada.
