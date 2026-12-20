@@ -86,7 +86,7 @@ const tabs = [
   ['dashboard', 'Visão geral'],
   ['story', 'Relatos'],
   ['community', 'Comunidade'],
-  ['academic', 'Produção acadêmica'],
+  ['discussion', 'Comentários'],
   ['features', 'Ferramentas'],
   ['automation', 'Automação'],
   ['instagram', 'Instagram Automático'],
@@ -177,8 +177,9 @@ async function render({ scrollTarget } = {}) {
       .join(
         '',
       )}</div><div class="grid"><article class="card"><div class="meta">Rotina editorial</div><h2>Informação, todos os dias.</h2><p>Atualização prevista às 08h, horário de Brasília.</p><p>Última execução: ${h(d.latest?.day || 'Ainda não registrada')} · ${h(d.latest?.status || 'Aguardando')}</p><button class="button" data-action="tab" data-tab="automation">Acompanhar automação</button></article><article class="card"><div class="meta">Instagram</div><h2>Uma nova voz, com referência.</h2><p>${d.instagram?.configured ? 'Integração configurada. Confira o estado da fila.' : 'API oficial aguardando cadastro e autorização no Meta for Developers. Nenhuma publicação histórica será enviada.'}</p><button class="button" data-action="tab" data-tab="instagram">Abrir Instagram Automático</button></article></div><article class="card"><h2>Backup de recuperação cifrado</h2><p>${d.encryptedBackup?.status === 'ok' ? 'Última cópia concluída: ' + h(new Date(d.encryptedBackup.at).toLocaleString('pt-BR')) : d.encryptedBackup?.status === 'failed' ? 'A última cópia falhou. Verifique a hospedagem.' : 'Aguardando a primeira cópia.'}</p><p class="muted">X25519 + AES-256-GCM. Recuperação exige a chave privada guardada fora da hospedagem; a cópia não inclui fotos ou arquivos de configuração.</p></article><article class="card" id="admin-live-views"><h2>Visualizações do portal</h2><strong data-total>${d.views.total}</strong><p>Atualiza a cada 15 segundos. Conta páginas vistas, não pessoas únicas. Desde ${h(d.views.since || 'o primeiro acesso registrado')}.</p></article>${releaseCard(d.release, typeof __BUILD_INFO__ === 'undefined' ? null : __BUILD_INFO__)}`;
-  } else if (tab === 'academic') {
-    body = await (await import('./academic-admin.js')).reviewPage(request);
+  } else if(tab==='discussion'){
+    const {items}=await request('/discussion')
+    body=`<h2>Comentários</h2><p>Apenas textos aprovados ficam visíveis. Confira ofensas, acusações, dados pessoais e contexto antes de publicar.</p>`+ (items.map(item=>`<article class="card"><strong>${h(item.title)}</strong><p>${h(item.body)}</p><div class="actions">${item.status==='pending'?`<button class="button primary" data-discussion="approved" data-id="${h(item.id)}">Aprovar</button>`:'Publicado'}<button class="button" data-discussion="remove" data-id="${h(item.id)}">Remover</button></div></article>`).join('')||empty('Nenhum comentário'))
   } else if (tab === 'community') {
     body = await communityPage(request);
   } else if (tab === 'instagram') {
@@ -215,7 +216,7 @@ async function render({ scrollTarget } = {}) {
       .map(
         (group) =>
           `<section class="feature-group"><h3>${h(group)}</h3>${Object.entries(FEATURES)
-            .filter(([key]) => FEATURE_HELP[key][0] === group)
+            .filter(([key]) => !['academic','archive','knowledge'].includes(key)&&FEATURE_HELP[key][0] === group)
             .map(
               ([key, label]) =>
                 `<div class="feature-row"><label class="tool-switch"><span class="feature-label">${h(label)}</span><span class="feature-control"><span class="feature-state" aria-hidden="true"><span class="state-on">Ativada</span><span class="state-off">Desativada</span></span><span class="feature-toggle"><input type="checkbox" role="switch" aria-label="${h(label)}" aria-describedby="feature-help-${key}" data-feature="${key}" ${config.features[key] ? 'checked' : ''}><span class="feature-track" aria-hidden="true"><span class="feature-thumb"></span></span></span></span></label><details><summary>O que este controle altera</summary><p id="feature-help-${key}">${h(FEATURE_HELP[key][1])}</p></details></div>`,
@@ -266,7 +267,10 @@ async function render({ scrollTarget } = {}) {
         if (target) target.textContent = d.total.toLocaleString('pt-BR');
       } catch {}
     }, 15000);
-  if (tab === 'academic') (await import('./academic-admin.js')).mountReview(request, render);
+  if(tab==='profile'){
+ const link=await request('/classroom-link')
+ main.insertAdjacentHTML('beforeend',`<article class="card"><h2>Minha Sala de Aula</h2><p>Vincule o identificador exato da sua conta do portal. Só ela verá a gestão na sala. O login de proprietário e o autenticador continuam obrigatórios. Deixe em branco para desvincular.</p><form data-form="owner-link" class="stack">${field('username','Identificador da minha conta',link.username)}<button class="button">Salvar vínculo</button></form></article>`)
+ }
   if (tab === 'community') mountCommunity(request, render);
   if (tab === 'instagram') void mountInstagramPhone(request);
   enhanceNavigation(main);
@@ -433,6 +437,11 @@ document.addEventListener('submit', async (e) => {
   e.preventDefault();
   const v = Object.fromEntries(new FormData(form));
   try {
+    if(form.dataset.form==='owner-link'){
+      const username=form.elements.username.value.trim()
+      if(!confirm(username?'Vincular a gestão à conta '+username+'?':'Desvincular a gestão da sala?'))return
+      await request('/classroom-link',{username},'PUT');toast('Vínculo atualizado. Reabra a sala.');return
+    }
     if (form.dataset.form === 'ig-settings') {
       await request(
         '/instagram/settings',
@@ -518,3 +527,9 @@ request('/auth/session')
   .catch((e) => {
     document.querySelector('#main').innerHTML = empty('Painel indisponível', e.message);
   });
+
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-discussion]');if(!b)return
+ if(!confirm(b.dataset.discussion==='approved'?'Publicar comentário?':'Remover comentário?'))return
+ try{await request('/discussion/'+b.dataset.id,{status:b.dataset.discussion},'PUT');await render()}catch(err){toast(err.message)}
+})

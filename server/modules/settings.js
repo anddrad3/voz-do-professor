@@ -19,6 +19,7 @@ export function settings(db) {
       ...Object.fromEntries(
         Object.entries(saved.features || {}).filter(([key]) => Object.hasOwn(defaults, key)),
       ),
+      ...(process.env.LEGACY_ACADEMIC==='true' ? {} : {academic:false,archive:false,knowledge:false}),
     },
     contactEmail: process.env.REPORT_EMAIL || 'relatos@exemplo.invalid',
   };

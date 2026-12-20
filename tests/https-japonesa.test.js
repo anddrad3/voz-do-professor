@@ -97,8 +97,9 @@ test('HTTPS isolado na subpasta com segundo fator, sessões separadas e expiraç
   assert.equal(launchJapanese(db), true);
   writeFileSync(inbox, '{}');
   const flags = settings(db).features;
-  for (const name of ['members', 'academic', 'archive', 'knowledge', 'agent'])
+  for (const name of ['members','agent'])
     assert.equal(flags[name], true);
+  for(const name of ['academic','archive','knowledge']) assert.equal(flags[name],false);
   assert.equal(flags.survey, false);
   setFeatures(db, { ...flags, agent: false });
   assert.equal(launchJapanese(db), false);

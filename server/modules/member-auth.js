@@ -6,6 +6,7 @@ import { settings } from './settings.js';
 import { TERMS_VERSION } from '../../shared/terms.js';
 import { memberVault, requireStorage } from './member-store.js';
 import { memberMfa, loadMemberMfaKey } from './member-mfa.js';
+import { participationMember } from './participation.js';
 import { academicMember } from './academic.js';
 import { memberSubmissions } from './community.js';
 import { b64, keyBackupSchema, envelopeSchema } from './member-contracts.js';
@@ -155,7 +156,7 @@ export function membersRouter(db, mailConfig = smtpSettings()) {
         : networkLimit(req, res, next),
     memberCsrf,
     (req, res, next) =>
-      req.member && req.path === '/academic' && req.method === 'POST'
+      req.member && req.path === '/space' && req.method === 'PUT' ? json({limit:'610kb',inflate:false}) : req.member && req.path === '/academic' && req.method === 'POST'
         ? json({ limit: '3500kb', inflate: false })(req, res, next)
         : json({ limit: '130kb' })(req, res, next),
   );
@@ -333,6 +334,7 @@ export function membersRouter(db, mailConfig = smtpSettings()) {
       );
     next();
   });
+  participationMember(r,db,budget);
   r.post('/activity', (req, res) => res.json({ ok: true }));
   r.post('/logout', (req, res) => {
     db.prepare('DELETE FROM member_sessions WHERE token=?').run(req.memberSession.token);

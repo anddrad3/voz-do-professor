@@ -1,8 +1,8 @@
 import { state, enabled, setPrivateSaver } from '../api.js';
 import {
-  createPrivateVault,
+
   unlockPrivateVault,
-  sealPrivate,
+
   openPrivate,
 } from '../../shared/private-vault.js';
 import { vaultSnapshot, readLegacyVault } from './vault-snapshot.js';
@@ -50,6 +50,7 @@ export function lockMember() {
   privateKey = null;
   publicKey = null;
   revision = 0;
+  state.owner=false;state.legacy=false;
   state.memberUser = null;
   state.vaultReady = false;
   state.view = 'grid';
@@ -88,49 +89,49 @@ export async function memberHeaders() {
   if (!session?.user) throw Error('Entre na Minha Sala de Aula para consultar a IA.');
   return { 'Content-Type': 'application/json', 'X-CSRF-Token': session.csrf };
 }
-export async function unlockMember(phrase) {
-  if (!session?.user) throw Error('Entre na sua conta primeiro.');
-  const user = session.user.id,
-    current = generation;
-  const check = () => {
-    if (current !== generation || session?.user.id !== user) throw Error('Sessão alterada.');
-  };
-  let recipient, key;
-  const keys = await memberRequest('/keys');
-  if (keys.publicKey) {
-    recipient = keys.publicKey;
-    key = await unlockPrivateVault(recipient, keys.backup, phrase);
-  } else {
-    const created = await createPrivateVault(phrase);
-    check();
-    await memberRequest('/keys', 'POST', { publicKey: created.publicKey, backup: created.backup });
-    key = created.privateKey;
-    recipient = created.publicKey;
-  }
-
-  check();
-  const item = await memberRequest('/vault/' + itemId);
-  check();
-  const data = item ? await unpackState(await openPrivate(item.envelope, key, context())) : {};
-  check();
-  privateKey = key;
-  publicKey = recipient;
-  revision = item?.revision || 0;
-  applyPrivate(data);
-  state.vaultReady = true;
-  return !!item;
+let syncing;
+export async function syncClassroom(){
+ if(!session?.user||state.vaultReady)return
+ const owner=session.user.id, epoch=generation
+ if(syncing?.epoch===epoch)return syncing.task
+ const task=(async()=>{
+ const result=await memberRequest('/space')
+ const data=result.payload?await unpackState(JSON.parse(result.payload)):{}
+ if(epoch!==generation||owner!==session?.user?.id)return
+ applyPrivate(data)
+ revision=result.revision
+ state.owner=!!result.owner
+ state.legacy=!!result.legacy&&!revision
+ state.vaultReady=true
+ window.dispatchEvent(new Event('classroom-loaded'))
+ })()
+ syncing={task,epoch}
+ try{await task}finally{if(syncing?.task===task)syncing=null}
+}
+export async function unlockMember(phrase){
+ if(!state.legacy||revision)throw Error('Importação indisponível.')
+ const epoch=generation
+ const keys=await memberRequest('/keys')
+ const key=await unlockPrivateVault(keys.publicKey,keys.backup,phrase)
+ const item=await memberRequest('/vault/'+itemId)
+ if(!item)throw Error('Não há itens antigos.')
+ const data=await unpackState(await openPrivate(item.envelope,key,context()))
+ if(epoch!==generation||revision)throw Error('A sessão mudou.')
+ await savePrivateState(data)
+ if(epoch!==generation)return
+ applyPrivate(data);state.legacy=false
 }
 function context() {
   return `member:${session.user.id}:item:${itemId}`;
 }
 async function packState(data) {
   const bytes = new TextEncoder().encode(JSON.stringify(data));
-  if (bytes.length > 2000000) throw Error('O cofre excedeu o limite. Remova itens grandes.');
+  if (bytes.length > 2000000) throw Error('A conta excedeu o limite. Remova itens grandes.');
   if (bytes.length < 60000 || !globalThis.CompressionStream) return data;
   const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'));
   const packed = new Uint8Array(await new Response(stream).arrayBuffer());
   if (packed.length > 67400)
-    throw Error('Sem espaço no cofre. Reduza o número de itens ou o tamanho da foto.');
+    throw Error('Sem espaço na conta. Reduza o número de itens ou o tamanho da foto.');
   let text = '';
   for (let n = 0; n < packed.length; n += 8192)
     text += String.fromCharCode(...packed.subarray(n, n + 8192));
@@ -149,7 +150,7 @@ async function unpackState(data) {
     if (done) break;
     if ((size += value.length) > 2000000) {
       await r.cancel();
-      throw Error('Cofre inválido.');
+      throw Error('Dados inválidos.');
     }
     chunks.push(value);
   }
@@ -171,29 +172,22 @@ function applyPrivate(data) {
   state.preferences = data.preferences || { news: true, legislation: true, opportunities: true };
 }
 export async function savePrivateState(data) {
-  if (!state.vaultReady || !session?.user || !privateKey)
-    throw Error('Entre na Minha Sala de Aula e desbloqueie seu cofre para salvar.');
-  const recipient = publicKey,
-    owner = session.user.id,
-    ctx = context();
-  const snapshot = vaultSnapshot(data);
-  const current = generation;
-  const active = () => current === generation && owner === session?.user?.id && state.vaultReady;
-  saving = saving
-    .catch(() => {})
-    .then(async () => {
-      if (!active()) throw Error('Cofre bloqueado.');
-      const envelope = await sealPrivate(await packState(snapshot), recipient, ctx);
-      if (!active()) throw Error('Cofre bloqueado.');
-      const result = await memberRequest('/vault/' + itemId, 'PUT', { envelope, revision });
-      if (!active()) throw Error('Sessão alterada.');
-      revision = result.revision;
-    });
-  return saving;
+ if(!state.vaultReady||!session?.user)throw Error('Entre na Minha Sala de Aula para salvar.')
+ const epoch=generation, snapshot=vaultSnapshot(data)
+ saving=saving.catch(()=>{}).then(async()=>{
+ const payload=JSON.stringify(await packState(snapshot))
+ if(epoch!==generation||!state.vaultReady)throw Error('Sessão alterada.')
+ const result=await memberRequest('/space','PUT',{revision,payload,favorites:snapshot.favorites||[]})
+ if(epoch!==generation)throw Error('Sessão alterada.')
+ revision=result.revision
+ state.legacy=false
+ window.dispatchEvent(new Event('classroom-loaded'))
+ })
+ return saving
 }
 export async function importOldLocal() {
   if (revision)
-    throw Error('Importação disponível apenas em um cofre vazio para evitar substituir itens.');
+    throw Error('Importação disponível apenas em uma conta vazia para evitar substituir itens.');
   if (
     !confirm(
       'Importar seus dados para esta conta? Notícias, escolas e vagas mantêm cópias privadas. Relatos e pesquisas ficam só como referências. A cópia antiga deste navegador será removida após a conferência.',
@@ -205,11 +199,10 @@ export async function importOldLocal() {
   const data = readLegacyVault(raw);
   const id = session.user.id;
   await savePrivateState(data);
-  const result = await memberRequest('/vault/' + itemId);
-  if (!result || result.revision !== revision || session?.user.id !== id)
-    throw Error('A importação não foi confirmada. Cópia antiga preservada.');
-  const migrated = await unpackState(await openPrivate(result.envelope, privateKey, context()));
-  if (!state.vaultReady || session?.user?.id !== id) throw Error('Sessão alterada.');
+  const result=await memberRequest('/space')
+  if (!result?.payload||result.revision!==revision||session?.user?.id!==id)throw Error('Importação não confirmada.')
+  const migrated=await unpackState(JSON.parse(result.payload))
+  if(!state.vaultReady||session?.user?.id!==id)throw Error('Sessão alterada.')
   if (JSON.stringify(migrated) !== JSON.stringify(data))
     throw Error('Os itens não conferem. A cópia antiga foi preservada.');
   applyPrivate(migrated);
@@ -217,13 +210,12 @@ export async function importOldLocal() {
 }
 export async function erasePrivateState() {
   await saving.catch(() => {});
-  if (revision) await memberRequest('/vault/' + itemId, 'DELETE', {});
-  revision = 0;
+  await savePrivateState({favorites:[]});
   applyPrivate({});
 }
 setPrivateSaver((data) =>
   savePrivateState(data)
-    .then(() => toast('Salvo no cofre privado.'))
+    .then(() => toast('Salvo na Minha Sala de Aula.'))
     .catch((e) => {
       state.cacheWarning = true;
       lockMember();
@@ -250,8 +242,6 @@ if (typeof window !== 'undefined') {
     }
   });
   window.addEventListener('pagehide', () => {
-    privateKey = null;
-    publicKey = null;
-    state.vaultReady = false;
+    lockMember();
   });
 }

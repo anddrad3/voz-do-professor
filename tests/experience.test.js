@@ -47,7 +47,7 @@ test('piso e concursos têm um único formulário, geolocalização e região he
     clearLocal();
   }
 });
-test('favorito requer conta e cofre, sem cópia persistente no navegador', () => {
+test('favorito requer conta, sem cópia persistente no navegador', () => {
   const store = new Map();
   globalThis.localStorage = {
     getItem: (k) => store.get(k),
@@ -57,7 +57,7 @@ test('favorito requer conta e cofre, sem cópia persistente no navegador', () =>
   try {
     clearLocal();
     state.records.set('n', { id: 'n', title: 'Notícia', kind: 'content' });
-    assert.throws(() => toggleFavorite('n'), /cofre/);
+    assert.throws(() => toggleFavorite('n'), /Minha Sala de Aula/);
     assert.equal(state.favorites.size, 0);
     state.config.features.members = true;
     state.memberUser = { id: 'teste' };

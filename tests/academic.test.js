@@ -1,3 +1,5 @@
+// Regression coverage for the archived schema, available only in isolated tests.
+process.env.LEGACY_ACADEMIC='true';
 import { mail, verified } from './mail-fixture.js';
 import { retrieveContext } from '../server/modules/agent-context.js';
 import { test } from 'node:test';

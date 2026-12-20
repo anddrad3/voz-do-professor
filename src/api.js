@@ -24,7 +24,7 @@ export function setPrivateSaver(save) {
 }
 export function savePrivate() {
   if (!enabled('members') || !state.memberUser || !state.vaultReady || !privateSaver)
-    throw Error('Entre na Minha Sala de Aula e desbloqueie o cofre para salvar.');
+    throw Error('Entre na Minha Sala de Aula para salvar.');
   return privateSaver({
     favorites: [...state.favorites],
     profile: state.profile,
@@ -153,7 +153,7 @@ export function locationFilters(kind) {
 }
 export function toggleFavorite(id) {
   if (!enabled('members') || !state.memberUser || !state.vaultReady || !privateSaver)
-    throw Error('Entre na Minha Sala de Aula e desbloqueie o cofre para salvar.');
+    throw Error('Entre na Minha Sala de Aula para salvar.');
   if (state.favorites.has(id)) {
     state.favorites.delete(id);
     state.savedRecords = state.savedRecords.filter((r) => r.id !== id);

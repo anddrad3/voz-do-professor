@@ -4,6 +4,7 @@ import { migrateInstagram } from './modules/instagram-store.js';
 import { normalize } from '../shared/filter.js';
 import { dirname } from 'node:path';
 import { migrateAcademic } from './modules/academic.js';
+import { participationTables } from './modules/participation.js';
 import { migrateMembers } from './modules/member-store.js';
 export function openDatabase(path = process.env.DATABASE_PATH || 'data/public-v2.sqlite') {
   if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
@@ -64,6 +65,7 @@ export function openDatabase(path = process.env.DATABASE_PATH || 'data/public-v2
   CREATE TRIGGER IF NOT EXISTS record_first_publication_update AFTER UPDATE OF status ON records WHEN NEW.status='published' AND NEW.first_published_at IS NULL BEGIN UPDATE records SET first_published_at=NEW.updated_at WHERE id=NEW.id; END;`);
   migrateInstagram(db);
   migrateMembers(db);
+  participationTables(db);
   migrateAcademic(db);
   db.exec(
     "CREATE INDEX IF NOT EXISTS records_catalog_publication ON records(kind,status,substr(COALESCE(first_published_at,updated_at),1,10) DESC,COALESCE(json_extract(data,'$.editorialPriority'),2),updated_at DESC,id)",

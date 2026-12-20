@@ -1,3 +1,4 @@
+import {participationAdmin} from './participation.js';
 import { recordViews, viewReport } from './views.js';
 import { Router } from 'express';
 import { z } from 'zod';
@@ -21,6 +22,7 @@ import { mediaDirectory } from './news-media.js';
 export function admin(db, { automation, instagram } = {}) {
   const r = Router();
   r.use(requireAdmin);
+  participationAdmin(r,db);
   r.get('/media/:file', (req, res) => {
     if (
       !/^[a-f0-9]{40}\.jpg$/.test(req.params.file) ||
