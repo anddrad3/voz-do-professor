@@ -6,7 +6,7 @@ export function scrollState(previous, y) {
   return { y, top, direction: delta > 0 ? 'down' : 'up' };
 }
 
-const listeners = new Set();
+const listeners = new Map();
 let frame = 0,
   current;
 function position() {
@@ -23,17 +23,19 @@ function onScroll() {
     if (next === current) return;
     const changed = next.top !== current.top || next.direction !== current.direction;
     current = next;
-    if (changed) listeners.forEach((fn) => fn(current));
+    listeners.forEach((continuous, fn) => {
+      if (changed || continuous) fn(current);
+    });
   });
 }
 
-export function onScrollDirection(fn) {
+export function onScrollDirection(fn, { continuous = false } = {}) {
   if (!listeners.size) {
     const y = position();
     current = { y, top: y < 80, direction: 'down' };
     window.addEventListener('scroll', onScroll, { passive: true });
   }
-  listeners.add(fn);
+  listeners.set(fn, continuous);
   fn(current);
   return () => {
     listeners.delete(fn);

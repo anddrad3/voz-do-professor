@@ -1,4 +1,5 @@
 import './dock.css';
+import { installDockLayout } from './dock-layout.js';
 import { h, icon, toast, refreshIcons } from '../ui.js';
 import { state, enabled, locationFilters } from '../api.js';
 import { reader } from './document-reader.js';
@@ -35,38 +36,6 @@ const prompts = {
   default: ['Como usar o portal?', 'Encontrar notícias', 'Consultar o piso salarial'],
 };
 let regionData, recognizer, previous;
-function measureDock(root) {
-  const viewport = window.visualViewport;
-  const update = () => {
-    if (!root.isConnected) return;
-    const h = viewport?.height || innerHeight;
-    root.style.setProperty('--available', h + 'px');
-    root.style.setProperty(
-      '--keyboard',
-      Math.max(0, innerHeight - h - (viewport?.offsetTop || 0)) + 'px',
-    );
-    document.documentElement.style.setProperty(
-      '--reserve',
-      Math.ceil(root.offsetHeight + 112) + 'px',
-    );
-  };
-  const observer = new ResizeObserver(update);
-  observer.observe(root);
-  const minimize = (e) => {
-    if (!root.contains(e.target) && matchMedia('(max-width:740px)').matches) {
-      root.classList.remove('open');
-      if (e.type === 'focusin' && e.target.matches('input,textarea,select'))
-        root.classList.add('mini');
-    }
-  };
-  for (const ev of ['focusin', 'pointerdown']) document.addEventListener(ev, minimize);
-  for (const ev of ['resize', 'scroll']) viewport?.addEventListener(ev, update);
-  return () => {
-    observer.disconnect();
-    for (const ev of ['focusin', 'pointerdown']) document.removeEventListener(ev, minimize);
-    for (const ev of ['resize', 'scroll']) viewport?.removeEventListener(ev, update);
-  };
-}
 async function cities() {
   regionData ??= fetch(import.meta.env.BASE_URL + 'data/municipios.json')
     .then((r) => r.json())
@@ -161,6 +130,7 @@ function dictate(input, btn) {
 }
 export function dock(main, page, id, render) {
   previous?.();
+  previous = undefined;
   recognizer?.abort();
   const old = document.querySelector('#companion');
   if (!enabled('agent') || !enabled('ai')) {
@@ -169,11 +139,9 @@ export function dock(main, page, id, render) {
   }
   const root = old || document.createElement('aside');
   root.id = 'companion';
-  root.classList.remove('mini');
   root.dataset.cs = 'skip';
   root.setAttribute('aria-label', 'Voz do Professor · IA');
   if (!old) document.body.append(root);
-  previous = measureDock(root);
   const fallback =
     page === 'trabalhos'
       ? id === 'concursos'
@@ -198,42 +166,31 @@ export function dock(main, page, id, render) {
   const promptList = prompts[page] || prompts.default;
   const logged = !!state.memberUser;
   function draw(area, open = false, value = '') {
+    previous?.();
     root.classList.toggle('open', open);
-    root.innerHTML = `<button type="button" data-restore aria-label="Mostrar barra de IA">IA</button><div id="runway"></div><div class="dock-shell" data-agent-area="${area}"><button type="button" data-mini aria-label="Minimizar barra de IA">${icon('chevron-down')}</button><div class="dock-hints">${promptList.map((t) => `<button type="button">${h(t)}</button>`).join('')}</div>
+    root.innerHTML = `<button type="button" data-restore hidden aria-label="Abrir assistente de IA" aria-controls="ai-question">${icon('messages-square')}</button><div id="runway"></div><div class="dock-shell" data-agent-area="${area}"><button type="button" data-mini aria-label="Minimizar barra de IA">${icon('chevron-down')}</button><div class="dock-hints" role="group" aria-label="Sugestões de perguntas e filtros">${promptList.map((t) => `<button type="button">${h(t)}</button>`).join('')}</div>
  <form class="dock-form" novalidate><div class="dock-body"><div class="dock-title"><strong>${areas[area]} · IA</strong><button type="button" data-agent-clear>Limpar</button><button type="button" data-hide aria-label="Recolher conversa">${icon('chevron-down')}</button></div>
  <div class="agent-turns" aria-live="polite">${turnsMarkup(area)}</div>
  ${logged ? `${reader(area)}<div class="place-question" hidden></div><label class="dock-ok"><input type="checkbox" required name="consent"> Tenho 18 anos ou mais, sou profissional da educação no Brasil e autorizo enviar pergunta, últimos turnos e região ao Google, com estatísticas agregadas. Não incluirei dados pessoais.</label>` : '<a class="button primary" href="#/perfil">Entre na Minha Sala de Aula para usar a IA</a>'}
  </div><input type="hidden" name="city"><input type="hidden" name="state"><span hidden class="agent-mascot"></span>
- <div class="ask-line"><textarea rows="1" maxlength="1000" aria-label="Pergunta para a IA" name="message" placeholder="${page === 'trabalhos' ? 'Disciplina, cidade, escola ou concurso…' : 'Pergunte à IA do Voz do Professor…'}" required>${h(value)}</textarea>
+ <div class="ask-line"><textarea id="ai-question" rows="1" maxlength="1000" aria-label="Pergunta para a IA" name="message" placeholder="${page === 'trabalhos' ? 'Disciplina, cidade, escola ou concurso…' : 'Pergunte à IA do Voz do Professor…'}" required>${h(value)}</textarea>
  <button type="button" data-talk aria-pressed="false" aria-label="Ditar pergunta" title="Ditado pelo navegador. Revise antes de enviar.">${icon('mic')}</button>
  <button class="send-ai" aria-label="Enviar pergunta">${icon('arrow-up')}</button></div>
  <div class="agent-status" role="status"></div></form></div>`;
-    root.querySelector('[data-mini]').onclick = () => {
-      root.classList.remove('open');
-      root.classList.add('mini');
-      recognizer?.abort();
-    };
-    root.querySelector('[data-restore]').onclick = () => root.classList.remove('mini');
+    const layout = installDockLayout(root, () => recognizer?.abort(), page === 'perfil');
+    previous = layout.dispose;
     stage(root, main, page);
     hydrateAgent(root);
     const form = root.querySelector('form'),
       input = form.elements.message;
     const status = form.querySelector('.agent-status');
     const expand = () => {
-      root.classList.add('open');
+      layout.expand();
       if (!logged) react('think');
     };
     const resolvePlace = askPlace(form, area, state.profile, cities);
     input.onfocus = expand;
     form.addEventListener('invalid', expand, true);
-    root.querySelector('[data-hide]').onclick = () => {
-      root.classList.remove('open');
-      recognizer?.abort();
-      status.textContent = '';
-    };
-    root.onkeydown = (e) => {
-      if (e.key === 'Escape') root.querySelector('[data-hide]').click();
-    };
     input.onkeydown = (e) => {
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
         e.preventDefault();
@@ -288,7 +245,6 @@ export function dock(main, page, id, render) {
           (criteria ? ' — ' + criteria : '') +
           '.';
         const consent = form.elements.consent?.checked;
-        root.classList.remove('mini');
         draw(kind, true, prompt);
         const next = root.querySelector('form');
         if (!logged) {
@@ -415,7 +371,7 @@ export function dock(main, page, id, render) {
               !/resum|explique|pesqui|analise/.test(query)
             ) {
               input.value = '';
-              root.classList.remove('open');
+              layout.fold();
               toast('Filtro aplicado ao catálogo.');
               return;
             }
