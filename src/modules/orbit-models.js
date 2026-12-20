@@ -60,106 +60,28 @@ function scales({ ring, stroke, line, path }) {
   }
 }
 
-function caseModel({ stroke, line, path }) {
-  const outline = (z) => {
-    const corners = [
-      [31, 21],
-      [-31, 21],
-      [-31, -26],
-      [31, -26],
-    ];
-    corners.forEach(([x, y], i) => {
-      const point = (t) => [
-        x + 7 * Math.cos(((i + t) * tau) / 4),
-        y + 7 * Math.sin(((i + t) * tau) / 4),
-        z,
-      ];
-      stroke(point, 8, 2.7);
-      const [u, v] = corners[(i + 1) % 4];
-      line(point(1), [u + point(1)[0] - x, v + point(1)[1] - y, z], 2.7);
-      line(point(0.5), [...point(0.5).slice(0, 2), -10], 2);
-    });
-  };
-  outline(-10);
-  outline(10);
-  // Pontos esparsos nas duas faces deixam a profundidade visível ao girar.
-  for (let y = -28; y < 26; y += 4)
-    stroke(t => [t * 68 - 34, y, y > 7 ? 11 : -9], 17, 1.6);
-  for (const z of [-4, 4])
-    path(
-      [
-        [-14, 28, z],
-        [-14, 36, z],
-        [-10, 40, z],
-        [10, 40, z],
-        [14, 36, z],
-        [14, 28, z],
-      ],
-      3,
-    );
-  for (const side of [-1, 1]) {
-    path(
-      [
-        [38 * side, 11, 11],
-        [30 * side, 5, 12],
-        [7 * side, 0, 12],
-      ],
-      2.9,
-    );
-    line([side * 38, 11, -10], [side * 38, 11, 10], 2);
+// Projeção esférica de Trabalhos e Estatísticas da versão 6.0.1.
+function spheres(mask) {
+  const world = [],
+    graph = [];
+  const land = atob(mask);
+  for (let i = 0; i < 4800; i++) {
+    const y = 1 - (2 * i) / 4800,
+      a = i * 2.399963,
+      r = Math.sqrt(1 - y * y);
+    const j =
+      Math.floor(90 - (Math.asin(y) * 180) / Math.PI) * 360 +
+      Math.floor(((a * 180) / Math.PI) % 360);
+    if ((land.charCodeAt(j >> 3) >> (j & 7)) & 1 || i % 21 === 0)
+      world.push([40 * r * Math.sin(a), 40 * y, 40 * r * Math.cos(a), 1.6]);
   }
-  path(
-    [
-      [-6, 5, 14],
-      [6, 5, 14],
-      [6, -7, 14],
-      [-6, -7, 14],
-      [-6, 5, 14],
-    ],
-    3,
-  );
-  for (const x of [-3, 0, 3]) line([x, 3, 14], [x, -2, 14], 2);
-}
-
-function statistics({ line, path }) {
-  for (const [x, top] of [
-    [-26, -14],
-    [0, -1],
-    [26, 13],
-  ]) {
-    for (const z of [-8, 8]) {
-      path(
-        [
-          [x - 7, -32, z],
-          [x - 7, top, z],
-          [x + 7, top, z],
-          [x + 7, -32, z],
-          [x - 7, -32, z],
-        ],
-        2.7,
-      );
-      for (const dx of [-7, 7]) line([x + dx, top, z], [x + dx, top, -8], 2);
-    }
-    for (let y = -30; y < top; y += 4) line([x - 6, y, 8], [x + 6, y, 8], 1.7);
+  for (let i = 0; i < 22; i++) {
+    const a = i * 2.4,
+      y = 1 - i / 11,
+      r = Math.sqrt(1 - y * y);
+    graph.push([40 * r * Math.cos(a), 40 * y, 40 * r * Math.sin(a), 7]);
   }
-  line([-40, -38, 7], [40, -38, 7], 2.8);
-  path(
-    [
-      [-37, 1, 4],
-      [-15, 19, 4],
-      [-3, 11, 4],
-      [32, 38, 4],
-    ],
-    3.6,
-  );
-  path(
-    [
-      [17, 38, 4],
-      [32, 38, 4],
-      [31, 24, 4],
-    ],
-    3.6,
-  );
+  return { world, graph };
 }
 
 function eye({ stroke }) {
@@ -211,12 +133,13 @@ function microphone(data) {
   return hand;
 }
 
-export function menuModels(hand) {
+export function menuModels({ hand, land }) {
+  const { world, graph } = spheres(land);
   return {
     direitos: model(scales),
-    trabalhos: model(caseModel),
+    trabalhos: world,
     voz: microphone(hand),
-    estatisticas: model(statistics),
+    estatisticas: graph,
     transparencia: model(eye),
   };
 }

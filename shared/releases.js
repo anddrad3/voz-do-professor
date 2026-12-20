@@ -1,8 +1,18 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '6.0.2';
+export const PLATFORM_VERSION = '6.0.3';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-20',
+    status: 'Disponível',
+    commits: [],
+    title: 'O globo e a rede de pontos voltam ao menu',
+    changes: [
+      'Trabalhos volta a exibir o globo e Estatísticas recupera a rede de pontos. As outras três abas e o botão Entrar permanecem como na versão 6.0.2.',
+    ],
+  },
+  {
+    version: '6.0.2',
     date: '2026-12-20',
     status: 'Disponível',
     commits: [],
