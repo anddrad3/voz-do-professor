@@ -1,8 +1,20 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '6.0.5';
+export const PLATFORM_VERSION = '6.1.0';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-20',
+    status: 'Disponível',
+    commits: ['c4e76c4'],
+    title: 'Minha Sala de Aula, pesquisas e Bigode',
+    changes: [
+      'Perfil com recorte circular e prévia, correções de sessão e barra de IA recolhível.',
+      'Buscas de vagas e concursos separadas do mapa, filtros de notícias e relatório em PDF na análise avançada.',
+      'Menu animado e lista editorial. Arraste o Bigode na barra ou toque duas vezes para abrir os bastidores.',
+    ],
+  },
+  {
+    version: '6.0.5',
     date: '2026-12-20',
     status: 'Disponível',
     commits: [],

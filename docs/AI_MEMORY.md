@@ -1,5 +1,7 @@
 ## Portal 6 · 20/12/2026
 
+6.1.0 · Sala, IA, lista, menu, mascote, recorte de foto e relatório. Ver [Portal 6](contexto/PORTAL6.md). Sem migração de banco ou mudança de orçamento. Retorno imediato v6.0.5, 26a0224. Confirmar implantação por api/versions. Testes isolados da IA usam provedor simulado. Não presumir saldo, disponibilidade externa ou autenticação do proprietário.
+
 6.0.5 · interação dos hologramas em `orbits.js`, `orbit-models.js` e `portal.css`. `app.js` mantém os desenhos entre abas. Retorno imediato v6.0.4, 9f34594. Consulte `api/versions` para confirmar o pacote ativo.
 
 Comece por [Portal 6](contexto/PORTAL6.md) para sala, gestão, comentários, mascote, Trabalhos, filtros e mídia. Issue #1. Branch codex/portal-6. Referência anterior 155f5da, tag v5.0.0-japonesa.17. Migrações aditivas. Preservar snapshots e dados novos. Produção confirmada em api/versions, 6.0.0, tag v6.0.0, código 9d81ab3. Os commits de documentação posteriores não alteram o binário. Não escolher conta de proprietário por inferência. As notas da Atualização Japonesa abaixo descrevem o histórico anterior.
