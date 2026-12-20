@@ -1,8 +1,20 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '6.3.0-rc.3';
+export const PLATFORM_VERSION = '6.3.0-rc.4';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-20',
+    status: 'Em avaliação',
+    commits: ['a0fad10'],
+    title: 'Etapa 4 · Notícias em grade e lista',
+    changes: [
+      'Manchetes em destaque, fonte e tempo em uma linha e prévias de até quatro linhas.',
+      'Os cards exibem o tipo em páginas mistas e as visualizações a partir de dez.',
+      'O ícone de IA identifica resumos automáticos. Ouvir, favoritar e citar ficam no rodapé.',
+    ],
+  },
+  {
+    version: '6.3.0-rc.3',
     date: '2026-12-20',
     status: 'Em avaliação',
     commits: ['27b09a4'],
