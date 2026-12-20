@@ -1,8 +1,20 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '6.1.0';
+export const PLATFORM_VERSION = '6.2.0';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-20',
+    status: 'Disponível',
+    commits: ['036d7f8', '3f1f5b4'],
+    title: 'Bigode em movimento e consultas por região',
+    changes: [
+      'O Bigode se apresenta e pede a região para pesquisar piso, carreira, vagas e concursos. Novas leis educacionais chegam pelo Senado Federal.',
+      'Menu flutuante com hologramas no celular. Segure o mascote para lançá-lo ou deslize de lado para girá-lo.',
+      'Confirmação antes de descartar mudanças no perfil e geração de PDF com as estatísticas do período selecionado.',
+    ],
+  },
+  {
+    version: '6.1.0',
     date: '2026-12-20',
     status: 'Disponível',
     commits: ['c4e76c4'],
@@ -60,7 +72,9 @@ export const RELEASES = [
     status: 'Disponível',
     commits: [],
     title: 'Direitos e Notícias · orientação do microfone',
-    changes: ['O holograma da mão com microfone fica de pé e centralizado no menu, no celular e no computador.'],
+    changes: [
+      'O holograma da mão com microfone fica de pé e centralizado no menu, no celular e no computador.',
+    ],
   },
   {
     version: '6.0.0',

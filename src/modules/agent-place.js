@@ -5,7 +5,7 @@ export function askPlace(form, area, defaults, getCities) {
   const panel = form.querySelector('.place-question');
   if (!panel) return () => ({});
   const input = form.elements.message;
-  panel.innerHTML = `<strong>Onde devo pesquisar?</strong><div><label>Estado<select name="uf"><option value="">Selecione</option>${BRAZIL_STATES.map((uf) => `<option>${uf}</option>`).join('')}</select></label><label>Cidade (opcional)<input name="town" list="agent-towns" maxlength="80" autocomplete="off" placeholder="Todo o estado"></label></div><datalist id="agent-towns"></datalist><button type="button">Pesquisar no Brasil inteiro</button>`;
+  panel.innerHTML = `<strong>Onde devo pesquisar?</strong><div><label>Estado<select name="uf"><option value="">UF</option>${BRAZIL_STATES.map((uf) => `<option>${uf}</option>`).join('')}</select></label><label>Cidade (opcional)<input name="town" list="agent-towns" maxlength="80" autocomplete="off" placeholder="Todo o estado"></label></div><datalist id="agent-towns"></datalist><button type="button">Pesquisar no Brasil inteiro</button>`;
   const { uf, town } = form.elements;
   const towns = panel.querySelector('datalist');
   async function update() {

@@ -346,7 +346,9 @@ export function dock(main, page, id, render) {
             /\b(em|de|regiao|cidade|perto|escolas|noticias|vagas|concursos|piso|carreira)\b/.test(
               query,
             )
-              ? await region(text)
+              ? /na minha regiao/.test(query) && !/\bem [a-z]+/.test(query)
+                ? {}
+                : await region(text)
               : {};
         if (!form.isConnected) return;
         const loc = await resolvePlace(text, { ...filters, ...place }, place);

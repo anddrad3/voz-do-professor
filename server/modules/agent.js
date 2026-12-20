@@ -13,6 +13,23 @@ import {
   groundingSources,
 } from './agent-context.js';
 
+export function buildRequest(q, records) {
+  let prompt = conversationPrompt(q, records);
+  while (prompt.length > 23600 && records.length > 1 && q.area !== 'research') {
+    records.pop();
+    prompt = conversationPrompt(q, records);
+  }
+  const grounded = needsWeb(q);
+  if (grounded)
+    prompt =
+      'Pesquise agora no Google Search com o município, UF e assunto fornecidos. Use páginas institucionais para confirmar a resposta. Se não localizar informação verificada, diga claramente o que faltou.\n' +
+      prompt;
+  else
+    prompt =
+      'Orientação pedagógica ou de uso do portal sem pesquisa na web. Não afirme fatos atuais, datas legais, ofertas, valores ou links.\n' +
+      prompt;
+  return { prompt, grounded };
+}
 export function agentRouter(db, gemini) {
   const router = Router(),
     cache = new Map();
@@ -68,20 +85,7 @@ export function agentRouter(db, gemini) {
       const saved = cache.get(key);
       if (saved) return res.json({ ...saved.answer, cached: true });
       // Uses the same reservation/limits/accounting as every interactive Gemini call.
-      let prompt = conversationPrompt(q, records);
-      while (prompt.length > 23600 && records.length > 1 && q.area !== 'research') {
-        records.pop();
-        prompt = conversationPrompt(q, records);
-      }
-      const grounded = needsWeb(q);
-      if (grounded)
-        prompt =
-          'Pesquise agora no Google Search com o município, UF e assunto fornecidos. Use páginas institucionais para confirmar a resposta. Se não localizar informação verificada, diga claramente o que faltou.\n' +
-          prompt;
-      else
-        prompt =
-          'Orientação pedagógica ou de uso do portal sem pesquisa na web. Não afirme fatos atuais, datas legais, ofertas, valores ou links.\n' +
-          prompt;
+      const { prompt, grounded } = buildRequest(q, records);
       let answer;
       try {
         answer = await gemini.converse(prompt, address, { grounded });

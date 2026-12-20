@@ -1,5 +1,7 @@
 ## Portal 6 · 20/12/2026
 
+6.2.0 · Bigode com física e orientação local, região para carreira e oportunidades, menu móvel de hologramas, confirmação do perfil, PDF no clique e leis do Senado. Guias [Portal 6](contexto/PORTAL6.md), [agente](contexto/AGENTE.md), [automação](contexto/AUTOMACAO.md). Sem migração de esquema. Retorno para v6.1.0 (40b4bc0) preservando o banco e dados posteriores. Conferir api/versions e diagnóstico privado no host antes de afirmar disponibilidade do Gemini.
+
 6.1.0 · Sala, IA, lista, menu, mascote, recorte de foto e relatório. Ver [Portal 6](contexto/PORTAL6.md). Sem migração de banco ou mudança de orçamento. Retorno imediato v6.0.5, 26a0224. Confirmar implantação por api/versions. Testes isolados da IA usam provedor simulado. Não presumir saldo, disponibilidade externa ou autenticação do proprietário.
 
 6.0.5 · interação dos hologramas em `orbits.js`, `orbit-models.js` e `portal.css`. `app.js` mantém os desenhos entre abas. Retorno imediato v6.0.4, 9f34594. Consulte `api/versions` para confirmar o pacote ativo.

@@ -60,3 +60,45 @@ test('Senado limita inclusões, ignora matérias alheias e preserva histórico a
     db.close();
   }
 });
+
+import { checkOnce } from '../server/modules/agent-check.js';
+import { mkdtemp, writeFile, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { defaultFeatures } from '../shared/features.js';
+import { setFeatures } from '../server/modules/settings.js';
+test('Diagnóstico privado usa busca com orçamento e não repete a chamada', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'vdp-test-'));
+  const db = openDatabase(':memory:');
+  try {
+    setFeatures(db, { ...defaultFeatures(), ai: true, agent: true, content: true });
+    let calls = 0;
+    const gemini = {
+      status: () => ({ interactiveEnabled: true }),
+      async converse(prompt, client, options) {
+        calls++;
+        assert.ok(options.grounded);
+        assert.match(prompt, /Franca/);
+        return {
+          text: 'resposta',
+          grounding: {
+            groundingChunks: [{ web: { uri: 'https://www.gov.br/mec/' } }],
+            searchEntryPoint: { renderedContent: 'origem' },
+          },
+        };
+      },
+    };
+    await checkOnce(db, gemini, dir);
+    assert.equal(calls, 0);
+    await writeFile(join(dir, '.agent-check.request'), '');
+    await Promise.all([checkOnce(db, gemini, dir), checkOnce(db, gemini, dir)]);
+    assert.equal(calls, 1);
+    assert.equal(
+      (await readFile(join(dir, '.agent-check.result'), 'utf8')).trim(),
+      'verified sources=1',
+    );
+  } finally {
+    db.close();
+    await rm(dir, { recursive: true, force: true });
+  }
+});

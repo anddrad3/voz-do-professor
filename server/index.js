@@ -69,6 +69,12 @@ for (const httpServer of [server, adminServer].filter(Boolean)) {
   httpServer.maxRequestsPerSocket = 1000;
 }
 if (process.env.AUTO_SYNC !== 'false') automation.start();
+// One diagnostic, only when specifically armed in a private release directory.
+if (existsSync('.agent-check.request')) {
+  void import('./modules/agent-check.js')
+    .then((m) => m.checkOnce(db, gemini, process.cwd()))
+    .catch(() => console.warn('Diagnóstico do agente indisponível.'));
+}
 instagram.start();
 const stopAdminBridge = await startAdminBridge({
   directory: adminServer ? process.env.ADMIN_BRIDGE_DIR : undefined,

@@ -16,3 +16,5 @@ server/build-info.json
 server/deploy-info.json
 
 .codex-attachments/
+
+.agent-check.*
