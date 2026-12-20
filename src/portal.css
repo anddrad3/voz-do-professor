@@ -151,86 +151,12 @@ body {
   font-size: 13px;
   color: var(--muted);
 }
-#runway {
-  position: relative;
-  width: 100%;
-  height: 0;
-}
-#bigode {
-  position: absolute;
-  bottom: -6px;
-  left: 0;
-  width: 82px;
-  height: 86px;
-  pointer-events: auto;
-}
-#bigode #tap-bigode {
-  display: block;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  position: relative;
-  background: none;
-  border: 0;
-  cursor: pointer;
-}
-#bigode #stage,
-#bigode .agent-mascot {
-  width: 100%;
-  height: 100%;
-  position: absolute;
-  inset: 0;
-  touch-action: none;
-}
-#bigode.loaded .agent-mascot,
-#bigode #front {
-  display: none;
-}
-#bigode #clock,
-#bigode .burst {
-  position: absolute;
-  top: 0;
-  left: 0;
-  pointer-events: none;
-  font-size: 13px;
-  display: flex;
-  gap: 4px;
-  align-items: center;
-  color: var(--text);
-  background: var(--raised);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 4px 9px;
-  visibility: hidden;
-  white-space: nowrap;
-}
-#bigode #clock svg {
-  width: 16px;
-  height: 16px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 2;
-}
-#bigode #clock .dots:after {
-  content: '•••';
-}
 #model-slot {
   position: relative;
   height: min(40vh, 350px);
   aspect-ratio: 1;
   margin: auto;
   max-width: 100%;
-}
-#model-slot #bigode {
-  width: 100%;
-  height: 100%;
-  position: relative;
-}
-#model-slot #front.show {
-  display: block;
-  position: absolute;
-  bottom: 3%;
-  right: 0;
 }
 .lab {
   text-align: center;
@@ -273,10 +199,6 @@ body {
   #main[data-view='list'] .record-image figcaption {
     font-size: 10px;
     overflow-wrap: anywhere;
-  }
-  #bigode {
-    width: 66px;
-    height: 70px;
   }
   .work-tabs .chip {
     font-size: 12px;
@@ -448,26 +370,6 @@ body {
   .feed-row {
     column-gap: 12px;
   }
-}
-#runway {
-  z-index: 3;
-  pointer-events: none;
-}
-#bigode #tap-bigode {
-  touch-action: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-}
-
-#bigode:not(.loaded) .agent-mascot {
-  width: 100%;
-  height: 100%;
-  display: grid;
-  place-items: center;
-}
-#bigode:not(.loaded) .agent-mascot svg {
-  width: 85%;
-  height: 85%;
 }
 .place-question select[name='uf'] {
   padding-inline: 8px;

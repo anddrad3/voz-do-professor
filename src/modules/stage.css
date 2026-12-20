@@ -1,0 +1,127 @@
+/* A moldura fica fora dos elementos que a SPA substitui. Só o botão recebe gestos. */
+#bigode {
+  --size: 48px;
+  --scale: 0.1875;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1051;
+  width: var(--size);
+  height: var(--size);
+  pointer-events: none;
+  isolation: isolate;
+}
+#bigode.lab-mode[data-phase='home'] {
+  z-index: 2;
+}
+#bigode:not([data-phase='home']) {
+  z-index: 2147483001;
+  will-change: transform;
+}
+#bigode iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 256px;
+  height: 256px;
+  max-width: none;
+  border: none;
+  background: transparent;
+  pointer-events: none;
+  transform-origin: top left;
+  transform: scale(var(--scale));
+  opacity: 0;
+}
+#bigode:not(.lab-mode)[data-phase='home'] iframe {
+  top: -16%;
+  left: -9%;
+  transform: scale(calc(var(--scale) * 1.18));
+}
+#bigode.loaded iframe {
+  opacity: 1;
+}
+#bigode.loaded .agent-mascot {
+  display: none;
+}
+#bigode-help {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#tap-bigode {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  border-radius: 50%;
+  pointer-events: auto;
+  cursor: grab;
+  border: none;
+  background: none;
+  padding: 0;
+}
+#tap-bigode:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: -2px;
+}
+#bigode.in-button[data-phase='home'] #tap-bigode {
+  pointer-events: none;
+}
+#bigode[data-phase='held'] #tap-bigode {
+  cursor: grabbing;
+}
+#bigode .agent-mascot,
+#bigode .agent-mascot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#companion:not(.has-stage) button[data-restore] {
+  touch-action: none;
+  cursor: grab;
+}
+#companion:not(.has-stage) button[data-restore] svg {
+  visibility: hidden;
+}
+body:has(#bigode:not([data-phase='home'])) #companion button[data-restore] svg {
+  visibility: visible;
+}
+#companion .dock-hints .play-tip {
+  color: var(--dock-color);
+  background: var(--red-soft);
+}
+#companion .dock-hints .play-tip::before {
+  content: '↗';
+  font-size: 16px;
+}
+#runway {
+  display: block;
+  flex: none;
+  width: 46px;
+  height: 44px;
+  margin-right: 4px;
+}
+#companion.has-stage #runway {
+  display: none;
+}
+#companion.has-stage .ask-line {
+  padding-left: 12px;
+}
+@media (max-width: 440px) {
+  #companion:not(.has-stage) .ask-line textarea::placeholder {
+    font-size: clamp(12px, 3.2vw, 14px);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #bigode.loaded iframe {
+    transition: opacity 0.18s;
+  }
+}

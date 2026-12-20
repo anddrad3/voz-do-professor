@@ -46,6 +46,7 @@ export function installDockLayout(root, abortVoice, profile = false) {
       ],
       { duration: 220, easing: 'cubic-bezier(.22,.8,.32,1)' },
     );
+    animation.onfinish = () => root.dispatchEvent(new Event('dock-settled'));
   }
   function expand() {
     root.classList.add('open');
@@ -61,13 +62,15 @@ export function installDockLayout(root, abortVoice, profile = false) {
     if (
       input.value ||
       shell.contains(document.activeElement) ||
-      root.querySelector('.held,[data-talk].listening,form[data-busy]')
+      document.querySelector('#bigode[data-phase=held]') ||
+      root.querySelector('[data-talk].listening,form[data-busy]')
     )
       return;
     const next = dockMode(scroll, mobile.matches, profile);
     if (root.dataset.mode !== next) setMode(next);
   }
   function outside(e) {
+    if (e.target.closest?.('#bigode')) return;
     if (root.dataset.mode === 'expanded' && !e.composedPath().includes(root)) fold();
   }
   // A touch that starts scrolling is not a tap outside the assistant.

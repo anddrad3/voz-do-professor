@@ -38,6 +38,12 @@ export default defineConfig(({ command }) => ({
   },
   build: {
     target: 'es2022',
-    rollupOptions: { input: { main: resolve('index.html'), admin: resolve('admin.html') } },
+    rollupOptions: {
+      input: {
+        main: resolve('index.html'),
+        admin: resolve('admin.html'),
+        mascot: resolve('mascote.html'),
+      },
+    },
   },
 }));

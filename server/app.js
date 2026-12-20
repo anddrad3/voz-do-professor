@@ -340,6 +340,16 @@ export function createApp(
         ),
       );
   });
+  // Only the isolated mascot may be framed by the same origin.
+  app.get('/mascote.html', (req, res) => {
+    res.set({
+      'Cache-Control': 'no-cache',
+      'X-Frame-Options': 'SAMEORIGIN',
+      'Content-Security-Policy':
+        "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'self'; base-uri 'none'; form-action 'none'",
+    });
+    res.sendFile(resolve(staticDir, 'mascote.html'));
+  });
   // Only deliberately published assets can be served, even if a private file is
   // accidentally copied into the build directory. Do not turn file probes into SPA pages.
   app.use((req, res, next) => {

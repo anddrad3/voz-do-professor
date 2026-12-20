@@ -1,6 +1,8 @@
+import './stage.css';
 import { agentMascot } from './agent-mascot.js';
 import { runway } from './runway.js';
-let movement;
+import { onScrollDirection } from './scroll-direction.js';
+
 const labels = {
   smile: 'Sorrir',
   watch: 'Ver as horas',
@@ -15,116 +17,178 @@ const labels = {
   e404: 'Perdido',
   dizzy: 'Tonto',
 };
-const reduced = matchMedia('(prefers-reduced-motion:reduce)');
-let model,
-  node,
-  taps = [],
-  timer,
-  last = 0,
-  count = 0;
-function wake() {
-  last = Date.now();
-  count = 0;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let actor;
+export function react(anim) {
+  if (actor && !reduced.matches && !actor.movement.busy()) actor.play(anim);
 }
-export function react(action) {
-  wake();
-  if (!reduced.matches) model?.play(action);
-  const face = node?.querySelector('.agent-mascot');
-  if (face)
-    face.dataset.state =
-      action === 'think' ? 'thinking' : action === 'sad' ? 'difficulty' : 'found';
-}
-function idle() {
-  if (
-    document.hidden ||
-    !node?.isConnected ||
-    movement?.busy() ||
-    !model ||
-    reduced.matches ||
-    !node.closest('#runway') ||
-    Date.now() - last < 9000
-  )
-    return;
-  last = Date.now();
-  if (++count % 3 === 0) {
-    model.front();
-    model.play('watch');
-    return;
+
+function createActor() {
+  const node = document.createElement('div');
+  node.id = 'bigode';
+  node.dataset.cs = 'skip';
+  node.innerHTML = `<button id="tap-bigode" type="button" title="Segure e arraste para lançar. Deslize de lado para girar." aria-label="Bigode · Abrir bastidores com dois toques ou Enter" aria-describedby="bigode-help">${agentMascot()}</button><span id="bigode-help" class="sr">Segure e solte para lançar. Deslize de lado para girar. F ou Home vira o Bigode de frente.</span>`;
+  const iframe = document.createElement('iframe');
+  iframe.title = 'Mascote Voz do Professor';
+  iframe.tabIndex = -1;
+  iframe.setAttribute('aria-hidden', 'true');
+  iframe.src = import.meta.env.BASE_URL + 'mascote.html?ui=0&bg=transparent';
+  node.append(iframe);
+  document.body.append(node);
+  const controller = new AbortController(),
+    { signal } = controller;
+  const model = {
+    ready: false,
+    send(mascote, fields = {}) {
+      if (model.ready) iframe.contentWindow?.postMessage({ mascote, ...fields }, location.origin);
+    },
+  };
+  let pending = null,
+    lastTap = -Infinity,
+    lookFrame = 0;
+  function play(anim) {
+    if (!model.ready) pending = anim;
+    else model.send('play', { anim });
   }
-  const a = movement.destination();
-  const delta = node.offsetLeft - a;
-  node.style.left = a + 'px';
-  model.play('smile');
-  node.animate(
-    Array.from({ length: 41 }, (_, i) => ({
-      transform: `translate(${(1 - i / 40) * delta}px,${-17 * Math.abs(Math.sin((i * Math.PI) / 10))}px) rotate(${6 * Math.sin((i * Math.PI) / 5)}deg)`,
-    })),
-    { duration: 2400, easing: 'ease-in-out' },
+  const movement = runway(
+    node,
+    model,
+    (e) => {
+      const now = performance.now();
+      if (!e.detail || now - lastTap < 450) {
+        lastTap = -Infinity;
+        location.hash = '#/bastidores';
+      } else {
+        lastTap = now;
+        react('smile');
+      }
+    },
+    reduced,
+    signal,
   );
+  window.addEventListener(
+    'message',
+    (e) => {
+      if (
+        e.source !== iframe.contentWindow ||
+        e.origin !== location.origin ||
+        e.data?.mascote !== 'ready'
+      )
+        return;
+      model.ready = true;
+      node.classList.add('loaded');
+      if (pending && !movement.busy()) play(pending);
+      pending = null;
+    },
+    { signal },
+  );
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      if (
+        e.altKey ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.target.closest?.('input,textarea,select,[contenteditable],dialog') ||
+        e.defaultPrevented
+      )
+        return;
+      if (e.key === 'Home' || e.key.toLowerCase() === 'f') model.send('front');
+    },
+    { signal },
+  );
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      if (
+        lookFrame ||
+        reduced.matches ||
+        !model.ready ||
+        movement.busy() ||
+        e.pointerType !== 'mouse'
+      )
+        return;
+      lookFrame = requestAnimationFrame(() => {
+        lookFrame = 0;
+        const r = node.getBoundingClientRect();
+        model.send('look', {
+          x: e.clientX - r.left - r.width / 2,
+          y: e.clientY - r.top - r.height / 2,
+        });
+      });
+    },
+    { signal, passive: true },
+  );
+  document.documentElement.addEventListener('mouseleave', () => model.send('look'), { signal });
+  const unsubscribe = onScrollDirection(movement.sync);
+  const monitor = new MutationObserver(() => {
+    if (document.getElementById('companion')) return;
+    monitor.disconnect();
+    unsubscribe();
+    controller.abort();
+    cancelAnimationFrame(lookFrame);
+    node.remove();
+    actor = null;
+  });
+  monitor.observe(document.body, { childList: true });
+  return { node, model, play, movement };
 }
+
+let invited = false;
+function invite(root) {
+  if (invited || root.dataset.mode !== 'expanded') return;
+  try {
+    if (sessionStorage.getItem('voz-bigode-tip')) return;
+  } catch {}
+  invited = true;
+  const hint = document.createElement('button');
+  hint.type = 'button';
+  hint.className = 'play-tip';
+  hint.textContent = 'Segure e lance o Bigode';
+  hint.title = 'Brinque com o mascote ou abra os bastidores';
+  hint.onclick = () => {
+    location.hash = '#/bastidores';
+  };
+  root.querySelector('.dock-hints').prepend(hint);
+  try {
+    sessionStorage.setItem('voz-bigode-tip', '1');
+  } catch {}
+  const remove = () => hint.remove();
+  setTimeout(() => {
+    if (hint.matches(':focus')) hint.addEventListener('blur', remove, { once: true });
+    else if (hint.matches(':hover')) hint.addEventListener('mouseleave', remove, { once: true });
+    else remove();
+  }, 8500);
+}
+
 export function stage(root, main, page) {
-  if (!node) {
-    node = document.createElement('div');
-    node.id = 'bigode';
-    node.innerHTML = `<button type="button" aria-label="Bigode, mascote do portal" id="tap-bigode">${agentMascot()}<canvas id="stage"></canvas></button><div id="clock" aria-hidden="true"></div><button id="front" type="button" title="Voltar à posição inicial" aria-label="Virar de frente"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>Centralizar</button>`;
-    const tap = node.querySelector('#tap-bigode');
-    tap.title =
-      'Deslize de lado para girar, segure para lançar ou dê dois toques para abrir os bastidores';
-    tap.setAttribute('aria-label', 'Bigode · Abrir bastidores com dois toques ou Enter');
-    movement = runway(
-      node,
-      (e) => {
-        const now = Date.now();
-        if ((!e.detail && !e.pointerType) || now - taps[0] < 450) {
-          taps = [];
-          location.hash = '#/bastidores';
-        } else {
-          taps = [now];
-          react('smile');
-        }
-      },
-      reduced,
-      () => model,
-      react,
-    );
-    for (const e of ['keydown', 'pointerdown', 'scroll', 'pointermove'])
-      window.addEventListener(e, wake, { passive: true });
-    timer = setInterval(idle, 1400);
-  }
+  actor ??= createActor();
   const lab = main.querySelector('#model-slot');
-  wake();
-  node.getAnimations().forEach((a) => a.cancel());
-  node.style.left = '0px';
-  (lab || root.querySelector('#runway')).append(node);
-  movement.attach(lab ? null : node.parentElement);
+  root.classList.toggle('has-stage', !!lab);
+  actor.movement.attach(root, lab);
   if (lab) {
-    model?.front();
+    actor.model.send('front');
     const buttons = main.querySelector('#plays');
     buttons.replaceChildren();
-    for (const [id, label] of Object.entries(labels)) {
+    for (const [anim, label] of Object.entries(labels)) {
       const b = document.createElement('button');
+      b.type = 'button';
       b.className = 'chip';
       b.textContent = label;
       b.onclick = () => {
-        if (model) model.play(id);
-        else buttons.querySelector('p').textContent = 'A versão interativa requer WebGL 2.';
+        actor.model.send('gesture');
+        actor.play(anim);
       };
       buttons.append(b);
     }
-    buttons.append(document.createElement('p'));
-  }
-  if (!node.dataset.started && (!reduced.matches || lab)) {
-    node.dataset.started = 'true';
-    import('./model3d.js')
-      .then((m) => m.mountModel(node, movement.PH))
-      .then((m) => {
-        model = m;
-        node.classList.add('loaded');
-        react(main.querySelector('.lost') ? 'e404' : 'smile');
-      })
-      .catch(() => {
-        node.classList.add('flat');
-        if (lab) main.querySelector('#plays p').textContent = 'WebGL indisponível neste navegador.';
-      });
+    const status = document.createElement('p');
+    status.setAttribute('role', 'status');
+    buttons.append(status);
+    setTimeout(() => {
+      if (status.isConnected && !actor?.model.ready)
+        status.textContent =
+          'O personagem 3D requer WebGL 2. Confira a aceleração gráfica do navegador.';
+    }, 8500);
   } else if (main.querySelector('.lost')) react('e404');
+  else if (page !== 'perfil' && !root.classList.contains('open')) invite(root);
 }

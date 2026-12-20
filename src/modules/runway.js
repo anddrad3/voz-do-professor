@@ -23,300 +23,370 @@ export function reboundSpeed(impactSpeed) {
   return impactSpeed * cl(0.38 + impactSpeed * 0.013, 0.38, 0.73);
 }
 
-export function runway(node, onTap, reduced, getModel, react) {
-  const button = node.querySelector('#tap-bigode');
-  let frame = 0,
-    drag = null,
-    bar,
-    unit,
-    origin,
-    started,
-    timer,
-    hold,
-    skip = false,
-    waiting = false,
-    fraction = 0,
-    placed = false;
-  const width = () => Math.max(0, node.parentElement.clientWidth - node.clientWidth);
-  const PH = {
-    mode: null,
-    x: 0,
-    y: 0,
-    vx: 0,
-    vy: 0,
-    gx: 0,
-    gy: 0,
-    ox: 0,
-    oy: 0,
-    jx: 0,
-    jvx: 0,
-    jy: 0,
-    jvy: 0,
-    tilt: 0,
-    bounces: 0,
-    energy: 0,
-    squeak: 0,
+export const RETURN_DELAY = 4000;
+export function walkStep(pos, target, seconds, dir = 1) {
+  const dx = target.x - pos.x,
+    dy = target.y - pos.y;
+  const distance = Math.hypot(dx, dy);
+  const travel = 210 * seconds;
+  const ratio = distance ? Math.min(1, travel / distance) : 1;
+  return {
+    x: pos.x + dx * ratio,
+    y: pos.y + dy * ratio,
+    dir: Math.abs(dx) > 1 ? Math.sign(dx) : dir,
+    arrived: ratio === 1,
   };
-  const RPX = 0.012;
-  let hist = [];
-  const flick = () => {
-    const t = performance.now(),
-      a = hist[0],
-      b = hist[hist.length - 1];
-    if (!a || t - b[0] > 80 || b[0] - a[0] < 8) return 0;
-    return cl(((b[1] - a[1]) / (b[0] - a[0])) * 1000 * RPX, -24, 24);
-  };
-  function box() {
-    return {
-      L: -origin.left / unit,
-      R: (innerWidth - origin.right) / unit,
-      T: origin.top / unit,
-      F: (origin.bottom - innerHeight) / unit,
-    };
-  }
-  function impact(n, v) {
-    PH.bounces++;
-    PH.energy += v;
-    const a = Math.min(5.5, v * 0.3);
-    if (n === 'y') PH.jvy += a;
-    else PH.jvx += a;
-  }
-  function physStep(dt) {
-    const B = box(),
-      n = Math.max(1, Math.ceil(dt * 240)),
-      h = dt / n;
-    for (let i = 0; i < n; i++) {
-      if (PH.mode === 'held') {
-        const gx = cl(PH.gx, B.L - 0.15, B.R + 0.15),
-          gy = cl(PH.gy, B.F, B.T),
-          k = 230,
-          c = 2 * 0.62 * Math.sqrt(k);
-        PH.vx += (k * (gx - PH.x) - c * PH.vx) * h;
-        PH.vy += (k * (gy - PH.y) - c * PH.vy - 9) * h;
-        PH.x += PH.vx * h;
-        PH.y += PH.vy * h;
-      } else if (PH.mode === 'fly') {
-        PH.vy -= 34 * h;
-        PH.vx *= 1 - 0.12 * h;
-        PH.x += PH.vx * h;
-        PH.y += PH.vy * h;
-        if (PH.x < B.L) {
-          PH.x = B.L;
-          if (PH.vx < 0) {
-            impact('x', -PH.vx);
-            PH.vx = -PH.vx * 0.78;
-          }
-        }
-        if (PH.x > B.R) {
-          PH.x = B.R;
-          if (PH.vx > 0) {
-            impact('x', PH.vx);
-            PH.vx = -PH.vx * 0.78;
-          }
-        }
-        if (PH.y > B.T) {
-          PH.y = B.T;
-          if (PH.vy > 0) {
-            impact('y', PH.vy * 0.6);
-            PH.vy = -PH.vy * 0.6;
-          }
-        }
-        const floor =
-          bar && PH.x >= 0 && PH.x <= width() / unit && PH.y - PH.vy * h >= -0.001 ? 0 : B.F;
-        if (PH.y < floor) {
-          PH.y = floor;
-          if (PH.vy < 0) {
-            const v = -PH.vy;
-            const rebound = reboundSpeed(v);
-            if (!rebound) {
-              PH.vy = 0;
-              if (Math.abs(PH.vx) < 0.6) land();
-              else PH.vx *= Math.exp(-h * 9);
-            } else {
-              impact('y', v);
-              PH.vy = rebound;
-              PH.vx *= 0.82;
-            }
-          } else if (PH.vy === 0) {
-            PH.vx *= Math.exp(-h * 9);
-            if (Math.abs(PH.vx) < 0.6) land();
-          }
-        }
-      } else break;
-    }
-  }
+}
 
+// O palco e a barra são âncoras. O iframe permanece montado enquanto a SPA muda de rota.
+export function runway(node, model, onTap, reduced, signal) {
+  const button = node.querySelector('#tap-bigode');
+  let dock,
+    lab,
+    frame = 0,
+    timer = 0,
+    fade,
+    syncFrame = 0;
+  let drag = null,
+    phase = 'home',
+    last = 0,
+    dir = 1,
+    x = 0,
+    y = 0,
+    vx = 0,
+    vy = 0,
+    unit = 50,
+    size = 48;
+  const busy = () => !!drag || phase !== 'home';
+  const home = () =>
+    lab ||
+    (dock.dataset.mode === 'mini'
+      ? dock.querySelector('[data-restore]')
+      : dock.querySelector('#runway'));
+  const destination = () => {
+    const anchor = home();
+    const rect = anchor.getBoundingClientRect();
+    if (!lab && dock.dataset.mode === 'mini') {
+      const bounds = dock.getBoundingClientRect();
+      return { x: bounds.right - 28, y: bounds.bottom - 28, size: 56 };
+    }
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, size: rect.width };
+  };
   function paint() {
-    node.style.translate = `${PH.x * unit}px ${-PH.y * unit}px`;
+    node.style.transform = `translate3d(${x - size / 2}px,${y - size / 2}px,0)`;
   }
-  function step(now) {
-    frame = 0;
-    physStep(cl((now - started) / 1000, 0, 0.048));
-    started = now;
-    if (PH.mode) {
-      paint();
-      frame = requestAnimationFrame(step);
-    }
+  function resize(length) {
+    size = length;
+    node.style.setProperty('--size', size + 'px');
+    node.style.setProperty('--scale', size / 256);
   }
-  function settle() {
-    waiting = false;
-    if (bar) node.style.left = fraction * width() + 'px';
-    node.style.translate = '';
-    PH.x = PH.y = PH.vx = PH.vy = 0;
+  function setPhase(next) {
+    phase = next;
+    node.dataset.phase = next;
+    if (next !== 'home') node.classList.remove('in-button');
   }
-  function land() {
-    PH.mode = null;
+  function sync() {
+    if (!dock?.isConnected || !home()?.isConnected) return;
+    const mini = !lab && dock.dataset.mode === 'mini';
+    button.tabIndex = mini && !busy() ? -1 : 0;
+    node.classList.toggle('in-button', mini && !busy());
+    if (busy()) return;
+    const target = destination();
+    if (!target.size) return;
+    if (size !== target.size || !node.style.getPropertyValue('--size')) resize(target.size);
+    x = target.x;
+    y = target.y;
     paint();
-    const energy = PH.energy,
-      b = PH.bounces;
-    if (bar && PH.y === 0 && PH.x >= 0 && PH.x * unit <= width()) {
-      fraction = width() ? (PH.x * unit) / width() : 0;
-      placed = true;
-      settle();
-    } else {
-      waiting = true;
-      timer = setTimeout(() => {
-        const from = node.getBoundingClientRect();
-        settle();
-        const to = node.getBoundingClientRect();
-        if (!reduced.matches)
-          node.animate(
-            [
-              { transform: `translate(${from.left - to.left}px,${from.top - to.top}px)` },
-              { transform: 'translate(0,0)' },
-            ],
-            { duration: 650, easing: 'cubic-bezier(.22,1.18,.36,1)' },
-          );
-      }, 4000);
-    }
-    if (!reduced.matches)
-      hold = setTimeout(
-        () => react(energy > 55 || b > 6 ? 'dizzy' : energy > 22 ? 'angry' : 'smile'),
-        220,
-      );
   }
-  function stop() {
+  function schedule() {
+    if (!syncFrame)
+      syncFrame = requestAnimationFrame(() => {
+        syncFrame = 0;
+        sync();
+        // A entrada Genie transforma o palco sem disparar ResizeObserver.
+        if (lab?.isConnected && !busy()) {
+          for (let el = lab; el; el = el.parentElement) {
+            if (
+              el
+                .getAnimations()
+                .some(
+                  (a) => a.playState === 'running' && a.effect.getTiming().iterations !== Infinity,
+                )
+            ) {
+              schedule();
+              break;
+            }
+          }
+        }
+      });
+  }
+  function cancel() {
     clearTimeout(timer);
-    clearTimeout(hold);
     cancelAnimationFrame(frame);
     frame = 0;
-    PH.mode = null;
-    drag = null;
-    node.classList.remove('held');
-    getModel()?.release(0);
+    fade?.cancel();
+    fade = null;
+    if (phase === 'walk') model.send('walkStop');
+    if (phase === 'held' || phase === 'fly') model.send('motion');
   }
-  const observer = new ResizeObserver(() => {
-    if (!drag && !frame && !waiting && bar) settle();
-  });
-  function attach(track) {
-    observer.disconnect();
-    stop();
-    bar = track;
-    settle();
-    if (bar) observer.observe(bar);
+  function settle() {
+    cancel();
+    setPhase('home');
+    vx = vy = 0;
+    sync();
+  }
+  function arriveSoftly() {
+    setPhase('fade');
+    fade = node.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 130, fill: 'forwards' });
+    fade.onfinish = () => {
+      settle();
+      fade = node.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 130 });
+    };
+  }
+  function walk(now) {
+    if (reduced.matches) {
+      cancel();
+      arriveSoftly();
+      return;
+    }
+    const target = destination();
+    const next = walkStep({ x, y }, target, cl((now - last) / 1000, 0, 0.09), dir);
+    last = now;
+    if (phase !== 'walk' || dir !== next.dir) {
+      dir = next.dir;
+      setPhase('walk');
+      model.send('walkStart', { dir });
+    }
+    x = next.x;
+    y = next.y;
+    paint();
+    if (next.arrived) settle();
+    else frame = requestAnimationFrame(walk);
+  }
+  function returnHome() {
+    cancel();
+    if (reduced.matches) {
+      arriveSoftly();
+      return;
+    }
+    setPhase('waiting');
+    last = performance.now();
+    walk(last);
+  }
+  function bound() {
+    const edge = size / 2;
+    x = cl(x, edge, Math.max(edge, innerWidth - edge));
+    y = cl(y, edge, Math.max(edge, innerHeight - edge));
+  }
+  function rest() {
+    setPhase('waiting');
+    model.send('motion');
+    // Fora da casa, mantenha a área de escrita e as ações da IA livres.
+    if (!lab && dock.dataset.mode !== 'mini') {
+      const bar = dock.querySelector('.dock-shell').getBoundingClientRect();
+      if (x >= bar.left - size / 2 && x <= bar.right + size / 2 && y > bar.top - size / 2)
+        y = bar.top - size / 2 - 4;
+    }
+    bound();
+    paint();
+  }
+  function fly(now) {
+    const dt = cl((now - last) / 1000, 0, 0.05);
+    last = now;
+    const steps = Math.max(1, Math.ceil(dt * 120)),
+      h = dt / steps;
+    const floor = innerHeight - size / 2;
+    for (let i = 0; i < steps; i++) {
+      vy -= 34 * h;
+      vx *= 1 - 0.12 * h;
+      x += vx * unit * h;
+      y -= vy * unit * h;
+      if ((x < size / 2 && vx < 0) || (x > innerWidth - size / 2 && vx > 0)) {
+        model.send('impact', { axis: 'x', speed: Math.abs(vx) });
+        vx *= -0.78;
+      }
+      if (y < size / 2 && vy > 0) {
+        model.send('impact', { axis: 'y', speed: vy * 0.6 });
+        vy *= -0.6;
+      }
+      if (y >= floor && vy < 0) {
+        const speed = -vy;
+        vy = reboundSpeed(speed);
+        if (vy) {
+          model.send('impact', { axis: 'y', speed });
+          vx *= 0.82;
+        } else {
+          vx *= Math.exp(-9 * h);
+          if (Math.abs(vx) < 0.6) {
+            rest();
+            return;
+          }
+        }
+      }
+      bound();
+    }
+    paint();
+    model.send('motion', { phase, vx, vy });
+    frame = requestAnimationFrame(fly);
   }
   function grab() {
-    if (!drag || drag.spin || PH.mode === 'held') return;
-    getModel()?.stop();
-    skip = true;
-    PH.mode = 'held';
-    PH.gx = PH.x;
-    PH.gy = PH.y;
-    PH.bounces = PH.energy = 0;
-    PH.jvy -= 2.5;
-    node.classList.add('held');
-    started = performance.now();
-    frame = requestAnimationFrame(step);
+    if (!drag || drag.spin || phase === 'held') return;
+    model.send('stop');
+    setPhase('held');
+    if (!reduced.matches) model.send('motion', { phase });
   }
+  let suppress = false;
   button.onpointerdown = (e) => {
-    if (!e.isPrimary || e.button !== 0 || drag) return;
-    const pos = node.getBoundingClientRect(),
-      catching = !!PH.mode || waiting || node.getAnimations().length > 0;
-    stop();
-    waiting = false;
-    node.getAnimations().forEach((a) => a.cancel());
-    node.style.translate = '';
-    if (bar) node.style.left = '0px';
-    origin = node.getBoundingClientRect();
-    unit = Math.max(50, innerHeight / 15);
-    PH.x = (pos.left - origin.left) / unit;
-    PH.y = (origin.top - pos.top) / unit;
-    PH.vx = PH.vy = 0;
-    paint();
-    const t = performance.now();
-    skip = false;
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, ox: PH.x, oy: PH.y, t };
-    hist = [[t, e.clientX, e.clientY]];
-    button.setPointerCapture(e.pointerId);
+    if (drag || e.button !== 0 || !e.isPrimary) return;
+    const catching = busy();
+    cancel();
+    suppress = false;
+    model.send('gesture');
+    const now = performance.now();
+    drag = {
+      id: e.pointerId,
+      ox: x,
+      oy: y,
+      px: e.clientX,
+      py: e.clientY,
+      lx: e.clientX,
+      time: now,
+      hist: [[now, e.clientX, e.clientY]],
+    };
+    e.currentTarget.setPointerCapture(e.pointerId);
     if (catching) grab();
-    else hold = setTimeout(grab, 200);
+    else timer = setTimeout(grab, 200);
   };
   button.onpointermove = (e) => {
-    const d = drag;
-    if (!d || d.id !== e.pointerId) return;
-    const dx = e.clientX - d.x,
-      dy = e.clientY - d.y,
+    if (!drag || drag.id !== e.pointerId) return;
+    const dx = e.clientX - drag.px,
+      dy = e.clientY - drag.py,
       t = performance.now();
-    if (!d.spin && !PH.mode && Math.hypot(dx, dy) > 4) {
-      if (Math.abs(dx) > Math.abs(dy) * 1.2 && t - d.t < 200 && getModel()) {
-        d.spin = true;
-        skip = true;
-        clearTimeout(hold);
-      } else grab();
+    if (phase !== 'held' && !drag.spin && Math.hypot(dx, dy) > 4) {
+      clearTimeout(timer);
+      if (
+        model.ready &&
+        !reduced.matches &&
+        Math.abs(dx) > Math.abs(dy) * 1.2 &&
+        t - drag.time < 200
+      )
+        drag.spin = true;
+      else grab();
     }
-    hist.push([t, e.clientX, e.clientY]);
-    while (hist.length > 2 && t - hist[0][0] > 110) hist.shift();
-    if (d.spin) {
-      getModel().turn(e.clientX - d.lx);
-      d.lx = e.clientX;
-    }
-    if (PH.mode === 'held') {
-      PH.gx = d.ox + dx / unit;
-      PH.gy = d.oy - dy / unit;
+    drag.hist.push([t, e.clientX, e.clientY]);
+    while (drag.hist.length > 2 && t - drag.hist[0][0] > 110) drag.hist.shift();
+    if (drag.spin) {
+      model.send('turn', { dx: e.clientX - drag.lx });
+      drag.lx = e.clientX;
+    } else if (phase === 'held') {
+      x = drag.ox + dx;
+      y = drag.oy + dy;
+      bound();
+      paint();
     }
   };
   function release(e) {
-    if (!drag || drag.id !== e.pointerId) return;
-    clearTimeout(hold);
-    if (drag.spin) getModel()?.release(reduced.matches ? 0 : flick());
+    if (!drag || e.pointerId !== drag.id) return;
+    clearTimeout(timer);
+    const d = drag;
     drag = null;
-    node.classList.remove('held');
-    if (PH.mode === 'held') {
-      if (reduced.matches) {
-        stop();
-        settle();
-        return;
-      }
-      const now = performance.now();
-      const last = hist.at(-1);
-      if (e.type === 'pointerup' && (e.clientX !== last[1] || e.clientY !== last[2]))
-        hist.push([now, e.clientX, e.clientY]);
-      const velocity = throwVelocity(e.type === 'pointerup' ? hist : [], now, unit);
-      PH.vx = velocity.vx;
-      PH.vy = velocity.vy;
-      started = now;
-      PH.mode = 'fly';
-    } else settle();
-  }
-  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture'])
-    button.addEventListener(ev, release);
-  button.onclick = (e) => {
-    if (!skip || !e.detail) onTap(e);
-  };
-  window.addEventListener('resize', () => {
-    if (!drag && (frame || waiting)) {
-      stop();
-      settle();
+    const now = performance.now(),
+      hist = d.hist,
+      end = hist.at(-1);
+    if (e.type === 'pointerup' && (end[1] !== e.clientX || end[2] !== e.clientY))
+      hist.push([now, e.clientX, e.clientY]);
+    unit = Math.max(50, innerHeight / 15);
+    const speed = throwVelocity(e.type === 'pointerup' ? hist : [], now, unit);
+    suppress = d.spin || phase === 'held' || e.type !== 'pointerup';
+    if (d.spin) model.send('release', { speed: cl(speed.vx * unit * 0.012, -24, 24) });
+    if (phase !== 'held') {
+      sync();
+      return;
     }
-  });
-  return {
-    attach,
-    PH,
-    busy: () => !!drag || !!frame || waiting,
-    destination: () => {
-      fraction = placed ? Math.round(fraction) : Number(fraction < 0.5);
-      placed = false;
-      return fraction * width();
-    },
+    const homePos = destination();
+    if (Math.hypot(x - homePos.x, y - homePos.y) < 8) {
+      settle();
+      return;
+    }
+    timer = setTimeout(returnHome, RETURN_DELAY);
+    vx = speed.vx;
+    vy = speed.vy;
+    if (reduced.matches || Math.hypot(vx, vy) < 2.2) {
+      rest();
+      return;
+    }
+    last = now;
+    setPhase('fly');
+    frame = requestAnimationFrame(fly);
+  }
+  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'])
+    button.addEventListener(event, release);
+  button.onclick = (e) => {
+    if (suppress && e.detail) return;
+    if (phase !== 'home') {
+      returnHome();
+      return;
+    }
+    if (!lab && dock.dataset.mode === 'mini') dock.querySelector('[data-restore]').click();
+    else onTap(e);
   };
+  const observer = new ResizeObserver(sync);
+  const changed = new MutationObserver(schedule);
+  window.addEventListener(
+    'resize',
+    () => {
+      if (busy()) {
+        bound();
+        paint();
+      } else schedule();
+    },
+    { signal },
+  );
+  window.visualViewport?.addEventListener('resize', schedule, { signal });
+  reduced.addEventListener(
+    'change',
+    () => {
+      if (reduced.matches && busy() && !drag) returnHome();
+    },
+    { signal },
+  );
+  signal.addEventListener('abort', () => {
+    cancel();
+    cancelAnimationFrame(syncFrame);
+    changed.disconnect();
+    observer.disconnect();
+  });
+  function attach(root, slot) {
+    dock = root;
+    lab = slot;
+    drag = null;
+    observer.disconnect();
+    changed.disconnect();
+    node.classList.toggle('lab-mode', !!lab);
+    if (lab) observer.observe(lab);
+    observer.observe(root);
+    observer.observe(root.querySelector('.dock-shell'));
+    changed.observe(root, { attributes: true, attributeFilter: ['data-mode', 'style', 'class'] });
+    root.addEventListener('dock-settled', schedule, { signal });
+    if (!lab) {
+      const mini = root.querySelector('[data-restore]');
+      mini.onpointerdown = (event) => {
+        if (!busy()) button.onpointerdown(event);
+        else suppress = false;
+      };
+      mini.onpointermove = button.onpointermove;
+      for (const name of ['pointerup', 'pointercancel', 'lostpointercapture'])
+        mini.addEventListener(name, release);
+      mini.addEventListener(
+        'click',
+        (e) => {
+          if (suppress && e.detail) e.stopImmediatePropagation();
+        },
+        true,
+      );
+    }
+    settle();
+    schedule();
+  }
+  return { attach, busy, sync: schedule };
 }

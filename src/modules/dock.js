@@ -168,18 +168,17 @@ export function dock(main, page, id, render) {
   function draw(area, open = false, value = '') {
     previous?.();
     root.classList.toggle('open', open);
-    root.innerHTML = `<button type="button" data-restore hidden aria-label="Abrir assistente de IA" aria-controls="ai-question">${icon('messages-square')}</button><div id="runway"></div><div class="dock-shell" data-agent-area="${area}"><button type="button" data-mini aria-label="Minimizar barra de IA">${icon('chevron-down')}</button><div class="dock-hints" role="group" aria-label="Sugestões de perguntas e filtros">${promptList.map((t) => `<button type="button">${h(t)}</button>`).join('')}</div>
+    root.innerHTML = `<button type="button" data-restore hidden aria-label="Abrir assistente de IA" aria-controls="ai-question">${icon('messages-square')}</button><div class="dock-shell" data-agent-area="${area}"><button type="button" data-mini aria-label="Minimizar barra de IA">${icon('chevron-down')}</button><div class="dock-hints" role="group" aria-label="Sugestões de perguntas e filtros">${promptList.map((t) => `<button type="button">${h(t)}</button>`).join('')}</div>
  <form class="dock-form" novalidate><div class="dock-body"><div class="dock-title"><strong>${areas[area]} · IA</strong><button type="button" data-agent-clear>Limpar</button><button type="button" data-hide aria-label="Recolher conversa">${icon('chevron-down')}</button></div>
  <div class="agent-turns" aria-live="polite">${turnsMarkup(area)}</div>
  ${logged ? `${reader(area)}<div class="place-question" hidden></div><label class="dock-ok"><input type="checkbox" required name="consent"> Tenho 18 anos ou mais, sou profissional da educação no Brasil e autorizo enviar pergunta, últimos turnos e região ao Google, com estatísticas agregadas. Não incluirei dados pessoais.</label>` : '<a class="button primary" href="#/perfil">Entre na Minha Sala de Aula para usar a IA</a>'}
  </div><input type="hidden" name="city"><input type="hidden" name="state"><span hidden class="agent-mascot"></span>
- <div class="ask-line"><textarea id="ai-question" rows="1" maxlength="1000" aria-label="Pergunta para a IA" name="message" placeholder="${page === 'trabalhos' ? 'Disciplina, cidade, escola ou concurso…' : 'Pergunte à IA do Voz do Professor…'}" required>${h(value)}</textarea>
+ <div class="ask-line"><span id="runway" aria-hidden="true"></span><textarea id="ai-question" rows="1" maxlength="1000" aria-label="Pergunta para a IA" name="message" placeholder="${page === 'trabalhos' ? 'Disciplina, cidade, escola ou concurso…' : 'Pergunte à IA do Voz do Professor…'}" required>${h(value)}</textarea>
  <button type="button" data-talk aria-pressed="false" aria-label="Ditar pergunta" title="Ditado pelo navegador. Revise antes de enviar.">${icon('mic')}</button>
  <button class="send-ai" aria-label="Enviar pergunta">${icon('arrow-up')}</button></div>
  <div class="agent-status" role="status"></div></form></div>`;
     const layout = installDockLayout(root, () => recognizer?.abort(), page === 'perfil');
     previous = layout.dispose;
-    stage(root, main, page);
     hydrateAgent(root);
     const form = root.querySelector('form'),
       input = form.elements.message;
@@ -231,6 +230,7 @@ export function dock(main, page, id, render) {
     };
     for (const b of root.querySelectorAll('.dock-hints button'))
       b.onclick = () => suggest(b.textContent);
+    stage(root, main, page);
     const job = main.querySelector('[data-job-prompt]');
     if (job)
       job.onsubmit = (e) => {

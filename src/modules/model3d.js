@@ -2,27 +2,34 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { MarchingCubes } from 'three/addons/objects/MarchingCubes.js';
-import grids from './model-grid.json';
-// Modelo e animações fornecidos por Matheus. Uma cena para o portal e o laboratório.
-export async function mountModel(host, PH) {
-  const $ = (sel) => host.querySelector(sel),
-    html = host;
-  const noop = () => {},
-    setActive = noop,
-    tell = noop,
-    buzz = noop,
-    gesture = noop,
-    hideHint = noop,
-    loopId = null;
-  const sfx = new Proxy({}, { get: () => noop });
-  const live = document.createElement('span'),
-    clockEl = $('#clock');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+{
+  const $ = (s) => document.querySelector(s),
+    html = document.documentElement;
+  const motionPref = matchMedia('(prefers-reduced-motion: reduce)');
+  let reduce = motionPref.matches;
+  motionPref.addEventListener('change', () => {
+    reduce = motionPref.matches;
+    if (reduce) walkStop();
+  });
   const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)),
     lerp = (a, b, t) => a + (b - a) * t,
     ss = (t) => t * t * (3 - 2 * t);
   const ramp = (t, a, b, e = 0.14) => ss(cl((t - a) / e)) * ss(cl((b - t) / e));
   const on = (t, a, b) => (t >= a && t < b ? 1 : 0);
+  const store = {
+    get: (k) => {
+      try {
+        return localStorage.getItem(k);
+      } catch (e) {
+        return null;
+      }
+    },
+    set: (k, v) => {
+      try {
+        localStorage.setItem(k, v);
+      } catch (e) {}
+    },
+  };
 
   /* ---------- SDF toolkit ---------- */
   const smin = (a, b, k) => {
@@ -171,14 +178,14 @@ export async function mountModel(host, PH) {
 
   /* ---------- renderer: soft, even studio light ---------- */
   const LITE = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600,
-    RQ = LITE ? 0.59 : 0.72;
+    RQ = LITE ? 0.8 : 1;
   const tick = () => new Promise((r) => setTimeout(r, 0));
   const canvas = $('#stage');
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: true,
     alpha: true,
-    powerPreference: 'low-power',
+    powerPreference: 'high-performance',
   });
   renderer.setPixelRatio(Math.min(devicePixelRatio, LITE ? 2 : 2.5));
   renderer.toneMapping = THREE.NeutralToneMapping;
@@ -1298,6 +1305,16 @@ vec3 bendN(vec3 p,vec3 nn){float a=bendA(p),c=cos(a),n=sin(a);return normalize(v
       },
     },
   };
+
+  /* ---------- ui ---------- */
+  const nav = $('#menu'),
+    hov = nav.querySelector('.hov'),
+    actI = nav.querySelector('.act'),
+    btns = [...nav.querySelectorAll('button')],
+    live = $('#live'),
+    hint = $('#hint'),
+    clockEl = $('#clock'),
+    clockT = $('#clockT');
   const fmt = (d) =>
     String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   const BUB = {
@@ -1316,6 +1333,65 @@ vec3 bendN(vec3 p,vec3 nn){float a=bendA(p),c=cos(a),n=sin(a);return normalize(v
       bubKind = k;
       clockEl.innerHTML = BUB[k];
     }
+  }
+  // embed options (see the notes at the top of the file)
+  const QP = new URLSearchParams(location.search),
+    UI = QP.get('ui') !== '0',
+    MUTE = QP.get('som') === '0';
+  {
+    const b = QP.get('bg'),
+      c = b === 'transparent' ? 'transparent' : /^[0-9a-f]{3,8}$/i.test(b || '') ? '#' + b : null;
+    if (c) {
+      html.style.setProperty('--bg', c);
+      html.style.background = c;
+    }
+    const n = QP.get('nome');
+    if (n) $('header').textContent = n.slice(0, 60);
+    if (!UI) {
+      html.classList.add('noui');
+      $('#front').hidden = true;
+    }
+  }
+  const loopId =
+      location.hash === '#404'
+        ? 'e404'
+        : Object.hasOwn(ACT, QP.get('loop'))
+          ? QP.get('loop')
+          : null,
+    startId = Object.hasOwn(ACT, QP.get('anim')) ? QP.get('anim') : null;
+  const tell = (m) => {
+    try {
+      if (parent !== window) parent.postMessage(m, location.origin);
+    } catch (e) {}
+  };
+  function place(el, b) {
+    if (!b) {
+      el.style.opacity = 0;
+      return;
+    }
+    const r = b.getBoundingClientRect(),
+      n = nav.getBoundingClientRect(),
+      first = getComputedStyle(el).opacity === '0';
+    if (first) el.style.transition = 'none';
+    el.style.width = r.width + 'px';
+    el.style.height = r.height + 'px';
+    el.style.translate = `${r.left - n.left + nav.scrollLeft}px ${r.top - n.top}px`;
+    if (first) {
+      el.offsetWidth;
+      el.style.transition = '';
+    }
+    el.style.opacity = 1;
+  }
+  function setActive(name) {
+    btns.forEach((b) => {
+      const o = b.dataset.a === name;
+      b.classList.toggle('on', o);
+      b.setAttribute('aria-pressed', o);
+    });
+    place(
+      actI,
+      btns.find((b) => b.dataset.a === name),
+    );
   }
   function play(name) {
     if (!ready) return;
@@ -1336,6 +1412,206 @@ vec3 bendN(vec3 p,vec3 nn){float a=bendA(p),c=cos(a),n=sin(a);return normalize(v
         if (!act) play(loopId);
       }, 1400);
   }
+  let hinted = store.get('bigode-hint3') === '1';
+  if (hinted) hint.classList.add('gone');
+  function hideHint() {
+    if (!hinted) {
+      hinted = true;
+      hint.classList.add('gone');
+      store.set('bigode-hint3', '1');
+    }
+  }
+  const press = (el) => {
+    el.addEventListener('pointerdown', () => {
+      el.classList.add('pressed');
+      gesture();
+    });
+    for (const e of ['pointerup', 'pointerleave', 'pointercancel'])
+      el.addEventListener(e, () => el.classList.remove('pressed'));
+  };
+  btns.forEach((b) => {
+    press(b);
+    b.addEventListener('click', () => {
+      play(b.dataset.a);
+      hideHint();
+      buzz(6);
+      if (dock.classList.contains('ovf'))
+        b.scrollIntoView({
+          behavior: reduce ? 'auto' : 'smooth',
+          inline: 'center',
+          block: 'nearest',
+        });
+    });
+    b.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse') place(hov, b);
+    });
+  });
+  nav.addEventListener('pointerleave', () => place(hov, null));
+  // arrows to page through the animations when they don't all fit
+  const dock = $('#dock'),
+    prevB = $('#prev'),
+    nextB = $('#next');
+  function edges() {
+    const m = nav.scrollWidth - nav.clientWidth,
+      x = nav.scrollLeft;
+    prevB.disabled = x < 4;
+    nextB.disabled = x > m - 4;
+    nav.classList.toggle('fl', x > 4);
+    nav.classList.toggle('fr', x < m - 4);
+  }
+  nav.addEventListener('scroll', edges, { passive: true });
+  for (const [b, d] of [
+    [prevB, -1],
+    [nextB, 1],
+  ]) {
+    press(b);
+    b.addEventListener('click', () => {
+      if (b.disabled) return;
+      nav.scrollBy({
+        left: d * Math.max(140, nav.clientWidth * 0.7),
+        behavior: reduce ? 'auto' : 'smooth',
+      });
+      buzz(5);
+    });
+  }
+  btns.forEach((b) =>
+    b.addEventListener('focus', () => {
+      if (dock.classList.contains('ovf'))
+        b.scrollIntoView({
+          behavior: reduce ? 'auto' : 'smooth',
+          inline: 'nearest',
+          block: 'nearest',
+        });
+    }),
+  );
+  addEventListener('keydown', (e) => {
+    if (/^[0-9]$/.test(e.key)) {
+      const b = btns[(+e.key + 9) % 10];
+      if (b) {
+        b.focus();
+        play(b.dataset.a);
+        hideHint();
+        gesture();
+      }
+      return;
+    }
+    if (e.key === 'Escape') {
+      stop();
+      return;
+    }
+    if (e.key === 'Home' || e.key === 'f' || e.key === 'F') {
+      faceFront();
+      return;
+    }
+    const i = btns.indexOf(document.activeElement);
+    const N = btns.length;
+    if (['ArrowDown', 'ArrowRight'].includes(e.key)) {
+      btns[(i + 1) % N].focus();
+      e.preventDefault();
+    }
+    if (['ArrowUp', 'ArrowLeft'].includes(e.key)) {
+      btns[(i + N - 1) % N].focus();
+      e.preventDefault();
+    }
+  });
+  addEventListener('pointermove', (e) => html.classList.toggle('m', e.pointerType === 'mouse'), {
+    passive: true,
+  });
+
+  // sound (soft, short, low)
+  let ac = null;
+  function gesture() {
+    gestured = true;
+    if (MUTE) return;
+    if (!ac) {
+      try {
+        ac = new (window.AudioContext || window.webkitAudioContext)();
+      } catch (e) {}
+    }
+    if (ac && ac.state === 'suspended') ac.resume().catch(() => {});
+  }
+  function tone(f0, f1, dur, type = 'sine', vol = 0.08, delay = 0) {
+    if (!ac) return;
+    const t = ac.currentTime + delay,
+      o = ac.createOscillator(),
+      g = ac.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(ac.destination);
+    o.start(t);
+    o.stop(t + dur + 0.03);
+  }
+  function noise(dur, vol, f) {
+    if (!ac) return;
+    const n = (ac.sampleRate * dur) | 0,
+      b = ac.createBuffer(1, n, ac.sampleRate),
+      d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3;
+    const s = ac.createBufferSource(),
+      bp = ac.createBiquadFilter(),
+      g = ac.createGain();
+    s.buffer = b;
+    bp.type = 'bandpass';
+    bp.frequency.value = f;
+    bp.Q.value = 0.9;
+    g.gain.value = vol;
+    s.connect(bp).connect(g).connect(ac.destination);
+    s.start();
+  }
+  const sfx = {
+    pop: () => {
+      tone(300, 620, 0.12, 'sine', 0.07);
+      tone(600, 900, 0.1, 'triangle', 0.025, 0.05);
+    },
+    pop2: () => tone(380, 760, 0.1, 'sine', 0.05),
+    tick: () => tone(2000, 1800, 0.02, 'sine', 0.02),
+    ding: () => {
+      tone(784, 784, 0.28, 'sine', 0.045);
+      tone(1175, 1175, 0.32, 'sine', 0.025, 0.05);
+    },
+    clap: () => {
+      noise(0.12, 0.35, 1500);
+      tone(160, 80, 0.12, 'sine', 0.09);
+    },
+    whoosh: () => noise(0.22, 0.07, 650),
+    hop: () => tone(230, 460, 0.12, 'sine', 0.04),
+    land: () => tone(140, 70, 0.08, 'sine', 0.06),
+    thud: () => tone(120, 45, 0.24, 'sine', 0.1),
+    stomp: () => tone(95, 45, 0.18, 'sine', 0.11),
+    growl: () => {
+      tone(120, 85, 0.55, 'sawtooth', 0.016);
+      noise(0.5, 0.03, 260);
+    },
+    puff: () => noise(0.35, 0.06, 520),
+    sad: () => {
+      tone(392, 330, 0.32, 'sine', 0.045);
+      tone(330, 262, 0.5, 'sine', 0.045, 0.3);
+    },
+    snore: () => {
+      noise(0.6, 0.035, 320);
+      tone(92, 80, 0.6, 'sine', 0.02);
+    },
+    uhoh: () => {
+      tone(520, 520, 0.14, 'sine', 0.05);
+      tone(392, 370, 0.24, 'sine', 0.05, 0.17);
+    },
+    shake: () => noise(0.28, 0.06, 900),
+    dizzy: () => {
+      for (let i = 0; i < 5; i++)
+        tone(i % 2 ? 820 : 560, i % 2 ? 560 : 820, 0.2, 'sine', 0.028, i * 0.18);
+    },
+  };
+  const buzz = (p) => {
+    if (gestured && navigator.vibrate)
+      try {
+        navigator.vibrate(p);
+      } catch (e) {}
+  };
+
   /* ---------- layout & camera: centred, frontal ---------- */
   let W = 0,
     H = 0,
@@ -1346,28 +1622,40 @@ vec3 bendN(vec3 p,vec3 nn){float a=bendA(p),c=cos(a),n=sin(a);return normalize(v
   let camLock = false;
   function layout() {
     if (camLock) return;
-    W = host.clientWidth || 90;
-    H = host.clientHeight || 90;
+    W = innerWidth;
+    H = innerHeight;
     renderer.setSize(W, H, false);
     camera.aspect = W / H;
-    const T0 = H * 0.1,
-      B = 0;
+    const m = $('#dock').getBoundingClientRect(),
+      T0 = UI
+        ? $('header').getBoundingClientRect().bottom + 8
+        : Math.min(92, H * (H <= 280 ? 0.11 : 0.2)),
+      B = UI && m.height ? H - m.top + 10 : 6;
     const fh = H - T0 - B,
       fw = W;
     distT = Math.max((3.2 * (H / fh)) / (2 * tan), ((W < 600 ? 2.75 : 3.4) * H) / (2 * tan * fw));
     if (!dist) dist = distT;
+    {
+      const d = $('#dock');
+      d.classList.toggle('ovf', nav.scrollWidth > innerWidth - 12);
+      requestAnimationFrame(() => edges());
+    }
     halfW = (fw * distT * tan) / H;
     CY = HEADY + 0.2;
     camera.setViewOffset(W, H, 0, -(T0 - B) / 2, W, H);
     camera.updateProjectionMatrix();
     if (act) setActive(act.name);
   }
-  new ResizeObserver(layout).observe(host);
+  addEventListener('resize', layout);
+  new ResizeObserver(layout).observe($('#dock'));
   layout();
+
   /* ---------- stage interaction ---------- */
   const ray = new THREE.Raycaster(),
     ndc = new THREE.Vector2();
-  let down = null,
+  let spinIdle = 0,
+    down = null,
+    dragging = false,
     spin = 0,
     spinV = 0,
     spinW = 0,
@@ -1376,10 +1664,7 @@ vec3 bendN(vec3 p,vec3 nn){float a=bendA(p),c=cos(a),n=sin(a);return normalize(v
     frontShown = false;
   const hit = (e) => {
     if (!hitMesh) return false;
-    ndc.set(
-      ((e.clientX - canvas.getBoundingClientRect().left) / W) * 2 - 1,
-      -((e.clientY - canvas.getBoundingClientRect().top) / H) * 2 + 1,
-    );
+    ndc.set((e.clientX / W) * 2 - 1, -(e.clientY / H) * 2 + 1);
     ray.setFromCamera(ndc, camera);
     return ray.intersectObject(hitMesh, false).length > 0;
   };
@@ -1391,7 +1676,90 @@ vec3 bendN(vec3 p,vec3 nn){float a=bendA(p),c=cos(a),n=sin(a);return normalize(v
     buzz(8);
   }
   frontB.addEventListener('click', faceFront);
-  let spinIdle = 0;
+  // rotation: the head follows the finger 1:1, and keeps the speed the finger had when it let go
+  const RPX = 0.012;
+  let hist = [];
+  const flick = () => {
+    const t = performance.now(),
+      a = hist[0],
+      b = hist[hist.length - 1];
+    if (!a || t - b[0] > 80 || b[0] - a[0] < 8) return 0;
+    return cl(((b[1] - a[1]) / (b[0] - a[0])) * 1000 * RPX, -24, 24);
+  };
+  canvas.addEventListener('pointerdown', (e) => {
+    gesture();
+    const g = ready && hit(e);
+    if (!g) {
+      facing = false;
+      spinW = 0;
+      spinV = 0;
+    }
+    down = { x: e.clientX, y: e.clientY, lx: e.clientX, grab: g, t0: performance.now() };
+    dragging = false;
+    hist = [[performance.now(), e.clientX]];
+    try {
+      canvas.setPointerCapture(e.pointerId);
+    } catch (_) {}
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!down) {
+      if (e.pointerType === 'mouse' && ready) canvas.style.cursor = hit(e) ? 'grab' : 'ew-resize';
+      return;
+    }
+    // on the head: a quick sideways swipe spins him; holding, or dragging up/down, picks him up
+    if (down.grab && PH.mode !== 'held') {
+      const dx = e.clientX - down.x,
+        dy = e.clientY - down.y;
+      if (Math.hypot(dx, dy) > 4) {
+        if (Math.abs(dx) > Math.abs(dy) * 1.2 && performance.now() - down.t0 < 200) {
+          down.grab = false;
+          facing = false;
+          spinW = 0;
+          spinV = 0;
+        } else grabStart(down.x, down.y);
+      }
+    }
+    if (down.grab) {
+      if (PH.mode === 'held') grabMove(e.clientX, e.clientY);
+      return;
+    }
+    if (!dragging && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 3) {
+      dragging = true;
+      canvas.style.cursor = 'grabbing';
+      hideHint();
+    }
+    if (dragging) {
+      spin += (e.clientX - down.lx) * RPX;
+      down.lx = e.clientX;
+      const t = performance.now();
+      hist.push([t, e.clientX]);
+      while (hist.length > 2 && t - hist[0][0] > 100) hist.shift();
+    }
+  });
+  canvas.addEventListener('pointerup', (e) => {
+    if (down && down.grab) {
+      if (PH.mode === 'held') release();
+      else if (ready && hit(e)) {
+        play('smile');
+        hideHint();
+      }
+      canvas.style.cursor = 'grab';
+      down = null;
+      return;
+    }
+    if (dragging) {
+      spinV = flick();
+      canvas.style.cursor = 'ew-resize';
+    }
+    down = null;
+    dragging = false;
+  });
+  canvas.addEventListener('pointercancel', () => {
+    if (PH.mode === 'held') release();
+    if (dragging) spinV = flick();
+    down = null;
+    dragging = false;
+  });
   const tv = new THREE.Vector3();
   function toScreen(o) {
     o.getWorldPosition(tv);
@@ -1404,8 +1772,171 @@ vec3 bendN(vec3 p,vec3 nn){float a=bendA(p),c=cos(a),n=sin(a);return normalize(v
     d.className = 'burst';
     d.style.left = x + 'px';
     d.style.top = y + 'px';
-    host.append(d);
+    document.body.append(d);
     setTimeout(() => d.remove(), 700);
+  }
+
+  /* ---------- grab, throw, bounce (Pou style) ---------- */
+  // While held he follows the pointer on a stiff spring, so he lags, swings and stretches with the motion.
+  // Let go and he flies with that speed, bounces off the walls, ceiling and floor like a jelly ball,
+  // and stays wherever he finally lands.
+  const PH = {
+    mode: null,
+    x: 0,
+    y: 0,
+    vx: 0,
+    vy: 0,
+    gx: 0,
+    gy: 0,
+    ox: 0,
+    oy: 0,
+    jx: 0,
+    jvx: 0,
+    jy: 0,
+    jvy: 0,
+    tilt: 0,
+    bounces: 0,
+    energy: 0,
+    squeak: 0,
+  };
+  let homeX = 0;
+  const plane0 = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0),
+    wp = new THREE.Vector3();
+  function toWorld(cx, cy) {
+    ndc.set((cx / W) * 2 - 1, -(cy / H) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    return ray.ray.intersectPlane(plane0, wp) ? { x: wp.x, y: wp.y } : null;
+  }
+  function box() {
+    const t = toWorld(W / 2, 0),
+      wl = Math.max(0.2, halfW - 1.02);
+    return { L: -wl, R: wl, T: Math.max(0.8, (t ? t.y : 6) - 2.45), F: 0 };
+  }
+  function grabStart(cx, cy) {
+    const w = toWorld(cx, cy);
+    if (!w) return;
+    act = null;
+    hold = false;
+    if (!PH.mode) {
+      PH.x = S.x.p;
+      PH.y = S.y.p;
+      PH.vx = PH.vy = 0;
+    }
+    PH.mode = 'held';
+    PH.ox = w.x - PH.x;
+    PH.oy = w.y - PH.y;
+    PH.gx = PH.x;
+    PH.gy = PH.y;
+    PH.bounces = 0;
+    PH.energy = 0;
+    PH.jvy -= 2.5;
+    canvas.style.cursor = 'grabbing';
+    hideHint();
+    buzz(12);
+    tone(420, 760, 0.16, 'sine', 0.05);
+    tone(760, 620, 0.14, 'triangle', 0.03, 0.14);
+  }
+  function grabMove(cx, cy) {
+    const w = toWorld(cx, cy);
+    if (!w) return;
+    PH.gx = w.x - PH.ox;
+    PH.gy = w.y - PH.oy;
+  }
+  function release() {
+    const sp = Math.hypot(PH.vx, PH.vy),
+      k = sp > 30 ? 30 / sp : 1;
+    PH.vx *= k;
+    PH.vy *= k;
+    PH.mode = 'fly';
+    tone(700, 380, 0.18, 'sine', 0.04);
+  }
+  function impact(n, v) {
+    PH.bounces++;
+    PH.energy += v;
+    const a = Math.min(5.5, v * 0.3);
+    if (n === 'y') PH.jvy += a;
+    else PH.jvx += a;
+    if (v > 3) {
+      sfx.thud();
+      buzz(Math.min(30, 8 + v * 1.2));
+      shake = reduce ? 0 : Math.min(0.035, v * 0.0016);
+    } else sfx.land();
+  }
+  function physStep(dt) {
+    const B = box(),
+      n = Math.max(1, Math.ceil(dt * 240)),
+      h = dt / n;
+    for (let i = 0; i < n; i++) {
+      if (PH.mode === 'held') {
+        const gx = cl(PH.gx, B.L - 0.15, B.R + 0.15),
+          gy = cl(PH.gy, -0.2, B.T - 0.05),
+          k = 230,
+          c = 2 * 0.62 * Math.sqrt(k);
+        PH.vx += (k * (gx - PH.x) - c * PH.vx) * h;
+        PH.vy += (k * (gy - PH.y) - c * PH.vy - 9) * h;
+        PH.x += PH.vx * h;
+        PH.y += PH.vy * h;
+      } else if (PH.mode === 'fly') {
+        PH.vy -= 34 * h;
+        PH.vx *= 1 - 0.12 * h;
+        PH.x += PH.vx * h;
+        PH.y += PH.vy * h;
+        if (PH.x < B.L) {
+          PH.x = B.L;
+          if (PH.vx < 0) {
+            impact('x', -PH.vx);
+            PH.vx = -PH.vx * 0.78;
+          }
+        }
+        if (PH.x > B.R) {
+          PH.x = B.R;
+          if (PH.vx > 0) {
+            impact('x', PH.vx);
+            PH.vx = -PH.vx * 0.78;
+          }
+        }
+        if (PH.y > B.T) {
+          PH.y = B.T;
+          if (PH.vy > 0) {
+            impact('y', PH.vy * 0.6);
+            PH.vy = -PH.vy * 0.6;
+          }
+        }
+        if (PH.y < B.F) {
+          PH.y = B.F;
+          if (PH.vy < 0) {
+            const v = -PH.vy;
+            impact('y', v);
+            if (v < 2.4) {
+              PH.vy = 0;
+              if (Math.abs(PH.vx) < 0.6) land();
+              else PH.vx *= Math.exp(-h * 9);
+            } else {
+              PH.vy = v * 0.64;
+              PH.vx *= 0.82;
+            }
+          } else if (PH.vy === 0) {
+            PH.vx *= Math.exp(-h * 9);
+            if (Math.abs(PH.vx) < 0.6) land();
+          }
+        }
+      } else break;
+    }
+  }
+  function land() {
+    const e = PH.energy,
+      b = PH.bounces;
+    PH.mode = null;
+    homeX = PH.x;
+    S.x.p = PH.x;
+    S.x.v = 0;
+    S.y.p = 0;
+    S.y.v = 0;
+    kick('sq', 1.2);
+    setTimeout(() => {
+      if (act || PH.mode) return;
+      play(e > 55 || b > 6 ? 'dizzy' : e > 22 ? 'angry' : 'smile');
+    }, 220);
   }
 
   /* ---------- loop ---------- */
@@ -1422,13 +1953,47 @@ vec3 bendN(vec3 p,vec3 nn){float a=bendA(p),c=cos(a),n=sin(a);return normalize(v
     lastSpin = 0;
   const clockAnchor = new THREE.Object3D();
   char.add(clockAnchor);
+  // he keeps looking at the pointer: head turns, eyes lead a little ahead of it
+  let LP = { x: 0, y: 0, on: false, t: 0, touch: false },
+    lookW = 0,
+    lookX = 0,
+    lookY = 0;
+  addEventListener(
+    'pointermove',
+    (e) => {
+      LP.x = e.clientX;
+      LP.y = e.clientY;
+      LP.on = true;
+      LP.t = performance.now();
+      LP.touch = e.pointerType !== 'mouse';
+    },
+    { passive: true },
+  );
+  addEventListener(
+    'pointerdown',
+    (e) => {
+      LP.x = e.clientX;
+      LP.y = e.clientY;
+      LP.on = true;
+      LP.t = performance.now();
+      LP.touch = e.pointerType !== 'mouse';
+    },
+    { passive: true },
+  );
+  document.documentElement.addEventListener('mouseleave', () => {
+    LP.on = false;
+  });
+  addEventListener('blur', () => {
+    LP.on = false;
+  });
   function frame(now) {
     requestAnimationFrame(frame);
-    if (now - last < (PH.mode || down || Math.abs(spinV) > 1 ? 14 : W < 165 ? 39 : 18)) return;
-    if (document.hidden || !host.isConnected || host.hidden) {
+    if (document.hidden) {
       last = now;
       return;
     }
+    if (!UI && now - last < (act || PH.mode || walking || facing || spinV || turning ? 14 : 39))
+      return;
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     Tm += dt;
@@ -1437,7 +2002,7 @@ vec3 bendN(vec3 p,vec3 nn){float a=bendA(p),c=cos(a),n=sin(a);return normalize(v
       T.y = 0.028 * Math.sin(Tm * 1.5);
       T.sq = 0.006 * Math.sin(Tm * 1.5 + 1.4);
     }
-    if (!act && glanceT > 0) {
+    if (!act && glanceT > 0 && lookW < 0.3) {
       T.ex = 0.03 * glance * ramp(1.1 - glanceT, 0, 1.1, 0.2);
     }
     tearP = -1;
@@ -1450,44 +2015,81 @@ vec3 bendN(vec3 p,vec3 nn){float a=bendA(p),c=cos(a),n=sin(a);return normalize(v
         tell({ mascote: 'ended', anim: n });
       }
     }
-    if (!reduce) {
-      if (PH.mode === 'held') {
-        const f = Math.sin(Tm * 34);
-        T.eW = 1.24;
-        T.eH = 1.32;
-        T.brow = 0.9;
-        T.bA = -0.6;
-        T.sL = -0.45 + 0.55 * f;
-        T.sR = -0.45 - 0.55 * f;
-        T.sY = 0.3;
-        T.blush = 1.35;
-        T.hz += 0.07 * Math.sin(Tm * 19);
-        T.hx += 0.05 * Math.sin(Tm * 13);
-        T.ey = 0.015;
-        T.clk = 1;
-      } else if (PH.mode === 'fly') {
-        T.eW = 1.16;
-        T.eH = 1.26;
-        T.brow = 0.7;
-        T.bA = -0.35;
-        T.sL = T.sR = -0.35;
-        T.sY = -0.25;
+    if (walking) {
+      // One half-second beat, with the same compression and sound cues as walk.
+      const p = (walking.elapsed += dt) / 0.5;
+      const foot = Math.floor(p);
+      const phase = p - foot;
+      T.face = walking.dir * 0.95;
+      T.sL = T.sR = 0.4;
+      T.x = 0;
+      if (phase < 0.2) T.sq = 0.12;
+      else if (phase < 0.85) {
+        if (walking.hop !== foot) {
+          walking.hop = foot;
+          sfx.hop();
+        }
+        T.y = Math.sin((Math.PI * (phase - 0.2)) / 0.65) * 0.55;
+        T.sq = -0.07;
+        T.hx = -0.05;
+      } else if (walking.land !== foot) {
+        walking.land = foot;
+        kick('sq', 1.8);
+        kick(foot % 2 ? 'sL' : 'sR', -3.5);
+        sfx.land();
       }
-      {
-        const jk = 420,
-          jc = 11;
-        PH.jvx += (-jk * PH.jx - jc * PH.jvx) * dt;
-        PH.jx += PH.jvx * dt;
-        PH.jvy += (-jk * PH.jy - jc * PH.jvy) * dt;
-        PH.jy += PH.jvy * dt;
-        if (Math.abs(PH.jx) > 0.45) PH.jx = Math.sign(PH.jx) * 0.45;
-        if (Math.abs(PH.jy) > 0.45) PH.jy = Math.sign(PH.jy) * 0.45;
+    }
+    if (act) T.x = cl(T.x + homeX, -(halfW - 1.02), halfW - 1.02);
+    else T.x = homeX;
+    if (PH.mode === 'held') {
+      const f = Math.sin(Tm * 34);
+      T.eW = 1.24;
+      T.eH = 1.32;
+      T.brow = 0.9;
+      T.bA = -0.6;
+      T.sL = -0.45 + 0.55 * f;
+      T.sR = -0.45 - 0.55 * f;
+      T.sY = 0.3;
+      T.blush = 1.35;
+      T.hz += 0.07 * Math.sin(Tm * 19);
+      T.hx += 0.05 * Math.sin(Tm * 13);
+      T.ey = 0.015;
+      T.clk = 1;
+      setBub('bang');
+      PH.squeak -= dt;
+      if (PH.squeak < 0) {
+        PH.squeak = 0.55 + Math.random() * 0.4;
+        tone(880 + Math.random() * 240, 640, 0.09, 'sine', 0.022);
       }
-      const tiltT = PH.mode
-        ? cl(-PH.vx * 0.045, -0.55, 0.55) + (PH.mode === 'held' ? 0.04 * Math.sin(Tm * 9) : 0)
-        : 0;
-      PH.tilt += (tiltT - PH.tilt) * (1 - Math.exp(-dt * 10));
-      char.rotation.z = PH.tilt;
+    } else if (PH.mode === 'fly') {
+      T.eW = 1.16;
+      T.eH = 1.26;
+      T.brow = 0.7;
+      T.bA = -0.35;
+      T.sL = T.sR = -0.35;
+      T.sY = -0.25;
+    }
+    if (!reduce && ready && !PH.mode && !walking) {
+      const on = LP.on && (!LP.touch || performance.now() - LP.t < 1800);
+      lookW += ((on ? 1 : 0) - lookW) * (1 - Math.exp(-dt * (on ? 6 : 2.5)));
+      tv.set(S.x.p, S.y.p + HEADY, 0).project(camera);
+      const hx0 = ((tv.x + 1) / 2) * W,
+        hy0 = ((1 - tv.y) / 2) * H;
+      const tx = Math.tanh((LP.x - hx0) / Math.max(200, innerWidth * 0.32)),
+        ty = Math.tanh((LP.y - hy0) / Math.max(200, innerHeight * 0.3));
+      if (Number.isFinite(tx) && Number.isFinite(ty)) {
+        lookX += (tx - lookX) * (1 - Math.exp(-dt * 12));
+        lookY += (ty - lookY) * (1 - Math.exp(-dt * 12));
+      }
+      const k =
+        lookW *
+        Math.max(0, Math.cos(spin)) *
+        (!act ? 1 : ['dizzy', 'walk', 'sleep', 'e404'].includes(act.name) ? 0.2 : 0.55);
+      T.hy += lookX * 0.42 * k;
+      T.hx += lookY * 0.2 * k;
+      T.hz -= lookX * 0.05 * k;
+      T.ex += lookX * 0.034 * k;
+      T.ey -= lookY * 0.026 * k;
     }
     springs(dt);
     if (!landed && S.y.p < 0.06) {
@@ -1495,9 +2097,27 @@ vec3 bendN(vec3 p,vec3 nn){float a=bendA(p),c=cos(a),n=sin(a);return normalize(v
       kick('sq', 2.4);
       sfx.thud();
     }
-    char.position.set(v('x'), v('y'), 0);
+    if (down && down.grab && !PH.mode && performance.now() - down.t0 > 200)
+      grabStart(down.x, down.y);
+    if (PH.mode && !externalMotion) physStep(dt);
+    {
+      const jk = 420,
+        jc = 11;
+      PH.jvx += (-jk * PH.jx - jc * PH.jvx) * dt;
+      PH.jx += PH.jvx * dt;
+      PH.jvy += (-jk * PH.jy - jc * PH.jvy) * dt;
+      PH.jy += PH.jvy * dt;
+      if (Math.abs(PH.jx) > 0.45) PH.jx = Math.sign(PH.jx) * 0.45;
+      if (Math.abs(PH.jy) > 0.45) PH.jy = Math.sign(PH.jy) * 0.45;
+    }
+    const tiltT = PH.mode
+      ? cl(-PH.vx * 0.045, -0.55, 0.55) + (PH.mode === 'held' ? 0.04 * Math.sin(Tm * 9) : 0)
+      : 0;
+    PH.tilt += (tiltT - PH.tilt) * (1 - Math.exp(-dt * 10));
+    char.position.set(PH.mode ? PH.x : v('x'), PH.mode ? PH.y : v('y'), 0);
+    char.rotation.z = PH.tilt;
     if (viewLock !== null) spin = viewLock;
-    else if (!down) {
+    else if (!down && !turning) {
       if (facing) {
         const tg = Math.round(spin / (Math.PI * 2)) * Math.PI * 2;
         spinV = 0;
@@ -1517,7 +2137,7 @@ vec3 bendN(vec3 p,vec3 nn){float a=bendA(p),c=cos(a),n=sin(a);return normalize(v
     {
       const off = Math.abs(spin - Math.round(spin / (Math.PI * 2)) * Math.PI * 2) > 0.12 && !facing;
       // left turned away: after ~3.5 s at rest he turns back to face you on his own
-      if (off && !down && !spinV && viewLock === null) {
+      if (off && !down && !turning && !spinV && viewLock === null && PH.mode !== 'held') {
         spinIdle += dt;
         if (spinIdle > 3.5) {
           spinIdle = 0;
@@ -1525,7 +2145,7 @@ vec3 bendN(vec3 p,vec3 nn){float a=bendA(p),c=cos(a),n=sin(a);return normalize(v
           spinW = 0;
         }
       } else spinIdle = 0;
-      if (off !== frontShown) {
+      if (UI && off !== frontShown) {
         frontShown = off;
         frontB.classList.toggle('show', off);
         frontB.tabIndex = off ? 0 : -1;
@@ -1555,7 +2175,6 @@ vec3 bendN(vec3 p,vec3 nn){float a=bendA(p),c=cos(a),n=sin(a);return normalize(v
       }
     }
     sqG.scale.set((1 + sq * 0.5) * SX, (1 - sq) * SY, (1 + sq * 0.5) * SX);
-
     pivot.rotation.set(v('hx'), v('hy'), v('hz'));
     blinkIn -= dt;
     if (blinkIn < 0 && blinkT < 0) {
@@ -1606,7 +2225,7 @@ vec3 bendN(vec3 p,vec3 nn){float a=bendA(p),c=cos(a),n=sin(a);return normalize(v
       tear.position.set(x, y, faceZ(x, y) + 0.018);
       tear.scale.set(0.042 * sc, 0.058 * sc, 0.03 * sc);
     }
-    if (!act && !reduce) {
+    if (!walking && !act && !reduce) {
       twIn -= dt;
       if (twIn < 0) {
         twIn = 6 + Math.random() * 6;
@@ -1655,16 +2274,16 @@ vec3 bendN(vec3 p,vec3 nn){float a=bendA(p),c=cos(a),n=sin(a);return normalize(v
       clockAnchor.position.set(0, HEADY + 1.55 + 0.03 * Math.sin(Tm * 2.4), 0);
       const [x, y] = toScreen(clockAnchor);
       if (bubKind === 'time') {
-        const ct = $('#clockT');
+        const ct = document.getElementById('clockT');
         if (ct) ct.textContent = fmt(new Date());
       }
       clockEl.style.visibility = 'visible';
       clockEl.style.opacity = cl(ck * 1.6);
-      clockEl.style.transform = `translate(${x}px,${y + 18 * (1 - cl(ck))}px) translate(-50%,-100%) scale(${Math.max(0.01, ck)})`;
+      clockEl.style.transform = `translate(${cl(x, 90, W - 90)}px,${Math.max(y, clockEl.offsetHeight + 16) + 18 * (1 - cl(ck))}px) translate(-50%,-100%) scale(${Math.max(0.01, ck)})`;
     } else clockEl.style.visibility = 'hidden';
-    const hgt = Math.max(0, v('y')),
+    const hgt = Math.max(0, PH.mode ? PH.y : v('y')),
       k = 1 / (1 + hgt * 0.8);
-    shadow.position.x = v('x');
+    shadow.position.x = PH.mode ? PH.x : v('x');
     shadow.scale.set(k * (1 + sq * 0.4), k, 1);
     shadowM.opacity = k;
     dist += (distT - dist) * (1 - Math.exp(-dt * 3));
@@ -1673,26 +2292,167 @@ vec3 bendN(vec3 p,vec3 nn){float a=bendA(p),c=cos(a),n=sin(a);return normalize(v
     camera.lookAt(0, CY, 0);
     renderer.render(scene, camera);
   }
-  await build(grids);
-  ready = true;
-  canvas.classList.add('ready');
-  last = performance.now();
-  requestAnimationFrame(frame);
-  return {
+  window.__bigode = {
     play,
-    stop,
-    hit,
-    turn(dx) {
-      down = true;
-      facing = false;
-      spinW = spinV = 0;
-      spin += dx * 0.012;
+    get act() {
+      return walking ? 'walkStart' : act && act.name;
     },
-    release(v) {
-      down = null;
-      spinV = v;
+    seek(n, t) {
+      landed = true;
+      if (n) {
+        play(n);
+        act.t = t;
+        hold = true;
+      } else {
+        act = null;
+        hold = false;
+      }
+      for (let i = 0; i < 180; i++) {
+        Object.assign(T, REST);
+        if (act) ACT[act.name].run(act.t);
+        springs(1 / 60);
+      }
     },
-    front: faceFront,
-    anims: Object.keys(ACT),
+    view(a) {
+      spin = a;
+      spinV = 0;
+      spinW = 0;
+      viewLock = a;
+    },
+    refCam() {
+      camLock = true;
+      const s = 1254;
+      renderer.setSize(s, s, false);
+      camera.aspect = 1;
+      camera.clearViewOffset();
+      const pxu = 418.5 / 0.9;
+      dist = distT = s / (2 * tan * pxu);
+      CY = HEADY + (701 - 627) / pxu;
+      nav.style.display = hint.style.display = $('header').style.display = 'none';
+      shadow.visible = true;
+    },
   };
+  let walking = null,
+    turning = false,
+    externalMotion = false;
+  function walkStart(dir) {
+    if (reduce || (dir !== 1 && dir !== -1)) return;
+    if (walking) {
+      walking.dir = dir;
+      return;
+    }
+    stop();
+    turning = false;
+    PH.mode = null;
+    homeX = 0;
+    spin = spinV = spinW = lastSpin = 0;
+    walking = { dir, elapsed: 0, hop: -1, land: -1 };
+  }
+  function walkStop() {
+    if (!walking) return;
+    if (!reduce && walking.hop !== walking.land) {
+      kick('sq', 1.8);
+      sfx.land();
+    }
+    walking = null;
+    faceFront();
+  }
+  const inl = document.getElementById('grids');
+  (inl
+    ? Promise.resolve(JSON.parse(inl.textContent))
+    : fetch('grids.json').then((r) => r.json())
+  ).then((GR) => {
+    requestAnimationFrame(async () => {
+      const t0 = performance.now();
+      await build(GR);
+      window.__bigode.buildMs = performance.now() - t0;
+      $('#load').classList.add('gone');
+      ready = true;
+      canvas.classList.add('ready');
+      last = performance.now();
+      requestAnimationFrame(frame);
+      readyRes();
+      tell({ mascote: 'ready', anims: ANIMS });
+      const first = pending || loopId || startId;
+      pending = null;
+      if (first) setTimeout(() => play(first), 900);
+    });
+  });
+  // public API: same page -> window.Mascote ; other pages/iframes -> postMessage
+  const ANIMS = Object.keys(ACT);
+  let pending = null,
+    readyRes;
+  window.Mascote = {
+    anims: ANIMS,
+    ready: new Promise((r) => (readyRes = r)),
+    play: (id) => {
+      if (!ANIMS.includes(id)) return false;
+      walkStop();
+      if (ready) play(id);
+      else pending = id;
+      return true;
+    },
+    stop: () => stop(),
+    front: () => faceFront(),
+  };
+  addEventListener('message', (e) => {
+    if (e.origin !== location.origin || e.source !== parent || parent === window) return;
+    const d = e.data;
+    if (!d || typeof d !== 'object') return;
+    switch (d.mascote) {
+      case 'play':
+        window.Mascote.play(d.anim);
+        break;
+      case 'stop':
+        walkStop();
+        stop();
+        break;
+      case 'front':
+        turning = false;
+        faceFront();
+        break;
+      case 'walkStart':
+        walkStart(d.dir);
+        break;
+      case 'walkStop':
+        walkStop();
+        break;
+      case 'gesture':
+        gesture();
+        break;
+      case 'look':
+        if (Number.isFinite(d.x) && Number.isFinite(d.y))
+          Object.assign(LP, {
+            x: d.x + W / 2,
+            y: d.y + H / 2,
+            on: true,
+            t: performance.now(),
+            touch: false,
+          });
+        else LP.on = false;
+        break;
+      case 'turn':
+        if (!Number.isFinite(d.dx)) return;
+        turning = true;
+        facing = false;
+        spinIdle = spinV = spinW = 0;
+        spin += cl(d.dx, -500, 500) * RPX;
+        break;
+      case 'release':
+        turning = false;
+        spinV = Number.isFinite(d.speed) ? cl(d.speed, -24, 24) : 0;
+        break;
+      case 'motion':
+        externalMotion = true;
+        if (d.phase === 'fly' && PH.mode === 'held') tone(700, 380, 0.18, 'sine', 0.04);
+        PH.mode = ['held', 'fly'].includes(d.phase) ? d.phase : null;
+        PH.x = PH.y = 0;
+        PH.vx = Number.isFinite(d.vx) ? cl(d.vx, -32, 32) : 0;
+        PH.vy = Number.isFinite(d.vy) ? cl(d.vy, -32, 32) : 0;
+        break;
+      case 'impact':
+        if (Number.isFinite(d.speed)) impact(d.axis === 'x' ? 'x' : 'y', cl(d.speed, 0, 32));
+        break;
+    }
+  });
 }
