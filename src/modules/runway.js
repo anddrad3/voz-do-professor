@@ -1,5 +1,28 @@
 // Física da referência (4). O modelo usa metros virtuais, a pista usa pixels CSS.
 const cl = (v, a, b) => Math.min(b, Math.max(a, v));
+// Velocidade no fim do gesto, em unidades da pista por segundo. Uma pausa
+// antes de soltar cancela o impulso mesmo que a mola ainda esteja oscilando.
+export function throwVelocity(samples, now, unit) {
+  const last = samples.at(-1);
+  if (!last || now - last[0] >= 100) return { vx: 0, vy: 0 };
+  const from = samples.find(([t]) => last[0] - t <= 110 && last[0] - t >= 8);
+  if (!from) return { vx: 0, vy: 0 };
+  const gain = (1000 / (unit * (last[0] - from[0]))) * cl((100 - now + last[0]) / 65, 0, 1);
+  const dx = (last[1] - from[1]) * gain;
+  const dy = (from[2] - last[2]) * gain;
+  // Um arremesso lateral rápido também sai um pouco do chão.
+  const lift = Math.max(0, Math.abs(dx) - 3) * 0.32;
+  const speed = Math.hypot(dx, dy + lift);
+  const scale = speed ? (32 * Math.tanh(speed / 32)) / speed : 0;
+  return { vx: dx * scale, vy: (dy + lift) * scale };
+}
+
+export function reboundSpeed(impactSpeed) {
+  // A bola perde parte da energia a cada quique. Evita vibração ao parar.
+  if (impactSpeed < 2.4) return 0;
+  return impactSpeed * cl(0.38 + impactSpeed * 0.013, 0.38, 0.73);
+}
+
 export function runway(node, onTap, reduced, getModel, react) {
   const button = node.querySelector('#tap-bigode');
   let frame = 0,
@@ -104,13 +127,14 @@ export function runway(node, onTap, reduced, getModel, react) {
           PH.y = floor;
           if (PH.vy < 0) {
             const v = -PH.vy;
-            impact('y', v);
-            if (v < 2.4) {
+            const rebound = reboundSpeed(v);
+            if (!rebound) {
               PH.vy = 0;
               if (Math.abs(PH.vx) < 0.6) land();
               else PH.vx *= Math.exp(-h * 9);
             } else {
-              PH.vy = v * 0.64;
+              impact('y', v);
+              PH.vy = rebound;
               PH.vx *= 0.82;
             }
           } else if (PH.vy === 0) {
@@ -222,7 +246,7 @@ export function runway(node, onTap, reduced, getModel, react) {
     const t = performance.now();
     skip = false;
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, ox: PH.x, oy: PH.y, t };
-    hist = [[t, e.clientX]];
+    hist = [[t, e.clientX, e.clientY]];
     button.setPointerCapture(e.pointerId);
     if (catching) grab();
     else hold = setTimeout(grab, 200);
@@ -240,11 +264,11 @@ export function runway(node, onTap, reduced, getModel, react) {
         clearTimeout(hold);
       } else grab();
     }
+    hist.push([t, e.clientX, e.clientY]);
+    while (hist.length > 2 && t - hist[0][0] > 110) hist.shift();
     if (d.spin) {
       getModel().turn(e.clientX - d.lx);
       d.lx = e.clientX;
-      hist.push([t, e.clientX]);
-      while (hist.length > 2 && t - hist[0][0] > 100) hist.shift();
     }
     if (PH.mode === 'held') {
       PH.gx = d.ox + dx / unit;
@@ -263,10 +287,14 @@ export function runway(node, onTap, reduced, getModel, react) {
         settle();
         return;
       }
-      const sp = Math.hypot(PH.vx, PH.vy),
-        k = sp > 30 ? 30 / sp : 1;
-      PH.vx *= k;
-      PH.vy *= k;
+      const now = performance.now();
+      const last = hist.at(-1);
+      if (e.type === 'pointerup' && (e.clientX !== last[1] || e.clientY !== last[2]))
+        hist.push([now, e.clientX, e.clientY]);
+      const velocity = throwVelocity(e.type === 'pointerup' ? hist : [], now, unit);
+      PH.vx = velocity.vx;
+      PH.vy = velocity.vy;
+      started = now;
       PH.mode = 'fly';
     } else settle();
   }
