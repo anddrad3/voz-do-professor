@@ -21,8 +21,19 @@ export function installDockLayout(root, abortVoice, profile = false) {
   const hide = root.querySelector('[data-hide]');
   const status = root.querySelector('.agent-status');
   const vars = document.documentElement.style;
+  const prompt = input.placeholder;
+  const narrow = matchMedia('(max-width: 375px)');
+  function fitPrompt() {
+    input.placeholder = narrow.matches
+      ? prompt.startsWith('Disciplina')
+        ? 'Disciplina ou cidade…'
+        : 'Pergunte à IA…'
+      : prompt;
+  }
   const controller = new AbortController();
   const { signal } = controller;
+  narrow.addEventListener('change', fitPrompt, { signal });
+  fitPrompt();
   let scroll, animation;
   // A rota reutiliza o aside, mas cria botões novos até ao concluir o login.
   delete root.dataset.mode;

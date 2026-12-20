@@ -19,6 +19,8 @@
   will-change: transform;
 }
 #bigode iframe {
+  /* O documento 3D é claro e transparente nos dois temas. */
+  color-scheme: light;
   position: absolute;
   top: 0;
   left: 0;
