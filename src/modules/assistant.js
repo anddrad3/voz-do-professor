@@ -100,7 +100,7 @@ export function savedChats() {
   state.chats = (state.chats || [])
     .filter((c) => Date.parse(c.generatedAt) > Date.now() - 90 * 86400000)
     .slice(-20);
-  return `<h2>Consultas que você salvou</h2><p class="muted">Veja até 20 consultas dos últimos 90 dias. Os itens salvos são cifrados no cofre.</p><div class="masonry">${state.chats.map((c) => `<section data-saved-chat="${h(c.id)}">${answerMarkup(c, true)}<button class="button small" data-action="delete-chat" data-id="${h(c.id)}">Apagar esta consulta</button></section>`).join('') || empty('Nenhuma consulta salva', 'Após uma resposta da IA, use Salvar na Minha Sala de Aula.')}</div>`;
+  return `<h2>Consultas que você salvou</h2><p class="muted">Veja até 20 consultas dos últimos 90 dias. Os itens salvos são cifrados na conta.</p><div class="masonry">${state.chats.map((c) => `<section data-saved-chat="${h(c.id)}">${answerMarkup(c, true)}<button class="button small" data-action="delete-chat" data-id="${h(c.id)}">Apagar esta consulta</button></section>`).join('') || empty('Nenhuma consulta salva', 'Após uma resposta da IA, use Salvar na Minha Sala de Aula.')}</div>`;
 }
 export async function submitAssistant(form, submitter) {
   if (form.dataset.busy) return;

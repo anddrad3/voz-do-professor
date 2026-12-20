@@ -58,8 +58,7 @@ export async function globalSearch(query) {
       `Resultados para “${query}”`,
       `${items.length} resultados em publicações, oportunidades e pesquisas.`,
     ) +
-    assistantPanel('search', query) +
-    `<form data-form="global-search" class="filters"><div class="row">${field('q', 'Palavra-chave', query, 'search', 'required')}<button class="button primary">Pesquisar</button></div></form>${viewControls(state)}<div class="masonry" data-catalog-results>${
+    `${viewControls(state)}<div class="masonry" data-catalog-results>${
       items.length
         ? items
             .slice(((state.catalogPage || 1) - 1) * 24, (state.catalogPage || 1) * 24)
@@ -83,91 +82,7 @@ const countryNames = {
   ZZ: 'Não identificado',
   GLOBAL: 'Internacional / remoto',
 };
-function filters(kind, all) {
-  const f = locationFilters(kind);
-  const countries = uniq(all, 'country');
-  if (!countries.includes('BR')) countries.push('BR');
-  const cities = uniq(
-    all.filter((r) => (!f.country || r.country === f.country) && (!f.state || r.state === f.state)),
-    'city',
-  );
-  return `<form class="filters" data-form="filter" data-kind="${kind}"><div class="form-grid">${field('q', 'Buscar por assunto ou palavra-chave', f.q || '', 'search')}${select(
-    'country',
-    'País da fonte / instituição',
-    countries.map((c) => [c, countryNames[c] || c]),
-    f.country,
-  )}${select('state', 'Estado no Brasil', STATES, f.state)}${field('city', 'Cidade citada / município', f.city || '', 'text', 'list="cities"')}${kind === 'content' ? `${select('type', 'Tipo de informação', TYPES, f.type)}${select('level', 'Nível de ensino', LEVELS, f.level)}${select('scope', 'Abrangência da legislação', ['Nacional', 'Estadual', 'Distrital'], f.scope)}` : kind === 'school' ? `${select('network', 'Rede de ensino', ['Municipal', 'Estadual', 'Federal', 'Privada', 'Não informada'], f.network)}${field('cnae', 'CNAE (código ou prefixo)', f.cnae || '', 'text', 'placeholder="85"')}` : `${select('type', 'Tipo de oportunidade', OPPORTUNITY_TYPES, f.type)}${select('discipline', 'Disciplina', uniq(all, 'discipline'), f.discipline)}${select('education', 'Escolaridade exigida', uniq(all, 'education'), f.education)}${select('level', 'Nível de ensino', LEVELS, f.level)}${select('status', 'Situação', ['Futuro', 'Inscrições abertas', 'Encerrado', 'Em andamento', 'Suspenso', 'Finalizado', 'Consultar na fonte'], f.status)}${field('salaryMin', 'Salário mínimo informado (R$)', f.salaryMin || '', 'number', 'min="0"')}`}${
-    kind !== 'content'
-      ? `${select(
-          'radius',
-          'Distância máxima',
-          [
-            [0, 'Sem limite'],
-            [5, '5 km'],
-            [10, '10 km'],
-            [25, '25 km'],
-            [50, '50 km'],
-          ],
-          f.radius || 0,
-          false,
-        )}${field('lat', 'Latitude (somente local)', f.lat ?? state.profile.lat ?? '', 'number', 'step="any" min="-90" max="90"')}${field('lng', 'Longitude (somente local)', f.lng ?? state.profile.lng ?? '', 'number', 'step="any" min="-180" max="180"')}`
-      : ''
-  }</div><datalist id="cities">${cities.map((c) => `<option value="${h(c)}"></option>`).join('')}</datalist><p class="filter-note">${kind === 'content' ? 'País identifica a origem da fonte. Estado/cidade indicam local citado no título, quando reconhecido sem ambiguidade; ausência de classificação não significa ausência de notícias.' : 'Localização e filtros ficam neste navegador. A fonte de instituições está em preparação.'} Filtros são processados neste navegador.</p><div class="form-actions"><button class="button primary">Aplicar filtros</button><button type="button" class="button" data-action="clear-filters" data-kind="${kind}">Limpar</button>${kind !== 'content' ? `<button type="button" class="button" data-action="geolocate">${icon('locate-fixed')}Usar minha localização</button>` : ''}</div></form>`;
-}
-export async function home() {
-  const [posts, schools, opportunities, stories] = await Promise.all(
-    ['content', 'school', 'opportunity', 'story'].map((k) => loadRecords(k)),
-  );
-  const links = [
-    [
-      'school',
-      'radar',
-      'Radar de Escolas',
-      'Contatos de estabelecimentos de educação',
-      'map-pinned',
-    ],
-    [
-      'opportunity',
-      'oportunidades',
-      'Oportunidades',
-      'Busca guiada com fontes',
-      'briefcase-business',
-    ],
-    ['voice', 'voz', 'Sua voz importa', 'PDF e relatos publicados', 'messages-square'],
-    [
-      'preferences',
-      'perfil',
-      'Minha Sala de Aula',
-      'Preferências e favoritos locais',
-      'chalkboard-user',
-    ],
-  ].filter(([feature]) => enabled(feature));
-  return (
-    heading(
-      'Sua voz tem lugar aqui',
-      'Informação que fortalece.',
-      'Informação, autonomia e valorização docente: direitos, oportunidades e escuta para apoiar quem ensina.',
-      enabled('voice')
-        ? `<a class="button" href="#/voz">${icon('messages-square')}Compartilhe sua experiência</a>`
-        : '',
-    ) +
-    (enabled('content')
-      ? `<div class="toolbar"><a class="chip active" href="#/inicio">Recentes</a>${TYPES.map((t) => `<button class="chip" data-action="content-category" data-value="${h(t)}">${h(t)}</button>`).join('')}<span class="spacer"></span><a class="button small ghost" href="#/direitos">${icon('sliders-horizontal')}Filtrar</a></div>`
-      : '') +
-    `<article class="card"><div class="meta">Pesquisa e interesse público</div><h2>Uma plataforma a partir das necessidades do professor</h2><p>O Voz do Professor reúne informação profissional, direitos, oportunidades e experiências docentes para fortalecer a autonomia e a autoria pedagógica. A IA ajuda a organizar informações com fontes; as decisões sobre ensinar continuam com o professor.</p><p>Idealização e desenvolvimento: <strong>Matheus da Silva Andrade</strong>, mestrando em Planejamento e Análise de Políticas Públicas na Unesp/Franca, sob orientação do <strong>Prof. Dr. Genaro Alvarenga Fonseca</strong>.</p><a class="button small" href="#/transparencia">Conheça o projeto e sua metodologia</a></article>` +
-    `${viewControls(state)}<div class="masonry" data-catalog-results>${posts
-      .slice(0, 36)
-      .map((p) => card(p, state))
-      .join(
-        '',
-      )}${links.length ? `<article class="card accent-block"><div class="meta">Um espaço para a sua trajetória</div><h3>Conecte seus próximos passos.</h3><p>Informação com fonte, sem criar conta.</p><div class="mini-grid">${links.map(([, route, label, description, ico]) => `<a class="home-link" href="#/${route}">${icon(ico)}${label}<span>${h(description)}</span></a>`).join('')}</div></article>` : ''}${stories
-      .slice(0, 3)
-      .map((r) => card(r, state))
-      .join('')}</div>`
-  );
-}
 export async function catalog(kind) {
-  const all = kind === 'content' ? [] : await loadRecords(kind);
   const { network, ...catalogFilters } = locationFilters(kind);
   if (catalogFilters.level === 'Todos') catalogFilters.level = '';
   let filtered, total, page, pages;
@@ -228,21 +143,8 @@ export async function catalog(kind) {
       ? `<button class="button" data-action="calendar-toggle">${icon('calendar-days')}${state.showCalendar ? 'Ver cards' : 'Calendário'}</button>`
       : '',
   );
-  if (kind === 'content')
-    out += `<div class="tabs"><button class="chip ${!state.filters.content?.type ? 'active' : ''}" data-action="content-category" data-value="">Recentes</button>${TYPES.map((t) => `<button class="chip ${state.filters.content?.type === t ? 'active' : ''}" data-action="content-category" data-value="${h(t)}">${h(t)}</button>`).join('')}</div>`;
-  if (kind === 'content' || kind === 'contests') {
-    const type = state.filters.content?.type;
-    const topic =
-      kind === 'contests'
-        ? 'contests'
-        : type === 'Piso salarial'
-          ? 'salary'
-          : !type || type === 'Notícia'
-            ? 'news'
-            : 'law';
-    out += assistantPanel(topic, '', { kind });
-    if (topic === 'salary') return out;
-  } else out += filters(kind, all);
+  if (Object.values(state.filters[kind] || {}).some(Boolean))
+    out += `<button class="chip" data-action="clear-filters" data-kind="${kind}">${h(Object.values(state.filters[kind]).filter(Boolean).join(' · '))} ×</button>`;
   if (kind === 'opportunity' && enabled('calendar') && state.showCalendar)
     out += calendar(filtered);
   out += `<div class="section-title"><span class="small-text muted">${total} ${total === 1 ? 'resultado' : 'resultados'} · ${filtered.length} nesta página</span>${kind === 'opportunity' && enabled('calendar') ? '<button class="button small" data-action="export-calendar">Exportar calendário (.ics)</button>' : ''}</div>${viewControls(state)}<div class="masonry" data-catalog-results>${filtered.length ? filtered.map((r) => card(r, state)).join('') : empty()}</div>${catalogPagination(page, pages, kind)}`;
@@ -322,7 +224,7 @@ export async function detail(id) {
       ]) +
       `<h3>Requisitos</h3><p>${h(r.requirements)}</p><h3 style="margin-top:20px">Documentação</h3><p>${h(r.documents || 'Confira a documentação no edital.')}</p><div class="form-actions">${external(r.sourceUrl, 'Edital oficial')}${external(r.registrationUrl, 'Página de inscrição')}${enabled('calendar') ? `<button class="button" data-action="export-calendar" data-id="${h(r.id)}">${icon('calendar-plus')}Salvar prazos</button>` : ''}</div>`;
   const revisions = localCopy ? [] : await historyRequest;
-  return `${localCopy ? notice('Cópia do cofre privado. A publicação está indisponível no catálogo. Confira datas, vigência e condições na fonte original.') : ''}<div class="detail-board"><a class="button ghost small" href="#/${back}" data-action="back" style="margin-bottom:24px">${icon('arrow-left')}Voltar</a><div class="publication-thread"><article class="card"><div class="meta">${demo(r)}<span class="tag">${h(categoryLabel(r))}</span><span>${h(r.city ? `${r.city} / ${r.state}` : countryNames[r.country] || 'Localidade não informada')}</span></div><h1>${h(r.title)}</h1>${publicationAge(r)}${r.views != null ? `<p class="small-text muted" data-view-count="${h(r.id)}">${r.views.toLocaleString('pt-BR')} visualizações</p>` : ''}${recordImage(r)}${r.excerpt ? `<blockquote class="excerpt"><p>${h(r.excerpt)}</p><cite>${h(r.excerptCredit)}</cite></blockquote>` : ''}<p class="body">${h(r.body)}</p><div class="form-actions">${enabled('favorites') ? `<button class="button" data-action="favorite" data-id="${h(r.id)}" aria-pressed="${state.favorites.has(r.id)}">${icon('bookmark')}${state.favorites.has(r.id) ? 'Salvo' : 'Salvar'}</button>` : ''}${enabled('audio') ? `<button class="button" data-action="audio" data-id="${h(r.id)}">${icon('play')}Ouvir</button>` : ''}<button class="button" data-action="citation" data-id="${h(r.id)}">${icon('copy')}Citar</button></div></article>${details ? `<div class="card thread-reply">${details}</div>` : ''}<div class="card thread-reply"><h3>Fonte e responsabilidade editorial</h3><p>${h(r.sourceName || 'Fonte não informada')}</p><p>Data da fonte: ${fmtDate(r.sourceDate)}${r.checkedAt ? `<br>Última consulta automática: ${fmtDate(r.checkedAt)}` : ''}<br>${h(r.automatic ? r.attribution : r.reviewer || 'Demonstração — sem validação humana')}<br>${h(r.locationBasis || '')}</p><div class="form-actions">${external(r.sourceUrl, 'Conferir fonte original')}</div><details><summary>Histórico de revisões</summary>${revisions.length ? revisions.map((v) => `<div class="timeline"><small>${fmtDate(v.date)} · ${h(v.reviewer)}</small><p>${h(v.summary || v.title)}</p>${external(v.sourceUrl, 'Fonte desta revisão')}</div>`).join('') : '<p class="small-text muted">Sem revisões publicadas.</p>'}</details></div></div></div>`;
+  return `${localCopy ? notice('Cópia da sua conta. A publicação está indisponível no catálogo. Confira datas, vigência e condições na fonte original.') : ''}<div class="detail-board"><a class="button ghost small" href="#/${back}" data-action="back" style="margin-bottom:24px">${icon('arrow-left')}Voltar</a><div class="publication-thread"><article class="card"><div class="meta">${demo(r)}<span class="tag">${h(categoryLabel(r))}</span><span>${h(r.city ? `${r.city} / ${r.state}` : countryNames[r.country] || 'Localidade não informada')}</span></div><h1>${h(r.title)}</h1>${publicationAge(r)}${r.views != null ? `<p class="small-text muted" data-view-count="${h(r.id)}">${r.views.toLocaleString('pt-BR')} visualizações</p>` : ''}${recordImage(r)}${r.excerpt ? `<blockquote class="excerpt"><p>${h(r.excerpt)}</p><cite>${h(r.excerptCredit)}</cite></blockquote>` : ''}<p class="body">${h(r.body)}</p><div class="form-actions">${enabled('favorites') ? `<button class="button" data-action="favorite" data-id="${h(r.id)}" aria-pressed="${state.favorites.has(r.id)}">${icon('bookmark')}${state.favorites.has(r.id) ? 'Salvo' : 'Salvar'}</button>` : ''}${enabled('audio') ? `<button class="button" data-action="audio" data-id="${h(r.id)}">${icon('play')}Ouvir</button>` : ''}<button class="button" data-action="citation" data-id="${h(r.id)}">${icon('copy')}Citar</button></div></article>${details ? `<div class="card thread-reply">${details}</div>` : ''}<div class="card thread-reply"><h3>Fonte e responsabilidade editorial</h3><p>${h(r.sourceName || 'Fonte não informada')}</p><p>Data da fonte: ${fmtDate(r.sourceDate)}${r.checkedAt ? `<br>Última consulta automática: ${fmtDate(r.checkedAt)}` : ''}<br>${h(r.automatic ? r.attribution : r.reviewer || 'Demonstração — sem validação humana')}<br>${h(r.locationBasis || '')}</p><div class="form-actions">${external(r.sourceUrl, 'Conferir fonte original')}</div><details><summary>Histórico de revisões</summary>${revisions.length ? revisions.map((v) => `<div class="timeline"><small>${fmtDate(v.date)} · ${h(v.reviewer)}</small><p>${h(v.summary || v.title)}</p>${external(v.sourceUrl, 'Fonte desta revisão')}</div>`).join('') : '<p class="small-text muted">Sem revisões publicadas.</p>'}</details></div></div></div>`;
 }
 export function exportCalendar(items) {
   const esc = (s) =>

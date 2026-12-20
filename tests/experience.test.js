@@ -17,7 +17,7 @@ import { openDatabase, records } from '../server/db.js';
 import { reserveRequest, questionPrompt } from '../server/modules/gemini.js';
 import { createDailyAI } from '../server/modules/daily-ai.js';
 
-test('piso e concursos têm um único formulário, geolocalização e região herdada editável', async () => {
+test('piso e concursos usam região herdada sem duplicar formulários da barra', async () => {
   const oldFetch = globalThis.fetch;
   globalThis.fetch = async (url) => ({
     ok: true,
@@ -33,10 +33,8 @@ test('piso e concursos têm um único formulário, geolocalização e região he
     state.filters = { content: { type: 'Piso salarial' } };
     for (const kind of ['content', 'contests']) {
       const html = await catalog(kind);
-      assert.equal((html.match(/<form /g) || []).length, 1);
-      assert.equal((html.match(/name="state"/g) || []).length, 1);
-      assert.match(html, /Usar minha localização/);
-      assert.match(html, /value="Franca"/);
+      assert.doesNotMatch(html, /<form |name="state"|data-action="content-category"/);
+      assert.equal(locationFilters(kind).city,'Franca');
     }
     state.filters.content = { state: 'MG', city: 'Uberaba' };
     assert.equal(locationFilters('content').city, 'Uberaba');

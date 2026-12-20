@@ -1,21 +1,37 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '5.0.0-japonesa.17';
+export const PLATFORM_VERSION = '6.0.0';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-19',
+    status: 'Disponível',
+    commits: [],
+    title: 'Voz do Professor · Conversa e comunidade',
+    changes: [
+      'Barra contextual com voz e mascote 3D. Trabalhos reúne escolas, vagas e concursos.',
+      'Comentários moderados e contagens reais. Salvos sincronizados com a conta. Gestão integrada à sala do proprietário.',
+      'Hub e mapa acadêmico retirados. Relatos pelo portal com login. Instagram exige fotografia.',
+    ],
+  },
+  {
+    version: '5.0.0-japonesa.17',
     date: '2026-12-16',
     status: 'Disponível',
     commits: [],
     title: 'Atualização Japonesa · Minha Sala de Aula',
-    changes: ['Confirmação de cadastro e recuperação de senha com o e-mail da hospedagem. Leitura aberta e acesso à IA, aos salvos e ao envio de relatos pela Minha Sala de Aula.'],
+    changes: [
+      'Confirmação de cadastro e recuperação de senha com o e-mail da hospedagem. Leitura aberta e acesso à IA, aos salvos e ao envio de relatos pela Minha Sala de Aula.',
+    ],
   },
   {
     version: '5.0.0-japonesa.16',
     date: '2026-12-16',
     status: 'Em validação',
-    commits: ['f767dc1','55833b6'],
+    commits: ['f767dc1', '55833b6'],
     title: 'Atualização Japonesa · Rotas de pesquisa',
-    changes: ['Caminhos entre fichas, conceitos do resumo, acervo ampliado, descoberta no OpenAlex e Brasiliana USP e revisão da matriz de requisitos.'],
+    changes: [
+      'Caminhos entre fichas, conceitos do resumo, acervo ampliado, descoberta no OpenAlex e Brasiliana USP e revisão da matriz de requisitos.',
+    ],
   },
   {
     version: '5.0.0-japonesa.15',
@@ -23,7 +39,9 @@ export const RELEASES = [
     status: 'Em validação',
     commits: ['da2ac7b'],
     title: 'Atualização Japonesa · Produção acadêmica',
-    changes: ['Foto pública opcional, revisão de perfil, cópia PDF para leitura e sugestões de referências conferidas antes da publicação.'],
+    changes: [
+      'Foto pública opcional, revisão de perfil, cópia PDF para leitura e sugestões de referências conferidas antes da publicação.',
+    ],
   },
   {
     version: '5.0.0-japonesa.14',
@@ -31,7 +49,9 @@ export const RELEASES = [
     status: 'Em validação',
     commits: ['5d385e5'],
     title: 'Atualização Japonesa · Leitura local',
-    changes: ['Seleção de trechos de editais, comparação de formação e OCR local de impressos em português com revisão antes de enviar à IA.'],
+    changes: [
+      'Seleção de trechos de editais, comparação de formação e OCR local de impressos em português com revisão antes de enviar à IA.',
+    ],
   },
   {
     version: '5.0.0-japonesa.13',
@@ -39,7 +59,9 @@ export const RELEASES = [
     status: 'Em validação',
     commits: ['68c1cf5'],
     title: 'Atualização Japonesa · Contas e busca',
-    changes: ['Cadastro confirmado e redefinição por e-mail, indicador de senha e pesquisa no cabeçalho. SMTP real ainda não provisionado.'],
+    changes: [
+      'Cadastro confirmado e redefinição por e-mail, indicador de senha e pesquisa no cabeçalho. SMTP real ainda não provisionado.',
+    ],
   },
   {
     version: '5.0.0-japonesa.12',

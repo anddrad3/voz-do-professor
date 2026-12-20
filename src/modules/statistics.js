@@ -67,7 +67,7 @@ export async function statisticsPage() {
       'A educação em números',
       'O que circula no portal e quais temas mobilizam a comunidade.',
     ) +
-    `<details class="card impact-filter"><summary>Filtrar período, estado e categoria · relatório</summary><form data-form="statistics" class="form-grid"><label>De<input type="month" name="from" value="${h(report.from)}" required></label><label>Até<input type="month" name="to" value="${h(report.to)}" required></label>${select('state', 'Estado das publicações e consultas', BRAZIL_STATES, report.state)}${select('category', 'Categoria das publicações', ['Notícia', 'Legislação', 'Relatos', 'Pesquisas publicadas', 'Concurso público', 'Processo simplificado'], report.category)}<button class="button primary">Aplicar filtros</button>${enabled('statisticsExport') ? '<button class="button" name="action" value="pdf">Baixar relatório em PDF</button>' : ''}</form><p class="muted">Períodos de até 24 meses. Categoria filtra o catálogo, não os assuntos consultados. Estado filtra ambos; publicações nacionais sem estado não são atribuídas a uma UF. Publicações pela data de entrada no site; consultas pelo mês em Brasília.</p></details>${impactPage(report)}<details class="card impact-advanced"><summary>Análise avançada e metodologia</summary>
+    `<div class="work-tabs"><span class="muted">${h([report.from, report.to, report.state, report.category].filter(Boolean).join(' · '))}</span>${enabled('statisticsExport') ? '<button class="button small" data-stats-download>Baixar relatório em PDF</button>' : ''}</div>${impactPage(report)}<details class="card impact-advanced"><summary>Análise avançada e metodologia</summary>
     <div class="grid stats-totals"><article class="card"><div class="meta">Publicações visíveis</div><strong>${report.total}</strong></article><article class="card"><div class="meta">Relatos publicados</div><strong>${report.stories}</strong></article><article class="card"><div class="meta">Pesquisas publicadas</div><strong>${report.surveys}</strong></article></div>
     <div class="grid stats-grid">${bars('Categorias dos relatos', report.storyCategories || [])}${donut(report.types)}${bars('Publicações por mês', report.timeline, true)}${bars('Localidade das publicações', report.places)}${bars('Assuntos mais consultados com IA', report.queryTopics)}${bars('Estados informados nas consultas', report.queryPlaces)}${bars('Consultas por mês', report.queryTimeline, true)}${bars('Origem das entradas', report.trafficSources || [])}</div>
     <section id="live-statistics">${liveStatistics(report)}</section><article class="card accent-block"><div class="meta">${icon('sparkles')} Leitura dos números por IA</div>${report.insight ? `<p>${h(report.insight.summary)}</p><p class="muted">${h(report.insight.model)} · ${h(new Date(report.insight.generatedAt).toLocaleString('pt-BR'))} · ${h(report.from)} a ${h(report.to)}</p>` : '<p>A interpretação automática é atualizada no ciclo diário para os últimos 12 meses. Ela aparece quando corresponde exatamente aos dados exibidos. Outros períodos continuam disponíveis nos gráficos, sem gerar novas cobranças.</p>'}</article>
@@ -103,4 +103,37 @@ function liveStatistics(r) {
     series.filter((x) => x.views !== null).map((x) => ({ label: x.day, value: x.views })),
     true,
   )}${bars('Instagram · publicações por dia', r.instagram?.publications || [], true)}${bars('Instagram · horários planejados (Brasília)', r.instagram?.plannedHours || [])}${bars('Instagram · horários publicados (Brasília)', r.instagram?.actualHours || [])}</div><p class="muted">Fonte Instagram: API oficial da Meta, coleta diária. Visualizações são fotografias dos totais acumulados de até 20 posts recentes, não novas visualizações diárias; a amostra pode mudar. Não some os dias. Horários planejados são registrados a partir desta versão; os anteriores não são reconstruídos. Dados podem atrasar até 48h. Métricas não retornadas pela Meta ficam indisponíveis.</p>`;
+}
+
+export function spokenPeriod(text) {
+  const normalized = text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const names =
+    'janeiro fevereiro marco abril maio junho julho agosto setembro outubro novembro dezembro'.split(
+      ' ',
+    );
+  const months = [...normalized.matchAll(/(\d{1,2}|[a-z]+)(?:\s+de\s+|[\s/-])(20\d\d)\b/g)]
+    .map(([, m, y]) => [Number(m) || names.indexOf(m) + 1, y])
+    .filter(([m]) => m > 0 && m <= 12)
+    .map(([m, y]) => y + '-' + String(m).padStart(2, '0'));
+  const category = [
+    'Notícia',
+    'Legislação',
+    'Relatos',
+    'Pesquisas publicadas',
+    'Concurso público',
+    'Processo simplificado',
+  ].find((c) => normalized.includes(c.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()));
+  const uf = text.match(/\b[A-Z]{2}\b/g)?.find((x) => BRAZIL_STATES.includes(x));
+  if (!months.length && !uf && !category && !/limpar|todos os dados/.test(normalized)) return false;
+  if (months[0] > months.at(-1)) throw Error('Informe o mês inicial antes do final.');
+  period =
+    months.length || uf || category
+      ? {
+          from: months[0] || currentReport.from,
+          to: months.at(-1) || currentReport.to,
+          state: uf || '',
+          category: category || '',
+        }
+      : null;
+  return true;
 }

@@ -1,6 +1,6 @@
 export const FEATURES = {
   content: 'Direitos e Notícias',
-  school: 'Radar de Escolas',
+  school: 'Trabalhos · Radar de Escolas',
   opportunity: 'Oportunidades',
   contests: 'Concursos públicos',
   statistics: 'Estatísticas públicas',
@@ -25,7 +25,7 @@ export const FEATURES = {
   academic: 'Hub acadêmico',
   archive: 'Acervo histórico',
   knowledge: 'Mapa de conhecimento',
-  members: 'Contas e cofre privado · Atualização Japonesa',
+  members: 'Contas e Minha Sala de Aula',
 };
 export const FEATURE_HELP = {
   academic: [
@@ -36,7 +36,7 @@ export const FEATURE_HELP = {
   knowledge: ['Atualização Japonesa', 'Mapa de relações entre itens publicados no hub.'],
   members: [
     'Atualização Japonesa',
-    'Login na Minha Sala de Aula, cofre privado e envio moderado de relatos. Leitura pública continua aberta. Começa desativado.',
+    'Login na Minha Sala de Aula, favoritos sincronizados, comentários e relatos moderados. Leitura pública continua aberta. Começa desativado.',
   ],
   agent: [
     'Atualização Japonesa',
@@ -48,7 +48,7 @@ export const FEATURE_HELP = {
   ],
   school: [
     'Conteúdo público',
-    'Oculta o Radar de Escolas, seus filtros e a consulta à base CNPJ. Os dados importados são preservados.',
+    'Oculta o Trabalhos · Radar de Escolas, seus filtros e a consulta à base CNPJ. Os dados importados são preservados.',
   ],
   opportunity: [
     'Conteúdo público',
@@ -84,7 +84,7 @@ export const FEATURE_HELP = {
   ],
   search: [
     'Navegação e leitura',
-    'Oculta a busca geral e bloqueia consultas de IA pela busca. Os filtros dentro de cada área permanecem disponíveis.',
+    'Oculta a busca geral e bloqueia consultas de IA pela busca. A barra contextual depende também da IA.',
   ],
   theme: [
     'Navegação e leitura',

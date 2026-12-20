@@ -1,18 +1,16 @@
-import {openSearch,closeSearch} from './modules/header-search.js';
+import { openSearch, closeSearch } from './modules/header-search.js';
 import { applyTheme, resolvedTheme } from './modules/theme.js';
-import { installTermsGate } from './modules/terms-gate.js';
 import { hydrateViews } from './modules/views.js';
 import { collectTraffic } from './modules/traffic.js';
 import { installPhotoEditor } from './modules/photo-editor.js';
 const versionsPage = async () => (await import('./modules/versions.js')).versionsPage();
 const termsPage = async () => (await import('./modules/transparency.js')).termsPage();
-import { greeting } from './modules/personalization.js';
 import { installMotion, animateContent, leaveContent } from './modules/motion.js';
-import { enhanceNavigation, toggleMenu } from './modules/navigation.js';
-import { renderMobileNavigation } from './modules/mobile-navigation.js';
 import { locateForm } from './modules/location.js';
 import './styles.css';
 import './redesign.css';
+import './portal.css';
+import { mountPortal, workPage, refreshDiscussion, bootRoom, notFound } from './modules/portal.js';
 import {
   state,
   api,
@@ -59,17 +57,12 @@ if (!location.hash || /^#\/?inicio$/.test(location.hash))
 const nav = [
   ['inicio', 'Início', 'house', null],
   ['direitos', 'Direitos e Notícias', 'newspaper', 'content'],
-  ['radar', 'Radar de Escolas', 'map-pinned', 'school'],
-  ['oportunidades', 'Oportunidades', 'briefcase-business', 'opportunity'],
-  ['concursos', 'Concursos públicos', 'calendar-days', 'contests'],
+  ['trabalhos', 'Trabalhos', 'briefcase-business', null],
   ['voz', 'Voz do Professor', 'messages-square', 'voice'],
-  ['mapa', 'Mapa do conhecimento', 'network', 'knowledge'],
-  ['academia', 'Hub acadêmico', 'library', 'academic'],
   ['estatisticas', 'Estatísticas', 'chart-pie', 'statistics'],
   ['perfil', 'Minha Sala de Aula', 'chalkboard-user', 'preferences'],
   ['versoes', 'Estatísticas para Nerds', 'clock', 'versions'],
   ['transparencia', 'Transparência', 'shield-check', null],
-  ['assistente', 'Assistente IA', 'messages-square', 'agent'],
 ];
 let version = 0,
   speechId = null;
@@ -92,12 +85,19 @@ document
   .setAttribute('aria-label', initialTheme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro');
 const route = () => {
   const [requested = 'direitos', raw = ''] = location.hash.replace(/^#\/?/, '').split('/');
-  const area = requested === 'inicio' ? 'direitos' : requested;
+  const area = ['inicio', 'assistente'].includes(requested)
+    ? 'direitos'
+    : ['concursos', 'radar', 'oportunidades'].includes(requested)
+      ? 'trabalhos'
+      : requested;
   let id = '';
   try {
     id = decodeURIComponent(raw);
   } catch {}
-  return { area: area || 'direitos', id };
+  return {
+    area: area || 'direitos',
+    id: area === 'trabalhos' && requested !== area ? requested : id,
+  };
 };
 async function render({ direction = 1, resetScroll = false, scrollTarget } = {}) {
   const renderStarted = performance.now();
@@ -132,22 +132,23 @@ async function render({ direction = 1, resetScroll = false, scrollTarget } = {})
             (n[0] === 'perfil' && (enabled('favorites') || enabled('alerts'))),
         )
     : [];
-  renderMobileNavigation(menuItems, area);
-  navigation.innerHTML = menuItems
+  const markup = menuItems
+    .filter(([k]) => k !== 'trabalhos' || ['school', 'opportunity', 'contests'].some(enabled))
     .map(
-      ([k, label, ico]) =>
-        `<a class="nav-link ${k === area ? 'active' : ''}" href="#/${k}" ${k === area ? 'aria-current="page"' : ''}>${icon(ico)}${label}</a>`,
+      ([k, label]) =>
+        `<a class="nav-link ${k === area ? 'active' : ''}" href="#/${k}" ${k === area ? 'aria-current="page"' : ''}>${['direitos', 'trabalhos', 'estatisticas'].includes(k) ? `<canvas width="100" height="100" data-orbit="${k}" aria-hidden="true"></canvas>` : ''}<span>${label}</span></a>`,
     )
     .join('');
+  if (navigation.dataset.key !== markup) {
+    navigation.dataset.key = markup;
+    navigation.innerHTML = markup;
+    import('./modules/orbits.js').then((m) => m.orbits(navigation));
+  }
   document.querySelector('[data-action="search"]').hidden = !enabled('search');
   document.querySelector('#account-link').hidden = !enabled('members');
   document.querySelector('#theme-toggle').hidden = !enabled('theme');
   document.querySelector('.menu-control').hidden = !any;
-  document.querySelector('[data-action="menu-toggle"]').hidden = !any || !enabled('navigation');
-  if (!enabled('navigation')) {
-    navigation.hidden = false;
-    document.querySelector('[data-action="menu-toggle"]').setAttribute('aria-expanded', 'true');
-  }
+  navigation.hidden = !enabled('navigation');
   if (!enabled('viewModes')) state.view = 'grid';
   document.querySelector('.footer').hidden = !any;
   document.querySelector('#environment-note').innerHTML =
@@ -164,8 +165,10 @@ async function render({ direction = 1, resetScroll = false, scrollTarget } = {})
       output = empty('Área indisponível', 'Esta ferramenta está desativada no momento.');
     else
       switch (area) {
-        case 'assistente':
-          output = (await import('./modules/agent.js')).agentPage(id || 'guide');
+        case 'bastidores':
+          output = enabled('agent')
+            ? '<section class="lab" data-cs="skip"><p class="eyebrow">Voz do Professor · Bastidores</p><h1>O palco do Bigode</h1><div id="model-slot"></div><p>Arraste para girar ou escolha uma expressão.</p><div id="plays"></div></section>'
+            : notFound();
           break;
         case 'busca':
           output = await globalSearch(id);
@@ -173,23 +176,11 @@ async function render({ direction = 1, resetScroll = false, scrollTarget } = {})
         case 'direitos':
           output = await catalog('content');
           break;
-        case 'radar':
-          output = await radar();
-          break;
-        case 'oportunidades':
-          output = jobsPage();
-          break;
-        case 'concursos':
-          output = await catalog('contests');
+        case 'trabalhos':
+          output = await workPage(id);
           break;
         case 'voz':
           output = await voice();
-          break;
-        case 'mapa':
-          output = await (await import('./modules/knowledge.js')).mapPage(id);
-          break;
-        case 'academia':
-          output = await (await import('./modules/academic.js')).academicPage(id);
           break;
         case 'estatisticas':
           output = await statisticsPage();
@@ -214,35 +205,18 @@ async function render({ direction = 1, resetScroll = false, scrollTarget } = {})
           if (output === null) output = await survey(id);
           break;
         default:
-          output = empty('Página não encontrada');
+          output = notFound();
       }
-    if (
-      enabled('agent') &&
-      enabled('ai') &&
-      ['direitos', 'concursos', 'oportunidades', 'transparencia', 'detalhe'].includes(area)
-    ) {
-      const agentArea =
-        area === 'concursos'
-          ? 'contests'
-          : area === 'oportunidades'
-            ? 'jobs'
-            : area === 'direitos' || area === 'detalhe'
-              ? 'news'
-              : 'guide';
-      output = (await import('./modules/agent.js')).agentLink(agentArea) + output;
-    }
     if (revision !== version) return;
     await leaveContent(main, direction);
     if (revision !== version) return;
     if (resetScroll) window.scrollTo({ top: 0, behavior: 'instant' });
     main.innerHTML =
-      (any && area !== 'direitos' && !output.includes('data-action="back"')
+      (any &&
+      (!nav.some((n) => n[0] === area) || area === 'versoes') &&
+      !output.includes('data-action="back"')
         ? `<a href="#/direitos" class="button ghost small page-back" data-action="back">${icon('arrow-left')}Voltar</a>`
-        : '') +
-      (any && ['inicio', 'direitos', 'radar', 'concursos'].includes(area)
-        ? greeting('Explore as informações e ajuste os filtros à sua região.')
-        : '') +
-      output;
+        : '') + output;
     main
       .querySelectorAll('[data-action="geolocate"]')
       .forEach((b) => (b.hidden = !enabled('geolocation')));
@@ -252,16 +226,11 @@ async function render({ direction = 1, resetScroll = false, scrollTarget } = {})
     main.querySelectorAll('.view-controls').forEach((b) => (b.hidden = !enabled('viewModes')));
     main.dataset.view = state.view;
     hydrateSavedChats(main);
-    if (area === 'mapa' && enabled('knowledge'))
-      (await import('./modules/knowledge.js')).mountMap(main);
-    if (enabled('academic') && ['perfil', 'alertas', 'academia'].includes(area))
-      (await import('./modules/academic.js')).mountAcademic(main, render);
-    if (area === 'assistente' && enabled('agent'))
-      (await import('./modules/agent.js')).hydrateAgent(main);
+    mountPortal(main, area, id, render);
     hydrateRadar(main);
-    hydrateViews(area, id);
+    hydrateViews(area === 'trabalhos' ? id || 'radar' : area, id);
     arrangeCards();
-    enhanceNavigation();
+
     // Measure the final layout before Genie temporarily transforms the page.
     if (scrollTarget)
       (main.querySelector(scrollTarget) || main).scrollIntoView({
@@ -317,7 +286,7 @@ document.addEventListener('click', async (e) => {
       ['favorite', 'save-chat', 'delete-chat', 'read-all', 'read-notification'].includes(action) &&
       !state.vaultReady
     ) {
-      toast('Entre e desbloqueie seu cofre para salvar.');
+      toast('Entre na Minha Sala de Aula para salvar.');
       location.hash = '#/perfil';
       return;
     }
@@ -329,10 +298,6 @@ document.addEventListener('click', async (e) => {
       state.view = el.dataset.view === 'list' ? 'list' : 'grid';
       if (state.vaultReady) await savePrivate();
       await render();
-      return;
-    }
-    if (action === 'menu-toggle') {
-      await toggleMenu(document.querySelector('#navigation'), el);
       return;
     }
     if (action === 'back') {
@@ -374,6 +339,7 @@ document.addEventListener('click', async (e) => {
       if (!enabled('favorites')) return;
       const id = el.dataset.id;
       await toggleFavorite(id);
+      void refreshDiscussion(document.querySelector('#main'));
       document.querySelectorAll('[data-action="favorite"]').forEach((b) => {
         if (b.dataset.id !== id) return;
         const saved = state.favorites.has(id);
@@ -591,7 +557,10 @@ document.addEventListener('submit', async (e) => {
       state.filters[form.dataset.kind] = v;
       await render();
     } else if (type === 'global-search') {
-      if(!v.q.trim()){form.elements.q.focus();return;}
+      if (!v.q.trim()) {
+        form.elements.q.focus();
+        return;
+      }
       closeSearch();
       const dest = '#/busca/' + encodeURIComponent(v.q.trim());
       if (location.hash === dest) await render();
@@ -637,7 +606,7 @@ window.addEventListener('pagehide', () => window.speechSynthesis?.cancel());
 window.addEventListener('storage', (e) => {
   if (e.key === 'voz-local-v2') location.reload();
 });
-installTermsGate();
+bootRoom(render);
 collectTraffic();
 installPhotoEditor();
 installMotion();

@@ -1,11 +1,11 @@
 import './agent.css';
-import {reader,mountReader,userExcerpt} from './document-reader.js';
+import { mountReader, userExcerpt } from './document-reader.js';
 import { state, enabled, locationFilters, savePrivate } from '../api.js';
-import { BRAZIL_STATES } from '../../shared/assistant.js';
+
 import { h, field, select, heading, external, refreshIcons, toast } from '../ui.js';
 import { formatAiText } from '../../shared/ai-text.js';
 import { TERMS_VERSION } from '../../shared/terms.js';
-import { agentMascot } from './agent-mascot.js';
+
 import { attachSuggestions } from './assistant.js';
 
 const areas = {
@@ -15,22 +15,6 @@ const areas = {
   jobs: 'Vagas privadas',
   contests: 'Concursos públicos',
   guide: 'Usar a plataforma',
-  research: 'Pesquisa acadêmica',
-};
-const examples = {
-  research: [
-    'Como essas pesquisas se conectam? Diferencie citações de relações temáticas.',
-    'Encontre fontes históricas para aprofundar essa pesquisa.',
-  ],
-  contests: [
-    'Procure concursos para professores de Filosofia.',
-    'Quais inscrições encerram nesta semana?',
-  ],
-  jobs: ['Procure vagas privadas para professores na minha região.'],
-  law: ['Onde encontro a legislação educacional vigente?'],
-  news: ['Quais são as notícias de educação mais recentes?'],
-  salary: ['Qual é o piso nacional do magistério e a jornada de referência?'],
-  guide: ['Como salvo uma notícia na Minha Sala de Aula?'],
 };
 const conversations = new Map();
 let aborter;
@@ -38,11 +22,6 @@ const session = (area) => {
   if (!conversations.has(area)) conversations.set(area, []);
   return conversations.get(area);
 };
-export function agentLink(area = 'guide') {
-  return enabled('agent') && enabled('ai')
-    ? `<a class="button agent-shortcut" href="#/assistente/${h(area)}">${agentMascot()}Conversar com o assistente</a>`
-    : '';
-}
 function recordCard(r) {
   if (r.kind === 'opportunity') {
     const lines = [
@@ -73,7 +52,7 @@ function recordCard(r) {
     ];
     return `<article class="agent-record"><p class="meta">${h(r.status)}</p><h3><a href="#/detalhe/${encodeURIComponent(r.id)}">${h(r.title)}</a></h3><dl>${lines.map(([label, value]) => `<dt>${label}</dt><dd>${h(value || 'Não informado')}</dd>`).join('')}</dl><small>Atualizado em ${h(new Date(r.updatedAt).toLocaleDateString('pt-BR'))}</small>${external(r.sourceUrl, r.sourceName || 'Consultar fonte')}${external(r.registrationUrl, 'Inscrição')}</article>`;
   }
-  return `<article class="agent-record"><a href="#/${r.kind === 'academic' ? 'academia' : 'detalhe'}/${encodeURIComponent(r.id)}">${h(r.title)}</a><small>${h([r.type, r.city, r.state].filter(Boolean).join(' · '))}</small>${r.salary != null ? `<p>Remuneração no catálogo: ${h(Number(r.salary).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }))}</p>` : ''}${r.closes ? `<p>Prazo registrado: ${h(r.closes)} · confirme situação na fonte</p>` : ''}<small>Atualizado em ${h(new Date(r.updatedAt).toLocaleDateString('pt-BR'))}</small>${r.sourceUrl ? external(r.sourceUrl, r.sourceName || 'Fonte original') : ''}</article>`;
+  return `<article class="agent-record"><a href="#/detalhe/${encodeURIComponent(r.id)}">${h(r.title)}</a><small>${h([r.type, r.city, r.state].filter(Boolean).join(' · '))}</small>${r.salary != null ? `<p>Remuneração no catálogo: ${h(Number(r.salary).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }))}</p>` : ''}${r.closes ? `<p>Prazo registrado: ${h(r.closes)} · confirme situação na fonte</p>` : ''}<small>Atualizado em ${h(new Date(r.updatedAt).toLocaleDateString('pt-BR'))}</small>${r.sourceUrl ? external(r.sourceUrl, r.sourceName || 'Fonte original') : ''}</article>`;
 }
 function turnsMarkup(area) {
   return session(area)
@@ -85,49 +64,7 @@ function turnsMarkup(area) {
     .join('');
 }
 let focus = [];
-export function agentPage(area = 'guide') {
-  const selected = /^research-([a-f0-9-]{36}(?:_[a-f0-9-]{36})?)$/.exec(area);
-  const keys = selected ? selected[1].split('_') : [];
-  if (selected) area = 'research';
-  if (keys.join() !== focus.join()) {
-    aborter?.abort();
-    conversations.delete('research');
-    focus = keys;
-  }
-  if (area === 'research' && !enabled('academic')) area = 'guide';
-  if (!enabled('agent') || !enabled('ai'))
-    return heading(
-      'Atualização Japonesa',
-      'Assistente indisponível',
-      'Esta ferramenta ainda não está habilitada.',
-    );
-  if (!Object.hasOwn(areas, area)) area = 'guide';
-  const region = locationFilters(
-    { news: 'content', law: 'content', salary: 'content', jobs: 'jobs', contests: 'contests' }[
-      area
-    ] || 'content',
-  );
-  return (
-    heading(
-      'Inteligência a serviço de quem ensina',
-      'Vamos pesquisar juntos',
-      'Uma conversa sobre educação, com contexto e fontes verificáveis.',
-    ) +
-    (focus.length
-      ? `<p class="agent-shortcut">Fichas em contexto · ${focus.map((id, i) => `<a href="#/academia/${id}">Documento ${i + 1}</a>`).join(' · ')}. Somente metadados públicos e relações são enviados ao consultar.</p>`
-      : '') +
-    `<section class="agent-shell" data-agent-area="${area}" data-cs="skip"><header class="agent-intro">${agentMascot()}<div><h2>Assistente Voz do Professor</h2><p>Sou uma IA inspirada na identidade do projeto.</p></div></header><div class="agent-turns">${turnsMarkup(area)}</div><form data-form="agent" class="agent-form"><div class="agent-context"><label>Área<select name="area">${Object.entries(
-      areas,
-    )
-      .map(
-        ([key, value]) =>
-          `<option value="${key}" ${key === area ? 'selected' : ''}>${value}</option>`,
-      )
-      .join(
-        '',
-      )}</select></label>${area === 'research' ? '' : `<details class="agent-location"><summary>Região · ${h([region.city, region.state].filter(Boolean).join(' / ') || 'Brasil')}</summary><div class="form-grid">${select('state', 'UF', BRAZIL_STATES, region.state)}${field('city', 'Cidade', region.city || '', 'text', 'maxlength="80"')}<button class="button small" type="button" data-action="geolocate">Usar minha localização</button></div><small>Apenas a cidade e o estado informados acompanham a pergunta. A distância é aproximada entre sedes municipais.</small></details>`}</div><div class="agent-prompts">${examples[area].map((t) => `<button type="button" class="button small" data-agent-prompt="${h(t)}">${h(t)}</button>`).join('')}</div><label>Sua pergunta<textarea name="message" required maxlength="1000" placeholder="Conte o que você procura na educação…"></textarea></label>${reader(area)}<label class="agent-consent"><input type="checkbox" name="consent" required>Tenho 18 anos ou mais, sou profissional da educação no Brasil e autorizo enviar pergunta, últimos turnos e região ao Google. Não informarei dados pessoais. Concordo com estatísticas agregadas por tema e estado, sem guardar meu texto.</label><p class="muted small-text">A conversa fica na memória desta aba. Entre pela <a href="#/perfil">Minha Sala de Aula</a> para consultar. Só é guardada no cofre se você escolher Salvar. Consultas compartilham os limites e o orçamento do portal.</p><div class="form-actions"><button class="button primary" ${state.config.ai?.interactive === true ? '' : 'disabled'}>Enviar pergunta</button><button type="button" class="button" data-agent-clear>Nova conversa</button></div><div class="agent-status" role="status"></div></form></section>`
-  );
-}
+export { turnsMarkup, areas };
 export function hydrateAgent(root) {
   const shell = root.querySelector('[data-agent-area]');
   if (!shell) return;
@@ -145,14 +82,11 @@ export function hydrateAgent(root) {
       input.focus();
     }),
   );
-  shell.querySelector('[name="area"]').addEventListener('change', (e) => {
-    location.hash = '#/assistente/' + e.target.value;
-  });
   shell.querySelector('[data-agent-clear]').addEventListener('click', () => {
     aborter?.abort();
     conversations.delete(area);
     shell.querySelector('.agent-turns').replaceChildren();
-    shell.querySelector('textarea').value = '';
+    shell.querySelector('[name=message]').value = '';
     shell.querySelector('.agent-status').textContent = 'Conversa apagada desta aba.';
   });
   shell.addEventListener('click', (e) => {
@@ -161,7 +95,7 @@ export function hydrateAgent(root) {
     const t = session(area)[Number(b.dataset.agentSave)];
     if (!t) return;
     if (!state.vaultReady) {
-      toast('Abra o cofre na Minha Sala de Aula antes de salvar.');
+      toast('Entre na Minha Sala de Aula antes de salvar.');
       return;
     }
     state.chats = [
@@ -235,7 +169,8 @@ export async function submitAgent(form) {
     const answer = await response.json();
     if (!response.ok) throw Error(answer.error || 'Não foi possível concluir a consulta.');
     if (controller.signal.aborted) return;
-    const use=form.querySelector('[data-use]');if(use)use.checked=false;
+    const use = form.querySelector('[data-use]');
+    if (use) use.checked = false;
     const turns = session(area);
     turns.push({ role: 'user', text: message }, { role: 'assistant', ...answer });
     if (turns.length > 12) turns.splice(0, turns.length - 12);
@@ -264,7 +199,9 @@ export async function submitAgent(form) {
   }
 }
 if (typeof window !== 'undefined')
-  window.addEventListener('voz-local-cleared', () => {
-    aborter?.abort();
-    conversations.clear();
-  });
+  ['voz-local-cleared', 'voz-session-ended'].forEach((event) =>
+    window.addEventListener(event, () => {
+      aborter?.abort();
+      conversations.clear();
+    }),
+  );

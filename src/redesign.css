@@ -11,18 +11,18 @@
     -apple-system,
     'Segoe UI',
     sans-serif;
-  --bg: #11151c;
-  --card: #1a202a;
-  --surface: #1a202a;
-  --raised: #232b37;
-  --text: #f2f4f8;
-  --muted: #adb7c6;
+  --bg: #000000;
+  --card: #101010;
+  --surface: #101010;
+  --raised: #1a1a1a;
+  --text: #f6f6f6;
+  --muted: #bcbcbc;
   --subtle: #9ca7b6;
-  --line: #303a48;
+  --line: #303030;
   --soft: #ffffff09;
-  --red: #ff8790;
-  --red-soft: #ff879012;
-  --header: #11151cf5;
+  --red: #fa1624;
+  --red-soft: #fa162412;
+  --header: #000000f5;
   --shadow: 0 3px 12px #0000000d;
   color-scheme: dark;
 }
