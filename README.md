@@ -3,7 +3,9 @@
 **Portal 6** • [Guia técnico e migração](docs/contexto/PORTAL6.md). O acesso público é livre. Entre na Minha Sala de Aula para conversar com a IA, salvar itens, comentar e enviar relatos. Trabalhos reúne o mapa de escolas, vagas e concursos. A documentação da Atualização Japonesa registra a versão anterior.
 
 
-## Atualização Japonesa · 5.0.0-japonesa.17
+[Abrir o portal](https://amerindia.alwaysdata.net/voz-do-professor/) · [Versão 6.0.0](https://github.com/anddrad3/voz-do-professor/tree/v6.0.0) · [Histórico da mudança](https://github.com/anddrad3/voz-do-professor/issues/1)
+
+## Marco anterior · Atualização Japonesa · 5.0.0-japonesa.17
 
 [Portal](https://amerindia.alwaysdata.net/voz-do-professor/) · [Minha Sala de Aula](https://amerindia.alwaysdata.net/voz-do-professor/#/perfil) · [Versão publicada](https://github.com/anddrad3/voz-do-professor/tree/v5.0.0-japonesa.17)
 
