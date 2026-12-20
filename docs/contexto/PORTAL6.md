@@ -61,8 +61,18 @@ O header público de index.html contém uma única instância de #navigation. ap
 
 src/modules/site-header.css concentra a faixa fixa, o espaço reservado, os temas e as subabas de Trabalhos. Em telas de 1024 a 1200 px só a seção ativa tem rótulo. Abaixo disso, a segunda linha sobe e os rótulos somem no modo compacto. Os nomes acessíveis permanecem. O cabeçalho ocupa 88 px ou 126 px em repouso e 64 px quando compacto. A faixa das subabas tem 48 px.
 
-Para os próximos módulos, assinar onScrollDirection(fn) em src/modules/scroll-direction.js. O retorno cancela a assinatura. A primeira chamada entrega o estado atual e as seguintes indicam mudanças em top (abaixo de 80 px) ou direction (up/down, limiar acumulado de 8 px). Usar em vez de adicionar listeners independentes. A barra de IA e o mascote atuais ainda não foram migrados.
+Para os próximos módulos, assinar onScrollDirection(fn) em src/modules/scroll-direction.js. O retorno cancela a assinatura. A primeira chamada entrega o estado atual e as seguintes indicam mudanças em top (abaixo de 80 px) ou direction (up/down, limiar acumulado de 8 px). Usar em vez de adicionar listeners independentes. A barra já usa o serviço. A opção `{ continuous: true }` recebe também os deslocamentos no mesmo sentido, para reavaliar o modo depois de perder o foco sem criar outro listener.
 
 Regressão local com Chromium em 320, 360, 375, 390, 768, 1023, 1024, 1200, 1201 e 1440 px nos dois temas. Verificar larguras, sobreposição, retorno ao subir, foco do menu, título, busca, sessão da sala e subabas. tests/header.test.js cobre a lógica de direção e o compartilhamento do listener. A prévia isolada não comprova consumo de IA em produção.
 
-Aguardar aprovação após cada etapa. Sequência pendente: 2 barra flutuante, 3 mascote e convite à interação, 4 cards, 5 resumos com backup, 6 curadoria após apresentar dez exemplos para aprovação, 7 ajustes e validação final. Reservar o teste real de vagas e concursos em Franca e região para o fechamento. Não aplicar a curadoria antes da autorização nem editar o bloco grids do anexo.
+## 6.3.0-rc.2 · Etapa 2 em avaliação
+
+`src/modules/dock-layout.js` controla o campo e as sugestões. `dock.js` mantém a conversa, a autorização, os filtros e o formulário. `dock.css` concentra a apresentação e a reserva de espaço. O ResizeObserver mantém `--ai-bar-h` com a altura expandida mesmo ao recolher. A classe `open` mostra a conversa e `data-mode` determina expanded, compact ou mini. Recriar o conteúdo do aside exige reinicializar os botões e descartar o observador anterior.
+
+No topo aparecem sugestões. Ao descer, o desktop fica com o campo e o celular com um botão de 56 px. Na subida, o celular passa pelo modo compacto. O foco e o rascunho impedem o recolhimento por rolagem. Esc ou clique fora fecham as sugestões. Em `#/perfil`, inclusive após login no computador, abrir inicialmente minimizado e permitir reabertura manual. Nenhum rascunho é persistido entre rotas.
+
+`src/modules/runway.js` mede os dois eixos dos últimos 110 ms do gesto. Uma pausa de 100 ms impede arremesso. A velocidade tem limite suave e o quique perde energia conforme o impacto. Manter essa resposta na etapa 3, quando a casa do mascote passará para dentro da barra. Respeitar movimento reduzido.
+
+Testes permanentes em `tests/dock-layout.test.js` e `tests/runway.test.js`. Conferência local com Chromium nos dois temas em 320, 360, 390, 768, 1023, 1024 e 1440 px. Validar Tab, Esc, rascunho, restauração após login, acesso às ações do último card, entradas de perfil e arremessos rápidos e lentos. Sem publicação em produção nesta etapa.
+
+Aguardar aprovação após cada etapa. Sequência pendente: 3 mascote e convite à interação, 4 cards, 5 resumos com backup, 6 curadoria após apresentar dez exemplos para aprovação, 7 ajustes e validação final. Reservar o teste real de vagas e concursos em Franca e região para o fechamento. Não aplicar a curadoria antes da autorização nem editar o bloco grids do anexo.

@@ -1,8 +1,20 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '6.3.0-rc.1';
+export const PLATFORM_VERSION = '6.3.0-rc.2';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-20',
+    status: 'Em avaliação',
+    commits: ['e16af08', '534a36c'],
+    title: 'Etapa 2 · Barra de IA flutuante e arremesso do Bigode',
+    changes: [
+      'A barra se adapta à leitura e guarda o texto ao recolher as sugestões.',
+      'Ao entrar na Minha Sala de Aula ou configurar a conta, a IA ocupa apenas um botão.',
+      'A velocidade do gesto influencia a distância do arremesso e a altura dos quiques do mascote.',
+    ],
+  },
+  {
+    version: '6.3.0-rc.1',
     date: '2026-12-20',
     status: 'Em avaliação',
     commits: ['864ed81'],
