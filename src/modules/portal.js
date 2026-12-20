@@ -90,7 +90,7 @@ export async function workPage(id) {
   const buttons = items
     .map(
       ([k, t]) =>
-        `<a class="chip ${selected[0] === k ? 'active' : ''}" href="#/trabalhos/${k}">${t}</a>`,
+        `<a class="chip ${selected[0] === k ? 'active' : ''}" href="#/trabalhos/${k}"${selected[0] === k ? ' aria-current="page"' : ''}>${t}</a>`,
     )
     .join('');
   const radarTab = selected[0] === 'radar';
@@ -103,7 +103,7 @@ export async function workPage(id) {
     <button class="button primary">${icon('search')} Pesquisar com IA</button></form>`
       : '<p>A pesquisa com IA está desativada.</p>';
   const extra = radarTab ? '' : search + (contests ? await catalog('contests') : '');
-  return `<div class="work"><h1>Trabalhos</h1><div class="work-tabs">${buttons}</div>${extra}${map}</div>`;
+  return `<div class="work"><h1>Trabalhos</h1><nav class="work-tabs" aria-label="Áreas de Trabalhos" data-cs="skip">${buttons}</nav>${extra}${map}</div>`;
 }
 
 export async function refreshDiscussion(main, detail) {

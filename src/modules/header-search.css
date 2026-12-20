@@ -49,7 +49,7 @@
   width: 18px;
   height: 18px;
 }
-@media (max-width: 960px) {
+@media (width < 1024px) {
   .header .searching .header-actions {
     width: 100%;
     min-width: 0;
@@ -84,5 +84,9 @@
 }
 
 /* Um único botão de fechar em navegadores com limpeza nativa. */
-.header .inline-search input::-webkit-search-cancel-button { appearance:none; }
-.header .inline-search input { appearance:none; }
+.header .inline-search input::-webkit-search-cancel-button {
+  appearance: none;
+}
+.header .inline-search input {
+  appearance: none;
+}

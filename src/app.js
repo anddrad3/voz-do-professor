@@ -11,6 +11,8 @@ import { locateForm } from './modules/location.js';
 import './styles.css';
 import './redesign.css';
 import './portal.css';
+import './modules/site-header.css';
+import { installHeader, routeTitle } from './modules/site-header.js';
 import { mountPortal, workPage, refreshDiscussion, bootRoom, notFound } from './modules/portal.js';
 import {
   state,
@@ -105,6 +107,7 @@ async function render({ direction = 1, resetScroll = false, scrollTarget } = {})
   const renderStarted = performance.now();
   const revision = ++version;
   const { area, id } = route();
+  document.title = routeTitle(area, nav);
   if (state.map) {
     state.map.remove();
     state.map = null;
@@ -156,7 +159,7 @@ async function render({ direction = 1, resetScroll = false, scrollTarget } = {})
   document.querySelector('[data-action="search"]').hidden = !enabled('search');
   document.querySelector('#account-link').hidden = !enabled('members');
   document.querySelector('#theme-toggle').hidden = !enabled('theme');
-  document.querySelector('.menu-control').hidden = !any;
+  document.querySelector('.menu-control').hidden = !any || !enabled('navigation');
   navigation.hidden = !enabled('navigation');
   if (!enabled('viewModes')) state.view = 'grid';
   document.querySelector('.footer').hidden = !any;
@@ -256,9 +259,7 @@ async function render({ direction = 1, resetScroll = false, scrollTarget } = {})
         behavior: 'instant',
       });
     }
-    document.title =
-      (nav.find((n) => n[0] === area)?.[1] ||
-        (area === 'termos' ? 'Termos e Condições' : 'Publicação')) + ' · Voz do Professor';
+    document.title = routeTitle(area, nav, main);
     refreshIcons();
   } catch (e) {
     if (revision === version)
@@ -636,10 +637,7 @@ window.addEventListener('pagehide', () => window.speechSynthesis?.cancel());
 window.addEventListener('storage', (e) => {
   if (e.key === 'voz-local-v2') location.reload();
 });
-const header = document.querySelector('.header');
-new ResizeObserver(() =>
-  document.documentElement.style.setProperty('--portal-header', header.offsetHeight + 'px'),
-).observe(header);
+installHeader(theme);
 bootRoom(render);
 collectTraffic();
 installPhotoEditor();

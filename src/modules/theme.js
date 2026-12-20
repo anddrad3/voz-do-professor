@@ -1,12 +1,13 @@
+const fallback = document.documentElement.dataset.admin ? 'system' : 'light';
 const preference = () => {
   try {
     return (
       localStorage.getItem(
         document.documentElement.dataset.admin ? 'voz-admin-theme' : 'voz-theme',
-      ) || 'system'
+      ) || fallback
     );
   } catch {
-    return 'system';
+    return fallback;
   }
 };
 export const resolvedTheme = () =>

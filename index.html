@@ -1,5 +1,5 @@
 <!doctype html>
-<html class="no-js" lang="pt-BR" data-theme="dark">
+<html class="no-js" lang="pt-BR" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <script src="%BASE_URL%theme-init.js"></script>
@@ -22,7 +22,53 @@
           aria-label="Voz do Professor - página inicial"
           ><img src="%BASE_URL%logo.png" alt="Voz do Professor" width="180" height="100"
         /></a>
+        <button
+          type="button"
+          class="mark-menu"
+          id="account-menu-button"
+          aria-label="Abrir menu do Voz do Professor"
+          aria-expanded="false"
+          aria-haspopup="menu"
+          aria-controls="account-menu"
+        >
+          <span class="mark-crop"><img src="%BASE_URL%logo.png" alt="" /></span>
+          <span class="mark-arrow"><i data-lucide="chevron-down"></i></span>
+        </button>
+        <div class="menu-control">
+          <nav class="navigation" aria-label="Navegação principal" id="navigation"></nav>
+        </div>
         <div class="header-actions">
+          <form
+            id="header-query"
+            data-form="global-search"
+            role="search"
+            class="inline-search"
+            hidden
+          >
+            <input
+              type="search"
+              name="q"
+              id="site-search"
+              aria-label="Buscar no portal"
+              required
+              maxlength="120"
+              placeholder="Buscar no portal…"
+              autocomplete="off"
+            />
+            <button type="submit" aria-label="Pesquisar"><i data-lucide="arrow-right"></i></button>
+            <button type="button" aria-label="Fechar busca" data-close-search>
+              <i data-lucide="x"></i>
+            </button>
+          </form>
+          <button
+            class="icon-button"
+            aria-expanded="false"
+            aria-controls="header-query"
+            data-action="search"
+            aria-label="Buscar na plataforma"
+          >
+            <i data-lucide="search"></i>
+          </button>
           <a
             class="header-instagram"
             href="https://www.instagram.com/voz.professor/"
@@ -31,32 +77,64 @@
             aria-label="Visitar @voz.professor no Instagram (abre em nova aba)"
             title="Instagram · @voz.professor"
           >
-            <img src="%BASE_URL%instagram-red.png" width="20" height="20" alt=""><span>@voz.professor</span>
+            <img src="%BASE_URL%instagram-red.png" width="20" height="20" alt="" /><span
+              >@voz.professor</span
+            >
           </a>
-          <form id="header-query" data-form="global-search" role="search" class="inline-search" hidden>
-            <input type="search" name="q" id="site-search" aria-label="Buscar no portal" required maxlength="120" placeholder="Buscar no portal…" autocomplete="off" />
-            <button type="submit" aria-label="Pesquisar"><i data-lucide="arrow-right"></i></button>
-            <button type="button" aria-label="Fechar busca" data-close-search><i data-lucide="x"></i></button>
-          </form>
-          <button class="icon-button" aria-expanded="false" aria-controls="header-query" data-action="search" aria-label="Buscar na plataforma">
-            <i data-lucide="search"></i></button
-          ><button
+          <button
             class="icon-button"
             data-action="theme"
             aria-label="Ativar modo claro"
             id="theme-toggle"
           >
             <i data-lucide="sun"></i></button
-          ><a class="account-link" href="#/perfil" id="account-link" aria-label="Entrar ou criar conta na Minha Sala de Aula"
+          ><a
+            class="account-link"
+            href="#/perfil"
+            id="account-link"
+            aria-label="Entrar ou criar conta na Minha Sala de Aula"
             ><i data-lucide="user-round"></i><span>Entrar</span></a
           >
         </div>
       </div>
     </header>
-    <div class="shell">
-      <div class="menu-control">
-        <nav class="navigation" aria-label="Navegação principal" id="navigation"></nav>
+    <div class="header-space" aria-hidden="true"></div>
+    <dialog id="account-popover" aria-label="Menu do Voz do Professor">
+      <div role="menu" id="account-menu" aria-label="Conta e preferências">
+        <div class="menu-room" role="none">
+          <div class="menu-identity">
+            <span class="menu-avatar"></span>
+            <div><strong>Minha Sala de Aula</strong><small>Entre ou crie sua conta</small></div>
+          </div>
+          <a role="menuitem" href="#/perfil">Entrar</a>
+        </div>
+        <a class="menu-row" role="menuitem" data-action="home" href="#/direitos"
+          ><i data-lucide="house"></i>Página inicial</a
+        >
+        <a
+          class="menu-row"
+          role="menuitem"
+          data-instagram
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Instagram @voz.professor (abre em nova aba)"
+          ><img src="%BASE_URL%instagram-red.png" alt="" width="20" height="20" />Instagram
+          <strong>@voz.professor</strong></a
+        >
+        <div class="menu-appearance" role="group" aria-label="Tema">
+          <span>Tema</span>
+          <div role="none">
+            <button role="menuitemradio" type="button" data-choice="light" aria-checked="true">
+              <i data-lucide="sun"></i>Claro
+            </button>
+            <button role="menuitemradio" type="button" data-choice="dark" aria-checked="false">
+              <i data-lucide="moon"></i>Escuro
+            </button>
+          </div>
+        </div>
       </div>
+    </dialog>
+    <div class="shell">
       <div id="environment-note"></div>
       <main id="main" tabindex="-1"><div class="loading">Carregando sua plataforma…</div></main>
       <footer class="footer">

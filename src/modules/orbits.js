@@ -86,7 +86,7 @@ export function orbits(nav) {
     if (!reduced.matches) frame = requestAnimationFrame(draw);
     if (t - last < 42) return;
     last = t;
-    const color = document.documentElement.dataset.theme === 'dark' ? '#ff2835' : '#bd0011';
+    const color = document.documentElement.dataset.theme === 'dark' ? '#ff2d3a' : '#c8102e';
     for (const v of all) {
       const { ctx, pts, name } = v;
       v.k = reduced.matches ? 0 : v.k + (Number(v.hover) - v.k) * 0.24;

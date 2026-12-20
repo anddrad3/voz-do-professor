@@ -10,41 +10,6 @@ body {
   color: white;
   border-color: #dc0012;
 }
-.header .header-actions .header-instagram,
-.header .header-actions #account-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  white-space: nowrap;
-  width: auto;
-  min-width: 36px;
-  min-height: 36px;
-  height: auto;
-  padding: 5px 7px;
-  background: none;
-  border: none;
-  border-radius: 14px;
-  box-shadow: none;
-  font-size: 13px;
-  font-weight: 570;
-  color: var(--text);
-}
-.header .header-actions .header-instagram {
-  color: var(--red);
-}
-.header .header-actions .header-instagram span,
-.header-actions #account-link span {
-  display: inline;
-}
-.header .header-actions #account-link:not(.signed) {
-  color: var(--red);
-  font-weight: 650;
-}
-#account-link svg {
-  width: 20px;
-  height: 20px;
-}
 #account-link img {
   width: 34px;
   height: 34px;
@@ -72,48 +37,6 @@ body {
 .member-access .card:nth-child(2) {
   animation-delay: 90ms;
 }
-.shell .menu-control:not([hidden]) {
-  display: block;
-  position: relative;
-  padding: 0;
-  margin: 0 0 22px;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-.shell #navigation:not([hidden]) {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  overflow: auto;
-  scrollbar-width: none;
-  max-width: 100%;
-  width: 100%;
-  height: auto;
-  padding: 2px 0;
-  border-bottom: 1px solid var(--line);
-  background: none;
-  border-radius: 0;
-}
-#navigation a.nav-link {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  white-space: nowrap;
-  font-size: clamp(13px, 1.23vw, 16px);
-  font-weight: 550;
-  color: var(--muted);
-  flex: 0 0 auto;
-  min-height: 56px;
-  padding: 2px 6px;
-  border-radius: 0;
-  background: none;
-  border: 0;
-  transition: color 0.22s;
-}
 /* Só o desenho cresce. O link, o texto e o indicador mantêm a posição. */
 #navigation a.nav-link:hover {
   scale: none;
@@ -133,23 +56,6 @@ body {
   #navigation canvas.orbit-engaged {
     transform: scale(1.12);
   }
-}
-#navigation a.active,
-#navigation a:hover {
-  color: var(--text);
-}
-#navigation a.active:after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 5px;
-  right: 5px;
-  height: 2px;
-  background: var(--red);
-}
-#navigation canvas {
-  width: 40px;
-  height: 40px;
 }
 #main[data-view='list'] .masonry {
   display: flex;
@@ -488,60 +394,6 @@ body {
   flex-basis: 100%;
 }
 @media (max-width: 740px) {
-  .header .header-inner {
-    display: flex;
-    width: 100%;
-    gap: 3px;
-    justify-content: space-between;
-    padding: 4px 10px;
-  }
-  .header .header-inner .brand,
-  .header .header-inner .brand img {
-    width: clamp(76px, 23vw, 116px);
-    min-width: 0;
-    object-fit: contain;
-    height: 54px;
-  }
-  .header .header-actions {
-    gap: 1px;
-  }
-  .header .header-actions .header-instagram,
-  .header .header-actions #account-link {
-    padding: 2px 4px;
-    min-width: 27px;
-    gap: 2px;
-    flex-direction: column;
-    font-size: 10px;
-  }
-  .header .header-actions #account-link span {
-    font-size: 9px;
-    max-width: 55px;
-    white-space: normal;
-    text-align: center;
-    line-height: 1.1;
-  }
-  .header .header-actions .icon-button {
-    width: 30px;
-    height: 36px;
-    min-width: 30px;
-  }
-  .header .header-actions .header-instagram img,
-  #account-link img {
-    width: 21px;
-    height: 21px;
-  }
-  #navigation a.nav-link {
-    font-size: 12px;
-    min-height: 47px;
-    gap: 3px;
-  }
-  #navigation canvas {
-    width: 30px;
-    height: 30px;
-  }
-  .shell #navigation:not([hidden]) {
-    gap: 8px;
-  }
   #main[data-view='list'] .masonry > .card:has(.record-image) {
     grid-template-columns: 32% minmax(0, 1fr);
     padding: 12px;
@@ -623,23 +475,6 @@ body {
   justify-self: start;
 }
 @media (max-width: 740px) {
-  .shell #navigation:not([hidden]) {
-    flex-wrap: wrap;
-    gap: 0 12px;
-    justify-content: center;
-  }
-  #navigation a.nav-link {
-    min-height: 36px;
-    padding: 0;
-    font-size: 12px;
-  }
-  #navigation canvas {
-    width: 27px;
-    height: 27px;
-  }
-  .shell .menu-control:not([hidden]) {
-    margin: 4px 0 10px;
-  }
   .work .school-map-card h2 {
     font-size: 18px;
   }
@@ -660,110 +495,6 @@ body {
   }
 }
 
-@media (max-width: 530px) {
-  .shell .menu-control:not([hidden]) {
-    width: calc(100vw - 16px);
-    margin-inline: calc(50% - 50vw + 8px);
-  }
-}
-
-/* Barra elástica do modelo fornecido. Os canvases mantêm tamanho e rotação. */
-.shell #navigation:not([hidden]) {
-  flex-wrap: nowrap;
-  --spring: cubic-bezier(0.34, 1.4, 0.64, 1);
-  margin-inline: auto;
-  padding: 5px;
-  gap: 2px;
-  border-radius: 999px;
-  width: fit-content;
-  background: color-mix(in srgb, var(--card) 92%, transparent);
-  border: 1px solid var(--line);
-  box-shadow: 0 8px 26px -18px #14070745;
-  justify-content: center;
-}
-#navigation a.nav-link {
-  gap: 0;
-  min-height: 54px;
-  padding: 0 17px;
-  border-radius: 999px;
-  transition:
-    background 0.3s,
-    color 0.3s,
-    padding 0.45s var(--spring),
-    gap 0.45s var(--spring),
-    scale 0.24s var(--spring);
-}
-#navigation a.nav-link span {
-  overflow: hidden;
-  max-width: 0;
-  opacity: 0;
-  letter-spacing: -0.015em;
-  font-weight: 660;
-  transition:
-    max-width 0.45s var(--spring),
-    opacity 0.22s;
-}
-#navigation a.nav-link.active {
-  background: var(--red-soft);
-  color: var(--red);
-  gap: 8px;
-  padding: 0 20px;
-}
-#navigation a.nav-link.active:after {
-  content: none;
-}
-#navigation a.nav-link.active span {
-  max-width: 190px;
-  opacity: 1;
-}
-#navigation a.nav-link:active {
-  scale: 0.94;
-  transition-duration: 90ms;
-}
-@media (min-width: 970px) {
-  #navigation a.nav-link:not(.active) {
-    gap: 5px;
-    padding-inline: 9px;
-  }
-  #navigation a.nav-link:not(.active) span {
-    opacity: 0.9;
-    max-width: 176px;
-  }
-  #navigation a.nav-link:hover {
-    background: var(--soft);
-    color: var(--text);
-  }
-}
-@media (max-width: 969px) {
-  #navigation a.nav-link {
-    padding-inline: clamp(3px, 1.4vw, 14px);
-    min-height: 44px;
-  }
-  #navigation a.nav-link.active {
-    padding-inline: clamp(5px, 2.4vw, 16px);
-    gap: 3px;
-  }
-  #navigation a.nav-link.active span {
-    max-width: clamp(65px, 32vw, 168px);
-    white-space: normal;
-    text-align: left;
-    line-height: 1.15;
-  }
-  #navigation canvas {
-    width: clamp(27px, 8vw, 38px);
-    height: clamp(27px, 8vw, 38px);
-    flex: none;
-  }
-  .shell #navigation:not([hidden]) {
-    justify-content: safe center;
-  }
-}
-@media (max-width: 365px) {
-  #navigation a.nav-link.active span {
-    max-width: 73px;
-    font-size: 11px;
-  }
-}
 #main[data-view='list'] .masonry:has(.feed-row) {
   gap: 0;
 }
@@ -872,77 +603,6 @@ body {
   }
   .feed-row {
     column-gap: 12px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  #navigation a.nav-link,
-  #navigation a.nav-link span {
-    transition: none;
-  }
-}
-
-.shell .menu-control:not([hidden]) {
-  position: sticky;
-  top: calc(var(--portal-header, 80px) + 9px);
-  z-index: 48;
-  margin-top: 9px;
-  min-height: 0;
-  border: 0;
-  pointer-events: none;
-}
-.shell #navigation:not([hidden]) {
-  pointer-events: auto;
-  backdrop-filter: blur(16px);
-  box-shadow: 0 7px 24px -12px rgb(20 7 7 / 28%);
-}
-html {
-  scroll-padding-top: calc(var(--portal-header, 80px) + 88px);
-}
-#navigation a.nav-link.active {
-  box-shadow: 0 9px 18px -12px color-mix(in srgb, var(--red) 50%, transparent);
-}
-@media (prefers-reduced-motion: no-preference) {
-  #navigation a.nav-link {
-    transition:
-      background 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-      color 0.3s,
-      padding 0.45s var(--spring),
-      gap 0.45s var(--spring),
-      scale 0.24s var(--spring),
-      box-shadow 0.3s;
-  }
-  #navigation a.nav-link:active {
-    scale: 0.97;
-    transition-duration: 90ms;
-  }
-  #navigation a.nav-link.active canvas {
-    animation: nav-arrive 0.45s var(--spring);
-  }
-  @keyframes nav-arrive {
-    from {
-      scale: 0.85;
-    }
-    to {
-      scale: 1;
-    }
-  }
-}
-@media (max-width: 969px) {
-  #navigation a.nav-link span {
-    display: none;
-  }
-  #navigation a.nav-link,
-  #navigation a.nav-link.active {
-    min-height: 44px;
-    gap: 0;
-    padding-inline: clamp(3px, 1.6vw, 15px);
-  }
-  #navigation a.nav-link.active {
-    padding-inline: clamp(7px, 3vw, 20px);
-  }
-  #navigation a.nav-link canvas {
-    width: clamp(34px, 10vw, 44px);
-    height: clamp(34px, 10vw, 44px);
   }
 }
 #runway {
