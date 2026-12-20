@@ -31,7 +31,7 @@ export async function communityPage(request) {
     request('/community/submissions?status=' + status + '&page=' + queuePage),
   ]);
   return `<section class="community" data-community data-cs="skip">
- <header><div class="meta">Comunidade · ${users.total} contas</div><h1>Envios e acesso</h1><p>Revise o texto autorizado antes de publicar. Os favoritos e conversas privadas dos membros permanecem no cofre de cada pessoa.</p></header>
+ <header><div class="meta">Comunidade · ${users.total} contas</div><h1>Envios e acesso</h1><p>Revise o texto autorizado antes de publicar. Os favoritos e conversas privadas dos membros não são exibidas no painel.</p></header>
  <div class="metric-grid">${[
    [users.active, 'Contas com sessão ativa'],
    [users.protected, 'Com segundo fator'],

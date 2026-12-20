@@ -1,9 +1,9 @@
-export const TERMS_VERSION = '2026-12-16';
+export const TERMS_VERSION = '2026-12-19';
 export const TERMS = [
-  ['E-mail de recuperação','O e-mail informado no cadastro e na recuperação é enviado ao provedor de entrega (Gmail) para receber um código temporário. No banco da conta fica uma assinatura criptográfica vinculada ao identificador. O endereço não é exibido no seu perfil. Recuperar a senha não recupera a frase do cofre nem remove o autenticador.'],
+  ['E-mail de recuperação','O e-mail informado no cadastro e na recuperação é enviado ao provedor de entrega (Alwaysdata) para receber um código temporário. No banco da conta fica uma assinatura criptográfica vinculada ao identificador. O endereço não é exibido no seu perfil. Recuperar a senha não recupera a frase do cofre nem remove o autenticador.'],
   [
-    'Perfil, pesquisas e fontes históricas',
-    'Publicar uma ficha acadêmica é opcional. A foto opcional, a cópia de leitura do PDF, os metadados e o link informado ficam disponíveis para a gestão em texto aberto e só aparecem no catálogo após revisão. A vinculação ao perfil é opcional. A retirada remove a exibição pública. Compartilhe apenas materiais autorizados. O selo de moderação não significa revisão por pares.',
+    'Comentários e participação',
+    'Os comentários passam por filtros e moderação antes de se tornarem públicos. A gestão pode vinculá-los à conta. Não publique informações pessoais, ofensas, ameaças ou conteúdo ilícito.',
   ],
   [
     'Envio de relatos pelo portal',
@@ -35,11 +35,11 @@ export const TERMS = [
   ],
   [
     'Armazenamento e limites',
-    'O cofre guarda nome, foto, região, favoritos e consultas salvas de forma cifrada no servidor. Guarde sua frase privada separadamente. Se a perder, o conteúdo não poderá ser recuperado. Limpar o navegador não apaga o cofre. O cadastro guarda o identificador, uma derivação da senha, o controle de recuperação e dados de segurança. A gestão pode bloquear contas e consultar metadados dos envios. Eventos de acesso são mantidos por até 90 dias. O servidor usa contadores e um hash temporário da conexão para limitar abuso e gastos; a hospedagem e o provedor podem manter seus próprios registros. Consultas e atualizações dependem de cotas, orçamento e disponibilidade.',
+    'Perfil, foto, região e consultas salvas são protegidos por criptografia no servidor. O serviço pode ler esses dados para sincronizá-los. Salvamentos vinculados à conta geram totais públicos por notícia. A importação de conteúdo da versão anterior requer a antiga frase pessoal.',
   ],
   [
     'Relatos e responsabilidade',
-    'Como alternativa ao formulário online, você pode enviar relatos, sugestões e pedidos de remoção por e-mail conforme o PDF. O remetente fica visível ao responsável e ao provedor de e-mail. Apenas o texto autorizado e a identificação pública escolhida são publicados após revisão. Não envie dados identificáveis de alunos ou de terceiros sem autorização. Solicite correção ou retirada informando o link da publicação.',
+    'Relatos exigem conta e são enviados e acompanhados pela Minha Sala de Aula. O ditado opcional da IA usa o serviço de reconhecimento do navegador, que pode transmitir áudio ao seu provedor. Revise o texto antes de enviar.',
   ],
   [
     'Uso responsável e atualizações',

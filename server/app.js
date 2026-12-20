@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { readingHtml } from './modules/reading-html.js';
 import express from 'express';
-import { commentPublic,ownerId } from './modules/participation.js';
+import { commentPublic, ownerId } from './modules/participation.js';
 import helmet from 'helmet';
 import compression from 'compression';
 import { resolve } from 'node:path';
@@ -43,7 +43,7 @@ function foundation() {
   app.use((req, res, next) => {
     res.set(
       'Permissions-Policy',
-      'camera=(), microphone=(), geolocation=(self), payment=(), usb=()',
+      'camera=(), microphone=(self), geolocation=(self), payment=(), usb=()',
     );
     res.set('Referrer-Policy', 'no-referrer');
     next();
@@ -129,15 +129,27 @@ export function createApp(
       next();
     });
   }
-  app.get('/sala/gestao',memberSession(db),(req,res)=>{
-    if(process.env.ADMIN_WEB_ENABLED!=='true'||!req.member||req.member.id!==ownerId(db))return res.sendStatus(404);
-    res.set({'Content-Security-Policy':res.get('Content-Security-Policy').replace("frame-ancestors 'none'","frame-ancestors 'self'"),'X-Frame-Options':'SAMEORIGIN','Cache-Control':'no-store'});
-    res.sendFile(resolve(staticDir,'admin.html'));
+  app.get('/api/sala/gestao', memberSession(db), (req, res) => {
+    if (
+      process.env.ADMIN_WEB_ENABLED !== 'true' ||
+      !settings(db).features.members ||
+      !req.member ||
+      req.member.id !== ownerId(db)
+    )
+      return res.sendStatus(404);
+    res.set({
+      'Content-Security-Policy': res
+        .get('Content-Security-Policy')
+        .replace("frame-ancestors 'none'", "frame-ancestors 'self'"),
+      'X-Frame-Options': 'SAMEORIGIN',
+      'Cache-Control': 'no-store',
+    });
+    res.sendFile(resolve(staticDir, 'admin.html'));
   });
   app.use('/api', memberSession(db));
-  commentPublic(app,db);
+  commentPublic(app, db);
   app.use('/api/academic', academicPublic(db));
-  app.use('/api/member', membersRouter(db,mail));
+  app.use('/api/member', membersRouter(db, mail));
   const memberAI = (req, res, next) => {
     if (!settings(db).features.members)
       return res.status(403).json({ error: 'Consultas aguardam a habilitação das contas.' });
@@ -332,18 +344,25 @@ export function createApp(
   // accidentally copied into the build directory. Do not turn file probes into SPA pages.
   app.use((req, res, next) => {
     const safe =
-      /^\/assets\/[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:js|mjs|css|woff2?|traineddata\.gz)$/.test(req.path) ||
+      /^\/assets\/[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:js|mjs|css|woff2?|traineddata\.gz)$/.test(
+        req.path,
+      ) ||
       [
         '/logo.png',
+        '/instagram-red.png',
         '/theme-init.js',
         '/instagram-profile.jpg',
         '/instagram-profile.svg',
         '/data/municipios.json',
         '/data/LICENSE-municipios.txt',
-        '/formularios/voz-do-professor.pdf',
+
         '/guias/guia-voz-do-professor.pdf',
       ].includes(req.path);
-    if (safe && /^\/assets\/worker\.min[-\w]*\.js$/.test(req.path)) res.set('Content-Security-Policy',"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'");
+    if (safe && /^\/assets\/worker\.min[-\w]*\.js$/.test(req.path))
+      res.set(
+        'Content-Security-Policy',
+        "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'",
+      );
     if (safe)
       return express.static(staticDir, {
         index: false,
@@ -353,8 +372,8 @@ export function createApp(
         immutable: req.path.startsWith('/assets/'),
       })(req, res, next);
     if (req.path !== '/') {
-      if(!req.accepts('html')||req.path.includes('.'))return res.sendStatus(404);
-      return res.status(404).sendFile(resolve(staticDir,'404.html'));
+      if (!req.accepts('html') || req.path.includes('.')) return res.sendStatus(404);
+      return res.status(404).sendFile(resolve(staticDir, '404.html'));
     }
     res.set('Cache-Control', 'no-cache').sendFile(resolve(staticDir, 'index.html'));
   });

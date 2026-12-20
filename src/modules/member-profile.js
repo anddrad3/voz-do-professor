@@ -3,9 +3,10 @@ import { credentials } from './member-password.js';
 import { toast } from '../ui.js';
 import { h, field, check, notice } from '../ui.js';
 import { state, enabled } from '../api.js';
-import { TERMS_VERSION } from '../../shared/terms.js';
+import { TERMS_VERSION, TERMS } from '../../shared/terms.js';
 import {
-  refreshMember,syncClassroom,
+  refreshMember,
+  syncClassroom,
   memberRequest,
   acceptMemberSession,
   unlockMember,
@@ -24,11 +25,11 @@ export async function memberProfile(privateProfile) {
 async function content(privateProfile) {
   const auth = await refreshMember();
   if (!auth.user)
-    return `<header class="page-heading"><p class="eyebrow">Sua conta, seu conhecimento</p><h1>Minha Sala de Aula</h1><p>Leia o portal livremente. Entre para consultar a IA, guardar conteúdos e enviar relatos.</p></header><div class="grid member-access"><article class="card"><h2>Entrar</h2><form data-form="member-login" class="stack">${field('username', 'Identificador de usuário', '', 'text', 'required autocomplete="username" maxlength="40"')}${field('password', 'Senha', '', 'password', 'required autocomplete="current-password" maxlength="128"')}${field('code', 'Código do autenticador, se ativado', '', 'text', 'inputmode="numeric" autocomplete="one-time-code" maxlength="6"')}<button class="button primary">Entrar</button></form></article><article class="card"><h2>Criar conta</h2><p>Escolha um identificador público sem dados pessoais. O e-mail é usado para confirmar a conta e recuperar a senha. A identidade pública de um relato é definida separadamente.</p><form data-form="member-register" class="stack">${field('username', 'Novo identificador', '', 'text', 'required minlength="3" maxlength="40" autocomplete="username"')}${credentials('register')}${check('terms', 'Li e aceito os termos e a política de privacidade.')}<a href="#/termos">Ler termos</a><button class="button primary">Criar minha conta</button></form></article></div><details class="card"><summary>Esqueci minha senha</summary><p>Use o identificador e o e-mail do cadastro. O código troca a senha e encerra suas sessões. O segundo fator continua ativo se já estiver configurado.</p><form data-form="member-recover" class="stack">${field('username', 'Identificador', '', 'text', 'required autocomplete="username" minlength="3" maxlength="40"')}${credentials('reset')}<button class="button primary">Redefinir senha</button></form></details>`;
-  await syncClassroom()
-  let out=`<section class="card"><div class="section-title"><h1>Minha Sala de Aula</h1><button class="button" data-member-action="logout">Sair</button></div><p>${h(auth.user.username)} · sessão de 15 minutos sem atividade.</p>
-  ${state.owner?`<details class="room-settings"><summary>Configurações de gestão</summary><label><input type="checkbox" data-owner-visibility ${localStorage.getItem('voz-management')!=='hidden'?'checked':''}> Mostrar gestão privada nesta sala</label></details><details class="owner-panel" ${localStorage.getItem('voz-management')==='hidden'?'hidden':''}><summary>Abrir gestão privada</summary></details>`:''}
-  ${state.legacy?`<details><summary>Importar dados protegidos da versão anterior</summary><form data-form="member-unlock" class="stack">${field('phrase','Frase antiga para esta importação','','password','required')}<p>Ao importar, os itens passam a usar a proteção da conta no servidor. Importe antes de salvar novos itens.</p><button class="button">Importar agora</button></form></details>`:''}</section>`
+    return `<header class="page-heading"><p class="eyebrow">Sua conta, seu conhecimento</p><h1>Minha Sala de Aula</h1><p>Leia o portal livremente. Entre para consultar a IA, guardar conteúdos e enviar relatos.</p></header><div class="grid member-access"><article class="card"><h2>Entrar</h2><form data-form="member-login" class="stack">${field('username', 'Identificador de usuário', '', 'text', 'required autocomplete="username" maxlength="40"')}${field('password', 'Senha', '', 'password', 'required autocomplete="current-password" maxlength="128"')}${field('code', 'Código do autenticador, se ativado', '', 'text', 'inputmode="numeric" autocomplete="one-time-code" maxlength="6"')}<button class="button primary">Entrar</button></form></article><article class="card"><h2>Criar conta</h2><p>Escolha um identificador público sem dados pessoais. O e-mail é usado para confirmar a conta e recuperar a senha. A identidade pública de um relato é definida separadamente.</p><form data-form="member-register" class="stack">${field('username', 'Novo identificador', '', 'text', 'required minlength="3" maxlength="40" autocomplete="username"')}${credentials('register')}${check('terms', 'Li e aceito os termos e a política de privacidade.')}<details class="signup-terms"><summary>Ler termos e condições</summary>${TERMS.map(([k, v]) => `<h3>${h(k)}</h3><p>${h(v)}</p>`).join('')}</details><button class="button primary">Criar minha conta</button></form></article></div><details class="card"><summary>Esqueci minha senha</summary><p>Use o identificador e o e-mail do cadastro. O código troca a senha e encerra suas sessões. O segundo fator continua ativo se já estiver configurado.</p><form data-form="member-recover" class="stack">${field('username', 'Identificador', '', 'text', 'required autocomplete="username" minlength="3" maxlength="40"')}${credentials('reset')}<button class="button primary">Redefinir senha</button></form></details>`;
+  await syncClassroom();
+  let out = `<section class="card"><div class="section-title"><h1>Minha Sala de Aula</h1><button class="button" data-member-action="logout">Sair</button></div><p>${h(auth.user.username)} · sessão de 15 minutos sem atividade.</p>
+  ${state.owner ? `<details class="room-settings"><summary>Configurações de gestão</summary><label><input type="checkbox" data-owner-visibility ${localStorage.getItem('voz-management') !== 'hidden' ? 'checked' : ''}> Mostrar gestão privada nesta sala</label></details><details class="owner-panel" ${localStorage.getItem('voz-management') === 'hidden' ? 'hidden' : ''}><summary>Abrir gestão privada</summary></details>` : ''}
+  ${state.legacy ? `<details><summary>Importar dados protegidos da versão anterior</summary><form data-form="member-unlock" class="stack">${field('phrase', 'Frase antiga para esta importação', '', 'password', 'required')}<p>Ao importar, os itens passam a usar a proteção da conta no servidor. Importe antes de salvar novos itens.</p><button class="button">Importar agora</button></form></details>` : ''}</section>`;
   if (state.vaultReady) out += await privateProfile();
   out += `<article class="card"><h2>Segurança da conta</h2><p>MFA: ${auth.user.mfaEnabled ? 'ativado' : 'não ativado'}.</p>${!auth.user.mfaEnabled && auth.mfaAvailable ? `<form data-form="member-mfa-start" class="stack">${field('password', 'Confirme sua senha para ativar o autenticador', '', 'password', 'required')}<button class="button">Configurar MFA</button></form>` : ''}${pendingMfa ? `<p>Adicione esta chave manualmente no autenticador, sem compartilhá-la:</p><code>${h(pendingMfa.secret)}</code><form data-form="member-mfa-confirm" class="stack">${field('code', 'Código atual do autenticador', '', 'text', 'required pattern="[0-9]{6}" inputmode="numeric"')}<button class="button primary">Confirmar ativação</button></form>` : ''}</article>`;
   out += (await submissionForm()) + (await submissionStatus());
@@ -47,9 +48,15 @@ export async function submitMember(type, form) {
       Object.assign(body, { email: data.email, mailCode: data.mailCode });
     const result = await memberRequest('/' + type.replace('member-', ''), 'POST', body);
     if (type === 'member-recover') toast('Senha atualizada. Entre com a nova senha.');
-    else {acceptMemberSession(result);if(type==='member-register'){
-try{localStorage.setItem('voz-terms-accepted',TERMS_VERSION);window.dispatchEvent(new Event('voz-terms-accepted'))}catch{}
-}}
+    else {
+      acceptMemberSession(result);
+      if (type === 'member-register') {
+        try {
+          localStorage.setItem('voz-terms-accepted', TERMS_VERSION);
+          window.dispatchEvent(new Event('voz-terms-accepted'));
+        } catch {}
+      }
+    }
     form.reset();
   } else if (type === 'member-unlock') {
     await unlockMember(data.phrase);

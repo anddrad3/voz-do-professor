@@ -156,7 +156,7 @@ export function membersRouter(db, mailConfig = smtpSettings()) {
         : networkLimit(req, res, next),
     memberCsrf,
     (req, res, next) =>
-      req.member && req.path === '/space' && req.method === 'PUT' ? json({limit:'610kb',inflate:false}) : req.member && req.path === '/academic' && req.method === 'POST'
+      req.member && req.path === '/space' && req.method === 'PUT' ? json({limit:'610kb',inflate:false})(req,res,next) : req.member && req.path === '/academic' && req.method === 'POST'
         ? json({ limit: '3500kb', inflate: false })(req, res, next)
         : json({ limit: '130kb' })(req, res, next),
   );

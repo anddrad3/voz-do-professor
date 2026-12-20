@@ -105,7 +105,7 @@ test('HTTPS isolado na subpasta com segundo fator, sessões separadas e expiraç
   assert.equal(launchJapanese(db), false);
   assert.equal(settings(db).features.agent, false);
   server.on('request', createApp(db,{mail}));
-  const call = (path, body, session, expected = 200) =>
+  const call = (path, body, session, expected = 200,method=body?"POST":"GET") =>
     new Promise((resolve, reject) => {
       const req = request(
         origin + prefix + '/api/' + path,
@@ -113,7 +113,7 @@ test('HTTPS isolado na subpasta com segundo fator, sessões separadas e expiraç
           agent: false,
           ca: cert,
           rejectUnauthorized: true,
-          method: body ? 'POST' : 'GET',
+          method,
           headers: {
             origin,
             'content-type': 'application/json',
@@ -154,6 +154,11 @@ test('HTTPS isolado na subpasta com segundo fator, sessões separadas e expiraç
     null,
     201,
   );
+  assert.equal((await call('member/space',null,first)).data.owner,false);
+  const personal={payload:'{"favorites":[]}',revision:0,favorites:[]};
+  assert.equal((await call('member/space',personal,first,200,'PUT')).data.revision,1);
+  assert.equal((await call('member/space',null,first)).data.payload,personal.payload);
+  await call('member/space',personal,first,409,'PUT');
   const published = await call('member/inbox-key', null, first);
   assert.ok(published.data.publicKey === publicKey && !('backup' in published.data));
   const setup = await call('member/mfa/start', { password: teacher.password }, first);
