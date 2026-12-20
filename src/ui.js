@@ -1,3 +1,4 @@
+import { publicViewLabel } from './modules/public-views.js';
 import { icon as faIcon } from '@fortawesome/fontawesome-svg-core';
 import {
   faChalkboardUser,
@@ -189,9 +190,16 @@ export function relativeTime(value, at = Date.now()) {
 }
 export const publicationAge = (r) =>
   `<p class="publication-age">${icon('clock')}No site ${h(relativeTime(r.firstPublishedAt || r.updatedAt))}${r.sourceDate ? ` · Fonte: ${fmtDate(r.sourceDate)}` : ''}</p>`;
+export function viewCounter(r, privateMedia = false) {
+  const label =
+    privateMedia && r.views != null
+      ? Number(r.views).toLocaleString('pt-BR') + ' visualizações'
+      : publicViewLabel(r.views);
+  return `<span class="small-text muted" data-view-count="${h(r.id)}"${label ? '' : ' hidden'}>${label}</span>`;
+}
 export const recordImage = (r, { privateMedia = false } = {}) =>
   /^[a-f0-9]{40}\.jpg$/.test(r.image || '') && r.imageCredit
-    ? `<figure class="record-image"><div class="record-reveal"><div class="record-reveal-info" aria-hidden="true"><p data-view-count="${h(r.id)}">${r.views == null ? 'Visualizações ainda não informadas' : `${Number(r.views).toLocaleString('pt-BR')} visualizações`}</p><span data-discussion-stats="${h(r.id)}"></span><small>${h(r.sourceName || 'Fonte original')}</small></div><img src="${import.meta.env?.BASE_URL || '/'}${privateMedia ? 'api/admin/media/' : 'media/'}${r.image}" alt="" loading="lazy" decoding="async" width="800" height="500"><button type="button" data-reveal-photo aria-expanded="false" aria-label="Revelar dados da publicação">Revelar dados</button></div><figcaption>${h(r.imageCredit)}</figcaption></figure>`
+    ? `<figure class="record-image"><div class="record-reveal"><div class="record-reveal-info" aria-hidden="true">${viewCounter(r, privateMedia)}<span data-discussion-stats="${h(r.id)}"></span><small>${h(r.sourceName || 'Fonte original')}</small></div><img src="${import.meta.env?.BASE_URL || '/'}${privateMedia ? 'api/admin/media/' : 'media/'}${r.image}" alt="" loading="lazy" decoding="async" width="800" height="500"><button type="button" data-reveal-photo aria-expanded="false" aria-label="Revelar dados da publicação">Revelar dados</button></div><figcaption>${h(r.imageCredit)}</figcaption></figure>`
     : '';
 export { arrangeCards } from './modules/masonry.js';
 export const fmtDate = (v) =>
@@ -239,10 +247,75 @@ export const external = (url, label) =>
     : '';
 export const detailUrl = (r) => `#/detalhe/${encodeURIComponent(r.id)}`;
 export const demo = (r) => (r.demo ? '<span class="badge demo">Demonstração</span>' : '');
-export function card(r, ctx) {
+// A mistura de tipos é determinada pelos resultados exibidos, inclusive em busca e salvos.
+export function recordCards(items, ctx) {
+  const mixed = new Set(items.map(categoryLabel)).size > 1;
+  return items.map((r) => card(r, ctx, mixed)).join('');
+}
+
+function newsCard(r, ctx, mixed) {
+  const saved = ctx.favorites.has(r.id);
+  const features = ctx.config?.features || {};
+  const list = ctx.view === 'list';
+  const item = h(r.id),
+    url = detailUrl(r);
+  const hasImage = /^[a-f0-9]{40}\.jpg$/.test(r.image || '') && r.imageCredit;
+  const photo = !list
+    ? recordImage(r)
+    : hasImage
+      ? `<figure><a href="${url}" tabindex="-1" aria-hidden="true"><img src="${import.meta.env?.BASE_URL || '/'}media/${r.image}" alt="" width="112" height="112" loading="lazy" decoding="async"></a><figcaption>${h(r.imageCredit)}</figcaption></figure>`
+      : '';
+  const date = [r.sourceDate, r.firstPublishedAt, r.updatedAt].find(
+    (v) => v && Number.isFinite(Date.parse(v)),
+  );
+  const source = r.sourceName || 'Fonte não informada';
+  const dateLabel =
+    date &&
+    (date === r.sourceDate ? 'Data da fonte' : 'Publicação no portal') + ' · ' + fmtDate(date);
+  const summary = (r.aiGenerated ? r.body || r.summary : r.summary || r.excerpt || r.body) || '';
+  const scope = r.scope ? [r.scope, r.state].filter(Boolean).join(' · ') : '';
+  const level = r.level && r.level !== 'Todos' ? r.level : '';
+  const tags = [...new Set([scope, level, ...(r.tags || [])].filter((t) => t && t !== r.type))];
+  if (!tags.length && r.state) tags.push(r.state);
+  const aiNote = 'Resumo gerado por IA a partir da fonte';
+  const type = categoryLabel(r);
+  const views = publicViewLabel(r.views);
+  return `<article class="${list ? 'feed-row' : 'card'} news-card" data-record="${item}">
+    ${photo}
+    <div class="news-origin">
+      ${icon(type === 'Legislação' ? 'scale' : 'newspaper')}
+      <span class="news-source" title="${h(source)}">${h(source)}</span>
+      ${date ? `<time datetime="${h(date)}" title="${h(dateLabel)}">${h(relativeTime(date))}</time>` : ''}
+      ${r.aiGenerated ? `<span class="news-ai" role="img" tabindex="0" aria-label="${aiNote}">${icon('sparkles')}</span>` : ''}
+      ${demo(r)}
+    </div>
+    <h3><a href="${url}">${h(r.title)}</a></h3>
+    ${summary ? `<p class="news-summary">${h(summary)}</p>` : ''}
+    <a href="${url}" class="news-more" aria-label="Ler mais sobre ${h(r.title)}">Ler mais${icon('arrow-right')}</a>
+    <footer>
+      ${
+        tags.length || mixed || views
+          ? `<div class="news-tags">
+        ${mixed && type ? `<span class="news-type">${h(type)}</span>` : ''}
+        ${tags.map((t) => `<span>${h(t)}</span>`).join('')}
+        ${views ? viewCounter(r) : ''}
+      </div>`
+          : ''
+      }
+      ${list ? `<span class="feed-meta" data-discussion-stats="${item}"></span>` : ''}
+      <div class="news-actions">
+      ${features.audio !== false ? `<button data-action="audio" data-id="${item}" aria-label="Ouvir ${h(r.title)}">${icon('play')}Ouvir</button>` : ''}
+      ${features.favorites !== false ? `<button class="icon-button" data-action="favorite" data-id="${item}" aria-pressed="${saved}" aria-label="${saved ? 'Remover dos' : 'Adicionar aos'} favoritos">${icon(saved ? 'bookmark-check' : 'bookmark')}</button>` : ''}
+      <button data-action="citation" data-id="${item}" aria-label="Citar publicação">${icon('copy')}Citar</button>
+      </div>
+    </footer>
+  </article>`;
+}
+
+export function card(r, ctx, mixed = false) {
+  if (r.kind === 'content') return newsCard(r, ctx, mixed);
   const saved = ctx.favorites.has(r.id);
   const kindIcon = {
-    content: 'newspaper',
     school: 'school',
     opportunity: 'briefcase-business',
     survey: 'messages-square',
@@ -255,26 +328,7 @@ export function card(r, ctx) {
       : r.kind === 'opportunity'
         ? `${r.discipline} · ${r.city} / ${r.state}`
         : r.sourceName || r.topic;
-  if (r.kind === 'content' && ctx.view === 'list') {
-    const image = /^[a-f0-9]{40}\.jpg$/.test(r.image || '') && r.imageCredit;
-    const item = h(r.id);
-    return `<article class="feed-row" data-record="${item}">
-      <div class="feed-copy">
-        <div class="feed-origin">${h(info || categoryLabel(r))} ${demo(r)}</div>
-        <h3><a href="${detailUrl(r)}">${h(r.title)}</a></h3>
-        <div class="feed-byline">${publicationAge(r)}<span>${h(categoryLabel(r))}</span>
-          ${r.views != null ? `<span data-view-count="${item}">${r.views.toLocaleString('pt-BR')} visualizações</span>` : ''}
-        </div>
-      </div>
-      ${image ? `<figure><a href="${detailUrl(r)}" tabindex="-1" aria-hidden="true"><img src="${import.meta.env?.BASE_URL || '/'}media/${r.image}" alt="" width="84" height="84" loading="lazy" decoding="async"></a><figcaption>${h(r.imageCredit)}</figcaption></figure>` : ''}
-      <footer><span class="feed-meta" data-discussion-stats="${item}"></span>
-       ${features.audio !== false ? `<button data-action="audio" data-id="${item}" aria-label="Ouvir ${h(r.title)}">${icon('play')}</button>` : ''}
-       <button data-action="citation" data-id="${item}" aria-label="Citar publicação">${icon('copy')}</button>
-       ${features.favorites !== false ? `<button data-action="favorite" data-id="${item}" aria-pressed="${saved}" aria-label="${saved ? 'Remover dos' : 'Adicionar aos'} favoritos">${icon(saved ? 'bookmark-check' : 'bookmark')}</button>` : ''}
-      </footer>
-    </article>`;
-  }
-  return `<article class="card" data-record="${h(r.id)}">${recordImage(r)}<div class="category-row"><span class="tag accent">${icon(r.kind === 'content' && r.type === 'Legislação' ? 'scale' : kindIcon)}${h(categoryLabel(r))}</span>${r.scope ? `<span class="tag">${h(r.scope)}${r.state ? ' · ' + h(r.state) : ''}</span>` : ''}</div><div class="meta"><span class="source-icon">${icon(kindIcon)}</span><span>${h(info)}</span>${demo(r)}</div>${r.kind === 'story' ? `<div class="tags">${(r.categories || []).map((c) => `<span class="tag">${h(c)}</span>`).join('')}</div>` : ''}${publicationAge(r)}${r.views != null ? `<span class="small-text muted" data-view-count="${h(r.id)}">${r.views.toLocaleString('pt-BR')} visualizações</span>` : ''}${r.aiGenerated ? '<span class="badge">Resumo por IA</span>' : ''}<h3><a href="${detailUrl(r)}">${h(r.title)}</a></h3><p class="body">${h(((r.aiGenerated ? r.body : r.excerpt || r.body) || r.purpose || r.address || '').slice(0, 420))}</p>${r.kind === 'opportunity' ? `<div class="tags"><span class="tag accent">${h(r.situation || 'Consultar prazos')}</span><span class="tag">Até ${fmtDate(r.closes)}</span></div><p class="small-text">Remuneração: ${money(r.salary)}</p>` : ''}${r.kind === 'school' ? `<div class="tags"><span class="tag">${h(r.network)}</span>${r.distance != null ? `<span class="tag accent">${h(r.distance)} km</span>` : ''}<span class="tag">${h(r.crosscheck)}</span></div>` : ''}${r.kind === 'content' ? `<div class="tags">${(r.tags || []).map((t) => `<span class="tag">${h(t)}</span>`).join('')}</div>` : ''}<div class="card-footer">${r.kind === 'content' && features.audio !== false ? `<button class="button small" data-action="audio" data-id="${h(r.id)}" aria-label="Ouvir ${h(r.title)}">${icon('play')}<span>Ouvir</span></button>` : `<a class="button small" href="${detailUrl(r)}">${r.kind === 'survey' ? 'Participar' : 'Ver detalhes'}${icon('arrow-up-right')}</a>`}<div class="actions">${features.favorites !== false ? `<button class="icon-button" data-action="favorite" data-id="${h(r.id)}" aria-label="${saved ? 'Remover dos' : 'Adicionar aos'} favoritos" aria-pressed="${saved}">${icon(saved ? 'bookmark-check' : 'bookmark')}</button>` : ''}${r.kind === 'content' ? `<button class="button small ghost" data-action="citation" data-id="${h(r.id)}">${icon('copy')}Citar</button>` : ''}</div></div></article>`;
+  return `<article class="card" data-record="${h(r.id)}">${recordImage(r)}<div class="category-row"><span class="tag accent">${icon(kindIcon)}${h(categoryLabel(r))}</span>${r.scope ? `<span class="tag">${h(r.scope)}${r.state ? ' · ' + h(r.state) : ''}</span>` : ''}</div><div class="meta"><span class="source-icon">${icon(kindIcon)}</span><span>${h(info)}</span>${demo(r)}</div>${r.kind === 'story' ? `<div class="tags">${(r.categories || []).map((c) => `<span class="tag">${h(c)}</span>`).join('')}</div>` : ''}${publicationAge(r)}${r.views != null ? `<span class="small-text muted" data-view-count="${h(r.id)}">${r.views.toLocaleString('pt-BR')} visualizações</span>` : ''}${r.aiGenerated ? '<span class="badge">Resumo por IA</span>' : ''}<h3><a href="${detailUrl(r)}">${h(r.title)}</a></h3><p class="body">${h(((r.aiGenerated ? r.body : r.excerpt || r.body) || r.purpose || r.address || '').slice(0, 420))}</p>${r.kind === 'opportunity' ? `<div class="tags"><span class="tag accent">${h(r.situation || 'Consultar prazos')}</span><span class="tag">Até ${fmtDate(r.closes)}</span></div><p class="small-text">Remuneração: ${money(r.salary)}</p>` : ''}${r.kind === 'school' ? `<div class="tags"><span class="tag">${h(r.network)}</span>${r.distance != null ? `<span class="tag accent">${h(r.distance)} km</span>` : ''}<span class="tag">${h(r.crosscheck)}</span></div>` : ''}<div class="card-footer"><a class="button small" href="${detailUrl(r)}">${r.kind === 'survey' ? 'Participar' : 'Ver detalhes'}${icon('arrow-up-right')}</a><div class="actions">${features.favorites !== false ? `<button class="icon-button" data-action="favorite" data-id="${h(r.id)}" aria-label="${saved ? 'Remover dos' : 'Adicionar aos'} favoritos" aria-pressed="${saved}">${icon(saved ? 'bookmark-check' : 'bookmark')}</button>` : ''}</div></div></article>`;
 }
 export function download(name, content, type = 'application/json') {
   const url = URL.createObjectURL(new Blob([content], { type }));

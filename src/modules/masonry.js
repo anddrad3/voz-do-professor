@@ -5,7 +5,11 @@ let observer,
 export function arrangeCards() {
   observer?.disconnect();
   cancelAnimationFrame(scheduled);
-  const grids = [...document.querySelectorAll('main[data-view="grid"] .masonry')];
+  // As linhas de notícias usam a maior altura da fileira via CSS Grid.
+  const grids = [...document.querySelectorAll('main[data-view="grid"] .masonry')].filter(
+    (grid) => !grid.querySelector(':scope > .news-card'),
+  );
+  if (!grids.length) return;
   const layout = () => {
     scheduled = 0;
     const measurements = grids

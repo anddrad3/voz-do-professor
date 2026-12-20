@@ -10,7 +10,7 @@ import {
   field,
   select,
   check,
-  card,
+  recordCards,
   empty,
   notice,
   icon,
@@ -52,7 +52,7 @@ export async function profile(options = {}) {
       ? `<article class="card"><h2>Meu perfil, região e interesses</h2><p class="muted">Nome e foto são opcionais, ficam na conta e não são enviados à IA.</p><form data-form="local-profile"><div class="form-grid">${field('name', 'Como quer ser chamado', p.name || '', 'text', 'maxlength="60"')}${photoField(p.avatar)}${check('removeAvatar', 'Remover minha foto', false)}${field('country', 'País (código de duas letras)', p.country || 'BR', 'text', 'maxlength="2"')}${select('state', 'Estado', states, p.state)}${field('city', 'Cidade', p.city || '')}${field('discipline', 'Disciplina ou área', p.discipline || '')}</div><div class="form-actions"><button type="button" class="button" data-action="geolocate">${icon('locate-fixed')}Usar localização com minha permissão</button></div><div class="stack">${check('news', 'Notícias', state.preferences.news)}${check('legislation', 'Direitos e legislação', state.preferences.legislation)}${check('opportunities', 'Oportunidades', state.preferences.opportunities)}</div><div class="form-actions"><button class="button primary">Salvar na conta</button><button type="button" class="button" data-member-action="erase-vault">Apagar itens da sala</button></div></form></article>`
       : '') +
     (enabled('favorites')
-      ? `<div class="section-title"><h2>Publicações que você salvou</h2></div>${viewControls(state)}<div class="masonry">${favorites.length ? favorites.map((r) => card(r, state)).join('') : empty('Nenhum favorito salvo', 'Use o marcador nos cards para guardar publicações na conta.')}</div>`
+      ? `<div class="section-title"><h2>Publicações que você salvou</h2></div>${viewControls(state)}<div class="masonry">${favorites.length ? recordCards(favorites, state) : empty('Nenhum favorito salvo', 'Use o marcador nos cards para guardar publicações na conta.')}</div>`
       : '') +
     (enabled('alerts') ? savedChats() + alertsMarkup(alerts) : '')
   );

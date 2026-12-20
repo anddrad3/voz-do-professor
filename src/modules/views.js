@@ -1,3 +1,4 @@
+import { publicViewLabel } from './public-views.js';
 import { TERMS_VERSION } from '../../shared/terms.js';
 import { VIEW_PAGES } from '../../shared/views.js';
 const base = import.meta.env.BASE_URL + 'api/views';
@@ -11,8 +12,10 @@ export function hydrateViews(page, id) {
   if (!VIEW_PAGES.includes(page)) return;
   const update = (n) =>
     document.querySelectorAll('[data-view-count]').forEach((el) => {
-      if (el.dataset.viewCount === id)
-        el.textContent = `${n.toLocaleString('pt-BR')} visualizações`;
+      if (el.dataset.viewCount !== id) return;
+      const label = publicViewLabel(n);
+      el.hidden = !label;
+      el.textContent = label;
     });
   async function poll() {
     if (document.hidden || stamp !== generation || page !== 'detalhe') return;

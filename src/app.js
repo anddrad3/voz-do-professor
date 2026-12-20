@@ -11,6 +11,7 @@ import { locateForm } from './modules/location.js';
 import './styles.css';
 import './redesign.css';
 import './portal.css';
+import './modules/news-card.css';
 import './modules/site-header.css';
 import { installHeader, routeTitle } from './modules/site-header.js';
 import { mountPortal, workPage, refreshDiscussion, bootRoom, notFound } from './modules/portal.js';

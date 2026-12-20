@@ -122,8 +122,17 @@ export async function refreshDiscussion(main, detail) {
     const { rows, items } = await res.json();
     for (const x of rows)
       for (const field of fields)
-        if (x.id === field.dataset.discussionStats)
-          field.textContent = `${x.comments} comentários · ${x.saves} salvamentos`;
+        if (x.id === field.dataset.discussionStats) {
+          const compact = field.classList.contains('feed-meta');
+          field.textContent = [
+            (!compact || x.comments > 0) &&
+              `${x.comments} ${x.comments === 1 ? 'comentário' : 'comentários'}`,
+            (!compact || x.saves > 0) &&
+              `${x.saves} ${x.saves === 1 ? 'salvamento' : 'salvamentos'}`,
+          ]
+            .filter(Boolean)
+            .join(' · ');
+        }
     const el = main.querySelector('[data-discussion]');
     const row = rows.find((x) => x.id === detail);
     if (!detail || el?.dataset.discussion !== detail || !row) return;
