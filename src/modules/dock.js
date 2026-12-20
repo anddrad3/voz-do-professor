@@ -157,6 +157,7 @@ export function dock(main, page, id, render) {
   }
   const root = old || document.createElement('aside');
   root.id = 'companion';
+  root.classList.remove('mini');
   root.dataset.cs = 'skip';
   root.setAttribute('aria-label', 'Voz do Professor · IA');
   if (!old) document.body.append(root);
@@ -187,7 +188,7 @@ export function dock(main, page, id, render) {
   function draw(area, open = false, value = '') {
     root.classList.toggle('open', open);
     root.innerHTML = `<button type="button" data-restore aria-label="Mostrar barra de IA">IA</button><div id="runway"></div><div class="dock-shell" data-agent-area="${area}"><button type="button" data-mini aria-label="Minimizar barra de IA">${icon('chevron-down')}</button><div class="dock-hints">${promptList.map((t) => `<button type="button">${h(t)}</button>`).join('')}</div>
- <form class="dock-form"><div class="dock-body"><div class="dock-title"><strong>${areas[area]} · IA</strong><button type="button" data-agent-clear>Limpar</button><button type="button" data-hide aria-label="Recolher conversa">${icon('chevron-down')}</button></div>
+ <form class="dock-form" novalidate><div class="dock-body"><div class="dock-title"><strong>${areas[area]} · IA</strong><button type="button" data-agent-clear>Limpar</button><button type="button" data-hide aria-label="Recolher conversa">${icon('chevron-down')}</button></div>
  <div class="agent-turns" aria-live="polite">${turnsMarkup(area)}</div>
  ${logged ? `${reader(area)}<label class="dock-ok"><input type="checkbox" required name="consent"> Tenho 18 anos ou mais, sou profissional da educação no Brasil e autorizo enviar pergunta, últimos turnos e região ao Google, com estatísticas agregadas. Não incluirei dados pessoais.</label>` : '<a class="button primary" href="#/perfil">Entre na Minha Sala de Aula para usar a IA</a>'}
  </div><input type="hidden" name="city"><input type="hidden" name="state"><span hidden class="agent-mascot"></span>
@@ -231,14 +232,19 @@ export function dock(main, page, id, render) {
       if (logged) dictate(input, e.currentTarget);
     };
     const suggest = async (t) => {
-      if (page === 'direitos' && (t === 'Recentes' || TYPES.includes(t))) {
+      if (page === 'direitos' && t !== 'Piso salarial' && (t === 'Recentes' || TYPES.includes(t))) {
         state.filters.content =
           t === 'Recentes' ? { city: '', state: '', country: '' } : { type: t };
         state.catalogPage = 1;
         await render({ resetScroll: true });
         return;
       }
-      const value = t === 'Ler edital' ? 'Explique os requisitos deste edital.' : t;
+      const value =
+        t === 'Ler edital'
+          ? 'Explique os requisitos deste edital.'
+          : t === 'Piso salarial'
+            ? 'Qual é o piso salarial docente vigente na minha região? Cite a fonte oficial.'
+            : t;
       draw(intent(t, fallback), true, value);
       root.querySelector('textarea[name=message]').focus();
       if (t === 'Ler edital') root.querySelector('[data-reader]')?.setAttribute('open', '');
@@ -271,6 +277,8 @@ export function dock(main, page, id, render) {
           next.requestSubmit();
         } else {
           next.elements.consent.focus({ preventScroll: true });
+          const body = next.querySelector('.dock-body');
+          body.scrollTop = body.scrollHeight;
           next.querySelector('.agent-status').textContent =
             'Confira a pergunta e autorize a consulta para enviar.';
         }
@@ -285,7 +293,7 @@ export function dock(main, page, id, render) {
         status.textContent = 'Escreva uma pergunta com pelo menos dois caracteres.';
         return;
       }
-      const target = intent(text, area);
+      const target = form.querySelector('[data-use]')?.checked ? area : intent(text, area);
       if (target !== area) {
         const checked = form.elements.consent.checked;
         draw(target, true, text);
@@ -314,7 +322,7 @@ export function dock(main, page, id, render) {
         if (
           page === 'trabalhos' &&
           /escolas?|radar/.test(query) &&
-          !/(vagas?|concursos?|emprego)/.test(query) &&
+          !/(vagas?|concursos?|emprego|contrat|particulares|privadas)/.test(query) &&
           loc.state
         ) {
           state.filters.school = {
@@ -324,12 +332,14 @@ export function dock(main, page, id, render) {
             submitted: true,
             page: 1,
           };
-          if (id && id !== 'radar') location.hash = '#/trabalhos';
+          if (id && id !== 'radar') location.hash = '#/trabalhos/radar';
           else render({ resetScroll: true });
           return;
         }
         if (page === 'direitos' && ['news', 'law'].includes(area)) {
-          const type = TYPES.find((t) => query.includes(normalize(t)));
+          const type =
+            TYPES.find((t) => query.includes(normalize(t))) ||
+            (/\b(leis|legislacoes)\b/.test(query) ? 'Legislação' : undefined);
           const match = query.match(/(?:sobre|assunto|tema)\s+(.+?)(?:\s+em\s+|$)/);
           if (
             type ||
@@ -344,14 +354,14 @@ export function dock(main, page, id, render) {
               'Ensino Superior',
             ].find((t) => query.includes(normalize(t)));
             const scope = ['Nacional', 'Estadual', 'Municipal', 'Internacional'].find((t) =>
-              new RegExp('\\\\b' + normalize(t) + '\\\\b').test(query),
+              new RegExp('\\b' + normalize(t) + '\\b').test(query),
             );
             state.filters.content = {
               ...place,
               ...(level ? { level } : {}),
               ...(scope ? { scope } : {}),
               ...(type ? { type } : {}),
-              ...(match ? { q: match[1] } : {}),
+              ...(match ? { q: match[1].slice(0, 80) } : {}),
             };
             state.catalogPage = 1;
             const markup = await catalog('content');
@@ -363,7 +373,9 @@ export function dock(main, page, id, render) {
             (await import('./portal.js')).refreshDiscussion(main);
             window.scrollTo(0, 0);
             if (
-              /^(filtr|mostr|exib|traga|quero ver|noticia|legisla|recentes)/.test(query) &&
+              /^(filtr|mostr|exib|traga|quero ver|noticia|legisla|recentes|aplique|ver |buscar no catalogo)|\bfiltro\b/.test(
+                query,
+              ) &&
               !/resum|explique|pesqui|analise/.test(query)
             ) {
               input.value = '';
@@ -372,6 +384,13 @@ export function dock(main, page, id, render) {
               return;
             }
           }
+        }
+        if (!form.elements.consent.checked) {
+          status.textContent = 'Autorize o envio da pergunta ao Google antes de consultar a IA.';
+          form.elements.consent.focus({ preventScroll: true });
+          const panel = form.querySelector('.dock-body');
+          panel.scrollTop = panel.scrollHeight;
+          return;
         }
         if (!state.config.ai?.interactive) throw Error('Consultas de IA indisponíveis no momento.');
 

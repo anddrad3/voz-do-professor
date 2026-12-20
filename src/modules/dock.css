@@ -95,7 +95,9 @@ body:has(#companion) {
   border: 1px solid var(--line);
   background: var(--card);
   color: var(--text);
-  font: 600 13px inherit;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
 }
 #model-slot #front.show:hover {
@@ -153,5 +155,32 @@ body:has(#companion) {
 @media (max-height: 470px) {
   #companion.open #runway {
     display: none;
+  }
+}
+
+#companion.open .dock-body {
+  scroll-padding-top: 46px;
+}
+#companion.open .dock-ok {
+  scroll-margin-top: 46px;
+}
+#companion .dock-ok:focus-within {
+  color: var(--text);
+}
+#companion.open .dock-title {
+  padding: 2px 0;
+}
+#companion.open .ask-line textarea {
+  min-height: 46px;
+}
+#companion .agent-turns .agent-turn {
+  overflow-wrap: anywhere;
+}
+#companion .dock-body[hidden] {
+  display: none;
+}
+@media (max-width: 740px) {
+  #companion:not(.mini) {
+    bottom: calc(var(--keyboard, 0px) + 6px + env(safe-area-inset-bottom));
   }
 }

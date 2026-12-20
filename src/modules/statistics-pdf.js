@@ -125,7 +125,7 @@ export async function buildStatisticsPdf(report) {
     text(report.insight.summary);
     text(`${report.insight.model} | ${report.insight.generatedAt}`, { size: 9 });
   }
-  room(50);
+  room(94);
   text('Fonte, metodologia e limites', { size: 13, bold: true });
   text(
     'Fonte: catálogo público e contadores agregados do Voz do Professor. Publicações são contadas pela entrada no site; consultas pelo mês de Brasília. Categoria filtra apenas as publicações, não os temas das consultas. Estado filtra ambos; registros nacionais sem estado não são atribuídos a um estado específico.',

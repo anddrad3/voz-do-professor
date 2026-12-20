@@ -1,0 +1,248 @@
+#dialog:has(.photo-editor) {
+  width: min(446px, 95vw);
+  max-height: 94dvh;
+  border-radius: 26px;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--line);
+  padding: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+#dialog:has(.photo-editor)::backdrop {
+  background: rgb(9 12 18/0.62);
+  backdrop-filter: blur(8px);
+}
+#dialog:has(.photo-editor) #dialog-content {
+  padding: clamp(16px, 5vw, 26px);
+}
+#dialog:has(.photo-editor) .dialog-head {
+  margin: 0 0 16px;
+  position: static;
+  padding: 0;
+  border: 0;
+}
+#dialog:has(.photo-editor) h2 {
+  font-size: 21px;
+  margin: 0;
+  letter-spacing: -0.045em;
+}
+#dialog .photo-editor {
+  display: grid;
+  gap: 13px;
+  min-width: 0;
+}
+.photo-editor svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+#dialog .photo-drop {
+  display: grid;
+  place-items: center;
+  padding: 18px 0;
+  position: relative;
+  background: var(--soft);
+  border-radius: 21px;
+  border: 1px solid transparent;
+}
+#dialog .photo-drop.dragging {
+  background: var(--red-soft);
+  border-color: var(--red);
+}
+#dialog .crop-ring {
+  position: relative;
+  width: min(62vw, 33dvh, 256px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  outline: 1.5px dashed var(--muted);
+  outline-offset: 4px;
+  background: var(--card);
+}
+#dialog .ready .crop-ring {
+  outline: 2px solid var(--card);
+  outline-offset: 0;
+  box-shadow: 0 4px 16px #0002;
+}
+#dialog .crop-choice {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 650;
+}
+#dialog .crop-choice svg {
+  width: 34px;
+  height: 34px;
+  margin-bottom: 5px;
+  color: var(--red);
+}
+#dialog .photo-editor canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: none;
+  border-radius: 50%;
+  touch-action: none;
+}
+#dialog .crop-sample {
+  display: none;
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  background: var(--card);
+  border-radius: 22px;
+  padding: 5px 5px 7px;
+  color: var(--muted);
+  font-size: 10px;
+  text-align: center;
+  font-weight: 600;
+}
+#dialog .crop-sample canvas {
+  width: 42px;
+  pointer-events: none;
+  margin: 0 auto 3px;
+}
+#dialog .ready .crop-sample {
+  display: block;
+}
+#dialog .ready .crop-choice,
+#dialog .photo-drop input[hidden] {
+  display: none;
+}
+.photo-editor :is(.crop-tools, .crop-footer, .crop-zoom) {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+#dialog .photo-editor button {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: none;
+  min-height: 40px;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--soft);
+  cursor: pointer;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  font-size: 13px;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+#dialog .photo-editor button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+#dialog .photo-editor button:hover:enabled {
+  background: var(--red-soft);
+  color: var(--red);
+}
+#dialog .photo-editor button:active:enabled {
+  transform: scale(0.97);
+}
+#dialog .photo-editor button[data-step] {
+  flex: 0 0 34px;
+  min-height: 34px;
+  font-size: 19px;
+  padding: 0;
+  border-radius: 50%;
+}
+#dialog .photo-editor button[data-photo-apply] {
+  background: #c90923;
+  color: #fff;
+  flex: 1.35;
+}
+#dialog .photo-editor output {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  width: 43px;
+  text-align: right;
+}
+#dialog .photo-sliders {
+  display: grid;
+  gap: 5px;
+}
+#dialog .photo-sliders label {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  align-items: center;
+}
+#dialog .photo-sliders :is(summary, label) {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 4px 0;
+  font-weight: 500;
+}
+#dialog .photo-editor input[type='range'] {
+  appearance: none;
+  min-width: 0;
+  flex: 1;
+  cursor: pointer;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  min-height: 30px;
+  height: 30px;
+  box-shadow: none;
+  background: linear-gradient(
+      90deg,
+      var(--red) var(--progress, 0%),
+      var(--line) var(--progress, 0%)
+    )
+    center/100% 4px no-repeat;
+}
+#dialog .photo-editor input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  background: white;
+  height: 20px;
+  width: 20px;
+  border-radius: 50%;
+  border: 2px solid #c90923;
+  box-shadow: 0 2px 5px #0002;
+}
+#dialog .photo-editor input[type='range']::-moz-range-thumb {
+  background: white;
+  height: 17px;
+  width: 17px;
+  border-radius: 50%;
+  border: 2px solid #c90923;
+}
+#dialog .photo-status {
+  font-size: 12px;
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.4;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #dialog[open]:has(.photo-editor),
+  .photo-editor.ready .crop-sample {
+    animation: photo-in 0.27s cubic-bezier(0.2, 0.9, 0.25, 1.08);
+  }
+  @keyframes photo-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

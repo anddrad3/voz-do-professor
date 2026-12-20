@@ -1392,7 +1392,20 @@ vec3 bendN(vec3 p,vec3 nn){float a=bendA(p),c=cos(a),n=sin(a);return normalize(v
     buzz(8);
   }
   frontB.addEventListener('click', faceFront);
+  const RPX = 0.012;
+  let hist = [];
+  const flick = () => {
+    const t = performance.now(),
+      a = hist[0],
+      b = hist[hist.length - 1];
+    if (!a || t - b[0] > 80 || b[0] - a[0] < 8) return 0;
+    return cl(((b[1] - a[1]) / (b[0] - a[0])) * 1000 * RPX, -24, 24);
+  };
+  let spinIdle = 0;
   canvas.addEventListener('pointerdown', (e) => {
+    if (!canvas.closest('#model-slot') || !e.isPrimary) return;
+    hist = [[performance.now(), e.clientX]];
+    spinV = 0;
     gesture();
     facing = false;
     spinW = 0;
@@ -1411,10 +1424,11 @@ vec3 bendN(vec3 p,vec3 nn){float a=bendA(p),c=cos(a),n=sin(a);return normalize(v
       hideHint();
     }
     if (dragging) {
-      const dx = e.clientX - down.lx;
-      spin += dx * 0.011;
-      spinV = dx * 0.011;
+      spin += (e.clientX - down.lx) * RPX;
       down.lx = e.clientX;
+      const t = performance.now();
+      hist.push([t, e.clientX]);
+      while (hist.length > 2 && t - hist[0][0] > 100) hist.shift();
     }
   });
   canvas.addEventListener('pointerup', (e) => {
@@ -1422,7 +1436,10 @@ vec3 bendN(vec3 p,vec3 nn){float a=bendA(p),c=cos(a),n=sin(a);return normalize(v
       play('smile');
       hideHint();
     }
-    if (dragging) canvas.style.cursor = 'grab';
+    if (dragging) {
+      spinV = flick();
+      canvas.style.cursor = 'grab';
+    }
     down = null;
     dragging = false;
   });
@@ -1508,13 +1525,22 @@ vec3 bendN(vec3 p,vec3 nn){float a=bendA(p),c=cos(a),n=sin(a);return normalize(v
           facing = false;
         }
       } else {
-        spin += spinV * dt * 60;
-        spinV *= Math.pow(0.92, dt * 60);
-        if (Math.abs(spinV) < 0.0004) spinV = 0;
+        spin += spinV * dt;
+        spinV *= Math.exp(-dt * 2.2);
+        if (Math.abs(spinV) < 0.03) spinV = 0;
       }
     }
     {
       const off = Math.abs(spin - Math.round(spin / (Math.PI * 2)) * Math.PI * 2) > 0.12 && !facing;
+      // left turned away: after ~3.5 s at rest he turns back to face you on his own
+      if (off && !down && !spinV && viewLock === null) {
+        spinIdle += dt;
+        if (spinIdle > 3.5) {
+          spinIdle = 0;
+          facing = true;
+          spinW = 0;
+        }
+      } else spinIdle = 0;
       if (off !== frontShown) {
         frontShown = off;
         frontB.classList.toggle('show', off);

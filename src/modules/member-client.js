@@ -13,9 +13,10 @@ let session = null,
 const itemId = '00000000-0000-4000-8000-000000000001';
 export async function memberRequest(path, method = 'GET', body) {
   const initialSession = session;
-  const response = await fetch(`${import.meta.env.BASE_URL}api/member${path}`, {
+  const response = await fetch(`${import.meta.env?.BASE_URL || '/'}api/member${path}`, {
     method,
     credentials: 'same-origin',
+    cache: 'no-store',
     referrerPolicy: 'no-referrer',
     headers: {
       'Content-Type': 'application/json',
@@ -32,7 +33,8 @@ export async function memberRequest(path, method = 'GET', body) {
   const data = await response.json().catch(() => {
     throw Error('Servidor indisponível. Tente novamente em instantes.');
   });
-  if (!response.ok) throw Error(data.error || 'Operação indisponível.');
+  if (!response.ok)
+    throw Object.assign(Error(data.error || 'Operação indisponível.'), { status: response.status });
   return data;
 }
 function arm(idleDeadline = Date.now() + 900000) {
@@ -241,9 +243,12 @@ export async function erasePrivateState() {
 setPrivateSaver((data) =>
   savePrivateState(data)
     .then(() => toast('Salvo na Minha Sala de Aula.'))
-    .catch((e) => {
+    .catch(async (e) => {
       state.cacheWarning = true;
-      lockMember();
+      if (e.status === 409 && session) {
+        state.vaultReady = false;
+        await syncClassroom();
+      }
       toast('Não foi sincronizado: ' + e.message);
       throw e;
     }),

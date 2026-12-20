@@ -1,4 +1,6 @@
 import { agentMascot } from './agent-mascot.js';
+import { runway } from './runway.js';
+let movement;
 const labels = {
   smile: 'Sorrir',
   watch: 'Ver as horas',
@@ -36,6 +38,7 @@ function idle() {
   if (
     document.hidden ||
     !node?.isConnected ||
+    movement?.busy() ||
     !model ||
     reduced.matches ||
     !node.closest('#runway') ||
@@ -48,8 +51,7 @@ function idle() {
     model.play('watch');
     return;
   }
-  const w = Math.max(0, node.parentElement.clientWidth - node.clientWidth);
-  const a = node.offsetLeft > w / 2 ? 0 : w;
+  const a = movement.destination();
   const delta = node.offsetLeft - a;
   node.style.left = a + 'px';
   model.play('smile');
@@ -64,29 +66,38 @@ export function stage(root, main, page) {
   if (!node) {
     node = document.createElement('div');
     node.id = 'bigode';
-    node.innerHTML = `<button type="button" aria-label="Bigode, mascote do portal" id="tap-bigode">${agentMascot()}<canvas id="stage"></canvas></button><div id="clock" aria-hidden="true"></div><button id="front" type="button">De frente</button>`;
-    node.querySelector('#tap-bigode').onclick = () => {
-      if (node.closest('#model-slot')) return;
-      taps = taps.filter((t) => Date.now() - t < 2600);
-      taps.push(Date.now());
-      react(taps.length === 1 ? 'smile' : 'love');
-      if (taps.length >= 4) {
-        taps = [];
-        location.hash = '#/bastidores';
-      }
-    };
+    node.innerHTML = `<button type="button" aria-label="Bigode, mascote do portal" id="tap-bigode">${agentMascot()}<canvas id="stage"></canvas></button><div id="clock" aria-hidden="true"></div><button id="front" type="button" title="Voltar à posição inicial" aria-label="Virar de frente"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>Centralizar</button>`;
+    const tap = node.querySelector('#tap-bigode');
+    tap.title = 'Arraste para lançar ou dê dois toques para abrir os bastidores';
+    tap.setAttribute('aria-label', 'Bigode · Abrir bastidores com dois toques ou Enter');
+    movement = runway(
+      node,
+      (e) => {
+        const now = Date.now();
+        if ((!e.detail && !e.pointerType) || now - taps[0] < 450) {
+          taps = [];
+          location.hash = '#/bastidores';
+        } else {
+          taps = [now];
+          react('smile');
+        }
+      },
+      reduced,
+    );
     for (const e of ['keydown', 'pointerdown', 'scroll', 'pointermove'])
       window.addEventListener(e, wake, { passive: true });
     timer = setInterval(idle, 1400);
-    window.addEventListener('resize', () => (node.style.left = '0px'));
   }
   const lab = main.querySelector('#model-slot');
   wake();
   node.getAnimations().forEach((a) => a.cancel());
   node.style.left = '0px';
   (lab || root.querySelector('#runway')).append(node);
+  movement.attach(lab ? null : node.parentElement);
   if (lab) {
+    model?.front();
     const buttons = main.querySelector('#plays');
+    buttons.replaceChildren();
     for (const [id, label] of Object.entries(labels)) {
       const b = document.createElement('button');
       b.className = 'chip';

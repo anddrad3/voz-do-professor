@@ -255,6 +255,25 @@ export function card(r, ctx) {
       : r.kind === 'opportunity'
         ? `${r.discipline} · ${r.city} / ${r.state}`
         : r.sourceName || r.topic;
+  if (r.kind === 'content' && ctx.view === 'list') {
+    const image = /^[a-f0-9]{40}\.jpg$/.test(r.image || '') && r.imageCredit;
+    const item = h(r.id);
+    return `<article class="feed-row" data-record="${item}">
+      <div class="feed-copy">
+        <div class="feed-origin">${h(info || categoryLabel(r))} ${demo(r)}</div>
+        <h3><a href="${detailUrl(r)}">${h(r.title)}</a></h3>
+        <div class="feed-byline">${publicationAge(r)}<span>${h(categoryLabel(r))}</span>
+          ${r.views != null ? `<span data-view-count="${item}">${r.views.toLocaleString('pt-BR')} visualizações</span>` : ''}
+        </div>
+      </div>
+      ${image ? `<figure><a href="${detailUrl(r)}" tabindex="-1" aria-hidden="true"><img src="${import.meta.env?.BASE_URL || '/'}media/${r.image}" alt="" width="84" height="84" loading="lazy" decoding="async"></a><figcaption>${h(r.imageCredit)}</figcaption></figure>` : ''}
+      <footer><span class="feed-meta" data-discussion-stats="${item}"></span>
+       ${features.audio !== false ? `<button data-action="audio" data-id="${item}" aria-label="Ouvir ${h(r.title)}">${icon('play')}</button>` : ''}
+       <button data-action="citation" data-id="${item}" aria-label="Citar publicação">${icon('copy')}</button>
+       ${features.favorites !== false ? `<button data-action="favorite" data-id="${item}" aria-pressed="${saved}" aria-label="${saved ? 'Remover dos' : 'Adicionar aos'} favoritos">${icon(saved ? 'bookmark-check' : 'bookmark')}</button>` : ''}
+      </footer>
+    </article>`;
+  }
   return `<article class="card" data-record="${h(r.id)}">${recordImage(r)}<div class="category-row"><span class="tag accent">${icon(r.kind === 'content' && r.type === 'Legislação' ? 'scale' : kindIcon)}${h(categoryLabel(r))}</span>${r.scope ? `<span class="tag">${h(r.scope)}${r.state ? ' · ' + h(r.state) : ''}</span>` : ''}</div><div class="meta"><span class="source-icon">${icon(kindIcon)}</span><span>${h(info)}</span>${demo(r)}</div>${r.kind === 'story' ? `<div class="tags">${(r.categories || []).map((c) => `<span class="tag">${h(c)}</span>`).join('')}</div>` : ''}${publicationAge(r)}${r.views != null ? `<span class="small-text muted" data-view-count="${h(r.id)}">${r.views.toLocaleString('pt-BR')} visualizações</span>` : ''}${r.aiGenerated ? '<span class="badge">Resumo por IA</span>' : ''}<h3><a href="${detailUrl(r)}">${h(r.title)}</a></h3><p class="body">${h(((r.aiGenerated ? r.body : r.excerpt || r.body) || r.purpose || r.address || '').slice(0, 420))}</p>${r.kind === 'opportunity' ? `<div class="tags"><span class="tag accent">${h(r.situation || 'Consultar prazos')}</span><span class="tag">Até ${fmtDate(r.closes)}</span></div><p class="small-text">Remuneração: ${money(r.salary)}</p>` : ''}${r.kind === 'school' ? `<div class="tags"><span class="tag">${h(r.network)}</span>${r.distance != null ? `<span class="tag accent">${h(r.distance)} km</span>` : ''}<span class="tag">${h(r.crosscheck)}</span></div>` : ''}${r.kind === 'content' ? `<div class="tags">${(r.tags || []).map((t) => `<span class="tag">${h(t)}</span>`).join('')}</div>` : ''}<div class="card-footer">${r.kind === 'content' && features.audio !== false ? `<button class="button small" data-action="audio" data-id="${h(r.id)}" aria-label="Ouvir ${h(r.title)}">${icon('play')}<span>Ouvir</span></button>` : `<a class="button small" href="${detailUrl(r)}">${r.kind === 'survey' ? 'Participar' : 'Ver detalhes'}${icon('arrow-up-right')}</a>`}<div class="actions">${features.favorites !== false ? `<button class="icon-button" data-action="favorite" data-id="${h(r.id)}" aria-label="${saved ? 'Remover dos' : 'Adicionar aos'} favoritos" aria-pressed="${saved}">${icon(saved ? 'bookmark-check' : 'bookmark')}</button>` : ''}${r.kind === 'content' ? `<button class="button small ghost" data-action="citation" data-id="${h(r.id)}">${icon('copy')}Citar</button>` : ''}</div></div></article>`;
 }
 export function download(name, content, type = 'application/json') {

@@ -41,3 +41,10 @@ O pacote anterior e o ambiente estão preservados na hospedagem. A pasta privada
 - `member-client.js` evita que uma resposta antiga invalide a sessão recém-aberta. Em `profile.js` e `member-profile.js`, falhas parciais no catálogo ou nos relatos não devem impedir abrir a sala. Testar ida e volta com a sessão ativa.
 - `portal.js` monta o mapa somente em Escolas. O atalho de pesquisa em Trabalhos prepara a consulta em `dock.js`. O envio depende de autenticação e consentimento. Os filtros locais de notícias usam o catálogo. Roteamento em `agent-intent.js`, seleção privada em `server/modules/agent-context.js`. Testar com `node --test tests/agent.test.js`.
 - Os dois atalhos de PDF usam o mesmo recorte de `statistics.js` e o gerador local `statistics-pdf.js`, sem outra chamada à IA.
+
+### Interação e interface · 6.1.0
+
+- `model3d.js` mantém o modelo do arquivo enviado, com giro inercial e retorno frontal. `stage.js` associa dois toques aos bastidores e `runway.js` limita o lançamento à barra, guarda a fração horizontal até o próximo salto e trata cancelamento e redução de movimento. A expressão Encantado também aparece ao favoritar.
+- Menu e notícias em `portal.css`, `app.js` e `ui.js`. As abas abrem a legenda por animação em telas compactas. A lista usa a foto licenciada com crédito. A grade e a visualização completa continuam independentes.
+- `photo-editor.js` e `photo-editor.css` compartilham o recorte circular entre portal e gestão. Validar seleção, centralização, arraste, prévia e aplicação. A gravação final acontece no formulário do perfil.
+- `dock.css` usa área visível do teclado e reserva medida da barra. Foco em formulário externo no celular recolhe a barra. Botão IA restaura. Erros de gravação não invalidam o login. Consulte também `tests/portal61.test.js` para a corrida de sessão e a lista.

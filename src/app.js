@@ -136,7 +136,7 @@ async function render({ direction = 1, resetScroll = false, scrollTarget } = {})
     .filter(([k]) => k !== 'trabalhos' || ['school', 'opportunity', 'contests'].some(enabled))
     .map(
       ([k, label]) =>
-        `<a class="nav-link" href="#/${k}"><canvas width="100" height="100" data-orbit="${k}" aria-hidden="true"></canvas><span>${label}</span></a>`,
+        `<a class="nav-link" aria-label="${label}" title="${label}" href="#/${k}"><canvas width="100" height="100" data-orbit="${k}" aria-hidden="true"></canvas><span>${label}</span></a>`,
     )
     .join('');
   if (navigation.dataset.key !== markup) {
@@ -146,7 +146,7 @@ async function render({ direction = 1, resetScroll = false, scrollTarget } = {})
   }
   // Conservar os canvases durante a mudança de rota para o toque terminar de animar.
   for (const link of navigation.querySelectorAll('a.nav-link')) {
-    const active = link.hash === `#/${area}`;
+    const active = link.hash === `#/${area === 'detalhe' ? 'direitos' : area}`;
     link.classList.toggle('active', active);
     if (active) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
@@ -303,7 +303,7 @@ document.addEventListener('click', async (e) => {
     }
     if (action === 'view') {
       state.view = el.dataset.view === 'list' ? 'list' : 'grid';
-      if (state.vaultReady) await savePrivate();
+      if (state.vaultReady) await savePrivate().catch(() => {});
       await render();
       return;
     }
@@ -346,6 +346,7 @@ document.addEventListener('click', async (e) => {
       if (!enabled('favorites')) return;
       const id = el.dataset.id;
       await toggleFavorite(id);
+      if (state.favorites.has(id)) (await import('./modules/stage.js')).react('love');
       void refreshDiscussion(document.querySelector('#main'));
       document.querySelectorAll('[data-action="favorite"]').forEach((b) => {
         if (b.dataset.id !== id) return;
@@ -354,7 +355,7 @@ document.addEventListener('click', async (e) => {
         b.setAttribute('aria-label', saved ? 'Remover dos favoritos' : 'Adicionar aos favoritos');
         b.innerHTML =
           icon(saved ? 'bookmark-check' : 'bookmark') +
-          (b.classList.contains('icon-button') ? '' : saved ? 'Salvo' : 'Salvar');
+          (b.matches('.icon-button,.feed-row button') ? '' : saved ? 'Salvo' : 'Salvar');
       });
       refreshIcons();
 
