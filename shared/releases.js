@@ -1,8 +1,20 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '6.2.0';
+export const PLATFORM_VERSION = '6.3.0-rc.1';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-20',
+    status: 'Em avaliação',
+    commits: ['864ed81'],
+    title: 'Etapa 1 · Cabeçalho unificado',
+    changes: [
+      'No computador, o cabeçalho reúne logo, seções, busca e conta em uma linha.',
+      'No celular, role para baixo e toque no punho para acessar conta, início, Instagram e tema.',
+      'As opções de Trabalhos ficam visíveis ao rolar. O título do navegador acompanha a seção aberta.',
+    ],
+  },
+  {
+    version: '6.2.0',
     date: '2026-12-20',
     status: 'Disponível',
     commits: ['036d7f8', '3f1f5b4'],

@@ -54,3 +54,15 @@ O pacote anterior e o ambiente estão preservados na hospedagem. A pasta privada
 - Bigode usa o modelo (4) fornecido. runway.js mantém as coordenadas em unidades virtuais, integra a física em subpassos, permite captura durante voo e cancela o retorno de quatro segundos ao pegar. Arraste rápido lateral para girar ou segure por 200 ms para lançar. stage.js liga os gestos à deformação e à expressão de model3d.js.
 - profile-guard.js compara os campos da conta, inclusive a foto recortada. Modal ao trocar de rota ou sair e confirmação nativa ao fechar. Não bloqueia a expiração de segurança.
 - statistics.js atualiza os dados do recorte no clique e gera o PDF localmente. Sem rede usa os dados em tela com aviso.
+
+## 6.3.0-rc.1 · Etapa 1 em avaliação
+
+O header público de index.html contém uma única instância de #navigation. app.js preserva os canvases de orbits.js e atualiza o título por rota. src/modules/site-header.js usa o perfil atual e os controles de tema e conta existentes. O cartão aberto pelo punho é um diálogo modal nativo com menu interno, setas, Tab circular, Esc e restauração de foco. A busca segue inline. Tema inicial público claro, escolha persistida e preferência da gestão preservadas.
+
+src/modules/site-header.css concentra a faixa fixa, o espaço reservado, os temas e as subabas de Trabalhos. Em telas de 1024 a 1200 px só a seção ativa tem rótulo. Abaixo disso, a segunda linha sobe e os rótulos somem no modo compacto. Os nomes acessíveis permanecem. O cabeçalho ocupa 88 px ou 126 px em repouso e 64 px quando compacto. A faixa das subabas tem 48 px.
+
+Para os próximos módulos, assinar onScrollDirection(fn) em src/modules/scroll-direction.js. O retorno cancela a assinatura. A primeira chamada entrega o estado atual e as seguintes indicam mudanças em top (abaixo de 80 px) ou direction (up/down, limiar acumulado de 8 px). Usar em vez de adicionar listeners independentes. A barra de IA e o mascote atuais ainda não foram migrados.
+
+Regressão local com Chromium em 320, 360, 375, 390, 768, 1023, 1024, 1200, 1201 e 1440 px nos dois temas. Verificar larguras, sobreposição, retorno ao subir, foco do menu, título, busca, sessão da sala e subabas. tests/header.test.js cobre a lógica de direção e o compartilhamento do listener. A prévia isolada não comprova consumo de IA em produção.
+
+Aguardar aprovação após cada etapa. Sequência pendente: 2 barra flutuante, 3 mascote e convite à interação, 4 cards, 5 resumos com backup, 6 curadoria após apresentar dez exemplos para aprovação, 7 ajustes e validação final. Reservar o teste real de vagas e concursos em Franca e região para o fechamento. Não aplicar a curadoria antes da autorização nem editar o bloco grids do anexo.

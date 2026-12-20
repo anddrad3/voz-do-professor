@@ -1,5 +1,7 @@
 ## Portal 6 · 20/12/2026
 
+6.3.0-rc.1 · Em avaliação na branch codex/portal-6. Etapa 1 em 864ed81, base estável v6.2.0 (903c433). Aguardar OK do usuário entre cada etapa. [Portal 6](contexto/PORTAL6.md) descreve o cabeçalho, os testes e a sequência pendente. Sem alteração no banco.
+
 6.2.0 · Bigode com física e orientação local, região para carreira e oportunidades, menu móvel de hologramas, confirmação do perfil, PDF no clique e leis do Senado. Guias [Portal 6](contexto/PORTAL6.md), [agente](contexto/AGENTE.md), [automação](contexto/AUTOMACAO.md). Sem migração de esquema. Retorno para v6.1.0 (40b4bc0) preservando o banco e dados posteriores. Conferir api/versions e diagnóstico privado no host antes de afirmar disponibilidade do Gemini.
 
 6.1.0 · Sala, IA, lista, menu, mascote, recorte de foto e relatório. Ver [Portal 6](contexto/PORTAL6.md). Sem migração de banco ou mudança de orçamento. Retorno imediato v6.0.5, 26a0224. Confirmar implantação por api/versions. Testes isolados da IA usam provedor simulado. Não presumir saldo, disponibilidade externa ou autenticação do proprietário.
