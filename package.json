@@ -1,6 +1,6 @@
 {
   "name": "voz-do-professor",
-  "version": "5.0.0-japonesa.17",
+  "version": "6.0.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -31,6 +31,7 @@
     "pdfjs-dist": "6.5.438",
     "sharp": "^0.35.5",
     "tesseract.js": "7.0.0",
+    "three": "0.165.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
