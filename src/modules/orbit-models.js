@@ -172,6 +172,7 @@ export function menuModels({ hand, land }) {
 // Mesma velocidade do globo. A defasagem evita que os dois fiquem de perfil juntos.
 export const orbitSpeed = 0.00065;
 export function drawSolid(ctx, points, t, hover, eye) {
+  const spread = t && hover > 0.01 ? hover : 0;
   const angle = t ? t * orbitSpeed + (eye ? 0.88 : 0) : 0;
   const tilt = t ? (eye ? 0.09 : 0.24) + 0.06 * Math.sin(angle) : 0;
   const ct = Math.cos(tilt),
@@ -179,20 +180,23 @@ export function drawSolid(ctx, points, t, hover, eye) {
   const ca = Math.cos(angle),
     sa = Math.sin(angle);
   for (const [x, y, z, size] of points) {
-    const ripple = hover > 0.01 && t ? Math.sin(t / 210 + y * 0.09) * hover * 0.25 : 0;
+    const ripple = spread ? Math.sin(t / 210 + y / 10) * spread * 0.9 : 0;
     const a = ripple ? Math.cos(angle + ripple) : ca;
     const b = ripple ? Math.sin(angle + ripple) : sa;
     const dx = x * a + z * b;
     const dz = z * a - x * b;
     const depth = dz * ct + y * st;
     const perspective = 230 / (230 - depth);
-    const width = size * perspective;
+    // A mesma ondulação do globo, com grãos menores e margem para a perspectiva.
+    const width = size * perspective * (1 - spread * 0.3);
+    let X = dx * perspective;
+    let Y = -(y * ct - dz * st) * perspective;
+    if (spread) {
+      const margin = 50 - width / 2;
+      X += spread * Math.min(7, margin - Math.abs(X)) * Math.sin(y * 0.3 + t / 110);
+      Y += spread * Math.min(4, margin - Math.abs(Y)) * Math.sin(x / 4 + t / 210);
+    }
     ctx.globalAlpha = Math.max(0.11, Math.min(1, 0.55 + depth * 0.019));
-    ctx.fillRect(
-      50 + dx * perspective - width / 2,
-      50 - (y * ct - dz * st) * perspective - width / 2,
-      width,
-      width,
-    );
+    ctx.fillRect(50 + X - width / 2, 50 + Y - width / 2, width, width);
   }
 }

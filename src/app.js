@@ -136,13 +136,20 @@ async function render({ direction = 1, resetScroll = false, scrollTarget } = {})
     .filter(([k]) => k !== 'trabalhos' || ['school', 'opportunity', 'contests'].some(enabled))
     .map(
       ([k, label]) =>
-        `<a class="nav-link ${k === area ? 'active' : ''}" href="#/${k}" ${k === area ? 'aria-current="page"' : ''}><canvas width="100" height="100" data-orbit="${k}" aria-hidden="true"></canvas><span>${label}</span></a>`,
+        `<a class="nav-link" href="#/${k}"><canvas width="100" height="100" data-orbit="${k}" aria-hidden="true"></canvas><span>${label}</span></a>`,
     )
     .join('');
   if (navigation.dataset.key !== markup) {
     navigation.dataset.key = markup;
     navigation.innerHTML = markup;
     import('./modules/orbits.js').then((m) => m.orbits(navigation));
+  }
+  // Conservar os canvases durante a mudança de rota para o toque terminar de animar.
+  for (const link of navigation.querySelectorAll('a.nav-link')) {
+    const active = link.hash === `#/${area}`;
+    link.classList.toggle('active', active);
+    if (active) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
   }
   document.querySelector('[data-action="search"]').hidden = !enabled('search');
   document.querySelector('#account-link').hidden = !enabled('members');

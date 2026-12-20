@@ -81,3 +81,32 @@ test('balança e olho completam 360° com perspectiva e permanecem inteiros dura
     assert.deepEqual(trace.map(Math.round), [60, 50, 40, 50, 60]);
   }
 });
+
+test('a interação dispersa os pontos da balança e do olho sem alterar o modelo em repouso', () => {
+  for (const name of ['direitos', 'transparencia']) {
+    function sample(t, hover) {
+      const pixels = [];
+      drawSolid(
+        {
+          fillRect(x, y, w) {
+            pixels.push([x + w / 2, y + w / 2, w]);
+          },
+        },
+        models[name],
+        t,
+        hover,
+        name === 'transparencia',
+      );
+      return pixels;
+    }
+    const idle = sample(950, 0),
+      active = sample(950, 1);
+    assert.equal(idle.length, active.length);
+    const dispersed = idle.filter(
+      ([x, y], i) => Math.hypot(x - active[i][0], y - active[i][1]) > 3,
+    );
+    assert.ok(dispersed.length > idle.length / 2, name);
+    assert.deepEqual(sample(950, 0), idle);
+    assert.deepEqual(sample(0, 1), sample(0, 0));
+  }
+});

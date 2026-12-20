@@ -4,6 +4,64 @@ import { drawSolid, menuModels, orbitSpeed } from './orbit-models.js';
 const models = menuModels(data);
 let dispose;
 
+// O toque curto continua visível depois de abrir a aba, sem atrasar o link.
+function bindInteraction(canvas, model, signal) {
+  const link = canvas.closest('a');
+  let mouse = false,
+    keyboard = false,
+    touching = false,
+    release;
+  function sync() {
+    model.hover = mouse || keyboard || touching;
+    canvas.classList.toggle('orbit-engaged', model.hover);
+  }
+  function cancelTouch() {
+    clearTimeout(release);
+    touching = false;
+    sync();
+  }
+  function listen(event, handler) {
+    link.addEventListener(event, handler, { signal, passive: true });
+  }
+  listen('pointerenter', (e) => {
+    if (e.pointerType === 'mouse') {
+      mouse = true;
+      sync();
+    }
+  });
+  listen('pointerleave', (e) => {
+    if (e.pointerType === 'mouse') {
+      mouse = false;
+      sync();
+    }
+  });
+  listen('pointerdown', (e) => {
+    if (e.pointerType === 'mouse') return;
+    clearTimeout(release);
+    touching = true;
+    sync();
+  });
+  listen('pointerup', (e) => {
+    if (e.pointerType !== 'mouse') release = setTimeout(cancelTouch, 360);
+  });
+  listen('focus', () => {
+    keyboard = link.matches(':focus-visible');
+    sync();
+  });
+  listen('blur', () => {
+    keyboard = false;
+    sync();
+  });
+  function reset() {
+    mouse = keyboard = false;
+    cancelTouch();
+    model.k = 0;
+  }
+  listen('pointercancel', reset);
+  window.addEventListener('blur', reset, { signal });
+  signal.addEventListener('abort', reset, { once: true });
+}
+
 export function orbits(nav) {
   dispose?.();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -15,22 +73,7 @@ export function orbits(nav) {
     const ctx = c.getContext('2d');
     if (!ctx || !models[name]) continue;
     const v = { ctx, name, pts: models[name], hover: false, k: 0 };
-    const link = c.closest('a');
-    link.addEventListener(
-      'pointerenter',
-      () => {
-        v.hover = true;
-      },
-      { signal },
-    );
-    for (const event of ['pointerleave', 'pointercancel', 'pointerup'])
-      link.addEventListener(
-        event,
-        () => {
-          v.hover = false;
-        },
-        { signal },
-      );
+    bindInteraction(c, v, signal);
     all.push(v);
   }
   if (!all.length) return;
@@ -46,7 +89,7 @@ export function orbits(nav) {
     const color = document.documentElement.dataset.theme === 'dark' ? '#ff2835' : '#bd0011';
     for (const v of all) {
       const { ctx, pts, name } = v;
-      v.k += (Number(v.hover) - v.k) * 0.16;
+      v.k = reduced.matches ? 0 : v.k + (Number(v.hover) - v.k) * 0.24;
       ctx.clearRect(0, 0, 100, 100);
       ctx.fillStyle = ctx.strokeStyle = color;
       if (name === 'trabalhos' || name === 'estatisticas') {

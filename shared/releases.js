@@ -1,8 +1,18 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '6.0.4';
+export const PLATFORM_VERSION = '6.0.5';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-20',
+    status: 'Disponível',
+    commits: [],
+    title: 'Hologramas interativos no menu',
+    changes: [
+      'Os cinco hologramas crescem suavemente ao passar o mouse, tocar ou navegar pelo teclado. As partículas da balança e do olho também se dispersam durante a interação.',
+    ],
+  },
+  {
+    version: '6.0.4',
     date: '2026-12-20',
     status: 'Disponível',
     commits: [],
