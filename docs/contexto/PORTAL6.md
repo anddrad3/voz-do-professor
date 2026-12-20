@@ -16,11 +16,15 @@ A fila em server/modules/instagram.js suspende itens sem foto. O worker também 
 
 ## Interface
 
-Na versão 6.0.1, `orbits.js` converte e centraliza o eixo vertical da mão importada, cuja origem fica no topo. O microfone fica acima do punho mesmo durante o giro. A projeção do globo e do grafo permanece inalterada.
+### Menu público · 6.0.2
+
+`app.js` cria um canvas decorativo por aba habilitada. `orbit-models.js` define as nuvens de pontos da balança (Direitos e Notícias), maleta (Trabalhos), mão com microfone (Voz do Professor), gráfico (Estatísticas) e olho (Transparência). A mão conserva a correção do eixo Y da versão 6.0.1. `orbits.js` compartilha uma animação, pausa fora da tela e redesenha em modo estático com redução de movimento. Verifique a geometria com `node --test tests/orbit-models.test.js`.
+
+`portal.css` distribui as abas de acordo com o espaço da tela. `index.html` e `portal.js` mostram Entrar para visitantes e a saudação com foto ou ícone de perfil confirmado para membros. Mesma rota #/perfil. Nenhuma mudança em sessão, permissões ou dados. Retorno de código pela tag v6.0.1, b0d49b3.
 
 src/app.js seleciona a página e chama portal.js para a sessão, Trabalhos, discussão e moldura de gestão. dock.js recebe o contexto e interpreta perguntas, inclusive períodos e regiões. agent.js mantém turnos por assunto. O ditado usa o reconhecimento do navegador, mediante autorização, com revisão antes de enviar. A IA preserva o orçamento anterior. Login obrigatório para consultar, salvar, enviar relatos e comentar. O aviso de cadastro substitui o bloqueio de leitura.
 
-stage.js mantém uma cena única, model3d.js e model-grid.json adaptam o HTML recebido. Quatro toques em menos de 2,6 segundos abrem #/bastidores. Em repouso alterna saltos e relógio. Ao consultar pensa, comemora ao encontrar oportunidades e reage a uma dificuldade. Respeita redução de movimento. orbits.js usa os pontos e a máscara de continentes fornecidos, créditos em Transparência. portal.css estiliza os modos de lista, navegação, painel e barra.
+stage.js mantém uma cena única, model3d.js e model-grid.json adaptam o HTML recebido. Quatro toques em menos de 2,6 segundos abrem #/bastidores. Em repouso alterna saltos e relógio. Ao consultar pensa, comemora ao encontrar oportunidades e reage a uma dificuldade. Respeita redução de movimento. portal.css estiliza os modos de lista, navegação, painel e barra.
 
 Testes focados em tests/portal6.test.js, tests/https-japonesa.test.js, tests/redesign.test.js e tests/experience.test.js. Validar com npm test e npm run build. Para a gestão, abrir Meu perfil no painel administrativo e confirmar o identificador do membro. Depois entrar novamente na sala. A moldura recebe apenas a página de autenticação e exige os fatores administrativos.
 

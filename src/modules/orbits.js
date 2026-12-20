@@ -1,83 +1,92 @@
 import data from './orbits-data.json';
-const land = atob(data.land);
-const hand = [],
-  world = [],
-  graph = [];
-// O modelo da mão usa Y crescente para baixo. Centralize a extensão
-// vertical original (-644 a 500) antes de convertê-la para o eixo da cena.
-const handCenterY = (-644 + 500) / 2;
-for (let i = 0; i < data.hand.length; i += 15) {
-  const [x, y, z] = data.hand.slice(i, i + 3);
-  hand.push([x / 500, (handCenterY - y) / 500, z / 500]);
-}
-for (let i = 0; i < 4800; i++) {
-  const y = 1 - (2 * i) / 4800,
-    a = i * 2.399963,
-    r = Math.sqrt(1 - y * y);
-  const j =
-    Math.floor(90 - (Math.asin(y) * 180) / Math.PI) * 360 + Math.floor(((a * 180) / Math.PI) % 360);
-  if ((land.charCodeAt(j >> 3) >> (j & 7)) & 1 || i % 21 === 0)
-    world.push([r * Math.sin(a), y, r * Math.cos(a)]);
-}
-for (let i = 0; i < 22; i++) {
-  const a = i * 2.4,
-    y = 1 - i / 11,
-    r = Math.sqrt(1 - y * y);
-  graph.push([r * Math.cos(a), y, r * Math.sin(a)]);
-}
-let animation;
+import { menuModels } from './orbit-models.js';
+
+const models = menuModels(data.hand);
+let dispose;
+
 export function orbits(nav) {
-  cancelAnimationFrame(animation);
-  const reduced = matchMedia('(prefers-reduced-motion:reduce)');
-  const all = [...nav.querySelectorAll('canvas')].map((c) => {
-    const v = {
-      ctx: c.getContext('2d'),
-      pts: { direitos: hand, trabalhos: world, estatisticas: graph }[c.dataset.orbit],
-      aim: 0,
-      k: 0,
-    };
-    c.parentElement.onpointerenter = () => (v.aim = 1);
-    c.parentElement.onpointerleave = () => (v.aim = 0);
-    return v;
-  });
-  let last = -100;
+  dispose?.();
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const listeners = new AbortController();
+  const { signal } = listeners;
+  const all = [];
+  for (const c of nav.querySelectorAll('canvas[data-orbit]')) {
+    const name = c.dataset.orbit;
+    const ctx = c.getContext('2d');
+    if (!ctx || !models[name]) continue;
+    const v = { ctx, name, pts: models[name], hover: false, k: 0 };
+    const link = c.closest('a');
+    link.addEventListener(
+      'pointerenter',
+      () => {
+        v.hover = true;
+      },
+      { signal },
+    );
+    for (const event of ['pointerleave', 'pointercancel', 'pointerup'])
+      link.addEventListener(
+        event,
+        () => {
+          v.hover = false;
+        },
+        { signal },
+      );
+    all.push(v);
+  }
+  if (!all.length) return;
+  let last = -100,
+    frame,
+    visible = true;
   function draw(t) {
-    if (!reduced.matches) animation = requestAnimationFrame(draw);
-    if (t - last < 42 || document.hidden || nav.getBoundingClientRect().bottom < 0) return;
+    frame = undefined;
+    if (document.hidden || !visible) return;
+    if (!reduced.matches) frame = requestAnimationFrame(draw);
+    if (t - last < 42) return;
     last = t;
-    for (const v of all) {
-      const { ctx, pts } = v;
-      v.k += (v.aim - v.k) * 0.16;
-      const ang = t * (pts === hand ? 0.00049 : 0.00065);
+    const color = document.documentElement.dataset.theme === 'dark' ? '#ff2835' : '#bd0011';
+    for (const [i, v] of all.entries()) {
+      const { ctx, pts, name } = v;
+      v.k += (Number(v.hover) - v.k) * 0.16;
+      const hand = name === 'voz';
+      // Manter as silhuetas legíveis mesmo na posição de maior rotação.
+      const phase = t * 0.0012 + i * 1.28;
+      const ang = hand ? t * 0.00049 : t ? Math.sin(phase) * 0.43 : 0;
+      const pitch = hand || !t ? 0 : 0.14 + 0.09 * Math.sin(phase * 0.8);
+      const cos = Math.cos(ang),
+        sin = Math.sin(ang);
       ctx.clearRect(0, 0, 100, 100);
-      ctx.fillStyle = ctx.strokeStyle =
-        document.documentElement.dataset.theme === 'dark' ? '#ff2835' : '#bd0011';
-      const prev = [];
-      for (const [x, y, z] of pts) {
-        const rot = ang + Math.sin(t / 210 + 4 * y) * v.k * 0.9;
-        const depth = z * Math.cos(rot) - x * Math.sin(rot);
-        const scale = pts === hand ? 38 : 40;
-        const X =
-          50 +
-          scale * (x * Math.cos(rot) + z * Math.sin(rot)) +
-          v.k * 7 * Math.sin(y * 12 + t / 110);
-        const Y = 50 - scale * y + v.k * 4 * Math.sin(x * 10 + t / 210);
-        ctx.globalAlpha = Math.min(1, Math.max(0.25, 0.65 + depth * 0.45));
-        if (pts === graph) {
-          for (const [u, w] of prev)
-            if (Math.hypot(u - X, w - Y) < 35) {
-              ctx.beginPath();
-              ctx.moveTo(u, w);
-              ctx.lineTo(X, Y);
-              ctx.stroke();
-            }
-          prev.push([X, Y]);
-          ctx.beginPath();
-          ctx.arc(X, Y, 3.5, 0, Math.PI * 2);
-          ctx.fill();
-        } else ctx.fillRect(X, Y, 1.6, 1.6);
+      ctx.fillStyle = color;
+      for (const [x, y, z, size] of pts) {
+        const wave = v.k > 0.01 ? Math.sin(t / 210 + y * 0.09) * v.k * (hand ? 0.9 : 0.25) : 0;
+        const a = wave ? Math.cos(ang + wave) : cos;
+        const b = wave ? Math.sin(ang + wave) : sin;
+        const depth = z * a - x * b;
+        const X = 50 + x * a + z * b;
+        const Y = 50 - y - depth * pitch;
+        ctx.globalAlpha = Math.max(0.25, Math.min(1, 0.65 + depth * 0.012));
+        ctx.fillRect(X - size / 2, Y - size / 2, size, size);
       }
     }
   }
-  draw(0);
+  function refresh() {
+    cancelAnimationFrame(frame);
+    last = -100;
+    draw(reduced.matches ? 0 : performance.now());
+  }
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    refresh();
+  });
+  observer.observe(nav);
+  const theme = new MutationObserver(refresh);
+  theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  document.addEventListener('visibilitychange', refresh, { signal });
+  reduced.addEventListener('change', refresh, { signal });
+  dispose = () => {
+    listeners.abort();
+    observer.disconnect();
+    theme.disconnect();
+    cancelAnimationFrame(frame);
+  };
+  refresh();
 }

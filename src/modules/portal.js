@@ -5,8 +5,6 @@ import { radar } from './schools.js';
 import { refreshMember, syncClassroom, memberRequest } from './member-client.js';
 import { dock } from './dock.js';
 
-const login =
-  '<svg aria-hidden="true" viewBox="0 0 512 512" width="19" height="19" fill="currentColor"><path d="M352 256 192 96v100H0v120h192v100zM304 32h144q64 0 64 64v320q0 64-64 64H304v-64h144V96H304z"/></svg>';
 function account() {
   const el = document.querySelector('#account-link'),
     hour = new Date().getHours();
@@ -14,10 +12,13 @@ function account() {
     hour < 5 ? 'Boa madrugada' : hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
   const img = state.profile?.avatar;
   el.innerHTML = state.memberUser
-    ? `<span>${greet}</span>${/^data:image\/(png|jpeg|webp);base64,/.test(img) ? `<img alt="" src="${h(img)}">` : icon('user-round')}`
-    : login + '<span>Minha Sala de Aula</span>';
+    ? `<span>${greet}</span>${/^data:image\/(png|jpeg|webp);base64,/.test(img) ? `<img alt="" src="${h(img)}">` : icon('user-round-check')}`
+    : icon('user-round') + '<span>Entrar</span>';
   el.classList.toggle('signed', !!state.memberUser);
-  el.classList.toggle('expanded', location.hash === '#/perfil');
+  el.title = state.memberUser
+    ? 'Minha Sala de Aula'
+    : 'Entrar ou criar conta na Minha Sala de Aula';
+  el.setAttribute('aria-label', el.title);
   refreshIcons();
 }
 export function bootRoom(render) {

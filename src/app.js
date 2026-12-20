@@ -136,7 +136,7 @@ async function render({ direction = 1, resetScroll = false, scrollTarget } = {})
     .filter(([k]) => k !== 'trabalhos' || ['school', 'opportunity', 'contests'].some(enabled))
     .map(
       ([k, label]) =>
-        `<a class="nav-link ${k === area ? 'active' : ''}" href="#/${k}" ${k === area ? 'aria-current="page"' : ''}>${['direitos', 'trabalhos', 'estatisticas'].includes(k) ? `<canvas width="100" height="100" data-orbit="${k}" aria-hidden="true"></canvas>` : ''}<span>${label}</span></a>`,
+        `<a class="nav-link ${k === area ? 'active' : ''}" href="#/${k}" ${k === area ? 'aria-current="page"' : ''}><canvas width="100" height="100" data-orbit="${k}" aria-hidden="true"></canvas><span>${label}</span></a>`,
     )
     .join('');
   if (navigation.dataset.key !== markup) {
