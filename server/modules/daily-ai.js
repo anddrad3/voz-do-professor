@@ -1,3 +1,4 @@
+import { federalSync, senateUrl } from './federal-laws.js';
 import { randomUUID } from 'node:crypto';
 import { recordSchemas } from '../domain.js';
 import { XMLParser } from 'fast-xml-parser';
@@ -109,6 +110,13 @@ export function officialContests(xml, source, at = Date.now()) {
   });
 }
 export function createDailyAI(db, gemini, { fetcher = fetch, clock = () => Date.now() } = {}) {
+  const syncLaws = federalSync(db, fetcher);
+  const tick = () => {
+    void run();
+    void syncLaws(brazilClock(clock()), clock()).catch(() =>
+      console.warn('Importação do Senado não concluída.'),
+    );
+  };
   let busy = false,
     timer;
   async function run({ rebuild = false } = {}) {
@@ -380,12 +388,20 @@ export function createDailyAI(db, gemini, { fetcher = fetch, clock = () => Date.
     }
   }
   return {
-    sources: DAILY_SOURCES,
+    sources: [
+      ...DAILY_SOURCES,
+      {
+        id: 'senado-federal',
+        name: 'Senado Federal · leis educacionais',
+        url: senateUrl(new Date(clock()).getFullYear()),
+        terms: 'https://legis.senado.leg.br/dadosabertos/',
+      },
+    ],
     gemini,
     run,
     start() {
-      void run();
-      timer = setInterval(() => void run(), 60000);
+      tick();
+      timer = setInterval(tick, 60000);
       timer.unref();
     },
     stop() {

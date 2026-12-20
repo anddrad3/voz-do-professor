@@ -2,7 +2,8 @@ import { Router, json } from 'express';
 import { createHash } from 'node:crypto';
 import { limiter, clientAddress } from '../security.js';
 import { settings } from './settings.js';
-import { aiConfig } from './gemini.js';
+import { guidance, needsWeb, needsPlace } from '../../shared/agent-policy.js';
+import { aiConfig, AiError } from './gemini.js';
 import { recordQuery } from './statistics.js';
 import {
   agentAreas,
@@ -35,6 +36,18 @@ export function agentRouter(db, gemini) {
         features = settings(db).features;
       if (!features[agentAreas[q.area]])
         return res.status(403).json({ error: 'Esta área está desativada.' });
+      const local = guidance(q);
+      if (local || (!q.state && needsPlace(q.area, q.message) && !q.document))
+        return res.json({
+          text:
+            local ||
+            'Qual cidade e estado devo consultar? Você também pode pesquisar em todo o Brasil.',
+          local: true,
+          model: 'Bigode',
+          records: [],
+          sources: [],
+          generatedAt: new Date().toISOString(),
+        });
       if (!gemini?.status().interactiveEnabled)
         return res.status(503).json({ error: 'Consultas temporariamente indisponíveis.' });
       const records = retrieveContext(db, q, features);
@@ -56,11 +69,40 @@ export function agentRouter(db, gemini) {
       if (saved) return res.json({ ...saved.answer, cached: true });
       // Uses the same reservation/limits/accounting as every interactive Gemini call.
       let prompt = conversationPrompt(q, records);
-      while (prompt.length > 24000 && records.length > 1 && q.area !== 'research') {
+      while (prompt.length > 23600 && records.length > 1 && q.area !== 'research') {
         records.pop();
         prompt = conversationPrompt(q, records);
       }
-      const answer = await gemini.converse(prompt, address);
+      const grounded = needsWeb(q);
+      if (grounded)
+        prompt =
+          'Pesquise agora no Google Search com o município, UF e assunto fornecidos. Use páginas institucionais para confirmar a resposta. Se não localizar informação verificada, diga claramente o que faltou.\n' +
+          prompt;
+      else
+        prompt =
+          'Orientação pedagógica ou de uso do portal sem pesquisa na web. Não afirme fatos atuais, datas legais, ofertas, valores ou links.\n' +
+          prompt;
+      let answer;
+      try {
+        answer = await gemini.converse(prompt, address, { grounded });
+      } catch (error) {
+        if (!(error instanceof AiError)) throw error;
+        if (error.status < 500) return res.status(error.status).json({ error: error.message });
+        answer = {
+          local: true,
+          model: 'Catálogo do portal',
+          generatedAt: new Date().toISOString(),
+          text:
+            error.message +
+            (records.length
+              ? ' Separei abaixo as referências do catálogo para você conferir.'
+              : q.area === 'jobs'
+                ? ' Em Trabalhos, consulte Escolas para encontrar contatos de instituições.'
+                : q.area === 'contests'
+                  ? ' Na aba Concursos públicos você pode consultar os editais já publicados.'
+                  : ' Tente indicar a rede de ensino e o município ou consulte Direitos e Notícias.'),
+        };
+      }
       if (
         !db
           .prepare(
@@ -88,6 +130,7 @@ export function agentRouter(db, gemini) {
         });
       const result = {
         text: answer.text,
+        local: !!answer.local,
         sources: groundingSources(answer),
         records,
         searchSuggestions: answer.grounding?.searchEntryPoint?.renderedContent || '',
@@ -95,7 +138,7 @@ export function agentRouter(db, gemini) {
         model: answer.model,
         cached: false,
       };
-      cache.set(key, { expires: now + 15 * 60000, answer: result });
+      if (!result.local) cache.set(key, { expires: now + 15 * 60000, answer: result });
       while (cache.size > 20) cache.delete(cache.keys().next().value);
       recordQuery(db, {
         topic: ['guide', 'research'].includes(q.area) ? 'search' : q.area,

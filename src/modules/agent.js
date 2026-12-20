@@ -1,3 +1,4 @@
+import { guidance } from '../../shared/agent-policy.js';
 import './agent.css';
 import { safeHistory } from './agent-intent.js';
 import { mountReader, userExcerpt } from './document-reader.js';
@@ -60,12 +61,38 @@ function turnsMarkup(area) {
     .map((turn, index) =>
       turn.role === 'user'
         ? `<article class="agent-turn user"><span class="sr-only">Sua pergunta</span><p>${h(turn.text)}</p></article>`
-        : `<article class="agent-turn assistant" data-agent-answer="${index}"><div class="meta">Assistente IA · ${h(new Date(turn.generatedAt).toLocaleString('pt-BR'))}</div><div class="ai-text">${formatAiText(turn.text)}</div>${turn.records?.length ? `<h3>Referências do catálogo</h3><p class="muted small-text">Confira os dados diretamente nas fontes antes de usar a informação.</p><div class="agent-records">${turn.records.map(recordCard).join('')}</div>` : ''}${turn.sources.length ? '<h3>Fontes consultadas na web</h3>' : ''}<ul>${turn.sources.map((s) => `<li>${external(s.url, s.title)}</li>`).join('')}</ul><div class="ai-suggestions"></div><p class="muted small-text">Síntese por IA; confirme informações na fonte. ${h(turn.model)}</p>${enabled('alerts') ? `<button class="button small" data-agent-save="${index}" type="button">Salvar na Minha Sala de Aula</button>` : ''}</article>`,
+        : `<article class="agent-turn assistant" data-agent-answer="${index}"><div class="meta">Assistente IA · ${h(new Date(turn.generatedAt).toLocaleString('pt-BR'))}</div><div class="ai-text">${formatAiText(turn.text)}</div>${turn.records?.length ? `<h3>Referências do catálogo</h3><p class="muted small-text">Confira os dados diretamente nas fontes antes de usar a informação.</p><div class="agent-records">${turn.records.map(recordCard).join('')}</div>` : ''}${turn.sources.length ? '<h3>Fontes consultadas na web</h3>' : ''}<ul>${turn.sources.map((s) => `<li>${external(s.url, s.title)}</li>`).join('')}</ul><div class="ai-suggestions"></div><p class="muted small-text">${turn.local ? 'Orientação do portal' : 'Síntese por IA · confirme informações na fonte'} · ${h(turn.model)}</p>${enabled('alerts') ? `<button class="button small" data-agent-save="${index}" type="button">Salvar na Minha Sala de Aula</button>` : ''}</article>`,
     )
     .join('');
 }
 let focus = [];
 export { turnsMarkup, areas };
+export function portalReply(form, area, message, text) {
+  const turns = session(area);
+  turns.push(
+    { role: 'user', text: message },
+    {
+      role: 'assistant',
+      local: true,
+      text,
+      sources: [],
+      model: 'Bigode',
+      generatedAt: new Date().toISOString(),
+    },
+  );
+  if (turns.length > 12) turns.splice(0, turns.length - 12);
+  const list = form.querySelector('.agent-turns');
+  list.innerHTML = turnsMarkup(area);
+  for (const el of list.querySelectorAll('[data-agent-answer]'))
+    attachSuggestions(el, turns[Number(el.dataset.agentAnswer)].searchSuggestions);
+  form.elements.message.value = '';
+  form.querySelector('.agent-status').textContent = '';
+  form.querySelector('.dock-body').scrollTop =
+    list.lastElementChild.offsetTop - list.firstElementChild.offsetTop;
+}
+export function portalGuide(q) {
+  return guidance({ ...q, history: session(q.area) });
+}
 export function hydrateAgent(root) {
   const shell = root.querySelector('[data-agent-area]');
   if (!shell) return;
@@ -191,9 +218,11 @@ export async function submitAgent(form, article = '') {
       );
     if (form.elements.message.value.trim() === message) form.elements.message.value = '';
     mascot.dataset.state = 'found';
-    status.textContent = answer.cached
-      ? 'Resposta recente recuperada, sem nova chamada à IA.'
-      : 'Resposta concluída. Confira as fontes antes de decidir.';
+    status.textContent = answer.local
+      ? ''
+      : answer.cached
+        ? 'Resposta recente recuperada, sem nova chamada à IA.'
+        : 'Resposta concluída. Confira as fontes antes de decidir.';
     refreshIcons();
   } catch (error) {
     if (error.name !== 'AbortError') {

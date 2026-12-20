@@ -2,7 +2,16 @@ import './dock.css';
 import { h, icon, toast, refreshIcons } from '../ui.js';
 import { state, enabled, locationFilters } from '../api.js';
 import { reader } from './document-reader.js';
-import { submitAgent, hydrateAgent, turnsMarkup, areas } from './agent.js';
+import { askPlace } from './agent-place.js';
+
+import {
+  portalReply,
+  portalGuide,
+  submitAgent,
+  hydrateAgent,
+  turnsMarkup,
+  areas,
+} from './agent.js';
 import { normalize } from '../../shared/filter.js';
 import { intent, safeHistory } from './agent-intent.js';
 import { BRAZIL_STATES } from '../../shared/assistant.js';
@@ -58,6 +67,19 @@ function measureDock(root) {
     for (const ev of ['resize', 'scroll']) viewport?.removeEventListener(ev, update);
   };
 }
+async function cities() {
+  regionData ??= fetch(import.meta.env.BASE_URL + 'data/municipios.json')
+    .then((r) => r.json())
+    .then((rows) =>
+      rows
+        .map(([c, s]) => [c, s, normalize(c).replace(/[^a-z0-9]+/g, ' ')])
+        .sort((a, b) => b[2].length - a[2].length),
+    );
+  return regionData.catch(() => {
+    regionData = null;
+    return [];
+  });
+}
 async function region(text) {
   const term = normalize(text)
     .replace(/[^\p{L}0-9]+/gu, ' ')
@@ -71,17 +93,7 @@ async function region(text) {
         (w === w.toUpperCase() || !/^(se|do|no|es|to|em|me|go|as|na|da|ao)$/i.test(w)),
     )
     ?.toUpperCase();
-  regionData ??= fetch(import.meta.env.BASE_URL + 'data/municipios.json')
-    .then((r) => r.json())
-    .then((rows) =>
-      rows
-        .map(([c, s]) => [c, s, normalize(c).replace(/[^a-z0-9]+/g, ' ')])
-        .sort((a, b) => b[2].length - a[2].length),
-    );
-  const rows = await regionData.catch(() => {
-    regionData = null;
-    return [];
-  });
+  const rows = await cities();
   const state = rows.some((r) => r[1] === uf) ? uf : '';
   const hits = rows.filter(
     ([, s, n]) =>
@@ -190,7 +202,7 @@ export function dock(main, page, id, render) {
     root.innerHTML = `<button type="button" data-restore aria-label="Mostrar barra de IA">IA</button><div id="runway"></div><div class="dock-shell" data-agent-area="${area}"><button type="button" data-mini aria-label="Minimizar barra de IA">${icon('chevron-down')}</button><div class="dock-hints">${promptList.map((t) => `<button type="button">${h(t)}</button>`).join('')}</div>
  <form class="dock-form" novalidate><div class="dock-body"><div class="dock-title"><strong>${areas[area]} · IA</strong><button type="button" data-agent-clear>Limpar</button><button type="button" data-hide aria-label="Recolher conversa">${icon('chevron-down')}</button></div>
  <div class="agent-turns" aria-live="polite">${turnsMarkup(area)}</div>
- ${logged ? `${reader(area)}<label class="dock-ok"><input type="checkbox" required name="consent"> Tenho 18 anos ou mais, sou profissional da educação no Brasil e autorizo enviar pergunta, últimos turnos e região ao Google, com estatísticas agregadas. Não incluirei dados pessoais.</label>` : '<a class="button primary" href="#/perfil">Entre na Minha Sala de Aula para usar a IA</a>'}
+ ${logged ? `${reader(area)}<div class="place-question" hidden></div><label class="dock-ok"><input type="checkbox" required name="consent"> Tenho 18 anos ou mais, sou profissional da educação no Brasil e autorizo enviar pergunta, últimos turnos e região ao Google, com estatísticas agregadas. Não incluirei dados pessoais.</label>` : '<a class="button primary" href="#/perfil">Entre na Minha Sala de Aula para usar a IA</a>'}
  </div><input type="hidden" name="city"><input type="hidden" name="state"><span hidden class="agent-mascot"></span>
  <div class="ask-line"><textarea rows="1" maxlength="1000" aria-label="Pergunta para a IA" name="message" placeholder="${page === 'trabalhos' ? 'Disciplina, cidade, escola ou concurso…' : 'Pergunte à IA do Voz do Professor…'}" required>${h(value)}</textarea>
  <button type="button" data-talk aria-pressed="false" aria-label="Ditar pergunta" title="Ditado pelo navegador. Revise antes de enviar.">${icon('mic')}</button>
@@ -211,6 +223,7 @@ export function dock(main, page, id, render) {
       root.classList.add('open');
       if (!logged) react('think');
     };
+    const resolvePlace = askPlace(form, area, state.profile, cities);
     input.onfocus = expand;
     form.addEventListener('invalid', expand, true);
     root.querySelector('[data-hide]').onclick = () => {
@@ -232,7 +245,11 @@ export function dock(main, page, id, render) {
       if (logged) dictate(input, e.currentTarget);
     };
     const suggest = async (t) => {
-      if (page === 'direitos' && t !== 'Piso salarial' && (t === 'Recentes' || TYPES.includes(t))) {
+      if (
+        page === 'direitos' &&
+        !['Piso salarial', 'Plano de carreira'].includes(t) &&
+        (t === 'Recentes' || TYPES.includes(t))
+      ) {
         state.filters.content =
           t === 'Recentes' ? { city: '', state: '', country: '' } : { type: t };
         state.catalogPage = 1;
@@ -244,7 +261,13 @@ export function dock(main, page, id, render) {
           ? 'Explique os requisitos deste edital.'
           : t === 'Piso salarial'
             ? 'Qual é o piso salarial docente vigente na minha região? Cite a fonte oficial.'
-            : t;
+            : t === 'Plano de carreira'
+              ? 'Quais são os planos de carreira para professores na minha região? Compare as redes e cite fontes oficiais.'
+              : t === 'Vagas privadas'
+                ? 'Busque vagas privadas para professores na minha região.'
+                : t === 'Concursos abertos'
+                  ? 'Busque concursos públicos para professores com inscrições abertas na minha região.'
+                  : t;
       draw(intent(t, fallback), true, value);
       root.querySelector('textarea[name=message]').focus();
       if (t === 'Ler edital') root.querySelector('[data-reader]')?.setAttribute('open', '');
@@ -293,6 +316,13 @@ export function dock(main, page, id, render) {
         status.textContent = 'Escreva uma pergunta com pelo menos dois caracteres.';
         return;
       }
+      const documentSelected = !!form.querySelector('[data-use]')?.checked;
+      const quick = portalGuide({ area, message: text, document: documentSelected });
+      if (quick) {
+        portalReply(form, area, text, quick);
+        react('smile');
+        return;
+      }
       const target = form.querySelector('[data-use]')?.checked ? area : intent(text, area);
       if (target !== area) {
         const checked = form.elements.consent.checked;
@@ -312,11 +342,15 @@ export function dock(main, page, id, render) {
           area === 'contests' ? 'contests' : area === 'jobs' ? 'jobs' : 'content',
         );
         const query = normalize(text),
-          place = /\b(em|de|regiao|cidade|perto|escolas|noticias|vagas|concursos)\b/.test(query)
-            ? await region(text)
-            : {};
+          place =
+            /\b(em|de|regiao|cidade|perto|escolas|noticias|vagas|concursos|piso|carreira)\b/.test(
+              query,
+            )
+              ? await region(text)
+              : {};
         if (!form.isConnected) return;
-        const loc = { ...filters, ...place };
+        const loc = await resolvePlace(text, { ...filters, ...place }, place);
+        if (!form.isConnected) return;
         form.elements.city.value = loc.state ? loc.city || '' : '';
         form.elements.state.value = loc.state || '';
         if (

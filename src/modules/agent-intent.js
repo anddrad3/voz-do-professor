@@ -9,7 +9,7 @@ export function intent(text, fallback) {
   )
     return 'jobs';
   if (/concurso|edital|selecao publica|processo seletivo publico/.test(q)) return 'contests';
-  if (/piso/.test(q)) return 'salary';
+  if (/piso|planos? de carreira/.test(q)) return 'salary';
   if (/legisla|direito|\blei\b/.test(q)) return 'law';
   if (/noticia|reportage/.test(q)) return 'news';
   if (/vagas?|emprego|privad|particular/.test(q))
