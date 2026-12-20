@@ -3,8 +3,13 @@ const land = atob(data.land);
 const hand = [],
   world = [],
   graph = [];
-for (let i = 0; i < data.hand.length; i += 15)
-  hand.push(data.hand.slice(i, i + 3).map((x) => x / 500));
+// O modelo da mão usa Y crescente para baixo. Centralize a extensão
+// vertical original (-644 a 500) antes de convertê-la para o eixo da cena.
+const handCenterY = (-644 + 500) / 2;
+for (let i = 0; i < data.hand.length; i += 15) {
+  const [x, y, z] = data.hand.slice(i, i + 3);
+  hand.push([x / 500, (handCenterY - y) / 500, z / 500]);
+}
 for (let i = 0; i < 4800; i++) {
   const y = 1 - (2 * i) / 4800,
     a = i * 2.399963,
@@ -51,7 +56,7 @@ export function orbits(nav) {
       for (const [x, y, z] of pts) {
         const rot = ang + Math.sin(t / 210 + 4 * y) * v.k * 0.9;
         const depth = z * Math.cos(rot) - x * Math.sin(rot);
-        const scale = pts === hand ? 42 : 40;
+        const scale = pts === hand ? 38 : 40;
         const X =
           50 +
           scale * (x * Math.cos(rot) + z * Math.sin(rot)) +

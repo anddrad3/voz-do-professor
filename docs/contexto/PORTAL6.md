@@ -16,6 +16,8 @@ A fila em server/modules/instagram.js suspende itens sem foto. O worker também 
 
 ## Interface
 
+Na versão 6.0.1, `orbits.js` converte e centraliza o eixo vertical da mão importada, cuja origem fica no topo. O microfone fica acima do punho mesmo durante o giro. A projeção do globo e do grafo permanece inalterada.
+
 src/app.js seleciona a página e chama portal.js para a sessão, Trabalhos, discussão e moldura de gestão. dock.js recebe o contexto e interpreta perguntas, inclusive períodos e regiões. agent.js mantém turnos por assunto. O ditado usa o reconhecimento do navegador, mediante autorização, com revisão antes de enviar. A IA preserva o orçamento anterior. Login obrigatório para consultar, salvar, enviar relatos e comentar. O aviso de cadastro substitui o bloqueio de leitura.
 
 stage.js mantém uma cena única, model3d.js e model-grid.json adaptam o HTML recebido. Quatro toques em menos de 2,6 segundos abrem #/bastidores. Em repouso alterna saltos e relógio. Ao consultar pensa, comemora ao encontrar oportunidades e reage a uma dificuldade. Respeita redução de movimento. orbits.js usa os pontos e a máscara de continentes fornecidos, créditos em Transparência. portal.css estiliza os modos de lista, navegação, painel e barra.

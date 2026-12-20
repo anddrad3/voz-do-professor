@@ -1,4 +1,6 @@
-## Portal 6 · 19/12/2026
+## Portal 6 · 20/12/2026
+
+6.0.1 · orientação do microfone corrigida em `src/modules/orbits.js`. Consulte `api/versions` para confirmar o pacote ativo.
 
 Comece por [Portal 6](contexto/PORTAL6.md) para sala, gestão, comentários, mascote, Trabalhos, filtros e mídia. Issue #1. Branch codex/portal-6. Referência anterior 155f5da, tag v5.0.0-japonesa.17. Migrações aditivas. Preservar snapshots e dados novos. Produção confirmada em api/versions, 6.0.0, tag v6.0.0, código 9d81ab3. Os commits de documentação posteriores não alteram o binário. Não escolher conta de proprietário por inferência. As notas da Atualização Japonesa abaixo descrevem o histórico anterior.
 
