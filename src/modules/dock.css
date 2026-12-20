@@ -1,0 +1,157 @@
+html:has(#companion) {
+  scroll-padding-bottom: calc(var(--reserve, 192px) + env(safe-area-inset-bottom));
+}
+body:has(#companion) {
+  padding-bottom: calc(var(--reserve, 192px) + env(safe-area-inset-bottom));
+}
+#companion {
+  bottom: calc(var(--keyboard, 0px) + 10px + env(safe-area-inset-bottom));
+}
+#companion .dock-shell {
+  max-height: calc(var(--available, 100dvh) - 34px);
+  display: flex;
+  flex-direction: column;
+}
+#companion .dock-form {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+#companion .dock-form > :not(.dock-body) {
+  flex: none;
+}
+#companion.open .dock-body {
+  max-height: min(48dvh, max(110px, var(--available, 100dvh) - 240px));
+}
+#companion .agent-turns {
+  max-height: none;
+  overflow: visible;
+}
+#companion .dock-title {
+  position: sticky;
+  top: -2px;
+  background: var(--card);
+  z-index: 2;
+}
+#companion .dock-hints {
+  flex: none;
+  margin-right: 38px;
+}
+#companion button[data-mini] {
+  position: absolute;
+  right: 8px;
+  top: 7px;
+  width: 32px;
+  border-radius: 50%;
+  background: var(--soft);
+}
+#companion button[data-restore],
+#companion.mini :is(.dock-shell, #runway) {
+  display: none;
+}
+#companion.mini button[data-restore] {
+  display: flex;
+  margin-left: auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--red);
+  color: white;
+  font-weight: 750;
+  pointer-events: auto;
+}
+#companion.open [data-mini] {
+  display: none;
+}
+#companion.open .dock-hints {
+  margin-right: 0;
+}
+#companion.open .agent-status {
+  max-height: 60px;
+  overflow: auto;
+}
+#companion.mini {
+  width: 44px;
+  left: auto;
+  right: 10px;
+  transform: none;
+}
+#runway #tap-bigode,
+#runway #stage {
+  cursor: grab !important;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+#runway #bigode.held :is(#tap-bigode, #stage) {
+  cursor: grabbing !important;
+}
+#model-slot #front.show {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  padding: 9px 14px;
+  border-radius: 36px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  font: 600 13px inherit;
+  cursor: pointer;
+}
+#model-slot #front.show:hover {
+  background: var(--red-soft);
+  color: var(--red);
+}
+.work-query {
+  display: flex;
+  gap: 14px;
+  align-items: flex-end;
+  background: var(--card);
+  padding: 20px;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  margin: 16px 0 24px;
+}
+.work-query label {
+  flex: 1;
+  display: grid;
+  gap: 10px;
+  font-weight: 650;
+  min-width: 0;
+}
+.work-query input {
+  width: 100%;
+  min-width: 0;
+}
+.member-panel [data-feedback] {
+  color: var(--red);
+  font-size: 14px;
+  font-weight: 550;
+}
+@media (max-width: 620px) {
+  .work-query {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 14px;
+  }
+  #companion.open .dock-hints {
+    display: none;
+  }
+  #companion.open .dock-body {
+    max-height: max(85px, min(48dvh, var(--available, 100dvh) - 190px));
+  }
+  #companion.open .ask-line textarea {
+    max-height: 52px;
+  }
+  #companion.open .agent-status {
+    max-height: 48px;
+  }
+  #companion .dock-ok input {
+    min-width: 18px;
+  }
+}
+@media (max-height: 470px) {
+  #companion.open #runway {
+    display: none;
+  }
+}

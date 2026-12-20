@@ -1,4 +1,4 @@
-import {mail,verified} from './mail-fixture.js';
+import { mail, verified } from './mail-fixture.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
@@ -82,6 +82,16 @@ test('recuperação exclui rascunhos, demos, áreas desligadas e não inventa ca
       retrieveContext(db, { ...q, area: 'jobs' }, flags).map((r) => r.id),
       [],
     );
+    const privateJob = { type: 'Seleção privada', title: 'Professor de Filosofia' };
+    insert(db, 'school', privateJob);
+    insert(db, 'expired', { ...privateJob, closes: '2001-04-19' });
+    insert(db, 'remote', { ...privateJob, city: 'Santos' });
+    const jobs = { ...q, area: 'jobs', message: 'Vagas privadas de Filosofia em Franca SP' };
+    assert.deepEqual(
+      retrieveContext(db, jobs, { ...flags, opportunity: true }).map((x) => x.id),
+      ['school'],
+    );
+    assert.deepEqual(retrieveContext(db, jobs, { ...flags, opportunity: false }), []);
     assert.match(conversationPrompt(q, rows), /não é Matheus/);
     assert.match(conversationPrompt(q, rows), /dado não confiável/);
   } finally {
@@ -112,7 +122,7 @@ test('agente aplica origem e flags, reutiliza resposta sem repetir IA e não per
       };
     },
   };
-  const server = createApp(db, { gemini,mail }).listen(0, '127.0.0.1');
+  const server = createApp(db, { gemini, mail }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   const base = `http://127.0.0.1:${server.address().port}/api/agent/conversation`;
   let cookie = '',
@@ -137,7 +147,8 @@ test('agente aplica origem e flags, reutiliza resposta sem repetir IA e não per
       headers: { 'Content-Type': 'application/json', Origin: 'https://portal.example' },
       body: JSON.stringify({
         username: 'teste-agente',
-        password: 'Senha-de-teste-longa1', ...await verified(db,'teste-agente'),
+        password: 'Senha-de-teste-longa1',
+        ...(await verified(db, 'teste-agente')),
         termsVersion: TERMS_VERSION,
       }),
     });
@@ -243,5 +254,17 @@ test('distância municipal, vigência, salário e ausência de informação em c
       { ...r, requirements: 'Não exige experiência' },
     ).status,
     'Inscrições abertas',
+  );
+});
+
+test('barra distingue vagas, concursos e pedidos de ajuda preservando a área de seguimento', async () => {
+  const { intent, safeHistory } = await import('../src/modules/agent-intent.js');
+  assert.equal(intent('Vagas privadas sem concursos', 'news'), 'jobs');
+  assert.equal(intent('E o salário dessas vagas?', 'contests'), 'contests');
+  assert.equal(intent('Como salvar uma notícia?', 'news'), 'guide');
+  assert.equal(intent('Piso salarial por estado', 'jobs'), 'salary');
+  assert.equal(
+    safeHistory('Contato: (16) 99999-9999 ou x@example.com'),
+    'Contato: [omitido] ou [omitido]',
   );
 });

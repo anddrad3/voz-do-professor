@@ -43,11 +43,9 @@ export function agentRouter(db, gemini) {
         q.focus?.length &&
         !q.focus.every((id) => records.some((row) => row.id === id))
       )
-        return res
-          .status(409)
-          .json({
-            error: 'Escolha trabalhos públicos disponíveis no mapa. Perfis não são enviados à IA.',
-          });
+        return res.status(409).json({
+          error: 'Escolha trabalhos públicos disponíveis no mapa. Perfis não são enviados à IA.',
+        });
       const address = clientAddress(req) || 'unknown';
       const key = createHash('sha256')
         .update(JSON.stringify({ member: req.member.id, address, q, records, features }))
@@ -57,7 +55,12 @@ export function agentRouter(db, gemini) {
       const saved = cache.get(key);
       if (saved) return res.json({ ...saved.answer, cached: true });
       // Uses the same reservation/limits/accounting as every interactive Gemini call.
-      const answer = await gemini.converse(conversationPrompt(q, records), address);
+      let prompt = conversationPrompt(q, records);
+      while (prompt.length > 24000 && records.length > 1 && q.area !== 'research') {
+        records.pop();
+        prompt = conversationPrompt(q, records);
+      }
+      const answer = await gemini.converse(prompt, address);
       if (
         !db
           .prepare(

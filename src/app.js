@@ -527,13 +527,24 @@ document.addEventListener('submit', async (e) => {
     if (type.startsWith('member-')) {
       if (form.dataset.busy) return;
       form.dataset.busy = '1';
+      const feedback = form.querySelector('[data-feedback]') || document.createElement('p');
+      feedback.dataset.feedback = '';
+      feedback.setAttribute('role', 'alert');
+      feedback.hidden = true;
+      form.append(feedback);
+      if (e.submitter) e.submitter.disabled = true;
       try {
         if (type === 'member-story') {
           await (await import('./modules/member-submissions.js')).submitStory(form);
           toast('Relato recebido para moderação.');
         } else await (await import('./modules/member-profile.js')).submitMember(type, form);
         await render();
+      } catch (error) {
+        feedback.textContent = error.message;
+        feedback.hidden = false;
+        feedback.scrollIntoView({ block: 'nearest' });
       } finally {
+        if (e.submitter) e.submitter.disabled = false;
         delete form.dataset.busy;
       }
       return;

@@ -12,6 +12,7 @@ let session = null,
   saving = Promise.resolve();
 const itemId = '00000000-0000-4000-8000-000000000001';
 export async function memberRequest(path, method = 'GET', body) {
+  const initialSession = session;
   const response = await fetch(`${import.meta.env.BASE_URL}api/member${path}`, {
     method,
     credentials: 'same-origin',
@@ -22,13 +23,15 @@ export async function memberRequest(path, method = 'GET', body) {
     },
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
   });
-  if (response.status === 401 && session && path !== '/mfa/start') {
+  if (response.status === 401 && session && initialSession === session && path !== '/mfa/start') {
     lockMember();
     throw Error('Sessão encerrada. Entre na Minha Sala de Aula.');
   }
   if (response.status === 404 && method === 'GET' && path.startsWith('/vault/')) return null;
   if (response.ok && method !== 'GET' && session) arm();
-  const data = await response.json();
+  const data = await response.json().catch(() => {
+    throw Error('Servidor indisponível. Tente novamente em instantes.');
+  });
   if (!response.ok) throw Error(data.error || 'Operação indisponível.');
   return data;
 }
@@ -66,19 +69,31 @@ export function lockMember() {
 export function acceptMemberSession(data) {
   const previous = session;
   if (previous && previous.user.id !== data.user.id) lockMember();
+  if (!previous) generation++;
   session = { user: data.user, csrf: data.csrf, expiresAt: data.expiresAt };
   state.memberUser = data.user;
   arm(data.idleDeadline);
   return data;
 }
+let refreshing;
 export async function refreshMember() {
-  const data = await memberRequest('/session');
-  if (!data.user) {
-    lockMember();
-    return data;
+  const epoch = generation,
+    current = session;
+  if (refreshing?.epoch === epoch) return refreshing.promise;
+  const promise = memberRequest('/session').then((data) => {
+    if (epoch !== generation || session !== current) return { user: session?.user || null };
+    if (!data.user) {
+      if (current) lockMember();
+      return data;
+    }
+    return acceptMemberSession(data);
+  });
+  refreshing = { epoch, promise };
+  try {
+    return await promise;
+  } finally {
+    if (refreshing?.promise === promise) refreshing = null;
   }
-  if (session?.user?.id && session.user.id !== data.user.id) lockMember();
-  return acceptMemberSession(data);
 }
 export async function memberHeaders() {
   await refreshMember();
@@ -248,7 +263,7 @@ if (typeof window !== 'undefined') {
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && session) {
       if (Date.now() >= deadline) lockMember();
-      else void refreshMember().catch(() => lockMember());
+      else void refreshMember().catch(() => toast('Conexão indisponível. Confira sua rede.'));
     }
   });
   window.addEventListener('pagehide', () => {

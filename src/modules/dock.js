@@ -1,9 +1,12 @@
+import './dock.css';
 import { h, icon, toast, refreshIcons } from '../ui.js';
 import { state, enabled, locationFilters } from '../api.js';
 import { reader } from './document-reader.js';
 import { submitAgent, hydrateAgent, turnsMarkup, areas } from './agent.js';
 import { normalize } from '../../shared/filter.js';
-import { TYPES } from './catalog.js';
+import { intent, safeHistory } from './agent-intent.js';
+import { BRAZIL_STATES } from '../../shared/assistant.js';
+import { TYPES, catalog } from './catalog.js';
 import { stage, react } from './stage.js';
 
 const prompts = {
@@ -22,12 +25,52 @@ const prompts = {
   busca: ['Encontrar notícias', 'Pesquisar legislação', 'Procurar vagas privadas'],
   default: ['Como usar o portal?', 'Encontrar notícias', 'Consultar o piso salarial'],
 };
-let regionData, recognizer;
+let regionData, recognizer, previous;
+function measureDock(root) {
+  const viewport = window.visualViewport;
+  const update = () => {
+    if (!root.isConnected) return;
+    const h = viewport?.height || innerHeight;
+    root.style.setProperty('--available', h + 'px');
+    root.style.setProperty(
+      '--keyboard',
+      Math.max(0, innerHeight - h - (viewport?.offsetTop || 0)) + 'px',
+    );
+    document.documentElement.style.setProperty(
+      '--reserve',
+      Math.ceil(root.offsetHeight + 112) + 'px',
+    );
+  };
+  const observer = new ResizeObserver(update);
+  observer.observe(root);
+  const minimize = (e) => {
+    if (!root.contains(e.target) && matchMedia('(max-width:740px)').matches) {
+      root.classList.remove('open');
+      if (e.type === 'focusin' && e.target.matches('input,textarea,select'))
+        root.classList.add('mini');
+    }
+  };
+  for (const ev of ['focusin', 'pointerdown']) document.addEventListener(ev, minimize);
+  for (const ev of ['resize', 'scroll']) viewport?.addEventListener(ev, update);
+  return () => {
+    observer.disconnect();
+    for (const ev of ['focusin', 'pointerdown']) document.removeEventListener(ev, minimize);
+    for (const ev of ['resize', 'scroll']) viewport?.removeEventListener(ev, update);
+  };
+}
 async function region(text) {
   const term = normalize(text)
     .replace(/[^\p{L}0-9]+/gu, ' ')
     .trim();
-  const uf = text.match(/\b([A-Z]{2})\b(?!.*\b[A-Z]{2}\b)/)?.[1];
+  const uf = text
+    .match(/\b[A-Za-z]{2}\b/g)
+    ?.reverse()
+    .find(
+      (w) =>
+        BRAZIL_STATES.includes(w.toUpperCase()) &&
+        (w === w.toUpperCase() || !/^(se|do|no|es|to|em|me|go|as|na|da|ao)$/i.test(w)),
+    )
+    ?.toUpperCase();
   regionData ??= fetch(import.meta.env.BASE_URL + 'data/municipios.json')
     .then((r) => r.json())
     .then((rows) =>
@@ -35,28 +78,44 @@ async function region(text) {
         .map(([c, s]) => [c, s, normalize(c).replace(/[^a-z0-9]+/g, ' ')])
         .sort((a, b) => b[2].length - a[2].length),
     );
-  const rows = await regionData;
+  const rows = await regionData.catch(() => {
+    regionData = null;
+    return [];
+  });
   const state = rows.some((r) => r[1] === uf) ? uf : '';
   const hits = rows.filter(
-    ([, s, n]) => (!state || s === state) && (' ' + term + ' ').includes(' ' + n + ' '),
+    ([, s, n]) =>
+      (!state || s === state) &&
+      (![
+        'luz',
+        'registro',
+        'saude',
+        'central',
+        'planalto',
+        'campo',
+        'progresso',
+        'bonito',
+        'vitoria',
+        'paulista',
+        'alegria',
+        'historia',
+        'educacao',
+        'vaga',
+        'escola',
+        'cidade',
+        'modelo',
+        'abre',
+        'flores',
+        'alto',
+        'uniao',
+      ].includes(n) ||
+        state ||
+        term.includes('em ' + n)) &&
+      (' ' + term + ' ').includes(' ' + n + ' '),
   );
   if (hits.length && hits[0][2] === hits[1]?.[2])
     throw Error('Acrescente a sigla do estado após a cidade, como Franca SP.');
   return hits.length ? { city: hits[0][0], state: hits[0][1] } : state ? { state, city: '' } : {};
-}
-function intent(text, fallback) {
-  const q = normalize(text);
-  return /concurso|edital|selecao publica/.test(q)
-    ? 'contests'
-    : /vaga|emprego|privad|particular/.test(q)
-      ? 'jobs'
-      : /piso|salario|carreira/.test(q)
-        ? 'salary'
-        : /legisla|direito|\blei\b/.test(q)
-          ? 'law'
-          : /noticia|recente/.test(q)
-            ? 'news'
-            : fallback;
 }
 function dictate(input, btn) {
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -89,6 +148,7 @@ function dictate(input, btn) {
   }
 }
 export function dock(main, page, id, render) {
+  previous?.();
   recognizer?.abort();
   const old = document.querySelector('#companion');
   if (!enabled('agent') || !enabled('ai')) {
@@ -100,6 +160,7 @@ export function dock(main, page, id, render) {
   root.dataset.cs = 'skip';
   root.setAttribute('aria-label', 'Voz do Professor · IA');
   if (!old) document.body.append(root);
+  previous = measureDock(root);
   const fallback =
     page === 'trabalhos'
       ? id === 'concursos'
@@ -108,12 +169,24 @@ export function dock(main, page, id, render) {
       : ['detalhe', 'direitos', 'busca'].includes(page)
         ? 'news'
         : 'guide';
-  const article = page === 'detalhe' ? main.querySelector('h1,h2')?.textContent : '';
+  const record = state.records.get(id);
+  const article =
+    page === 'detalhe'
+      ? safeHistory(
+          [
+            record?.title || main.querySelector('h1,h2')?.textContent,
+            record?.sourceName,
+            record?.summary || record?.body,
+          ]
+            .filter(Boolean)
+            .join(' · '),
+        ).slice(0, 580)
+      : '';
   const promptList = prompts[page] || prompts.default;
   const logged = !!state.memberUser;
   function draw(area, open = false, value = '') {
     root.classList.toggle('open', open);
-    root.innerHTML = `<div id="runway"></div><div class="dock-shell" data-agent-area="${area}"><div class="dock-hints">${promptList.map((t) => `<button type="button">${h(t)}</button>`).join('')}</div>
+    root.innerHTML = `<button type="button" data-restore aria-label="Mostrar barra de IA">IA</button><div id="runway"></div><div class="dock-shell" data-agent-area="${area}"><button type="button" data-mini aria-label="Minimizar barra de IA">${icon('chevron-down')}</button><div class="dock-hints">${promptList.map((t) => `<button type="button">${h(t)}</button>`).join('')}</div>
  <form class="dock-form"><div class="dock-body"><div class="dock-title"><strong>${areas[area]} · IA</strong><button type="button" data-agent-clear>Limpar</button><button type="button" data-hide aria-label="Recolher conversa">${icon('chevron-down')}</button></div>
  <div class="agent-turns" aria-live="polite">${turnsMarkup(area)}</div>
  ${logged ? `${reader(area)}<label class="dock-ok"><input type="checkbox" required name="consent"> Tenho 18 anos ou mais, sou profissional da educação no Brasil e autorizo enviar pergunta, últimos turnos e região ao Google, com estatísticas agregadas. Não incluirei dados pessoais.</label>` : '<a class="button primary" href="#/perfil">Entre na Minha Sala de Aula para usar a IA</a>'}
@@ -122,6 +195,12 @@ export function dock(main, page, id, render) {
  <button type="button" data-talk aria-pressed="false" aria-label="Ditar pergunta" title="Ditado pelo navegador. Revise antes de enviar.">${icon('mic')}</button>
  <button class="send-ai" aria-label="Enviar pergunta">${icon('arrow-up')}</button></div>
  <div class="agent-status" role="status"></div></form></div>`;
+    root.querySelector('[data-mini]').onclick = () => {
+      root.classList.remove('open');
+      root.classList.add('mini');
+      recognizer?.abort();
+    };
+    root.querySelector('[data-restore]').onclick = () => root.classList.remove('mini');
     stage(root, main, page);
     hydrateAgent(root);
     const form = root.querySelector('form'),
@@ -157,7 +236,7 @@ export function dock(main, page, id, render) {
           t === 'Recentes' ? { city: '', state: '', country: '' } : { type: t };
         state.catalogPage = 1;
         await render({ resetScroll: true });
-        if (t === 'Recentes' || t === 'Notícia') return;
+        return;
       }
       const value = t === 'Ler edital' ? 'Explique os requisitos deste edital.' : t;
       draw(intent(t, fallback), true, value);
@@ -167,14 +246,45 @@ export function dock(main, page, id, render) {
     for (const b of root.querySelectorAll('.dock-hints button'))
       b.onclick = () => suggest(b.textContent);
     const job = main.querySelector('[data-job-prompt]');
-    if (job) job.onclick = () => suggest('Vagas privadas para professores em ');
+    if (job)
+      job.onsubmit = (e) => {
+        e.preventDefault();
+        if (form.dataset.busy) return;
+        const kind = job.dataset.jobPrompt;
+        const criteria = job.elements.subject.value.trim();
+        const prompt =
+          (kind === 'jobs'
+            ? 'Busque vagas privadas para professores, com contato e link de candidatura'
+            : 'Busque concursos públicos para professores, com prazo e link do edital') +
+          (criteria ? ' — ' + criteria : '') +
+          '.';
+        const consent = form.elements.consent?.checked;
+        root.classList.remove('mini');
+        draw(kind, true, prompt);
+        const next = root.querySelector('form');
+        if (!logged) {
+          root.querySelector('.dock-body a')?.focus();
+          return;
+        }
+        if (consent) {
+          next.elements.consent.checked = true;
+          next.requestSubmit();
+        } else {
+          next.elements.consent.focus({ preventScroll: true });
+          next.querySelector('.agent-status').textContent =
+            'Confira a pergunta e autorize a consulta para enviar.';
+        }
+      };
     form.onsubmit = async (e) => {
       e.preventDefault();
       e.stopPropagation();
       expand();
       if (!logged || !state.memberUser || form.dataset.busy) return;
       const text = input.value.trim();
-      if (!text) return;
+      if (text.length < 2) {
+        status.textContent = 'Escreva uma pergunta com pelo menos dois caracteres.';
+        return;
+      }
       const target = intent(text, area);
       if (target !== area) {
         const checked = form.elements.consent.checked;
@@ -218,7 +328,7 @@ export function dock(main, page, id, render) {
           else render({ resetScroll: true });
           return;
         }
-        if (page === 'direitos') {
+        if (page === 'direitos' && ['news', 'law'].includes(area)) {
           const type = TYPES.find((t) => query.includes(normalize(t)));
           const match = query.match(/(?:sobre|assunto|tema)\s+(.+?)(?:\s+em\s+|$)/);
           if (
@@ -252,12 +362,21 @@ export function dock(main, page, id, render) {
             arrangeCards();
             (await import('./portal.js')).refreshDiscussion(main);
             window.scrollTo(0, 0);
+            if (
+              /^(filtr|mostr|exib|traga|quero ver|noticia|legisla|recentes)/.test(query) &&
+              !/resum|explique|pesqui|analise/.test(query)
+            ) {
+              input.value = '';
+              root.classList.remove('open');
+              toast('Filtro aplicado ao catálogo.');
+              return;
+            }
           }
         }
         if (!state.config.ai?.interactive) throw Error('Consultas de IA indisponíveis no momento.');
-        if (article) input.value = (text + ' — Publicação em leitura: ' + article).slice(0, 1000);
+
         react('think');
-        await submitAgent(form);
+        await submitAgent(form, article);
         const feedback = form.querySelector('.agent-mascot').dataset.state;
         react(
           feedback === 'found'
@@ -267,7 +386,11 @@ export function dock(main, page, id, render) {
             : 'sad',
         );
         const list = form.querySelector('.agent-turns');
-        list.scrollTop = list.scrollHeight;
+        const last =
+          list.querySelector('[data-agent-answer]:last-of-type') || list.lastElementChild;
+        if (last)
+          form.querySelector('.dock-body').scrollTop =
+            last.getBoundingClientRect().top - list.getBoundingClientRect().top;
       } catch (err) {
         status.textContent = err.message;
         react('sad');

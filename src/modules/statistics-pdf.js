@@ -38,6 +38,9 @@ export async function buildStatisticsPdf(report) {
       pdf.setFont('helvetica', bold ? 'bold' : 'normal');
       pdf.setFontSize(size);
       pdf.setTextColor(40, 40, 48);
+      pdf.setFont('helvetica', bold ? 'bold' : 'normal');
+      pdf.setFontSize(size);
+      pdf.setTextColor(40, 40, 48);
       pdf.text(line, left, y);
       y += size * 0.45 + 1;
     }
@@ -56,6 +59,10 @@ export async function buildStatisticsPdf(report) {
     `${report.total} publicações | ${report.stories} relatos | ${report.surveys} instrumentos de pesquisa publicados`,
     { bold: true, gap: 8 },
   );
+  if (Number.isFinite(report.views?.total))
+    text(
+      `${report.views.total.toLocaleString('pt-BR')} visualizações no período. A contagem inclui retornos e considera todas as regiões e categorias.`,
+    );
   const groups = [
     ['Composição do catálogo', report.types],
     ['Categorias editoriais dos relatos (até cinco por relato)', report.storyCategories || []],
@@ -82,6 +89,7 @@ export async function buildStatisticsPdf(report) {
     ['Estados informados nas consultas', report.queryPlaces],
     ['Consultas por mês', report.queryTimeline],
     ['Origem das entradas (sem filtro de estado ou categoria)', report.trafficSources || []],
+    ['Instagram: publicações por dia', report.instagram?.publications || []],
     ['Instagram: horários planejados (Brasília, desde 3.8)', report.instagram?.plannedHours || []],
     ['Instagram: horários de publicação (Brasília)', report.instagram?.actualHours || []],
   ];

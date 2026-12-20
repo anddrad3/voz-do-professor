@@ -93,13 +93,16 @@ export async function workPage(id) {
         `<a class="chip ${selected[0] === k ? 'active' : ''}" href="#/trabalhos/${k}">${t}</a>`,
     )
     .join('');
-  const map = enabled('school') ? await radar() : '';
-  const extra =
-    selected[0] === 'concursos'
-      ? await catalog('contests')
-      : selected[0] === 'oportunidades'
-        ? `<article class="card"><h2>Vagas em escolas particulares</h2><p>Informe a disciplina e a cidade na barra de IA. Peça vagas com contato e link de candidatura. Confira também os contatos das escolas no mapa.</p><button class="button" data-job-prompt>Procurar vagas privadas</button></article>`
-        : '';
+  const radarTab = selected[0] === 'radar';
+  const map = radarTab ? await radar() : '';
+  const contests = selected[0] === 'concursos';
+  const search =
+    enabled('agent') && enabled('ai')
+      ? `<form class="work-query" data-job-prompt="${contests ? 'contests' : 'jobs'}">
+    <label>${contests ? 'Concursos públicos' : 'Vagas em escolas particulares'}<input name="subject" maxlength="180" placeholder="Ex. Filosofia em Franca, SP"></label>
+    <button class="button primary">${icon('search')} Pesquisar com IA</button></form>`
+      : '<p>A pesquisa com IA está desativada.</p>';
+  const extra = radarTab ? '' : search + (contests ? await catalog('contests') : '');
   return `<div class="work"><h1>Trabalhos</h1><div class="work-tabs">${buttons}</div>${extra}${map}</div>`;
 }
 
@@ -180,12 +183,13 @@ export function mountPortal(main, area, id, render) {
     localStorage.removeItem('voz-school-region');
     render();
   });
-  main.querySelector('[data-stats-download]')?.addEventListener('click', async () => {
-    try {
-      await (await import('./statistics.js')).exportStatistics();
-    } catch (err) {
-      toast(err.message);
-    }
-  });
+  for (const download of main.querySelectorAll('[data-stats-download]'))
+    download.addEventListener('click', async () => {
+      try {
+        await (await import('./statistics.js')).exportStatistics();
+      } catch (err) {
+        toast(err.message);
+      }
+    });
   dock(main, area, id, render);
 }

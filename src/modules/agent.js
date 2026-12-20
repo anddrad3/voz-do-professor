@@ -1,4 +1,5 @@
 import './agent.css';
+import { safeHistory } from './agent-intent.js';
 import { mountReader, userExcerpt } from './document-reader.js';
 import { state, enabled, locationFilters, savePrivate } from '../api.js';
 
@@ -23,7 +24,7 @@ const session = (area) => {
   return conversations.get(area);
 };
 function recordCard(r) {
-  if (r.kind === 'opportunity') {
+  if (r.kind === 'opportunity' && r.type !== 'Seleção privada') {
     const lines = [
       ['Instituição', r.organization],
       ['Área', r.discipline],
@@ -113,7 +114,7 @@ export function hydrateAgent(root) {
     void savePrivate().catch(() => {});
   });
 }
-export async function submitAgent(form) {
+export async function submitAgent(form, article = '') {
   if (form.dataset.busy) return;
   const shell = form.closest('[data-agent-area]'),
     area = shell.dataset.agentArea,
@@ -133,11 +134,14 @@ export async function submitAgent(form) {
   }
   const history = session(area)
     .slice(-6)
-    .map((t) => ({ role: t.role, text: t.text.slice(0, 1000) }));
+    .map((t) => ({ role: t.role, text: safeHistory(t.text) }))
+    .filter((t) => t.text.length >= 2);
   const list = shell.querySelector('.agent-turns'),
     status = form.querySelector('.agent-status'),
     mascot = shell.querySelector('.agent-mascot');
-  const buttons = [...form.querySelectorAll('button,select')];
+  const buttons = [
+    ...form.querySelectorAll('button:not([data-hide]):not([data-agent-clear]),select'),
+  ].filter((el) => !el.disabled);
   const controller = new AbortController();
   aborter?.abort();
   aborter = controller;
@@ -154,7 +158,9 @@ export async function submitAgent(form) {
       headers: await (await import('./member-client.js')).memberHeaders(),
       body: JSON.stringify({
         area,
-        message,
+        message: article
+          ? (message + ' — Publicação em leitura: ' + article).slice(0, 1000)
+          : message,
         ...userExcerpt(form),
         history,
         focus: area === 'research' ? focus : [],
@@ -166,7 +172,9 @@ export async function submitAgent(form) {
         termsVersion: TERMS_VERSION,
       }),
     });
-    const answer = await response.json();
+    const answer = await response.json().catch(() => {
+      throw Error('A IA não respondeu. Tente novamente em instantes.');
+    });
     if (!response.ok) throw Error(answer.error || 'Não foi possível concluir a consulta.');
     if (controller.signal.aborted) return;
     const use = form.querySelector('[data-use]');
@@ -181,7 +189,7 @@ export async function submitAgent(form) {
       .forEach((el) =>
         attachSuggestions(el, turns[Number(el.dataset.agentAnswer)].searchSuggestions),
       );
-    form.elements.message.value = '';
+    if (form.elements.message.value.trim() === message) form.elements.message.value = '';
     mascot.dataset.state = 'found';
     status.textContent = answer.cached
       ? 'Resposta recente recuperada, sem nova chamada à IA.'

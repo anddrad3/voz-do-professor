@@ -26,11 +26,11 @@ export async function profile(options = {}) {
   if (!options.private)
     return (await import('./member-profile.js')).memberProfile(() => profile({ private: true }));
   const p = state.profile;
-  const all = (
-    await Promise.all(
-      ['content', 'school', 'opportunity', 'story', 'survey'].map((k) => loadRecords(k)),
-    )
-  ).flat();
+  const feeds = await Promise.allSettled(
+    ['content', 'school', 'opportunity', 'story', 'survey'].map((k) => loadRecords(k)),
+  );
+  const all = feeds.flatMap((result) => (result.status === 'fulfilled' ? result.value : []));
+  const partial = feeds.some((result) => result.status === 'rejected');
   const saved = new Map(
     state.savedRecords.filter((r) => canReadSnapshot(r, enabled)).map((r) => [r.id, r]),
   );
@@ -40,7 +40,9 @@ export async function profile(options = {}) {
   const alerts = localAlerts(all.filter((r) => r.kind === 'content' || r.kind === 'opportunity'));
   state.currentAlerts = alerts;
   return (
-    '' +
+    (partial
+      ? notice('Parte do catálogo está indisponível. Seus dados salvos foram preservados.')
+      : '') +
     greeting('Este é seu espaço para guardar publicações, consultas e preferências.') +
     notice(
       'Suas preferências, alertas e favoritos são sincronizados pela sua conta. Saia da conta ao usar um computador compartilhado.',
