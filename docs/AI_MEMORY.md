@@ -1,6 +1,6 @@
 ## Portal 6 · 20/12/2026
 
-6.3.0-rc.2 · Em avaliação em codex/portal-6. Base estável v6.2.0 (903c433). Cabeçalho em 864ed81, barra de IA em e16af08, arremessos em 534a36c. Sem mudança de banco. Aguardar OK para a etapa 3 (casa do mascote, retorno e convite). Preservar a velocidade do gesto e o botão minimizado em #/perfil. [Portal 6](contexto/PORTAL6.md) reúne o roteiro, as verificações e os limites da prévia.
+6.3.0-rc.3 · Em avaliação em codex/portal-6. Base estável v6.2.0 (903c433). Cabeçalho 864ed81, barra de IA e perfil e16af08, arremessos 534a36c, Bigode na barra e retorno 27b09a4. Sem mudança de banco. Aguardar OK para a etapa 4 (cards de notícia). [Portal 6](contexto/PORTAL6.md) reúne o roteiro e os testes. Preservar o bloco grids de mascote.html e a rota homônima no deploy.
 
 6.2.0 · Bigode com física e orientação local, região para carreira e oportunidades, menu móvel de hologramas, confirmação do perfil, PDF no clique e leis do Senado. Guias [Portal 6](contexto/PORTAL6.md), [agente](contexto/AGENTE.md), [automação](contexto/AUTOMACAO.md). Sem migração de esquema. Retorno para v6.1.0 (40b4bc0) preservando o banco e dados posteriores. Conferir api/versions e diagnóstico privado no host antes de afirmar disponibilidade do Gemini.
 

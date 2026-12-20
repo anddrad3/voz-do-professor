@@ -1,8 +1,20 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '6.3.0-rc.2';
+export const PLATFORM_VERSION = '6.3.0-rc.3';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-20',
+    status: 'Em avaliação',
+    commits: ['27b09a4'],
+    title: 'Etapa 3 · O Bigode volta para casa',
+    changes: [
+      'O mascote fica na barra de IA e acompanha o botão circular quando ela é minimizada.',
+      'Segure e lance o Bigode. Depois de quatro segundos sem interação, ele volta aos pulinhos.',
+      'Com movimento reduzido, o retorno é uma transição breve. Dois toques na barra sobre o Bigode abrem os bastidores.',
+    ],
+  },
+  {
+    version: '6.3.0-rc.2',
     date: '2026-12-20',
     status: 'Em avaliação',
     commits: ['e16af08', '534a36c'],
