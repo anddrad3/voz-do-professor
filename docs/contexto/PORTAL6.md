@@ -48,3 +48,9 @@ O pacote anterior e o ambiente estão preservados na hospedagem. A pasta privada
 - Menu e notícias em `portal.css`, `app.js` e `ui.js`. As abas abrem a legenda por animação em telas compactas. A lista usa a foto licenciada com crédito. A grade e a visualização completa continuam independentes.
 - `photo-editor.js` e `photo-editor.css` compartilham o recorte circular entre portal e gestão. Validar seleção, centralização, arraste, prévia e aplicação. A gravação final acontece no formulário do perfil.
 - `dock.css` usa área visível do teclado e reserva medida da barra. Foco em formulário externo no celular recolhe a barra. Botão IA restaura. Erros de gravação não invalidam o login. Consulte também `tests/portal61.test.js` para a corrida de sessão e a lista.
+
+## 6.2.0 · interação
+- Menu flutuante em portal.css, altura do cabeçalho observada em app.js. Somente hologramas em até 969 px, com nomes acessíveis.
+- Bigode usa o modelo (4) fornecido. runway.js mantém as coordenadas em unidades virtuais, integra a física em subpassos, permite captura durante voo e cancela o retorno de quatro segundos ao pegar. Arraste rápido lateral para girar ou segure por 200 ms para lançar. stage.js liga os gestos à deformação e à expressão de model3d.js.
+- profile-guard.js compara os campos da conta, inclusive a foto recortada. Modal ao trocar de rota ou sair e confirmação nativa ao fechar. Não bloqueia a expiração de segurança.
+- statistics.js atualiza os dados do recorte no clique e gera o PDF localmente. Sem rede usa os dados em tela com aviso.

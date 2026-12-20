@@ -1,3 +1,4 @@
+import { watchProfile, canLeave, hasEdits } from './modules/profile-guard.js';
 import { openSearch, closeSearch } from './modules/header-search.js';
 import { applyTheme, resolvedTheme } from './modules/theme.js';
 import { hydrateViews } from './modules/views.js';
@@ -100,6 +101,7 @@ const route = () => {
   };
 };
 async function render({ direction = 1, resetScroll = false, scrollTarget } = {}) {
+  if (hasEdits() && !(await canLeave())) return;
   const renderStarted = performance.now();
   const revision = ++version;
   const { area, id } = route();
@@ -116,7 +118,7 @@ async function render({ direction = 1, resetScroll = false, scrollTarget } = {})
       .then((next) => {
         const changed = JSON.stringify(next) !== JSON.stringify(state.config);
         state.config = next;
-        if (changed && revision === version) void render();
+        if (changed && revision === version && !hasEdits()) void render();
       })
       .catch(() => {});
   if (revision !== version) return;
@@ -234,6 +236,7 @@ async function render({ direction = 1, resetScroll = false, scrollTarget } = {})
     main.dataset.view = state.view;
     hydrateSavedChats(main);
     mountPortal(main, area, id, render);
+    watchProfile(main);
     hydrateRadar(main);
     hydrateViews(area === 'trabalhos' ? id || 'radar' : area, id);
     arrangeCards();
@@ -281,6 +284,7 @@ document.addEventListener('click', async (e) => {
   const action = el.dataset.action;
   try {
     if (action === 'home') {
+      if (hasEdits() && !(await canLeave())) return;
       state.catalogPage = 1;
       state.filters.content = {};
       document.querySelector('#dialog').close();
@@ -502,6 +506,7 @@ window.addEventListener('voz-session-ended', () => {
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-member-action],[data-member-withdraw]');
   if (!b || b.disabled) return;
+  if (hasEdits() && !(await canLeave())) return;
   b.disabled = true;
   try {
     if (b.dataset.memberWithdraw) {
@@ -585,6 +590,7 @@ document.addEventListener('submit', async (e) => {
       if (location.hash === dest) await render();
       else location.hash = dest;
     } else if (await submitProfile(type, form, v)) {
+      watchProfile(form.closest('main'));
       await render();
     }
   } catch (error) {
@@ -611,7 +617,12 @@ document.addEventListener('change', (e) => {
   }
   if (e.target.name === 'state') form.elements.city.value = '';
 });
-window.addEventListener('hashchange', () => {
+window.addEventListener('hashchange', async (event) => {
+  if (hasEdits()) {
+    history.replaceState(history.state, '', event.oldURL);
+    if (!(await canLeave())) return;
+    history.replaceState(history.state, '', event.newURL);
+  }
   state.catalogPage = 1;
   const current = location.hash || '#/direitos';
   const backwards = routeTrail.at(-2) === current;
@@ -625,6 +636,10 @@ window.addEventListener('pagehide', () => window.speechSynthesis?.cancel());
 window.addEventListener('storage', (e) => {
   if (e.key === 'voz-local-v2') location.reload();
 });
+const header = document.querySelector('.header');
+new ResizeObserver(() =>
+  document.documentElement.style.setProperty('--portal-header', header.offsetHeight + 'px'),
+).observe(header);
 bootRoom(render);
 collectTraffic();
 installPhotoEditor();

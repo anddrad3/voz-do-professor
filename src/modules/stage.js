@@ -68,7 +68,8 @@ export function stage(root, main, page) {
     node.id = 'bigode';
     node.innerHTML = `<button type="button" aria-label="Bigode, mascote do portal" id="tap-bigode">${agentMascot()}<canvas id="stage"></canvas></button><div id="clock" aria-hidden="true"></div><button id="front" type="button" title="Voltar à posição inicial" aria-label="Virar de frente"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>Centralizar</button>`;
     const tap = node.querySelector('#tap-bigode');
-    tap.title = 'Arraste para lançar ou dê dois toques para abrir os bastidores';
+    tap.title =
+      'Deslize de lado para girar, segure para lançar ou dê dois toques para abrir os bastidores';
     tap.setAttribute('aria-label', 'Bigode · Abrir bastidores com dois toques ou Enter');
     movement = runway(
       node,
@@ -83,6 +84,8 @@ export function stage(root, main, page) {
         }
       },
       reduced,
+      () => model,
+      react,
     );
     for (const e of ['keydown', 'pointerdown', 'scroll', 'pointermove'])
       window.addEventListener(e, wake, { passive: true });
@@ -113,7 +116,7 @@ export function stage(root, main, page) {
   if (!node.dataset.started && (!reduced.matches || lab)) {
     node.dataset.started = 'true';
     import('./model3d.js')
-      .then((m) => m.mountModel(node))
+      .then((m) => m.mountModel(node, movement.PH))
       .then((m) => {
         model = m;
         node.classList.add('loaded');

@@ -2,7 +2,7 @@ import './impact.css';
 import { impactPage } from './impact.js';
 import { BRAZIL_STATES } from '../../shared/assistant.js';
 import { api, enabled } from '../api.js';
-import { h, heading, empty, icon, select } from '../ui.js';
+import { toast, h, heading, empty, icon, select } from '../ui.js';
 
 let liveTimer;
 let period = null,
@@ -67,8 +67,8 @@ export async function statisticsPage() {
       'A educação em números',
       'O que circula no portal e quais temas mobilizam a comunidade.',
     ) +
-    `<div class="work-tabs"><span class="muted">${h([report.from, report.to, report.state, report.category].filter(Boolean).join(' · '))}</span>${enabled('statisticsExport') ? '<button class="button small" data-stats-download>Baixar relatório em PDF</button>' : ''}</div>${impactPage(report)}<details class="card impact-advanced"><summary>Análise avançada e metodologia</summary>
-    ${enabled('statisticsExport') ? '<button class="button" data-stats-download>Baixar gráficos e análise em PDF</button>' : ''}
+    `<div class="work-tabs"><span class="muted">${h([report.from, report.to, report.state, report.category].filter(Boolean).join(' · '))}</span>${enabled('statisticsExport') ? `<button type="button" class="button primary" data-stats-download>${icon('download')} Baixar estatísticas em PDF</button>` : ''}</div>${impactPage(report)}<details class="card impact-advanced"><summary>Análise avançada e metodologia</summary>
+    ${enabled('statisticsExport') ? `<div class="stack"><p>Gere agora o relatório dos filtros selecionados, com gráficos, análise e metodologia.</p><button type="button" class="button primary" data-stats-download>${icon('download')} Gerar e baixar PDF agora</button></div>` : ''}
     <div class="grid stats-totals"><article class="card"><div class="meta">Publicações visíveis</div><strong>${report.total}</strong></article><article class="card"><div class="meta">Relatos publicados</div><strong>${report.stories}</strong></article><article class="card"><div class="meta">Pesquisas publicadas</div><strong>${report.surveys}</strong></article></div>
     <div class="grid stats-grid">${bars('Categorias dos relatos', report.storyCategories || [])}${donut(report.types)}${bars('Publicações por mês', report.timeline, true)}${bars('Localidade das publicações', report.places)}${bars('Assuntos mais consultados com IA', report.queryTopics)}${bars('Estados informados nas consultas', report.queryPlaces)}${bars('Consultas por mês', report.queryTimeline, true)}${bars('Origem das entradas', report.trafficSources || [])}</div>
     <section id="live-statistics">${liveStatistics(report)}</section><article class="card accent-block"><div class="meta">${icon('sparkles')} Leitura dos números por IA</div>${report.insight ? `<p>${h(report.insight.summary)}</p><p class="muted">${h(report.insight.model)} · ${h(new Date(report.insight.generatedAt).toLocaleString('pt-BR'))} · ${h(report.from)} a ${h(report.to)}</p>` : '<p>A interpretação automática é atualizada no ciclo diário para os últimos 12 meses. Ela aparece quando corresponde exatamente aos dados exibidos. Outros períodos continuam disponíveis nos gráficos, sem gerar novas cobranças.</p>'}</article>
@@ -88,9 +88,36 @@ export function setStatisticsPeriod(form) {
 
 export async function exportStatistics() {
   if (!enabled('statistics') || !enabled('statisticsExport') || !currentReport) return;
-  const { buildStatisticsPdf } = await import('./statistics-pdf.js');
-  const pdf = await buildStatisticsPdf(currentReport);
-  pdf.save(`voz-do-professor-estatisticas-${currentReport.from}-${currentReport.to}.pdf`);
+  const snapshot = currentReport;
+  const buttons = Array.from(document.querySelectorAll('[data-stats-download]'), (b) => [
+    b,
+    b.innerHTML,
+  ]);
+  if (buttons.some(([b]) => b.disabled)) return;
+  for (const [b] of buttons) {
+    b.disabled = true;
+    b.textContent = 'Gerando PDF…';
+    b.setAttribute('aria-busy', 'true');
+  }
+  try {
+    const { from, to, state, category } = snapshot;
+    const query = new URLSearchParams({ from, to, state: state || '', category: category || '' });
+    const [report, { buildStatisticsPdf }] = await Promise.all([
+      api('/statistics?' + query).catch(() => {
+        toast('Sem atualização. O PDF usará os dados exibidos.');
+        return snapshot;
+      }),
+      import('./statistics-pdf.js'),
+    ]);
+    const pdf = await buildStatisticsPdf(report);
+    pdf.save(`voz-do-professor-estatisticas-${report.from}-${report.to}.pdf`);
+  } finally {
+    for (const [b, label] of buttons) {
+      b.disabled = false;
+      b.innerHTML = label;
+      b.removeAttribute('aria-busy');
+    }
+  }
 }
 
 function liveStatistics(r) {

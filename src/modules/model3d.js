@@ -4,7 +4,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { MarchingCubes } from 'three/addons/objects/MarchingCubes.js';
 import grids from './model-grid.json';
 // Modelo e animações fornecidos por Matheus. Uma cena para o portal e o laboratório.
-export async function mountModel(host) {
+export async function mountModel(host, PH) {
   const $ = (sel) => host.querySelector(sel),
     html = host;
   const noop = () => {},
@@ -1368,7 +1368,6 @@ vec3 bendN(vec3 p,vec3 nn){float a=bendA(p),c=cos(a),n=sin(a);return normalize(v
   const ray = new THREE.Raycaster(),
     ndc = new THREE.Vector2();
   let down = null,
-    dragging = false,
     spin = 0,
     spinV = 0,
     spinW = 0,
@@ -1392,61 +1391,7 @@ vec3 bendN(vec3 p,vec3 nn){float a=bendA(p),c=cos(a),n=sin(a);return normalize(v
     buzz(8);
   }
   frontB.addEventListener('click', faceFront);
-  const RPX = 0.012;
-  let hist = [];
-  const flick = () => {
-    const t = performance.now(),
-      a = hist[0],
-      b = hist[hist.length - 1];
-    if (!a || t - b[0] > 80 || b[0] - a[0] < 8) return 0;
-    return cl(((b[1] - a[1]) / (b[0] - a[0])) * 1000 * RPX, -24, 24);
-  };
   let spinIdle = 0;
-  canvas.addEventListener('pointerdown', (e) => {
-    if (!canvas.closest('#model-slot') || !e.isPrimary) return;
-    hist = [[performance.now(), e.clientX]];
-    spinV = 0;
-    gesture();
-    facing = false;
-    spinW = 0;
-    down = { x: e.clientX, y: e.clientY, lx: e.clientX };
-    dragging = false;
-    canvas.setPointerCapture(e.pointerId);
-  });
-  canvas.addEventListener('pointermove', (e) => {
-    if (!down) {
-      if (e.pointerType === 'mouse' && ready) canvas.style.cursor = hit(e) ? 'pointer' : 'grab';
-      return;
-    }
-    if (!dragging && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) {
-      dragging = true;
-      canvas.style.cursor = 'grabbing';
-      hideHint();
-    }
-    if (dragging) {
-      spin += (e.clientX - down.lx) * RPX;
-      down.lx = e.clientX;
-      const t = performance.now();
-      hist.push([t, e.clientX]);
-      while (hist.length > 2 && t - hist[0][0] > 100) hist.shift();
-    }
-  });
-  canvas.addEventListener('pointerup', (e) => {
-    if (down && !dragging && ready && hit(e)) {
-      play('smile');
-      hideHint();
-    }
-    if (dragging) {
-      spinV = flick();
-      canvas.style.cursor = 'grab';
-    }
-    down = null;
-    dragging = false;
-  });
-  canvas.addEventListener('pointercancel', () => {
-    down = null;
-    dragging = false;
-  });
   const tv = new THREE.Vector3();
   function toScreen(o) {
     o.getWorldPosition(tv);
@@ -1479,7 +1424,7 @@ vec3 bendN(vec3 p,vec3 nn){float a=bendA(p),c=cos(a),n=sin(a);return normalize(v
   char.add(clockAnchor);
   function frame(now) {
     requestAnimationFrame(frame);
-    if (now - last < (W < 165 ? 39 : 18)) return;
+    if (now - last < (PH.mode || down || Math.abs(spinV) > 1 ? 14 : W < 165 ? 39 : 18)) return;
     if (document.hidden || !host.isConnected || host.hidden) {
       last = now;
       return;
@@ -1504,6 +1449,45 @@ vec3 bendN(vec3 p,vec3 nn){float a=bendA(p),c=cos(a),n=sin(a);return normalize(v
         stop();
         tell({ mascote: 'ended', anim: n });
       }
+    }
+    if (!reduce) {
+      if (PH.mode === 'held') {
+        const f = Math.sin(Tm * 34);
+        T.eW = 1.24;
+        T.eH = 1.32;
+        T.brow = 0.9;
+        T.bA = -0.6;
+        T.sL = -0.45 + 0.55 * f;
+        T.sR = -0.45 - 0.55 * f;
+        T.sY = 0.3;
+        T.blush = 1.35;
+        T.hz += 0.07 * Math.sin(Tm * 19);
+        T.hx += 0.05 * Math.sin(Tm * 13);
+        T.ey = 0.015;
+        T.clk = 1;
+      } else if (PH.mode === 'fly') {
+        T.eW = 1.16;
+        T.eH = 1.26;
+        T.brow = 0.7;
+        T.bA = -0.35;
+        T.sL = T.sR = -0.35;
+        T.sY = -0.25;
+      }
+      {
+        const jk = 420,
+          jc = 11;
+        PH.jvx += (-jk * PH.jx - jc * PH.jvx) * dt;
+        PH.jx += PH.jvx * dt;
+        PH.jvy += (-jk * PH.jy - jc * PH.jvy) * dt;
+        PH.jy += PH.jvy * dt;
+        if (Math.abs(PH.jx) > 0.45) PH.jx = Math.sign(PH.jx) * 0.45;
+        if (Math.abs(PH.jy) > 0.45) PH.jy = Math.sign(PH.jy) * 0.45;
+      }
+      const tiltT = PH.mode
+        ? cl(-PH.vx * 0.045, -0.55, 0.55) + (PH.mode === 'held' ? 0.04 * Math.sin(Tm * 9) : 0)
+        : 0;
+      PH.tilt += (tiltT - PH.tilt) * (1 - Math.exp(-dt * 10));
+      char.rotation.z = PH.tilt;
     }
     springs(dt);
     if (!landed && S.y.p < 0.06) {
@@ -1558,7 +1542,20 @@ vec3 bendN(vec3 p,vec3 nn){float a=bendA(p),c=cos(a),n=sin(a);return normalize(v
       hideHint();
     }
     const sq = v('sq');
-    sqG.scale.set(1 + sq * 0.5, 1 - sq, 1 + sq * 0.5);
+    let SX = 1 - PH.jx + PH.jy * 0.55,
+      SY = 1 - PH.jy + PH.jx * 0.55;
+    if (PH.mode) {
+      const sp = Math.hypot(PH.vx, PH.vy) + 1e-6,
+        st = Math.min(0.26, sp * 0.011);
+      SY *= 1 + (st * Math.abs(PH.vy)) / sp - (st * 0.5 * Math.abs(PH.vx)) / sp;
+      SX *= 1 + (st * Math.abs(PH.vx)) / sp - (st * 0.5 * Math.abs(PH.vy)) / sp;
+      if (PH.mode === 'held') {
+        SY *= 1.07;
+        SX *= 0.965;
+      }
+    }
+    sqG.scale.set((1 + sq * 0.5) * SX, (1 - sq) * SY, (1 + sq * 0.5) * SX);
+
     pivot.rotation.set(v('hx'), v('hy'), v('hz'));
     blinkIn -= dt;
     if (blinkIn < 0 && blinkT < 0) {
@@ -1681,5 +1678,21 @@ vec3 bendN(vec3 p,vec3 nn){float a=bendA(p),c=cos(a),n=sin(a);return normalize(v
   canvas.classList.add('ready');
   last = performance.now();
   requestAnimationFrame(frame);
-  return { play, stop, front: faceFront, anims: Object.keys(ACT) };
+  return {
+    play,
+    stop,
+    hit,
+    turn(dx) {
+      down = true;
+      facing = false;
+      spinW = spinV = 0;
+      spin += dx * 0.012;
+    },
+    release(v) {
+      down = null;
+      spinV = v;
+    },
+    front: faceFront,
+    anims: Object.keys(ACT),
+  };
 }
