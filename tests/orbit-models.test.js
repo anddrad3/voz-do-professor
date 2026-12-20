@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../src/modules/orbits-data.json' with { type: 'json' };
-import { menuModels } from '../src/modules/orbit-models.js';
+import { drawSolid, menuModels, orbitSpeed } from '../src/modules/orbit-models.js';
 
 const models = menuModels(data);
 
@@ -37,5 +37,47 @@ test('partículas finitas e dentro do canvas em qualquer giro, inclusive durante
       assert.ok(size > 0 && radius + size / 2 <= 50, name);
       assert.ok(Math.abs(y) + pitch * radius + size / 2 <= 50, name);
     }
+  }
+});
+
+test('balança e olho completam 360° com perspectiva e permanecem inteiros durante a interação', () => {
+  for (const name of ['direitos', 'transparencia']) {
+    const points = models[name];
+    const eye = name === 'transparencia';
+    let left, right;
+    const ctx = {
+      fillRect(x, y, w, h) {
+        assert.ok(x >= 0 && y >= 0 && x + w <= 100 && y + h <= 100, name);
+        left = Math.min(left, x);
+        right = Math.max(right, x + w);
+      },
+    };
+    const widths = [];
+    for (let deg = 0; deg <= 360; deg += 5) {
+      const time = (2 * Math.PI + (deg * Math.PI) / 180 - (eye ? 0.88 : 0)) / orbitSpeed;
+      left = Infinity;
+      right = -Infinity;
+      drawSolid(ctx, points, time, 0, eye);
+      widths.push(right - left);
+      drawSolid(ctx, points, time, 1, eye);
+    }
+    assert.ok(widths[0] > 80 && widths[36] > 80);
+    for (const w of [widths[18], widths[54]]) assert.ok(w > 35 && w < 65);
+    assert.ok(Math.abs(widths[0] - widths[72]) < 1e-8);
+    const trace = [];
+    const marker = {
+      fillRect(x, y, w) {
+        trace.push(x + w / 2);
+      },
+    };
+    for (let quarter = 0; quarter <= 4; quarter++)
+      drawSolid(
+        marker,
+        [[10, 0, 0, 2]],
+        (2 * Math.PI + (quarter * Math.PI) / 2 - (eye ? 0.88 : 0)) / orbitSpeed,
+        0,
+        eye,
+      );
+    assert.deepEqual(trace.map(Math.round), [60, 50, 40, 50, 60]);
   }
 });

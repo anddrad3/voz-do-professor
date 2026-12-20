@@ -1,8 +1,18 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '6.0.3';
+export const PLATFORM_VERSION = '6.0.4';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-20',
+    status: 'Disponível',
+    commits: [],
+    title: 'Giro completo da balança e do olho',
+    changes: [
+      'Direitos e Notícias e Transparência agora têm hologramas com volume e giro contínuo de 360°. A opção de reduzir movimento mantém os símbolos imóveis.',
+    ],
+  },
+  {
+    version: '6.0.3',
     date: '2026-12-20',
     status: 'Disponível',
     commits: [],

@@ -1,5 +1,5 @@
 import data from './orbits-data.json';
-import { menuModels } from './orbit-models.js';
+import { drawSolid, menuModels, orbitSpeed } from './orbit-models.js';
 
 const models = menuModels(data);
 let dispose;
@@ -44,7 +44,7 @@ export function orbits(nav) {
     if (t - last < 42) return;
     last = t;
     const color = document.documentElement.dataset.theme === 'dark' ? '#ff2835' : '#bd0011';
-    for (const [i, v] of all.entries()) {
+    for (const v of all) {
       const { ctx, pts, name } = v;
       v.k += (Number(v.hover) - v.k) * 0.16;
       ctx.clearRect(0, 0, 100, 100);
@@ -53,20 +53,20 @@ export function orbits(nav) {
         drawSphere(ctx, pts, t, v.k, name === 'estatisticas');
         continue;
       }
-      const hand = name === 'voz';
-      // Manter as silhuetas legíveis mesmo na posição de maior rotação.
-      const phase = t * 0.0012 + i * 1.28;
-      const ang = hand ? t * 0.00049 : t ? Math.sin(phase) * 0.43 : 0;
-      const pitch = hand || !t ? 0 : 0.14 + 0.09 * Math.sin(phase * 0.8);
+      if (name === 'direitos' || name === 'transparencia') {
+        drawSolid(ctx, pts, t, v.k, name === 'transparencia');
+        continue;
+      }
+      const ang = t * 0.00049;
       const cos = Math.cos(ang),
         sin = Math.sin(ang);
       for (const [x, y, z, size] of pts) {
-        const wave = v.k > 0.01 ? Math.sin(t / 210 + y * 0.09) * v.k * (hand ? 0.9 : 0.25) : 0;
+        const wave = v.k > 0.01 ? Math.sin(t / 210 + y * 0.09) * v.k * 0.9 : 0;
         const a = wave ? Math.cos(ang + wave) : cos;
         const b = wave ? Math.sin(ang + wave) : sin;
         const depth = z * a - x * b;
         const X = 50 + x * a + z * b;
-        const Y = 50 - y - depth * pitch;
+        const Y = 50 - y;
         ctx.globalAlpha = Math.max(0.25, Math.min(1, 0.65 + depth * 0.012));
         ctx.fillRect(X - size / 2, Y - size / 2, size, size);
       }
@@ -99,7 +99,7 @@ export function orbits(nav) {
 function drawSphere(ctx, pts, t, k, graph) {
   const prev = [];
   for (const [x, y, z, size] of pts) {
-    const rot = t * 0.00065 + Math.sin(t / 210 + y / 10) * k * 0.9;
+    const rot = t * orbitSpeed + Math.sin(t / 210 + y / 10) * k * 0.9;
     const a = Math.cos(rot),
       b = Math.sin(rot);
     const depth = (z * a - x * b) / 40;

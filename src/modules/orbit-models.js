@@ -26,36 +26,46 @@ function model(design) {
 }
 
 function scales({ ring, stroke, line, path }) {
-  // Base em degraus, coluna e travessão curvo.
+  // Coluna torneada, base circular e pratos côncavos suspensos em quatro pontos.
   for (const [y, r] of [
-    [-36, 22],
-    [-33, 20],
-    [-30, 13],
-    [-28, 9],
-    [-25, 5],
-    [21, 5],
-    [25, 5],
-    [30, 4],
-    [33, 3],
-    [36, 1],
+    [-34, 21],
+    [-32, 21],
+    [-29, 16],
+    [-27, 10],
+    [-24, 6],
+    [20, 5],
+    [24, 5],
+    [28, 4],
+    [32, 3],
+    [35, 1],
   ])
-    ring(0, y, r, r * 0.5, 2.6);
-  for (const x of [-2, 0, 2]) line([x, -27, 0], [x, 30, 0], 2.3);
+    ring(0, y, r, r, 2.5);
+  for (let i = 0; i < 6; i++) {
+    const a = (i * tau) / 6;
+    const x = 3 * Math.cos(a),
+      z = 3 * Math.sin(a);
+    line([x, -25, z], [x, 29, z], 1.8);
+  }
   for (const side of [-1, 1]) {
     const x = 28 * side;
-    stroke((t) => [side * 33 * t, 24 - 5 * Math.sin(t * 2.55), 0], 25, 3.6);
-    for (const z of [-9, 9]) line([x, 20, 0], [x, -9, z], 1.5);
-    path(
-      [
-        [x - 14, -9, 0],
-        [x, 20, 0],
-        [x + 14, -9, 0],
-      ],
-      2.35,
-    );
+    for (const z of [-2, 2])
+      stroke((t) => [side * 33 * t, 24 - 5 * Math.sin(t * 2.55), z], 25, 2.8);
+    ring(x, 20, 3, 3, 2);
+    for (const [dx, dz] of [
+      [14, 0],
+      [0, 14],
+    ])
+      path(
+        [
+          [x - dx, -9, -dz],
+          [x, 20, 0],
+          [x + dx, -9, dz],
+        ],
+        2.1,
+      );
     for (let i = 0; i <= 5; i++) {
       const r = 14 * Math.sqrt(1 - (i / 5.2) ** 2);
-      ring(x, -9 - i * 1.45, r, r * 0.74, 2.3);
+      ring(x, -9 - i * 1.55, r, r, i === 0 ? 2.8 : 1.9);
     }
   }
 }
@@ -85,40 +95,55 @@ function spheres(mask) {
 }
 
 function eye({ stroke }) {
+  // As pálpebras envolvem o globo. A íris em relevo é visível nas duas faces.
   for (const side of [-1, 1]) {
-    stroke(
-      (t) => [
-        (t - 0.5) * 86,
-        side * 28 * Math.sin((t * tau) / 2),
-        -9 + 11 * Math.sin((t * tau) / 2),
-      ],
-      68,
-      3.5,
-    );
-    stroke(
-      (t) => [
-        (t - 0.5) * 86,
-        side * 25 * Math.sin((t * tau) / 2),
-        -9 - 8 * Math.sin((t * tau) / 2),
-      ],
-      62,
-      1.8,
-    );
+    for (const z of [-8, 8]) {
+      stroke(
+        (t) => {
+          const arch = Math.sin(t * Math.PI);
+          return [(t - 0.5) * 84, side * 27 * arch, z * Math.cos(t * Math.PI)];
+        },
+        62,
+        2.6,
+      );
+    }
+    for (const [r, z] of [
+      [17, 13],
+      [15, 16],
+      [8, 20],
+      [6, 21],
+      [4, 22],
+      [2, 22],
+    ]) {
+      stroke(
+        (t) => [r * Math.cos(t * tau), r * Math.sin(t * tau), side * z],
+        Math.ceil(r * 3.8),
+        2.2,
+      );
+    }
+    for (let i = 0; i < 22; i++) {
+      const a = (i * tau) / 22;
+      stroke(
+        (t) => [(9 + 5 * t) * Math.cos(a), (9 + 5 * t) * Math.sin(a), side * (20 - 4 * t)],
+        3,
+        1.55,
+      );
+    }
   }
-  for (const [r, z] of [
-    [18, 2],
-    [17, 6],
-    [15, 9],
-    [8, 13],
-    [6, 15],
-    [4, 16],
-    [2, 17],
-  ]) {
-    stroke((t) => [r * Math.cos(t * tau), r * Math.sin(t * tau), z], Math.ceil(r * 3.8), 2.3);
-  }
-  for (let i = 0; i < 26; i++) {
-    const a = (i * tau) / 26;
-    stroke((t) => [(10 + 4 * t) * Math.cos(a), (10 + 4 * t) * Math.sin(a), 12 - 3 * t], 2, 1.5);
+  // As extremidades fecham a espessura das pálpebras nos cantos.
+  for (const x of [-42, 42]) stroke((t) => [x, 0, 16 * t - 8], 9, 2);
+  // Meridianos discretos ligam as duas íris, inclusive na vista de perfil.
+  for (let i = 0; i < 14; i++) {
+    const a = (i * tau) / 14;
+    stroke(
+      (t) => {
+        const z = 26 * t - 13,
+          r = Math.sqrt(458 - z * z);
+        return [r * Math.cos(a), r * Math.sin(a), z];
+      },
+      12,
+      1.5,
+    );
   }
 }
 
@@ -142,4 +167,32 @@ export function menuModels({ hand, land }) {
     estatisticas: graph,
     transparencia: model(eye),
   };
+}
+
+// Mesma velocidade do globo. A defasagem evita que os dois fiquem de perfil juntos.
+export const orbitSpeed = 0.00065;
+export function drawSolid(ctx, points, t, hover, eye) {
+  const angle = t ? t * orbitSpeed + (eye ? 0.88 : 0) : 0;
+  const tilt = t ? (eye ? 0.09 : 0.24) + 0.06 * Math.sin(angle) : 0;
+  const ct = Math.cos(tilt),
+    st = Math.sin(tilt);
+  const ca = Math.cos(angle),
+    sa = Math.sin(angle);
+  for (const [x, y, z, size] of points) {
+    const ripple = hover > 0.01 && t ? Math.sin(t / 210 + y * 0.09) * hover * 0.25 : 0;
+    const a = ripple ? Math.cos(angle + ripple) : ca;
+    const b = ripple ? Math.sin(angle + ripple) : sa;
+    const dx = x * a + z * b;
+    const dz = z * a - x * b;
+    const depth = dz * ct + y * st;
+    const perspective = 230 / (230 - depth);
+    const width = size * perspective;
+    ctx.globalAlpha = Math.max(0.11, Math.min(1, 0.55 + depth * 0.019));
+    ctx.fillRect(
+      50 + dx * perspective - width / 2,
+      50 - (y * ct - dz * st) * perspective - width / 2,
+      width,
+      width,
+    );
+  }
 }

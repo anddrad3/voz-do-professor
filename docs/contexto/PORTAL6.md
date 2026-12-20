@@ -16,11 +16,11 @@ A fila em server/modules/instagram.js suspende itens sem foto. O worker também 
 
 ## Interface
 
-### Menu público · 6.0.3
+### Menu público · 6.0.4
 
-`app.js` cria um canvas decorativo por aba habilitada. `orbit-models.js` define as nuvens de pontos da balança (Direitos e Notícias), globo com a máscara de continentes original (Trabalhos), mão com microfone (Voz do Professor), rede de 22 pontos (Estatísticas) e olho (Transparência). Globo e rede recuperam o giro e a interação da v6.0.1. A mão conserva a correção do eixo Y da versão 6.0.1. `orbits.js` compartilha uma animação, pausa fora da tela e redesenha em modo estático com redução de movimento. Verifique a geometria com `node --test tests/orbit-models.test.js`.
+`app.js` cria um canvas decorativo por aba habilitada. `orbit-models.js` define as nuvens de pontos da balança (Direitos e Notícias), globo com a máscara de continentes original (Trabalhos), mão com microfone (Voz do Professor), rede de 22 pontos (Estatísticas) e olho (Transparência). A balança e o olho usam perspectiva, giro de 360° com fases diferentes e a mesma velocidade do globo. Sem movimento ficam de frente. Globo e rede recuperam o giro e a interação da v6.0.1. A mão conserva a correção do eixo Y da versão 6.0.1. `orbits.js` compartilha uma animação, pausa fora da tela e redesenha em modo estático com redução de movimento. Verifique a geometria com `node --test tests/orbit-models.test.js`.
 
-`portal.css` distribui as abas de acordo com o espaço da tela. `index.html` e `portal.js` mostram Entrar para visitantes e a saudação com foto ou ícone de perfil confirmado para membros. Mesma rota #/perfil. Nenhuma mudança em sessão, permissões ou dados. Retorno de código pela tag v6.0.2, 6166d61.
+`portal.css` distribui as abas de acordo com o espaço da tela. `index.html` e `portal.js` mostram Entrar para visitantes e a saudação com foto ou ícone de perfil confirmado para membros. Mesma rota #/perfil. Nenhuma mudança em sessão, permissões ou dados. Retorno de código pela tag v6.0.3, 9d7db6f.
 
 src/app.js seleciona a página e chama portal.js para a sessão, Trabalhos, discussão e moldura de gestão. dock.js recebe o contexto e interpreta perguntas, inclusive períodos e regiões. agent.js mantém turnos por assunto. O ditado usa o reconhecimento do navegador, mediante autorização, com revisão antes de enviar. A IA preserva o orçamento anterior. Login obrigatório para consultar, salvar, enviar relatos e comentar. O aviso de cadastro substitui o bloqueio de leitura.
 
