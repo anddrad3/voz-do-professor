@@ -50,7 +50,10 @@ test('Instagram: histórico imutável, rascunho elegível, reativação e duplic
   db.prepare("UPDATE records SET updated_at='2099-01-01',status='published' WHERE id='old0'").run();
   assert.equal(enqueueNew(db), 0);
   db.prepare("UPDATE records SET status='published' WHERE id='draft'").run();
-  put(db, 'new');
+  put(db, 'new', 'published', {
+    image: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.jpg',
+    imageCredit: 'Equipe editorial',
+  });
   assert.equal(enqueueNew(db), 2);
   assert.equal(enqueueNew(db), 0);
   pauseInstagram(db);
@@ -65,10 +68,37 @@ test('Instagram: histórico imutável, rascunho elegível, reativação e duplic
   assert.equal(enqueueNew(db), 0);
   db.close();
 });
+test('Instagram não gera publicação sem foto autorizada', async () => {
+  const db = openDatabase(':memory:');
+  const saved = { ...process.env };
+  try {
+    activateInstagram(db, { mode: 'api' });
+    put(db, 'no-photo');
+    process.env.AUTO_SYNC = 'false';
+    process.env.INSTAGRAM_FREE_IMAGES = 'false';
+    process.env.INSTAGRAM_REELS_ENABLED = 'false';
+    let rendered = false;
+    await createInstagram(db, {
+      meta: { configured: true },
+      clock: () => Date.parse('2027-01-01T14:00:00Z'),
+      renderImage: () => {
+        rendered = true;
+      },
+    }).tick();
+    assert.equal(rendered, false);
+    assert.equal(db.prepare('SELECT status FROM instagram_queue').get().status, 'review');
+  } finally {
+    db.close();
+    process.env = saved;
+  }
+});
 test('Instagram: timeout após envio não provoca segundo POST', async () => {
   const db = openDatabase(':memory:');
   activateInstagram(db, { mode: 'api' });
-  put(db, 'new');
+  put(db, 'new', 'published', {
+    image: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.jpg',
+    imageCredit: 'Equipe editorial',
+  });
   const dir = mkdtempSync(join(tmpdir(), 'voz-ig-')),
     saved = { ...process.env };
   process.env.INSTAGRAM_MEDIA_PATH = dir;
@@ -89,7 +119,9 @@ test('Instagram: timeout após envio não provoca segundo POST', async () => {
       data: [
         {
           id: '456',
-          caption: postCaption(fixture('new')),
+          caption: postCaption(
+            fixture('new', { image: 'a'.repeat(40) + '.jpg', imageCredit: 'Equipe editorial' }),
+          ),
           timestamp: '2027-01-01T14:00:00Z',
           permalink: 'https://www.instagram.com/p/example/',
         },
@@ -97,7 +129,11 @@ test('Instagram: timeout após envio não provoca segundo POST', async () => {
     }),
   };
   let at = Date.parse('2027-01-01T14:00:00Z');
-  const runner = createInstagram(db, { meta, clock: () => at, renderImage: renderPost });
+  const runner = createInstagram(db, {
+    meta,
+    clock: () => at,
+    renderImage: (r, path) => renderPost(r, path, { photoPath: 'public/instagram-profile.jpg' }),
+  });
   try {
     await runner.tick();
     assert.equal(calls, 1);
@@ -296,8 +332,14 @@ test('Reserva mensal bloqueia antes da rede e preserva teto acumulado após vira
 test('fila prepara JPEG antes da janela sem publicar e agenda posições distintas', async () => {
   const db = openDatabase(':memory:');
   activateInstagram(db, { mode: 'api' });
-  put(db, 'first');
-  put(db, 'second');
+  put(db, 'first', 'published', {
+    image: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.jpg',
+    imageCredit: 'Equipe editorial',
+  });
+  put(db, 'second', 'published', {
+    image: 'cccccccccccccccccccccccccccccccccccccccc.jpg',
+    imageCredit: 'Equipe editorial',
+  });
   const dir = mkdtempSync(join(tmpdir(), 'voz-ig-preview-')),
     saved = { ...process.env };
   process.env.INSTAGRAM_MEDIA_PATH = dir;
@@ -321,7 +363,11 @@ test('fila prepara JPEG antes da janela sem publicar e agenda posições distint
     },
     media: async () => ({ permalink: 'https://www.instagram.com/p/example/' }),
   };
-  const runner = createInstagram(db, { meta, clock: () => at, renderImage: renderPost });
+  const runner = createInstagram(db, {
+    meta,
+    clock: () => at,
+    renderImage: (r, path) => renderPost(r, path, { photoPath: 'public/instagram-profile.jpg' }),
+  });
   try {
     await runner.tick();
     await runner.tick();

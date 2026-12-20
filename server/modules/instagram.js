@@ -246,12 +246,12 @@ export function createInstagram(
           record.instagramImagePolicy = IMAGE_POLICY;
           if (record.image && exclude.has(record.image)) {
             // The portal keeps its original photograph; only this social card
-            // switches to an explicitly credited illustration or text.
+            // switches to an explicitly credited illustration or waits for review.
             delete record.image;
             delete record.imageCredit;
           }
           if (!record.image && process.env.INSTAGRAM_FREE_IMAGES === 'true')
-            record.illustration = await freeImage(record, { exclude });
+            record.illustration = await freeImage(record, { exclude, alternatives: true });
           if (
             record.illustration &&
             imageKeys({ illustration: record.illustration }).some((key) => exclude.has(key))
@@ -276,6 +276,17 @@ export function createInstagram(
           }
           item.payload = JSON.stringify(record);
           db.prepare('UPDATE instagram_queue SET payload=? WHERE id=?').run(item.payload, item.id);
+        }
+        if (
+          record.instagramFormat === 'reel'
+            ? record.reelImages?.length !== 3
+            : !(record.image && record.imageCredit) &&
+              !(record.illustration?.file && record.illustration?.license === 'CC0 1.0')
+        ) {
+          change(item.id, 'review', {
+            error: 'Sem fotografia autorizada. Publicação suspensa para revisão.',
+          });
+          return;
         }
         const name = item.asset || assetName(item);
         if (!item.asset) {

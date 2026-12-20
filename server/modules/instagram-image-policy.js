@@ -1,4 +1,4 @@
-export const IMAGE_POLICY = 2;
+export const IMAGE_POLICY = 3;
 export const IMAGE_GAP_POSTS = 60;
 export const IMAGE_GAP_DAYS = 30;
 export function imageKeys(record) {
@@ -42,7 +42,13 @@ export function refreshUnsentImagePolicy(db) {
     .all();
   for (const row of rows) {
     const record = JSON.parse(row.payload);
-    if (record.instagramImagePolicy === IMAGE_POLICY) continue;
+    if (
+      record.instagramImagePolicy === IMAGE_POLICY ||
+      record.instagramFormat === 'reel' ||
+      record.image ||
+      record.illustration?.file
+    )
+      continue;
     delete record.instagramTemplate;
     delete record.illustration;
     db.prepare('UPDATE instagram_queue SET payload=?,asset=NULL,caption=NULL WHERE id=?').run(

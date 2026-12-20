@@ -31,11 +31,22 @@ export function commonsCandidate(page, theme) {
   )
     return null;
   const title = String(page.title || '');
-  const keyword =
-    theme === 'books' ? /books/i : theme === 'colored pencils' ? /pencils/i : /keyboard/i;
+  const keyword = {
+    books: /books/i,
+    'colored pencils': /pencils/i,
+    'computer keyboard': /keyboard/i,
+    bookshelf: /bookshel(f|ves)/i,
+    'library shelves': /librar(y|ies)|shelves/i,
+    'school supplies': /school supplies|school stationery/i,
+    notebooks: /notebooks/i,
+    chalkboard: /chalkboard|blackboard/i,
+  }[theme];
+  if (!keyword) return null;
   if (
     !keyword.test(title) ||
-    /soldier|portrait|people|poster|cover|painting|drawing|advert|MET DP/i.test(title)
+    /soldier|portrait|people|persons?|woman|women|child|pupil|student|teacher|portrait|nude|poster|cover|painting|drawing|advert|MET DP/i.test(
+      title,
+    )
   )
     return null;
   if (
@@ -103,10 +114,9 @@ export function createFreeImageSource({
   fetcher = fetch,
   clock = Date.now,
 } = {}) {
-  return async (record, { exclude = new Set() } = {}) => {
+  const lookup = async (record, theme, exclude) => {
     if (record.image) return null;
-    const theme = imageTheme(record),
-      key = theme.replace(/ /g, '-');
+    const key = theme.replace(/ /g, '-');
     const cache = resolve(directory, `${key}.json`);
     let saved = {};
     try {
@@ -140,6 +150,7 @@ export function createFreeImageSource({
           format: 'json',
         });
         const data = JSON.parse((await boundedFetch(fetcher, url.href, 1500000)).toString());
+        if (data.error) throw new Error('Pesquisa temporariamente indisponível');
         candidates = Object.values(data.query?.pages || {})
           .slice(0, 40)
           .map((page) => commonsCandidate(page, theme))
@@ -152,7 +163,7 @@ export function createFreeImageSource({
       const bytes = (
         await Promise.all(stored.map((name) => stat(resolve(directory, name)).then((s) => s.size)))
       ).reduce((a, b) => a + b, 0);
-      for (const candidate of candidates) {
+      for (const candidate of [...candidates]) {
         if (
           count >= 200 ||
           bytes >= 40000000 ||
@@ -161,6 +172,8 @@ export function createFreeImageSource({
         )
           continue;
         if (++attempts > 3) break;
+        // Move failed candidates to the end without retrying in this iteration.
+        saved.next = candidates.indexOf(candidate) + 1;
         try {
           const buffer = await boundedFetch(fetcher, candidate.url, 4000000);
           const jpeg = await sharp(buffer, { limitInputPixels: 16000000 })
@@ -182,11 +195,40 @@ export function createFreeImageSource({
         }
       }
     } catch {
-      saved.expires = clock() + 6 * 3600000;
+      saved.expires = clock() + 15 * 60000;
     }
+    if (saved.next) candidates.push(...candidates.splice(0, saved.next));
+    if (!selected && saved.expires > clock() + 86400000) saved.expires = clock() + 3600000;
     await writeFile(cache, JSON.stringify({ expires: saved.expires, images, candidates }), {
       mode: 0o600,
     });
     return selected;
+  };
+  return async (record, { exclude = new Set(), alternatives = false } = {}) => {
+    if (record.image) return null;
+    const first = await lookup(record, imageTheme(record), exclude);
+    if (first || !alternatives) return first;
+    const themes = [
+      'bookshelf',
+      'school supplies',
+      'chalkboard',
+      'notebooks',
+      'library shelves',
+      'colored pencils',
+    ];
+    const i =
+      parseInt(
+        createHash('sha256')
+          .update(String(record.id || record.title) + Math.floor(clock() / 3600000))
+          .digest('hex')
+          .slice(0, 6),
+        16,
+      ) % themes.length;
+    for (const theme of new Set([themes[i], themes[(i + 1) % themes.length]])) {
+      if (theme === imageTheme(record)) continue;
+      const image = await lookup(record, theme, exclude);
+      if (image) return image;
+    }
+    return null;
   };
 }

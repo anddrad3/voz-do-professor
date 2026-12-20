@@ -20,6 +20,7 @@ if (record.instagramFormat === 'reel') {
   const { renderReel } = await import('../server/modules/instagram-reel.js');
   await renderReel(record, process.argv[2]);
 } else {
+  if(!photoPath)throw Error('Uma fotografia autorizada é obrigatória.');
   const { renderPost } = await import('../server/modules/instagram-image.js');
   await renderPost(record, process.argv[2], { photoPath });
 }

@@ -48,7 +48,7 @@ export async function prepareReel(
   while (photos.length < 3) {
     const next = await freeImage(
       { ...record, image: undefined, illustration: undefined },
-      { exclude: reserved },
+      { exclude: reserved, alternatives: true },
     );
     if (!next || imageKeys({ illustration: next }).some((k) => reserved.has(k))) return false;
     photos.push(next);
