@@ -163,7 +163,7 @@ export async function refreshDiscussion(main, detail) {
     }
   }
 }
-export function mountPortal(main, area, id, render) {
+export function mountPortal(main, area, id, render, { resizing = false } = {}) {
   account();
   if (area === 'detalhe')
     main.insertAdjacentHTML(
@@ -200,5 +200,8 @@ export function mountPortal(main, area, id, render) {
         toast(err.message);
       }
     });
-  dock(main, area, id, render);
+  // A troca entre grade e lista por largura não deve recriar o formulário nem perder o rascunho.
+  const sameCatalog = ['direitos', 'busca'].includes(area) &&
+    document.getElementById('companion')?.dataset.page === area;
+  if (!resizing || !sameCatalog) dock(main, area, id, render);
 }

@@ -108,11 +108,11 @@ const mobileView = matchMedia('(width < 1024px)');
 mobileView.addEventListener('change', () => {
   const main = document.querySelector('#main');
   main.dataset.view = mobileView.matches ? 'list' : state.view;
-  if (main.querySelector('.news-card') && !hasEdits()) void render();
+  if (main.querySelector('.news-card') && !hasEdits()) void render({ resizing: true });
   else arrangeCards();
 });
 
-async function render({ direction = 1, resetScroll = false, scrollTarget } = {}) {
+async function render({ direction = 1, resetScroll = false, scrollTarget, resizing = false } = {}) {
   if (hasEdits() && !(await canLeave())) return;
   const renderStarted = performance.now();
   const revision = ++version;
@@ -248,7 +248,7 @@ async function render({ direction = 1, resetScroll = false, scrollTarget } = {})
     main.querySelectorAll('.view-controls').forEach((b) => (b.hidden = !enabled('viewModes')));
     main.dataset.view = mobileView.matches ? 'list' : state.view;
     hydrateSavedChats(main);
-    mountPortal(main, area, id, render);
+    mountPortal(main, area, id, render, { resizing });
     watchProfile(main);
     hydrateRadar(main);
     hydrateViews(area === 'trabalhos' ? id || 'radar' : area, id);

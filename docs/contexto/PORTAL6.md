@@ -128,3 +128,7 @@ Testes permanentes em `tests/dock-layout.test.js` e `tests/runway.test.js`. Conf
 - Até 1023 px, `site-header.js` desloca a mesma navegação e os canvases para fora do cabeçalho. `mobile-rail.css` apresenta as seções no rodapé. O topo conserva os atalhos, desaparece durante a rolagem do documento e retorna após 200 ms. A busca aberta e o foco de teclado mantêm o cabeçalho acessível.
 - `dock-layout.js` controla menu, sugestões abertas ou recolhidas e bloqueio na rota de conta. A rolagem não controla a conversa. O botão de quatro quadrados volta ao menu sem desmontar o formulário. A seta alterna somente as sugestões. O X na pílula ativa cancela a seleção. `runway.js` usa o mesmo mascote no menu, na IA e nos bastidores. `stage.js` exibe um aviso de gestos por sessão.
 - Lista móvel sem alterar a preferência da conta. Totais após os resultados em catálogo, busca e escolas. Testar temas, larguras de 320 a 1440 px, troca em 1024 px, arremesso e retorno, minimizar, cancelar filtro, digitar e alternar menu, login e perfil. Retorno para v6.3.0 (17d88d0), sem mudança no banco. Não repetir limpeza ou diagnóstico do Gemini.
+
+### 6.3.2 · Mudança de largura
+
+Ao passar do desktop ao celular na busca ou em Direitos e Notícias, `render({ resizing: true })` atualiza a lista sem desmontar a barra que já está na mesma área. O listener da largura em `dock-layout.js` escolhe menu ou conversa. Conferir 1440 → 390 sem texto e 390 → 1250 → 390 com rascunho. Retorno para v6.3.1 (0874189), sem alterações de dados.
