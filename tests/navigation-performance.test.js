@@ -52,7 +52,7 @@ test('initial HTML carries only public config and escaped published catalog for 
     JSON.stringify({
       title: '</script><script>unsafe()</script>',
       type: 'Notícia',
-      body: 'Texto.',
+      body: 'Formação de professores da escola pública.',
       country: 'BR',
     }),
     'published',
@@ -61,7 +61,7 @@ test('initial HTML carries only public config and escaped published catalog for 
   db.prepare('INSERT INTO records(id,kind,data,status,updated_at) VALUES(?,?,?,?,?)').run(
     'secret-draft',
     'content',
-    JSON.stringify({ title: 'PRIVATE_SENTINEL', type: 'Notícia' }),
+    JSON.stringify({ title: 'PRIVATE_SENTINEL', type: 'Notícia', body: 'Educação básica.' }),
     'draft',
     new Date().toISOString(),
   );
