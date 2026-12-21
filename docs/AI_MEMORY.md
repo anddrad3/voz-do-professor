@@ -1,5 +1,7 @@
 ## Portal 6 · 21/12/2026
 
+6.3.3 · Menu inferior e cabeçalho retrátil em todas as larguras. Só o nome ativo aparece abaixo de 1024 px. O estado do chat independe da largura. Guia em [Portal 6](contexto/PORTAL6.md). Retorno direto para v6.3.2 (5ed4a68), sem migração.
+
 6.3.2 · Catálogo preserva a barra montada ao cruzar 1024 px. Em repouso, a tela estreita mostra o menu. Com rascunho, mantém a conversa. Retorno direto para v6.3.1 (0874189).
 
 6.3.1 · Barra móvel compartilhada entre navegação e Bigode (7fe6a86). Leitura em lista até 1023 px, perfil sem chat, cabeçalho temporariamente oculto durante rolagem. Ver [Portal 6](contexto/PORTAL6.md) e conferir api/versions para implantação. Retorno para v6.3.0 sem migração.

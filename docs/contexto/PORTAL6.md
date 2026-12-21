@@ -132,3 +132,10 @@ Testes permanentes em `tests/dock-layout.test.js` e `tests/runway.test.js`. Conf
 ### 6.3.2 · Mudança de largura
 
 Ao passar do desktop ao celular na busca ou em Direitos e Notícias, `render({ resizing: true })` atualiza a lista sem desmontar a barra que já está na mesma área. O listener da largura em `dock-layout.js` escolhe menu ou conversa. Conferir 1440 → 390 sem texto e 390 → 1250 → 390 com rascunho. Retorno para v6.3.1 (0874189), sem alterações de dados.
+
+### 6.3.3 · Navegação compartilhada
+
+- O menu fica fora do cabeçalho no HTML. A rolagem oculta somente o topo, que retorna após 200 ms de pausa. Busca aberta e foco de teclado no cabeçalho preservam a interação.
+- Em qualquer largura, o Bigode abre a conversa e o botão de seções volta ao menu. A largura não decide mais o modo da barra. O login e o perfil continuam bloqueando a conversa. O observador em `runway.js` acompanha mudanças de largura do menu para manter o mascote alinhado.
+- `mobile-rail.css` também estiliza o desktop. Abaixo de 1024 px, só o nome ativo acompanha o holograma, os subtítulos ficam ocultos e o catálogo usa lista. No desktop aparecem os cinco nomes e a escolha entre grade e lista.
+- Validar troca de abas, tema, rolagem, redimensionamento com rascunho e alinhamento do mascote. Retorno para v6.3.2 (5ed4a68) sem alteração de dados.
