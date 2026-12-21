@@ -1,8 +1,20 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '6.3.0-rc.7';
+export const PLATFORM_VERSION = '6.3.0';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-21',
+    status: 'Disponível',
+    commits: ['864ed81', 'e16af08', '534a36c', '97ddb35', 'a0fad10', 'd64f570', '32e5cec', 'c561dc4', '4834b39'],
+    title: 'Navegação, leitura e curadoria para professores',
+    changes: [
+      'Cabeçalho adaptável, barra de IA que se recolhe ao abrir a conta e mascote com arremessos proporcionais ao gesto.',
+      'Notícias com manchetes em destaque, resumos revisados e seleção por relevância docente. O acervo segue disponível pela busca.',
+      'Cobertura do mapa em Sobre os dados, atalho de teclado para o conteúdo e ajustes de contraste.',
+    ],
+  },
+  {
+    version: '6.3.0-rc.7',
     date: '2026-12-21',
     status: 'Em avaliação',
     commits: ['32e5cec'],

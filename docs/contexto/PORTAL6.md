@@ -108,4 +108,9 @@ Testes permanentes em `tests/dock-layout.test.js` e `tests/runway.test.js`. Conf
 - `catalogPage` usa a classificação antes de contar, paginar e montar o HTML. `server/modules/news-catalog.js` preserva o acervo e corrige tags na leitura pública. A fila do Instagram, os registros persistidos e os indicadores históricos continuam intactos. O arquivo de critérios é `server/modules/news-topics.js`.
 - A cópia da etapa 5 reproduziu a simulação nas sete páginas. Os 154 itens visíveis incluem as 49 legislações. Verificar `tests/news-catalog.test.js`, `tests/news-relevance.test.js` e `tests/cursor-swarm.test.js`. Para reverter apenas a integração, usar a base 5f0d1a7 sem trocar o banco.
 
-Aguardar OK para a etapa 7 de ajustes e validação final. Reservar o teste real de vagas e concursos em Franca e região para o fechamento. Não aplicar a curadoria antes da autorização nem editar o bloco grids do anexo.
+## 6.3.0 · Etapa 7 e fechamento
+
+- Radar em `school-map.js` recebe metadados de `schools.js`. A aba Sobre os dados calcula totais e cobertura a partir da mesma base do mapa. O indicador conta estabelecimentos geolocalizados, que podem compartilhar um endereço.
+- `src/styles.css`, `app.js` e `site-header.css` mantêm o atalho de teclado antes do cabeçalho, conservam a rota e movem o foco para main. Vermelhos para texto e fundos foram ajustados na barra, no mapa e na navegação.
+- Validar 360, 390, 768, 1024 e 1440 px em claro e escuro. Conferir Tab e Enter, retorno da rolagem, pesquisa, subabas, Login e Perfil, barra recolhida, arraste e giro do Bigode, grade e lista, Ouvir, citação, favoritos, filtros e links preservados. Repetir com movimento reduzido.
+- Base de retorno v6.2.0 (903c433). Trocar o release e reiniciar apenas o serviço do portal. Para restaurar também os textos consultar [Automação](AUTOMACAO.md). Preservar dados posteriores. Nenhuma mudança de esquema ou de faturamento. Ver [Agente](AGENTE.md) sobre a verificação real de Trabalhos.

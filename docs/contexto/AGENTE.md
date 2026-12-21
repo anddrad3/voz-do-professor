@@ -30,3 +30,7 @@ Em Concursos e Pesquisa, document-reader.js importa local-doc.js (PDF.js até 12
 Bigode 6.2.0 usa shared/agent-policy.js para apresentação, orientação e escopo antes de chamar o provedor. src/modules/agent-place.js confirma UF, cidade opcional ou Brasil em piso, carreira, vagas e concursos. Questões pedagógicas gerais dispensam busca, dados atuais exigem fontes. Não alterar os limites de consumo.
 
 O diagnóstico de implantação é opcional. Somente a presença do marcador privado .agent-check.request na pasta da versão permite uma consulta fixa sobre piso em Franca, sem dados de membros. server/modules/agent-check.js usa o mesmo provedor, orçamento e bloqueios, registra somente o estado e a contagem de fontes em .agent-check.result. A trava .agent-check.consumed impede repetição. Não remover a trava nem reenviar em caso ambíguo.
+
+### Consultas de implantação 6.3
+
+O marcador privado acima vazio conserva a verificação do piso. Com o único termo `work`, o dono do banco executa em sequência uma consulta de vagas privadas e outra de concursos, ambas para Franca/SP e região. As frases vêm de `pillQuestions` em `shared/agent-policy.js`, iguais às pílulas. O teste passa por recursos ativos, orientação local, contexto, prompt, provedor e orçamento. Não autentica visitantes, não envia histórico nem contabiliza uma visita. A trava é compartilhada pelos modos. O resultado `verified` exige texto, fontes e indicação de busca do provedor e não garante uma vaga aberta. Testar a sessão e o formulário separadamente.
