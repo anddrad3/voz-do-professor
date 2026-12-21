@@ -3,6 +3,10 @@ import { settings } from './settings.js';
 import { z } from 'zod';
 import { normalize, filterRecords } from '../../shared/filter.js';
 import { unpack } from '../db.js';
+// A null result excludes a news item. Other content retains its original tags.
+// Reuse the expression for the count, tag search and page projection.
+const tagsSQL = `CASE WHEN json_extract(data,'$.type')='Notícia'
+  THEN visible_news_tags(data) ELSE COALESCE(json_extract(data,'$.tags'),'[]') END`;
 const querySchema = z
   .object({
     page: z.coerce.number().int().min(1).max(100000).default(1),
@@ -37,9 +41,10 @@ export function catalogPage(db, query) {
     );
     args.push(normalize(q.level));
   }
-  for (const term of normalize(q.q).split(/\s+/).filter(Boolean)) {
+  conditions.push(`(${tagsSQL}) IS NOT NULL`);
+  for (const term of new Set(normalize(q.q).split(/\s+/).filter(Boolean))) {
     conditions.push(
-      "instr(search_normalize(json_extract(data,'$.title')||' '||COALESCE(json_extract(data,'$.summary'),'')||' '||COALESCE(json_extract(data,'$.body'),'')||' '||COALESCE(json_extract(data,'$.sourceName'),'')||' '||COALESCE(json_extract(data,'$.tags'),'')),?)>0",
+      `instr(search_normalize(json_extract(data,'$.title')||' '||COALESCE(json_extract(data,'$.summary'),'')||' '||COALESCE(json_extract(data,'$.body'),'')||' '||COALESCE(json_extract(data,'$.sourceName'),'')||' '||(${tagsSQL})),?)>0`,
     );
     args.push(term);
   }
@@ -49,16 +54,16 @@ export function catalogPage(db, query) {
   const page = Math.min(q.page, Math.max(1, Math.ceil(total / size)));
   const rows = db
     .prepare(
-      `SELECT * FROM records WHERE ${where} ORDER BY substr(COALESCE(first_published_at,updated_at),1,10) DESC,COALESCE(json_extract(data,'$.editorialPriority'),2),updated_at DESC,id LIMIT ? OFFSET ?`,
+      `SELECT *, ${tagsSQL} AS public_tags FROM records WHERE ${where} ORDER BY substr(COALESCE(first_published_at,updated_at),1,10) DESC,COALESCE(json_extract(data,'$.editorialPriority'),2),updated_at DESC,id LIMIT ? OFFSET ?`,
     )
     .all(...args, size, (page - 1) * size);
+  const showViews = settings(db).features.statistics;
   return {
-    items: rows
-      .map(unpack)
-      .map((r) => ({
-        ...filterRecords([r])[0],
-        views: settings(db).features.statistics ? recordViews(db, r.id) : null,
-      })),
+    items: rows.map((row) => ({
+      ...filterRecords([unpack(row)])[0],
+      tags: JSON.parse(row.public_tags),
+      views: showViews ? recordViews(db, row.id) : null,
+    })),
     total,
     page,
     pages: Math.ceil(total / size),

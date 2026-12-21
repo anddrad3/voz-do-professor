@@ -1,4 +1,4 @@
-// Curadoria de Direitos e Notícias. Na prévia, o corte não altera o portal.
+// Curadoria de Direitos e Notícias. O corte vale só para a listagem da seção.
 // Cada grupo aceita qualquer expressão da lista. Em "groups", todos os grupos
 // da regra precisam aparecer. Vence a maior nota, sem somar repetições.
 export const minimumScore = 50;

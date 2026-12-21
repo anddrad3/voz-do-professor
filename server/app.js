@@ -25,6 +25,7 @@ import { impactSummary } from './modules/impact.js';
 import { statistics, defaultPeriod, periodSchema } from './modules/statistics.js';
 import { instagramDirectory } from './modules/instagram.js';
 import { catalogPage } from './modules/catalog.js';
+import { publicTags } from './modules/news-catalog.js';
 import { viewsRouter, recordViews } from './modules/views.js';
 import { trafficRouter } from './modules/traffic.js';
 function foundation() {
@@ -265,7 +266,8 @@ export function createApp(
     if (!['content', 'school', 'opportunity', 'survey', 'story'].includes(req.params.kind))
       return res.status(404).json({ error: 'Área não encontrada.' });
     // Same public dataset for everyone; preferences and coordinates are never needed here.
-    res.json(filterRecords(records(db, req.params.kind).filter(allowed), {}));
+    const items = records(db, req.params.kind).filter(allowed);
+    res.json(filterRecords(req.params.kind === 'content' ? items.map(publicTags) : items));
   });
   app.get('/api/record/:id', (req, res) => {
     const r = unpack(
@@ -273,7 +275,7 @@ export function createApp(
     );
     if (!allowed(r)) return res.status(404).json({ error: 'Publicação indisponível.' });
     res.json({
-      ...filterRecords([r], {})[0],
+      ...filterRecords([publicTags(r)])[0],
       views: settings(db).features.statistics ? recordViews(db, r.id) : null,
     });
   });

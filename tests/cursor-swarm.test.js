@@ -34,7 +34,7 @@ test('Server reading HTML contains published content without JS, escapes markup 
         id,
         'content',
         JSON.stringify({
-          title: 'Título <script>alert(1)</script>',
+          title: 'Escolas públicas <script>alert(1)</script>',
           body: 'Conteúdo público com referência.',
           type: 'Notícia',
           sourceName: 'Fonte oficial',

@@ -5,12 +5,14 @@ import { normalize } from '../shared/filter.js';
 import { dirname } from 'node:path';
 import { migrateAcademic } from './modules/academic.js';
 import { participationTables } from './modules/participation.js';
+import { registerNewsFilter } from './modules/news-catalog.js';
 import { migrateMembers } from './modules/member-store.js';
 export function openDatabase(path = process.env.DATABASE_PATH || 'data/public-v2.sqlite') {
   if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
   const db = new DatabaseSync(path);
   if (path !== ':memory:') chmodSync(path, 0o600);
   db.function('search_normalize', { deterministic: true }, normalize);
+  registerNewsFilter(db);
   const backup = process.env.PRE_MIGRATION_BACKUP;
   if (backup && path !== ':memory:' && !existsSync(backup)) {
     mkdirSync(dirname(backup), { recursive: true, mode: 0o700 });
