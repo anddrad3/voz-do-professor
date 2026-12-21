@@ -11,7 +11,16 @@ export const regionMatches = (rows, value) => {
   if (term.length < 2) return [];
   return rows.filter(([city, uf]) => normalize(`${city} ${uf}`).includes(term)).slice(0, 12);
 };
-export const schoolMapShell = () => `<section class="card school-map-card" data-cs-ignore>
+export function mapCoverage({total,geocoding} = {}) {
+  const located = geocoding?.located;
+  if (!Number.isSafeInteger(total) || total < 0) return '';
+  const national = `A base nacional reúne ${total.toLocaleString('pt-BR')} estabelecimentos.`;
+  if (!Number.isSafeInteger(located) || located < 0 || located > total || !total) return national;
+  const percent = (located / total).toLocaleString('pt-BR', {style:'percent', maximumFractionDigits:1});
+  return `${national} Há coordenadas para ${located.toLocaleString('pt-BR')} deles (${percent}).`;
+}
+
+export const schoolMapShell = (metadata) => `<section class="card school-map-card" data-cs-ignore>
   <h2>Explore por região</h2><label for="school-region-search">Pesquisar cidade ou UF</label>
   <input id="school-region-search" type="search" placeholder="Ex.: Franca, Campinas ou SP" autocomplete="off" maxlength="100" aria-controls="school-region-options" aria-describedby="school-map-note">
   <div id="school-region-options" class="school-region-options" aria-label="Regiões encontradas"></div>
@@ -24,9 +33,16 @@ export const schoolMapShell = () => `<section class="card school-map-card" data-
   </div>
   <p id="school-map-selection" class="school-map-selection" role="status" hidden></p>
   <div id="school-map" class="school-map" aria-label="Mapa dos endereços dos estabelecimentos de educação"><p>Carregando mapa…</p></div></div>
-  <p id="school-map-note" class="muted">Cada ponto vermelho corresponde a um endereço localizado da base. Aproxime e toque para ver as escolas nesse endereço. Coordenadas: IBGE · CNEFE 2022; cadastros: Receita Federal. Endereços sem correspondência continuam na lista, sem ponto inventado.</p>
-  <p id="school-map-status" role="status" class="muted">Localizando escolas na área do mapa…</p>
-  <p class="small-text">O mapa carrega imagens do OpenStreetMap, que recebe seu IP e a área visualizada. Sua localização precisa permanece no aparelho. <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Informar erro no mapa</a></p>
+  <div class="map-caption">
+    <p id="school-map-note">Cada ponto é um endereço de escola. Aproxime para ver os detalhes.</p>
+    <details class="map-about">
+      <summary>Sobre os dados</summary>
+      <p>${mapCoverage(metadata)} Os cadastros são da Receita Federal e incluem estabelecimentos ativos na base de origem com atividade principal de ensino. O cadastro não comprova o funcionamento atual da escola.</p>
+      <p>As coordenadas vêm do IBGE, pelo Cadastro Nacional de Endereços para Fins Estatísticos (CNEFE) do Censo 2022. O mapa cruza município, logradouro e número e descarta coordenadas divergentes. Um ponto pode reunir várias escolas. Endereços sem correspondência continuam na lista.</p>
+      <p id="school-map-status" role="status">Localizando escolas na área do mapa…</p>
+      <p>O OpenStreetMap recebe seu IP e a área visualizada para carregar o mapa. Sua localização precisa permanece no aparelho. <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">Informar erro no mapa</a></p>
+    </details>
+  </div>
 </section>`;
 
 export async function mountSchoolMap(root, region, metadata) {
@@ -280,7 +296,7 @@ export async function mountSchoolMap(root, region, metadata) {
           if (!markers.has(key)) markers.set(key, makeMarker(point, layer, ids));
         const n = (v) => v.toLocaleString('pt-BR');
         status.textContent =
-          `${n(result.located)} de ${n(result.total)} endereços localizados nesta seleção. ${n(result.items.length)} escolas na área exibida.` +
+          `Nesta seleção, ${n(result.located)} de ${n(result.total)} estabelecimentos têm coordenadas. Escolas na área exibida: ${n(result.items.length)}.` +
           (result.limited ? ' Aproxime o mapa para ver os demais pontos desta área.' : '') +
           (result.total > result.located
             ? ' As demais continuam disponíveis na lista, ainda sem coordenadas verificadas.'
@@ -407,6 +423,8 @@ export async function mountSchoolMap(root, region, metadata) {
       container.style.removeProperty('--school-popup-space');
     });
   } catch {
+    const note = root.querySelector('#school-map-status');
+    if (note) note.textContent = 'Cobertura da seleção indisponível no momento.';
     if (container.isConnected)
       container.innerHTML =
         '<p>Mapa indisponível. Os filtros e a lista de contatos continuam disponíveis.</p>';

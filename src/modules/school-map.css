@@ -235,3 +235,37 @@
     height: clamp(400px, 60svh, 560px);
   }
 }
+
+.school-map-card .map-caption {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: .9rem;
+  line-height: 1.55;
+}
+.school-map-card .map-caption p {
+  margin: 0;
+  font: inherit;
+}
+.map-caption summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--nav-red, var(--red));
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.map-caption summary::-webkit-details-marker { display:none; }
+.map-caption summary::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.map-caption details[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.school-map-card .map-about p { max-width: 78ch; margin: 0 0 10px; }
+.map-about a { color:var(--nav-red, var(--red)); text-decoration:underline; }

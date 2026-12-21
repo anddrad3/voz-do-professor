@@ -277,7 +277,9 @@ async function render({ direction = 1, resetScroll = false, scrollTarget } = {})
 }
 document.querySelector('.skip').addEventListener('click', (e) => {
   e.preventDefault();
-  document.querySelector('#main').focus();
+  const main = document.querySelector('#main');
+  main.focus({ preventScroll: true });
+  main.scrollIntoView({ block: 'start', behavior: 'instant' });
 });
 document.addEventListener('click', async (e) => {
   const el = e.target.closest('[data-action]');

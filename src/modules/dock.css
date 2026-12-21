@@ -22,7 +22,7 @@ body:has(#companion) .footer {
   color: var(--text);
 }
 [data-theme='dark'] #companion {
-  --dock-color: #ff2d3a;
+  --dock-color: #ff5964;
   --dock-surface: #151518;
   --dock-edge: #2c2c32;
   --dock-muted: #aaaab4;
@@ -159,7 +159,7 @@ body:has(#companion) .footer {
 }
 #companion button.send-ai,
 #companion button[data-restore] {
-  background: var(--dock-color);
+  background: #c8102e;
   color: #fff;
   width: 44px;
   height: 44px;
