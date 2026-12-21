@@ -152,39 +152,20 @@ body:not(:has(#companion)) #main {
   }
   body > .menu-control #navigation a.nav-link {
     flex: 0 1 52px;
-    min-width: clamp(40px, 11vw, 44px);
+    min-width: 44px;
     height: 46px;
     min-height: 44px;
     padding: 0;
     gap: 0;
-    font-size: clamp(11px, 3vw, 13px);
-    white-space: normal;
-    line-height: 1.12;
   }
   body > .menu-control #navigation canvas {
     width: 30px;
     height: 30px;
   }
-  body > .menu-control #navigation a.nav-link.active {
-    flex: 0 0 auto;
-    padding: 0 8px 0 5px;
-    gap: 4px;
-  }
   body > .menu-control #navigation a.nav-link span {
-    max-width: 0;
-    opacity: 0;
-  }
-  body > .menu-control #navigation a.nav-link.active span {
-    max-width: clamp(76px, 21vw, 128px);
-    opacity: 1;
-    text-align: left;
-    text-wrap: balance;
+    display: none;
   }
   @media (width < 380px) {
-    body > .menu-control #navigation a.nav-link.active {
-      padding-inline: 3px 5px;
-      gap: 2px;
-    }
     body > .menu-control #navigation canvas {
       width: 26px;
       height: 26px;
@@ -194,13 +175,6 @@ body:not(:has(#companion)) #main {
     body > .menu-control {
       width: calc(100% - 8px);
       padding: 4px;
-    }
-    body > .menu-control #navigation a.nav-link {
-      min-width: 34px;
-      font-size: 10.5px;
-    }
-    body > .menu-control #navigation a.nav-link.active span {
-      max-width: 72px;
     }
     body > .menu-control #navigation canvas {
       width: 24px;
