@@ -1,34 +1,47 @@
-import { access, unlink, writeFile } from 'node:fs/promises';
+import { readFile, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { settings } from './settings.js';
 import { buildRequest } from './agent.js';
-import { retrieveContext, groundingSources } from './agent-context.js';
+import { guidance, pillQuestions } from '../../shared/agent-policy.js';
+import { agentAreas, retrieveContext, groundingSources } from './agent-context.js';
 import { AiError } from './gemini.js';
 
 // No HTTP endpoint. No account or visitor data. A consumed request is never repeated.
 export async function checkOnce(db, gemini, dir) {
   const name = join(dir, '.agent-check');
+  let mode;
   try {
-    await access(name + '.request');
+    mode = (await readFile(name + '.request', 'utf8')).trim();
+    if (mode && mode !== 'work') return;
     await writeFile(name + '.consumed', '', { flag: 'wx', mode: 0o600 });
     await unlink(name + '.request');
   } catch (e) {
     if (['ENOENT', 'EEXIST'].includes(e.code)) return;
     throw e;
   }
+  const results = [];
+  for (const area of mode === 'work' ? ['jobs', 'contests'] : ['salary']) {
+    const status = await checkArea(db, gemini, area);
+    results.push(mode ? area + ' ' + status : status);
+  }
+  await writeFile(name + '.result', results.join('\n') + '\n', { mode: 0o600, flag: 'wx' });
+}
+
+async function checkArea(db, gemini, area) {
   let status = 'disabled';
   try {
     const f = settings(db).features;
-    if (f.agent && f.content && f.ai && gemini.status().interactiveEnabled) {
+    if (f.agent && f[agentAreas[area]] && f.ai && gemini.status().interactiveEnabled) {
       const q = {
-        area: 'salary',
-        message: 'Qual é o piso salarial docente vigente na minha região? Cite a fonte oficial.',
+        area,
+        message: pillQuestions[area],
         state: 'SP',
         city: 'Franca',
         history: [],
         focus: [],
       };
       const { prompt, grounded } = buildRequest(q, retrieveContext(db, q, f));
+      if (guidance(q) || !grounded) return 'unexpected-routing';
       const answer = await gemini.converse(prompt, 'deployment-check', { grounded });
       const count = groundingSources(answer).length;
       status =
@@ -50,5 +63,5 @@ export async function checkOnce(db, gemini, dir) {
                 : 'provider-unavailable'
         : 'internal';
   }
-  await writeFile(name + '.result', status + '\n', { mode: 0o600, flag: 'wx' });
+  return status;
 }

@@ -102,3 +102,40 @@ test('Diagnóstico privado usa busca com orçamento e não repete a chamada', as
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('Diagnóstico de Trabalhos usa as duas perguntas das pílulas em Franca uma única vez', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'vdp-check-'));
+  const db = openDatabase(':memory:');
+  try {
+    setFeatures(db, { ...defaultFeatures(), ai: true, agent: true, opportunity: true, contests: true });
+    const prompts = [];
+    const gemini = {
+      status: () => ({ interactiveEnabled: true }),
+      async converse(prompt, client, options) {
+        prompts.push(prompt);
+        assert.ok(options.grounded);
+        assert.match(prompt, /Franca/);
+        return {
+          text: 'teste',
+          grounding: {
+            groundingChunks: [{ web: { uri: 'https://www.gov.br/mec/' } }],
+            searchEntryPoint: { renderedContent: 'origem' },
+          },
+        };
+      },
+    };
+    await writeFile(join(dir, '.agent-check.request'), 'work');
+    await checkOnce(db, gemini, dir);
+    assert.equal(prompts.length, 2);
+    assert.match(prompts[0], /Busque vagas privadas/);
+    assert.match(prompts[1], /Busque concursos públicos/);
+    assert.equal((await readFile(join(dir, '.agent-check.result'), 'utf8')).trim(),
+      'jobs verified sources=1\ncontests verified sources=1');
+    await writeFile(join(dir, '.agent-check.request'), 'work');
+    await checkOnce(db, gemini, dir);
+    assert.equal(prompts.length, 2);
+  } finally {
+    db.close();
+    await rm(dir, { recursive: true, force: true });
+  }
+});

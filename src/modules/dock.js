@@ -1,4 +1,5 @@
 import './dock.css';
+import { pillQuestions } from '../../shared/agent-policy.js';
 import { installDockLayout } from './dock-layout.js';
 import { h, icon, toast, refreshIcons } from '../ui.js';
 import { state, enabled, locationFilters } from '../api.js';
@@ -216,13 +217,13 @@ export function dock(main, page, id, render) {
         t === 'Ler edital'
           ? 'Explique os requisitos deste edital.'
           : t === 'Piso salarial'
-            ? 'Qual é o piso salarial docente vigente na minha região? Cite a fonte oficial.'
+            ? pillQuestions.salary
             : t === 'Plano de carreira'
               ? 'Quais são os planos de carreira para professores na minha região? Compare as redes e cite fontes oficiais.'
               : t === 'Vagas privadas'
-                ? 'Busque vagas privadas para professores na minha região.'
+                ? pillQuestions.jobs
                 : t === 'Concursos abertos'
-                  ? 'Busque concursos públicos para professores com inscrições abertas na minha região.'
+                  ? pillQuestions.contests
                   : t;
       draw(intent(t, fallback), true, value);
       root.querySelector('textarea[name=message]').focus();

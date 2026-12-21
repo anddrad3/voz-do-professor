@@ -1,5 +1,11 @@
 import { normalize } from './filter.js';
 
+export const pillQuestions = Object.freeze({
+  salary: 'Qual é o piso salarial docente vigente na minha região? Cite a fonte oficial.',
+  jobs: 'Busque vagas privadas para professores na minha região.',
+  contests: 'Busque concursos públicos para professores com inscrições abertas na minha região.',
+});
+
 const education =
   /\b(fontes?|contexto|conteudos?|avaliac\w*|freire|alfabetizar|matricul\w*|coordenador\w*|gestao escolar|dificuldade de leitura|metodos de estudo|curriculo|provas?|aprendizado|capacitacao|cursos?|bolsas?|formacao|redacao|atividades?|exercicios?|seminario|didatica|redacao|alfabetizacao|aprend\w*|ensinar|avaliar|licenca|preparar uma aula|inclus\w*|autores?|dissertacao|sala|alfabetizar|saude mental|bullying|dislexia|estagio|educa\w*|docen\w*|professor\w*|escola\w*|magisterio|ensino|aprendiz\w*|alfabet\w*|pedagog\w*|aulas?|turmas?|alun\w*|estud\w*|disciplina\w*|didatic\w*|curso\w*|escolar\w*|prova\w*|vestibular\w*|universi\w*|faculdad\w*|formacao|mestrad\w*|doutorad\w*|licenciatura\w*|graduac\w*|curricul\w*|metodologi\w*|avaliacao|inclusao|bullying|autismo|tcc|artigos?|pesquisa\w*|academi\w*|referencia\w*|bibliografi\w*|abnt|histori\w*|geograf\w*|filosof\w*|matematica|ciencias?|biologia|fisica|quimica|linguagem|literatura|portugues|ingles|sociologia|bimestre|bercario|creche|enem|bncc|ldb|mec|pne|eca|fundeb|inep|pibid|saeb|ideb|sisu|prouni|capes|eja|aee|concurso\w*|edita\w*|inscri\w*|vaga\w*|emprego\w*|contrat\w*|selecao|carreira\w*|piso|salari\w*|remuneracao|legisla\w*|direitos?|leis?|noticia\w*|reportagen\w*|portal|plataforma|site|bigode|mascote|perfil|conta|senha|salvar|favoritos?|relatos?|estatisticas?|alertas?|radar|transparencia|publicac\w*|acervo|formulario|dados|visualizac\w*|alcance|anonimato|pdf)\b/;
 export function guidance(q) {
