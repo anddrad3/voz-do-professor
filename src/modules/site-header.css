@@ -21,9 +21,6 @@
   --nav-ring: #671e23;
   --nav-shadow: 0 5px 18px #0002;
 }
-:root.header-compact {
-  --portal-header: 64px;
-}
 html {
   scroll-padding-top: calc(var(--portal-header) + 12px);
 }
@@ -55,7 +52,7 @@ html:has(.work .work-tabs) {
 }
 .header .header-inner {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   max-width: 1600px;
   width: 100%;
@@ -149,14 +146,6 @@ html:has(.work .work-tabs) {
 #account-menu [hidden] {
   display: none !important;
 }
-.header .menu-control {
-  display: flex;
-  justify-content: center;
-  min-height: 0;
-  border: 0;
-  min-width: 0;
-  padding: 0;
-}
 #navigation {
   display: flex;
   justify-content: safe center;
@@ -218,9 +207,6 @@ html:has(.work .work-tabs) {
   max-width: 190px;
   opacity: 1;
 }
-.header .header-inner.searching .menu-control {
-  visibility: hidden;
-}
 .header .header-inner.searching .header-actions {
   grid-column: 2/-1;
   grid-row: 1;
@@ -237,30 +223,27 @@ html:has(.work .work-tabs) {
   background: var(--nav-red);
   color: white;
 }
-@media (min-width: 1024px) and (max-width: 1200px) {
-  #navigation a.nav-link:not(.active) span {
-    max-width: 0;
-    opacity: 0;
+#bigode-seat {
+  display: none;
+}
+:root.header-away .header {
+  transform: translateY(calc(-100% - 2px));
+}
+:root.header-away .work .work-tabs {
+  top: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .header {
+    transition: transform 180ms ease-out;
   }
-  #navigation a.nav-link:not(.active) {
-    padding: 0 9px;
-    gap: 0;
-  }
-  #navigation a.nav-link.active {
-    padding-inline: 16px;
+  .work .work-tabs {
+    transition: top 180ms ease-out;
   }
 }
-#bigode-seat { display: none; }
 @media (width < 1024px) {
   :root {
     --portal-header: 64px;
     --header-rest: 64px;
-  }
-  :root.header-away .header { transform: translateY(calc(-100% - 2px)); }
-  :root.header-away .work .work-tabs { top: 0; }
-  @media (prefers-reduced-motion: no-preference) {
-    .header { transition: transform 180ms ease-out; }
-    .work .work-tabs { transition: top 180ms ease-out; }
   }
   .header .header-inner {
     max-width: 640px;
@@ -308,8 +291,9 @@ html:has(.work .work-tabs) {
   .header #account-link.signed span {
     display: none;
   }
-  .header .menu-control,
-  .header .header-inner.searching #account-link { display: none; }
+  .header .header-inner.searching #account-link {
+    display: none;
+  }
   .header .header-inner.searching .header-actions {
     grid-column: 1/-1;
   }

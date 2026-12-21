@@ -1,14 +1,13 @@
 // O gesto de rolagem pertence ao cabeçalho. Só ações explícitas trocam a barra.
-export function dockMode({ mobile, profile, menu, hints }) {
+export function dockMode({ hasRail, profile, menu, hints }) {
   if (profile) return 'blocked';
-  if (mobile && menu) return 'menu';
+  if (hasRail && menu) return 'menu';
   return hints ? 'expanded' : 'compact';
 }
 
 export function installDockLayout(root, abortVoice, profile = false, keepChat = false) {
   const viewport = window.visualViewport;
-  const mobile = matchMedia('(width < 1024px)');
-  const narrow = matchMedia('(max-width: 375px)');
+  const narrow = matchMedia('(width < 470px)');
   const shell = root.querySelector('.dock-shell');
   const hints = root.querySelector('.dock-hints');
   const input = shell.querySelector('textarea[name=message]');
@@ -26,23 +25,22 @@ export function installDockLayout(root, abortVoice, profile = false, keepChat = 
   const actor = () => document.querySelector('#tap-bigode');
 
   function update() {
-    const mode = dockMode({ mobile: mobile.matches && hasRail, profile, menu, hints: showHints });
+    const mode = dockMode({ hasRail, profile, menu, hints: showHints });
     const hidden = mode === 'menu' || mode === 'blocked';
     root.dataset.mode = mode;
     shell.inert = hidden;
     hints.inert = hidden || !showHints;
     seat.hidden = mode !== 'menu';
-    back.hidden = !mobile.matches || hidden || !hasRail;
+    back.hidden = hidden || !hasRail;
     toggle.setAttribute('aria-expanded', String(showHints));
     const label = showHints ? 'Recolher sugestões' : 'Mostrar sugestões';
     toggle.setAttribute('aria-label', label);
     toggle.title = label;
-    input.placeholder =
-      narrow.matches || (mobile.matches && innerWidth < 470)
-        ? prompt.startsWith('Disciplina')
-          ? 'Disciplina ou cidade…'
-          : 'Pergunte à IA…'
-        : prompt;
+    input.placeholder = narrow.matches
+      ? prompt.startsWith('Disciplina')
+        ? 'Disciplina ou cidade…'
+        : 'Pergunte à IA…'
+      : prompt;
     root.dispatchEvent(new Event('dock-settled'));
     measure();
   }
@@ -64,7 +62,7 @@ export function installDockLayout(root, abortVoice, profile = false, keepChat = 
     target?.focus({ preventScroll: true });
   }
   seat.onclick = () => {
-    if (profile || !mobile.matches) return;
+    if (profile || !hasRail) return;
     const keyboard = seat.matches(':focus-visible') || actor()?.matches(':focus-visible');
     menu = false;
     update();
@@ -93,20 +91,12 @@ export function installDockLayout(root, abortVoice, profile = false, keepChat = 
       if (root.classList.contains('open')) {
         fold();
         toggle.focus({ preventScroll: true });
-      } else if (mobile.matches) showSections();
+      } else if (hasRail) showSections();
     },
     { signal },
   );
   input.addEventListener('input', expand, { signal });
   input.addEventListener('click', expand, { signal });
-  mobile.addEventListener(
-    'change',
-    () => {
-      menu = !input.value && !root.classList.contains('open');
-      update();
-    },
-    { signal },
-  );
   function viewportSize() {
     const height = viewport?.height || innerHeight;
     root.style.setProperty('--available', height + 'px');
@@ -117,7 +107,7 @@ export function installDockLayout(root, abortVoice, profile = false, keepChat = 
   }
   function measure() {
     if (!root.isConnected) return;
-    const h = shell.inert ? (mobile.matches ? 76 : 0) : shell.offsetHeight;
+    const h = shell.inert ? (hasRail ? 76 : 0) : shell.offsetHeight;
     vars.setProperty('--ai-bar-h', Math.ceil(h) + 'px');
   }
   update();

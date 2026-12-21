@@ -107,15 +107,29 @@
   transform: rotate(45deg);
   background: inherit;
 }
-@media (width < 1024px) {
-  #bigode .bigode-tip { left: auto; right: 0; }
-  #bigode .bigode-tip::after { left: auto; right: 18px; }
+body:has(#companion[data-mode='menu']) #bigode .bigode-tip {
+  left: auto;
+  right: 0;
+}
+body:has(#companion[data-mode='menu']) #bigode .bigode-tip::after {
+  left: auto;
+  right: 18px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  #bigode .bigode-tip { animation: welcome-bigode 6.8s ease both; }
+  #bigode .bigode-tip {
+    animation: welcome-bigode 6.8s ease both;
+  }
   @keyframes welcome-bigode {
-    0%, 100% { opacity: 0; transform: translateY(5px); }
-    6%, 92% { opacity: 1; transform: none; }
+    0%,
+    100% {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+    6%,
+    92% {
+      opacity: 1;
+      transform: none;
+    }
   }
 }
 #runway {

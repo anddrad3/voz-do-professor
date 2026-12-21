@@ -145,7 +145,9 @@ function invite(root) {
   tip.setAttribute('aria-hidden', 'true');
   tip.textContent =
     root.dataset.mode === 'menu'
-      ? 'Toque para conversar ou me arraste e solte!'
+      ? matchMedia('(pointer: fine)').matches
+        ? 'Clique para conversar ou me arraste e solte!'
+        : 'Toque para conversar ou me arraste e solte!'
       : 'Arraste e solte para me lançar. Dois cliques para brincar!';
   actor.node.append(tip);
   invited = true;

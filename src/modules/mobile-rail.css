@@ -9,137 +9,202 @@
   #main .page-head > div:first-child > p {
     display: none;
   }
+}
+body > .menu-control {
+  position: fixed;
+  inset: auto auto calc(14px + env(safe-area-inset-bottom)) 50%;
+  transform: translateX(-50%);
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  padding: 6px;
+  gap: clamp(6px, 2vw, 12px);
+  margin: 0;
+  background: var(--nav-panel);
+  border: 1px solid var(--nav-edge);
+  border-radius: 999px;
+  box-shadow:
+    0 9px 28px #10102419,
+    0 2px 5px #1010240b;
+}
+body:has(#companion:is([data-mode='expanded'], [data-mode='compact'])) > .menu-control,
+body > .menu-control[hidden],
+body > .menu-control #navigation[hidden] {
+  display: none;
+}
+body > .menu-control #navigation {
+  flex: 1 1 auto;
+  justify-content: space-evenly;
+  gap: 0;
+  min-width: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  overflow-y: hidden;
+  border-radius: inherit;
+}
+body > .menu-control #navigation a:focus-visible {
+  outline: 2px solid var(--nav-red);
+  outline-offset: -3px;
+}
+body > .menu-control #bigode-seat:not([hidden]) {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--nav-ring);
+  background: var(--nav-active);
+  padding: 0;
+  cursor: pointer;
+}
+#bigode-seat::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  height: 24px;
+  width: 1px;
+  background: var(--nav-edge);
+}
+#bigode-seat span {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  background: #c8102e;
+  color: white;
+  border: 2px solid var(--nav-panel);
+  border-radius: 999px;
+  padding: 1px 4px;
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 13px;
+}
+body:has(#companion[data-mode='menu']:not(.has-stage)) #bigode[data-phase='home']::after {
+  content: 'IA';
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  padding: 1px 4px;
+  background: #c8102e;
+  color: white;
+  font-size: 10px;
+  line-height: 13px;
+  font-weight: 750;
+  border: 2px solid var(--nav-panel);
+  border-radius: 999px;
+  pointer-events: none;
+}
+body:has(#companion:not(.has-stage)) #bigode-seat span {
+  visibility: hidden;
+}
+#companion .ask-line textarea {
+  font-size: 16px;
+  text-overflow: ellipsis;
+}
+#companion .ask-line button[data-sections] {
+  color: var(--dock-color);
+}
+#companion #runway {
+  width: 44px;
+  margin-right: 2px;
+}
+body:not(:has(#companion)) #main {
+  padding-bottom: 108px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body > .menu-control,
+  #companion .dock-shell {
+    animation: rail-enter 200ms ease-out;
+  }
+  @keyframes rail-enter {
+    from {
+      opacity: 0;
+    }
+  }
+}
 
-  body > .menu-control {
-    position: fixed;
-    inset: auto auto calc(14px + env(safe-area-inset-bottom)) 50%;
-    transform: translateX(-50%);
-    z-index: 1050;
-    display: flex;
-    align-items: center;
-    width: min(410px, calc(100% - 24px));
-    padding: 6px;
-    gap: clamp(6px, 2vw, 12px);
-    margin: 0;
-    background: var(--nav-panel);
-    border: 1px solid var(--nav-edge);
-    border-radius: 999px;
-    box-shadow:
-      0 9px 28px #10102419,
-      0 2px 5px #1010240b;
-  }
-  body:has(#companion:is([data-mode='expanded'], [data-mode='compact'])) > .menu-control,
-  body > .menu-control[hidden],
-  body > .menu-control #navigation[hidden] {
-    display: none;
-  }
+@media (width >= 1024px) {
   body > .menu-control #navigation {
-    flex: 1;
-    justify-content: space-evenly;
-    gap: 0;
-    min-width: 0;
-    border: 0;
-    background: none;
-    box-shadow: none;
-    padding: 0;
-    overflow-y: hidden;
-    border-radius: inherit;
+    gap: 2px;
   }
   body > .menu-control #navigation a.nav-link {
-    flex: 0 1 52px;
-    min-width: 44px;
-    height: 46px;
-    min-height: 44px;
-    padding: 0;
-    border-radius: 999px;
-    gap: 0;
-  }
-  body > .menu-control #navigation a.nav-link span {
-    display: none;
+    min-height: 48px;
+    padding-inline: clamp(10px, 1.15vw, 20px);
+    gap: 7px;
+    font-size: clamp(13px, 1vw, 15px);
   }
   body > .menu-control #navigation canvas {
     width: 32px;
     height: 32px;
   }
-  body > .menu-control #navigation a:focus-visible {
-    outline: 2px solid var(--nav-red);
-    outline-offset: -3px;
+}
+@media (width < 1024px) {
+  body > .menu-control {
+    width: min(466px, calc(100% - 16px));
+    max-width: none;
+    gap: 6px;
+    padding: 5px;
   }
-  body > .menu-control #bigode-seat:not([hidden]) {
-    display: grid;
-    place-items: center;
-    position: relative;
-    width: 48px;
-    height: 48px;
-    flex: none;
-    border-radius: 50%;
-    border: 1px solid var(--nav-ring);
-    background: var(--nav-active);
+  body > .menu-control #navigation a.nav-link {
+    flex: 0 1 52px;
+    min-width: clamp(40px, 11vw, 44px);
+    height: 46px;
+    min-height: 44px;
     padding: 0;
-    cursor: pointer;
+    gap: 0;
+    font-size: clamp(11px, 3vw, 13px);
+    white-space: normal;
+    line-height: 1.12;
   }
-  #bigode-seat::before {
-    content: '';
-    position: absolute;
-    left: -6px;
-    height: 24px;
-    width: 1px;
-    background: var(--nav-edge);
+  body > .menu-control #navigation canvas {
+    width: 30px;
+    height: 30px;
   }
-  #bigode-seat span {
-    position: absolute;
-    right: -3px;
-    bottom: -3px;
-    background: #c8102e;
-    color: white;
-    border: 2px solid var(--nav-panel);
-    border-radius: 999px;
-    padding: 1px 4px;
-    font-size: 10px;
-    font-weight: 750;
-    line-height: 13px;
+  body > .menu-control #navigation a.nav-link.active {
+    flex: 0 0 auto;
+    padding: 0 8px 0 5px;
+    gap: 4px;
   }
-  body:has(#companion[data-mode='menu']:not(.has-stage)) #bigode[data-phase='home']::after {
-    content: 'IA';
-    position: absolute;
-    right: -2px;
-    bottom: -2px;
-    padding: 1px 4px;
-    background: #c8102e;
-    color: white;
-    font-size: 10px;
-    line-height: 13px;
-    font-weight: 750;
-    border: 2px solid var(--nav-panel);
-    border-radius: 999px;
-    pointer-events: none;
+  body > .menu-control #navigation a.nav-link span {
+    max-width: 0;
+    opacity: 0;
   }
-  body:has(#companion:not(.has-stage)) #bigode-seat span {
-    visibility: hidden;
+  body > .menu-control #navigation a.nav-link.active span {
+    max-width: clamp(76px, 21vw, 128px);
+    opacity: 1;
+    text-align: left;
+    text-wrap: balance;
   }
-  #companion .ask-line textarea {
-    font-size: 16px;
-    text-overflow: ellipsis;
-  }
-  #companion .ask-line button[data-sections] {
-    color: var(--dock-color);
-  }
-  #companion #runway {
-    width: 44px;
-    margin-right: 2px;
-  }
-  body:not(:has(#companion)) #main {
-    padding-bottom: 108px;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    body > .menu-control,
-    #companion .dock-shell {
-      animation: rail-enter 200ms ease-out;
+  @media (width < 380px) {
+    body > .menu-control #navigation a.nav-link.active {
+      padding-inline: 3px 5px;
+      gap: 2px;
     }
-    @keyframes rail-enter {
-      from {
-        opacity: 0;
-      }
+    body > .menu-control #navigation canvas {
+      width: 26px;
+      height: 26px;
+    }
+  }
+  @media (width < 358px) {
+    body > .menu-control {
+      width: calc(100% - 8px);
+      padding: 4px;
+    }
+    body > .menu-control #navigation a.nav-link {
+      min-width: 34px;
+      font-size: 10.5px;
+    }
+    body > .menu-control #navigation a.nav-link.active span {
+      max-width: 72px;
+    }
+    body > .menu-control #navigation canvas {
+      width: 24px;
+      height: 24px;
     }
   }
 }

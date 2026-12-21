@@ -1,5 +1,4 @@
 import { state } from '../api.js';
-import { onScrollDirection } from './scroll-direction.js';
 
 const otherTitles = {
   busca: 'Busca',
@@ -26,7 +25,6 @@ export function installHeader(theme) {
   const popover = document.querySelector('#account-popover');
   const account = header.querySelector('#account-link');
   const room = popover.querySelector('.menu-room');
-  const compactScreen = window.matchMedia('(width < 1024px)');
   const root = document.documentElement;
   popover.querySelector('[data-instagram]').href = header.querySelector('.header-instagram').href;
   function close() {
@@ -118,33 +116,18 @@ export function installHeader(theme) {
   window.addEventListener('classroom-loaded', () => {
     if (popover.open) sync();
   });
-  let last;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const rail = header.querySelector('.menu-control');
-  const actions = header.querySelector('.header-actions');
-  let transition, timer;
+  let timer;
   function reveal() {
     clearTimeout(timer);
     root.classList.remove('header-away');
   }
-  function placeRail() {
-    reveal();
-    if (compactScreen.matches) header.after(rail);
-    else actions.before(rail);
-    root.classList.remove('header-compact');
-  }
-  placeRail();
   header.addEventListener('focusin', reveal);
   header.addEventListener('pointerdown', reveal);
   window.addEventListener('hashchange', reveal);
   window.addEventListener(
     'scroll',
     () => {
-      if (
-        !compactScreen.matches ||
-        scrollY <= 2 ||
-        header.querySelector('.searching, :focus-visible')
-      ) {
+      if (scrollY <= 2 || header.querySelector('.searching, :focus-visible')) {
         reveal();
         return;
       }
@@ -154,31 +137,4 @@ export function installHeader(theme) {
     },
     { passive: true },
   );
-
-  function update(scroll) {
-    last = scroll;
-    if (compactScreen.matches) return;
-    const compact = !scroll.top;
-    if (!compact) close();
-    if (root.classList.contains('header-compact') === compact) return;
-    const from = rail.getBoundingClientRect().top;
-    transition?.cancel();
-    root.classList.toggle('header-compact', compact);
-    if (!reduce.matches && rail.offsetHeight) {
-      const dy = from - rail.getBoundingClientRect().top;
-      transition = rail.animate(
-        [
-          { transform: `translateY(${dy}px)`, opacity: 0.6 },
-          { transform: 'translateY(0)', opacity: 1 },
-        ],
-        { duration: 220, easing: 'cubic-bezier(.22,.85,.36,1)' },
-      );
-    }
-  }
-  onScrollDirection(update);
-  compactScreen.addEventListener('change', () => {
-    close();
-    placeRail();
-    update(last);
-  });
 }

@@ -368,7 +368,10 @@ export function runway(node, model, onTap, reduced, signal) {
     observer.observe(root.querySelector('.dock-shell'));
     changed.observe(root, { attributes: true, attributeFilter: ['data-mode', 'style', 'class'] });
     root.addEventListener('dock-settled', schedule, { signal });
-    observer.observe(document.querySelector('#bigode-seat'));
+    // A largura dos rótulos move o assento sem mudar o diâmetro dele.
+    const seat = document.querySelector('#bigode-seat');
+    observer.observe(seat);
+    observer.observe(seat.closest('.menu-control'));
     settle();
     schedule();
   }
