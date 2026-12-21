@@ -101,6 +101,11 @@ Testes permanentes em `tests/dock-layout.test.js` e `tests/runway.test.js`. Conf
 ## 6.3.0-rc.6 · Etapa 6 em simulação
 
 - [Automação](AUTOMACAO.md) explica a regra e o relatório. A prévia `tmp/portal63/Curadoria-Voz-do-Professor.html` usa a exportação pública da etapa 5. No corte de 50, 105 das 225 notícias continuariam visíveis e 120 ficariam fora da seção. As 49 publicações de legislação estão fora da avaliação. A pontuação foi idêntica antes e depois da limpeza de resumos. Os números descrevem essa cópia e podem variar em produção.
-- A validação dos dez exemplos é um ponto de parada. Nada ligado ao portal até o aceite. Em seguida integrar o corte antes da contagem e paginação em `server/modules/catalog.js`. Tanto a SPA quanto `reading-html.js` usam `catalogPage`. Preservar acesso direto, favoritos, fontes e acervo completo na gestão. Conferir a tag nas leituras e na pesquisa. Não alterar fila social, banco nem política de coleta. Testar filtros, total, páginas, acentos, HTML sem JS e desempenho. Base para reversão desta simulação 3746ea4.
+- A simulação e os dez exemplos foram aprovados. Base para reversão da simulação 3746ea4.
 
-Aguardar aprovação após cada etapa. Sequência pendente: validar o corte, terminar a etapa 6 e, após novo OK, iniciar a 7 com ajustes e validação final. Reservar o teste real de vagas e concursos em Franca e região para o fechamento. Não aplicar a curadoria antes da autorização nem editar o bloco grids do anexo.
+## 6.3.0-rc.7 · Etapa 6 integrada à prévia
+
+- `catalogPage` usa a classificação antes de contar, paginar e montar o HTML. `server/modules/news-catalog.js` preserva o acervo e corrige tags na leitura pública. A fila do Instagram, os registros persistidos e os indicadores históricos continuam intactos. O arquivo de critérios é `server/modules/news-topics.js`.
+- A cópia da etapa 5 reproduziu a simulação nas sete páginas. Os 154 itens visíveis incluem as 49 legislações. Verificar `tests/news-catalog.test.js`, `tests/news-relevance.test.js` e `tests/cursor-swarm.test.js`. Para reverter apenas a integração, usar a base 5f0d1a7 sem trocar o banco.
+
+Aguardar OK para a etapa 7 de ajustes e validação final. Reservar o teste real de vagas e concursos em Franca e região para o fechamento. Não aplicar a curadoria antes da autorização nem editar o bloco grids do anexo.

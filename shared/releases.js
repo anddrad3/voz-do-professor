@@ -1,8 +1,20 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '6.3.0-rc.6';
+export const PLATFORM_VERSION = '6.3.0-rc.7';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-21',
+    status: 'Em avaliação',
+    commits: ['32e5cec'],
+    title: 'Etapa 6 · Curadoria de Direitos e Notícias',
+    changes: [
+      'Direitos e Notícias prioriza temas ligados à docência com a nota mínima aprovada de 50 pontos.',
+      'A busca geral, os links diretos e os favoritos mantêm acesso às demais notícias.',
+      'A tag Educação considera o tema da publicação. A legislação fica fora do corte.',
+    ],
+  },
+  {
+    version: '6.3.0-rc.6',
     date: '2026-12-21',
     status: 'Em avaliação',
     commits: ['77e4ac8'],
