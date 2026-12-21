@@ -1,8 +1,20 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '6.3.0';
+export const PLATFORM_VERSION = '6.3.1';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-21',
+    status: 'Disponível',
+    commits: ['7fe6a86'],
+    title: 'O Bigode e as seções dividem a barra inferior',
+    changes: [
+      'No celular, toque no Bigode para abrir a IA e nos quatro quadrados para voltar às seções. O cabeçalho reaparece quando você para de rolar.',
+      'Recolha só as sugestões pela seta e cancele a selecionada pelo X. A IA fica indisponível nas telas de conta.',
+      'O celular abre em lista. A contagem agora fica depois dos resultados no celular e no computador.',
+    ],
+  },
+  {
+    version: '6.3.0',
     date: '2026-12-21',
     status: 'Disponível',
     commits: ['864ed81', 'e16af08', '534a36c', '97ddb35', 'a0fad10', 'd64f570', '32e5cec', 'c561dc4', '4834b39'],
