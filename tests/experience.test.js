@@ -1,3 +1,4 @@
+import { educationFeed } from './summary-feed.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -143,7 +144,7 @@ test('reconstrução só substitui notícias e leis após validar resposta, pres
   db.prepare(
     "INSERT INTO ai_usage(id,day,at,purpose,client,status,billing_mode,cost_microusd) VALUES('u','2026-10-27',1,'daily','','completed','paid',1000)",
   ).run();
-  let fails = true;
+  let fails = true, invalid = true;
   const gemini = {
     status: () => ({ enabled: true }),
     generate: async (prompt) => {
@@ -160,26 +161,25 @@ test('reconstrução só substitui notícias e leis após validar resposta, pres
         text: JSON.stringify({
           items: data.map((i) => ({
             id: i.id,
-            summary:
-              'Resumo dos dados fornecidos pela fonte oficial, com referência para conferência.',
+            summary: invalid
+              ? 'Resumo dos dados fornecidos pela fonte oficial, com referência para conferência.'
+              : 'As oficinas de leitura e escrita reúnem professores. A formação ocorre em Franca.',
           })),
         }),
         model: 'test',
       };
     },
   };
-  const feed =
-    '<rss><channel><item><title>Educação nas escolas de Franca</title><link>https://www.agenciasp.sp.gov.br/educacao/franca/</link><pubDate>Mon, 26 Oct 2026 12:00:00 GMT</pubDate></item></channel></rss>';
   const daily = createDailyAI(db, gemini, {
     clock: () => Date.parse('2026-10-27T12:00Z'),
-    fetcher: async (url) =>
-      url === 'https://www.agenciasp.sp.gov.br/feed/'
-        ? new Response(feed)
-        : new Response('', { status: 503 }),
+    fetcher: (url) => educationFeed(url),
   });
   assert.equal((await daily.run({ rebuild: true })).failed, true);
   assert.ok(db.prepare("SELECT id FROM records WHERE id='old-news'").get());
   fails = false;
+  assert.equal((await daily.run({ rebuild: true })).failed, true);
+  assert.ok(db.prepare("SELECT id FROM records WHERE id='old-news'").get());
+  invalid = false;
   const result = await daily.run({ rebuild: true });
   assert.equal(result.removed, 1);
   assert.equal(result.updated, 4);

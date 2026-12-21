@@ -411,7 +411,7 @@ document.addEventListener('click', async (e) => {
       }
       const r = state.records.get(el.dataset.id);
       const u = new SpeechSynthesisUtterance(
-        [r.title, r.body, r.summary].filter(Boolean).join('. '),
+        [...new Set([r.title, r.body, r.summary].filter(Boolean))].join('. '),
       );
       u.lang = 'pt-BR';
       const v = speechSynthesis.getVoices().find((v) => v.localService && v.lang.startsWith('pt'));

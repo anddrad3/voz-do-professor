@@ -64,6 +64,7 @@ export const recordSchemas = {
         'Conselho de educação',
       ]),
       summary: text.default(''),
+      sourceOnly: z.boolean().optional(),
       level: short.default('Todos'),
       salary: z.number().nonnegative().nullable().default(null),
       year: z.number().int().min(1900).max(2200).nullable().default(null),

@@ -1,3 +1,4 @@
+import { educationFeed } from './summary-feed.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
@@ -95,7 +96,7 @@ test('rotina com falha recupera após três horas e para após três tentativas'
   };
   const daily = createDailyAI(db, ai, {
     clock: () => at,
-    fetcher: async () => new Response('', { status: 503 }),
+    fetcher: (url) => educationFeed(url, 'Mon, 30 Nov 2026 08:00:00 GMT'),
   });
   assert.equal((await daily.run()).failed, true);
   assert.equal((await daily.run()).skipped, true);
@@ -201,7 +202,7 @@ test('recuperação da véspera não consome a edição das 08h nem repete ediç
   };
   const daily = createDailyAI(db, ai, {
     clock: () => at,
-    fetcher: async () => new Response('', { status: 503 }),
+    fetcher: (url) => educationFeed(url, 'Mon, 30 Nov 2026 08:00:00 GMT'),
   });
   assert.equal((await daily.run()).skipped, true); // no previous run to recover
   db.prepare('INSERT INTO ai_daily_runs VALUES(?,?,?,?,?)').run(

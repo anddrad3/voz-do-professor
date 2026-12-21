@@ -1,3 +1,4 @@
+import { educationFeed } from './summary-feed.js';
 import { test } from 'node:test';
 import { TERMS_VERSION } from '../shared/terms.js';
 import assert from 'node:assert/strict';
@@ -272,7 +273,7 @@ test('catálogo inicia às 08h de Brasília uma vez por dia e publica apenas IDs
             ...data.map((i) => ({
               id: i.id,
               summary:
-                'Resumo limitado ao comunicado oficial disponível. Consulte a referência original para conferir informações e eventuais alterações.',
+                'A formação reúne professores da rede pública em Franca. As oficinas abordam leitura e escrita.',
             })),
             { id: '999', summary: 'Este item não existe nas fontes e não deve ser publicado.' },
           ],
@@ -280,14 +281,9 @@ test('catálogo inicia às 08h de Brasília uma vez por dia e publica apenas IDs
       };
     },
   };
-  const feed =
-    '<rss><channel><item><title>Escolas em Franca</title><link>https://www.agenciasp.sp.gov.br/educacao/franca/</link><pubDate>Mon, 26 Oct 2026 12:00:00 GMT</pubDate></item></channel></rss>';
   const daily = createDailyAI(db, gemini, {
     clock: () => at,
-    fetcher: async (url) =>
-      url === 'https://www.agenciasp.sp.gov.br/feed/'
-        ? new Response(feed)
-        : new Response('', { status: 503 }),
+    fetcher: (url) => educationFeed(url),
   });
   assert.equal((await daily.run()).skipped, true);
   assert.equal(calls, 0);
@@ -296,6 +292,10 @@ test('catálogo inicia às 08h de Brasília uma vez por dia e publica apenas IDs
   assert.equal(calls, 2);
   assert.equal((await daily.run()).skipped, true);
   assert.equal(records(db, 'content').length, 4);
-  assert.ok(records(db, 'content').every((r) => r.aiGenerated && r.sourceUrl));
+  assert.equal(records(db, 'content').filter((r) => r.aiGenerated && r.sourceUrl).length, 1);
+  assert.equal(
+    records(db, 'content').filter((r) => r.sourceOnly && !r.body && r.sourceUrl).length,
+    3,
+  );
   db.close();
 });

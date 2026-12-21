@@ -31,6 +31,12 @@ if (
 )
   throw new Error('Use um banco de produção separado da demonstração.');
 if (process.env.DEMO_MODE === 'true') seedDemo(db);
+if (process.env.CLEAN_SUMMARIES_RC5 === 'true') {
+  if (!process.env.ENCRYPTED_BACKUP_DIR) throw new Error('Diretório privado de backup ausente.');
+  const { cleanSummaries } = await import('./modules/summary-cleanup.js');
+  const report = cleanSummaries(db, join(process.env.ENCRYPTED_BACKUP_DIR, 'public-catalog'));
+  console.info('Revisão de resumos', report);
+}
 const gemini = createGemini(db);
 const automation = createDailyAI(db, gemini);
 const instagram = createInstagram(db);

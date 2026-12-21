@@ -272,7 +272,8 @@ function newsCard(r, ctx, mixed) {
   const dateLabel =
     date &&
     (date === r.sourceDate ? 'Data da fonte' : 'Publicação no portal') + ' · ' + fmtDate(date);
-  const summary = (r.aiGenerated ? r.body || r.summary : r.summary || r.excerpt || r.body) || '';
+  const summary = r.sourceOnly ? '' : (r.aiGenerated ? r.body || r.summary : r.summary || r.excerpt || r.body) || '';
+  const direct = !summary && safeUrl(r.sourceUrl);
   const scope = r.scope ? [r.scope, r.state].filter(Boolean).join(' · ') : '';
   const level = r.level && r.level !== 'Todos' ? r.level : '';
   const tags = [...new Set([scope, level, ...(r.tags || [])].filter((t) => t && t !== r.type))];
@@ -286,12 +287,14 @@ function newsCard(r, ctx, mixed) {
       ${icon(type === 'Legislação' ? 'scale' : 'newspaper')}
       <span class="news-source" title="${h(source)}">${h(source)}</span>
       ${date ? `<time datetime="${h(date)}" title="${h(dateLabel)}">${h(relativeTime(date))}</time>` : ''}
-      ${r.aiGenerated ? `<span class="news-ai" role="img" tabindex="0" aria-label="${aiNote}">${icon('sparkles')}</span>` : ''}
+      ${summary && r.aiGenerated ? `<span class="news-ai" role="img" tabindex="0" aria-label="${aiNote}">${icon('sparkles')}</span>` : ''}
       ${demo(r)}
     </div>
     <h3><a href="${url}">${h(r.title)}</a></h3>
     ${summary ? `<p class="news-summary">${h(summary)}</p>` : ''}
-    <a href="${url}" class="news-more" aria-label="Ler mais sobre ${h(r.title)}">Ler mais${icon('arrow-right')}</a>
+    ${direct
+      ? `<a href="${direct}" class="news-more" target="_blank" rel="noopener noreferrer" aria-label="Ler na fonte: ${h(r.title)}">Ler na fonte${icon('arrow-up-right')}</a>`
+      : `<a href="${url}" class="news-more" aria-label="Ler mais sobre ${h(r.title)}">Ler mais${icon('arrow-right')}</a>`}
     <footer>
       ${
         tags.length || mixed || views

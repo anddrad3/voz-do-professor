@@ -133,7 +133,7 @@ export function regionalNews(xml, source, at = Date.now()) {
                 ? 'Fonte nacional; localidade do fato não confirmada.'
                 : 'Fonte estadual; município não confirmado.',
           attribution:
-            'Resumo original limitado ao título do comunicado público, com fonte e link. Sem reprodução do artigo ou de fotografias.',
+            'Título e link do comunicado público. Sem reprodução do artigo ou de fotografias.',
           tags: [
             'Educação',
             source.regional ? 'Franca e região' : source.national ? 'Brasil' : 'São Paulo',
