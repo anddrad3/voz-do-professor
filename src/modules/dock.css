@@ -1,4 +1,4 @@
-/* Barra flutuante. A reserva é estável mesmo quando só o botão está visível. */
+/* Barra flutuante compartilhada com a navegação móvel. */
 html:has(#companion) {
   scroll-padding-bottom: calc(var(--ai-bar-h, 108px) + 24px + env(safe-area-inset-bottom));
 }
@@ -87,7 +87,7 @@ body:has(#companion) .footer {
   padding: 0 2px 8px;
   scroll-padding-inline: 2px;
   flex: none;
-  margin-right: 48px;
+  margin-right: 0;
 }
 #companion.open .dock-hints {
   margin-right: 0;
@@ -101,12 +101,14 @@ body:has(#companion) .footer {
   padding: 0 13px;
   background: var(--soft);
 }
-#companion button[data-mini] {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  color: var(--dock-muted);
+#companion button[data-mini], #companion button[data-sections] { color: var(--dock-muted); }
+#companion button[data-mini][aria-expanded='false'] svg { transform: rotate(180deg); }
+#companion .dock-hints button[aria-pressed='true'] {
+  background: #c8102e;
+  color: white;
+  box-shadow: 0 2px 5px #a0102818;
 }
+#companion .dock-hints button[aria-pressed='true'] svg { width: 15px; height: 15px; }
 #companion .dock-hints button:hover,
 #companion button:is([data-mini], [data-hide], [data-talk]):hover,
 #companion button.listening {
@@ -157,8 +159,7 @@ body:has(#companion) .footer {
 #companion button[data-talk] {
   color: var(--dock-muted);
 }
-#companion button.send-ai,
-#companion button[data-restore] {
+#companion button.send-ai {
   background: #c8102e;
   color: #fff;
   width: 44px;
@@ -169,7 +170,7 @@ body:has(#companion) .footer {
   height: 23px;
   stroke-width: 2.3;
 }
-#companion button:is(.send-ai, [data-restore]):focus-visible {
+#companion button:is(.send-ai):focus-visible {
   outline-color: white;
 }
 #companion .dock-body {
@@ -242,58 +243,34 @@ body:has(#companion) :is(.cs-hud-bottom-left, .cs-hud-bottom-right) {
   flex: none;
   accent-color: var(--dock-color);
 }
-/* A linha de sugestões fica fora do fluxo, mas pode ser medida pelo observer. */
-#companion:not([data-mode='expanded']) .dock-hints {
-  visibility: hidden;
-  position: absolute;
-  inset: 0 6px auto 6px;
+#companion:is([data-mode='menu'], [data-mode='blocked']) { display: none; }
+#companion .dock-hints {
+  max-height: 52px;
+  opacity: 1;
+  overflow-y: hidden;
+}
+#companion[data-mode='compact'] .dock-hints {
+  opacity: 0;
+  max-height: 0;
+  padding-bottom: 0;
+  transform: translateY(12px);
   pointer-events: none;
 }
-#companion[data-mode='compact'] .dock-shell {
-  border-radius: 20px;
-}
-#companion[data-mode='mini'] .dock-shell {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  visibility: hidden;
-  pointer-events: none;
-}
-#companion[data-mode='mini'] #runway {
-  display: none;
-}
-#companion button[data-restore]:not([hidden]) {
-  display: flex;
-  pointer-events: auto;
-  margin-left: auto;
-  width: 56px;
-  height: 56px;
-  padding: 0;
-  box-shadow:
-    0 4px 18px color-mix(in srgb, var(--dock-color) 30%, transparent),
-    0 1px 5px #0002;
-}
-#companion button[data-restore] svg {
-  width: 25px;
-  height: 25px;
-}
-#companion[data-mode='mini'] {
-  left: auto;
-  right: calc(16px + env(safe-area-inset-right));
-  transform: none;
-  max-width: calc(100% - 32px - env(safe-area-inset-right));
-}
+#companion[data-mode='compact']:not(.open) .dock-shell { border-radius: 24px; }
 @media (prefers-reduced-motion: no-preference) {
+  #companion .dock-hints {
+    transition: max-height 220ms ease, opacity 160ms ease, transform 220ms ease, padding-bottom 220ms ease;
+  }
+  #companion button[data-mini] svg { transition: transform 180ms ease; }
   #companion .dock-hints button,
-  #companion button:is(.send-ai, [data-restore], [data-talk], [data-mini], [data-hide]) {
+  #companion button:is(.send-ai, [data-talk], [data-mini], [data-hide]) {
     transition:
       transform 0.2s ease,
       background-color 0.2s,
       color 0.2s;
   }
   #companion .dock-hints button:active,
-  #companion button:is(.send-ai, [data-restore], [data-talk]):active {
+  #companion button:is(.send-ai, [data-talk]):active {
     transform: scale(0.95);
   }
 }

@@ -134,12 +134,14 @@ export function dock(main, page, id, render) {
   previous = undefined;
   recognizer?.abort();
   const old = document.querySelector('#companion');
+  const keepChat = old?.dataset.page === page && ['expanded', 'compact'].includes(old.dataset.mode);
   if (!enabled('agent') || !enabled('ai')) {
     old?.remove();
     return;
   }
   const root = old || document.createElement('aside');
   root.id = 'companion';
+  root.dataset.page = page;
   root.dataset.cs = 'skip';
   root.setAttribute('aria-label', 'Voz do Professor · IA');
   if (!old) document.body.append(root);
@@ -166,19 +168,29 @@ export function dock(main, page, id, render) {
       : '';
   const promptList = prompts[page] || prompts.default;
   const logged = !!state.memberUser;
-  function draw(area, open = false, value = '') {
+  function draw(area, open = false, value = '', selection = '', stay = false) {
+    const filter = page === 'direitos' && state.filters.content;
+    const selected = selection || (filter && (filter.type || (filter.recent ? 'Recentes' : '')));
+
     previous?.();
     root.classList.toggle('open', open);
-    root.innerHTML = `<button type="button" data-restore hidden aria-label="Abrir assistente de IA" aria-controls="ai-question">${icon('messages-square')}</button><div class="dock-shell" data-agent-area="${area}"><button type="button" data-mini aria-label="Minimizar barra de IA">${icon('chevron-down')}</button><div class="dock-hints" role="group" aria-label="Sugestões de perguntas e filtros">${promptList.map((t) => `<button type="button">${h(t)}</button>`).join('')}</div>
+    root.innerHTML = `<div class="dock-shell" data-agent-area="${area}">
+ <div class="dock-hints" id="dock-hints" role="group" aria-label="Sugestões de perguntas e filtros">${promptList.map((t) => `<button type="button" data-prompt="${h(t)}" aria-pressed="${t === selected}" aria-label="${h(t === selected ? 'Cancelar ' + t : t)}">${h(t)}${t === selected ? icon('x') : ''}</button>`).join('')}</div>
  <form class="dock-form" novalidate><div class="dock-body"><div class="dock-title"><strong>${areas[area]} · IA</strong><button type="button" data-agent-clear>Limpar</button><button type="button" data-hide aria-label="Recolher conversa">${icon('chevron-down')}</button></div>
  <div class="agent-turns" aria-live="polite">${turnsMarkup(area)}</div>
  ${logged ? `${reader(area)}<div class="place-question" hidden></div><label class="dock-ok"><input type="checkbox" required name="consent"> Tenho 18 anos ou mais, sou profissional da educação no Brasil e autorizo enviar pergunta, últimos turnos e região ao Google, com estatísticas agregadas. Não incluirei dados pessoais.</label>` : '<a class="button primary" href="#/perfil">Entre na Minha Sala de Aula para usar a IA</a>'}
  </div><input type="hidden" name="city"><input type="hidden" name="state"><span hidden class="agent-mascot"></span>
- <div class="ask-line"><span id="runway" aria-hidden="true"></span><textarea id="ai-question" rows="1" maxlength="1000" aria-label="Pergunta para a IA" name="message" placeholder="${page === 'trabalhos' ? 'Disciplina, cidade, escola ou concurso…' : 'Pergunte à IA do Voz do Professor…'}" required>${h(value)}</textarea>
+ <div class="ask-line"><button type="button" data-sections hidden title="Voltar às seções" aria-label="Voltar às seções">${icon('layout-grid')}</button><span id="runway"  aria-hidden="true"></span><textarea id="ai-question" rows="1" maxlength="1000" aria-label="Pergunta para a IA" name="message" placeholder="${page === 'trabalhos' ? 'Disciplina, cidade, escola ou concurso…' : 'Pergunte à IA do Voz do Professor…'}" required>${h(value)}</textarea>
+ <button type="button" data-mini aria-controls="dock-hints" aria-label="Recolher sugestões">${icon('chevron-down')}</button>
  <button type="button" data-talk aria-pressed="false" aria-label="Ditar pergunta" title="Ditado pelo navegador. Revise antes de enviar.">${icon('mic')}</button>
  <button class="send-ai" aria-label="Enviar pergunta">${icon('arrow-up')}</button></div>
  <div class="agent-status" role="status"></div></form></div>`;
-    const layout = installDockLayout(root, () => recognizer?.abort(), page === 'perfil');
+    const layout = installDockLayout(
+      root,
+      () => recognizer?.abort(),
+      page === 'perfil',
+      keepChat || stay,
+    );
     previous = layout.dispose;
     hydrateAgent(root);
     const form = root.querySelector('form'),
@@ -202,13 +214,26 @@ export function dock(main, page, id, render) {
       if (logged) dictate(input, e.currentTarget);
     };
     const suggest = async (t) => {
+      if (t === selected && root.querySelector('[data-prompt][aria-pressed=true]')) {
+        if (selection) {
+          draw(fallback, false, '', '', true);
+          Array.from(root.querySelectorAll('[data-prompt]'))
+            .find((b) => b.dataset.prompt === t)
+            ?.focus({ preventScroll: true });
+        } else {
+          state.filters.content = t === 'Recentes' ? {} : { ...state.filters.content, type: '' };
+          state.catalogPage = 1;
+          await render({ resetScroll: true });
+        }
+        return;
+      }
       if (
         page === 'direitos' &&
         !['Piso salarial', 'Plano de carreira'].includes(t) &&
         (t === 'Recentes' || TYPES.includes(t))
       ) {
         state.filters.content =
-          t === 'Recentes' ? { city: '', state: '', country: '' } : { type: t };
+          t === 'Recentes' ? { city: '', state: '', country: '', recent: true } : { type: t };
         state.catalogPage = 1;
         await render({ resetScroll: true });
         return;
@@ -225,12 +250,29 @@ export function dock(main, page, id, render) {
                 : t === 'Concursos abertos'
                   ? pillQuestions.contests
                   : t;
-      draw(intent(t, fallback), true, value);
+      draw(intent(t, fallback), true, value, t);
       root.querySelector('textarea[name=message]').focus();
       if (t === 'Ler edital') root.querySelector('[data-reader]')?.setAttribute('open', '');
     };
     for (const b of root.querySelectorAll('.dock-hints button'))
-      b.onclick = () => suggest(b.textContent);
+      b.onclick = () => suggest(b.dataset.prompt);
+    const active = root.querySelector('[data-prompt][aria-pressed=true]');
+    if (active) {
+      const row = active.parentElement;
+      if (active.offsetLeft + active.offsetWidth > row.offsetLeft + row.clientWidth)
+        row.scrollLeft = active.offsetLeft - row.offsetLeft - 8;
+      if (selection)
+        input.addEventListener(
+          'input',
+          () => {
+            active.setAttribute('aria-pressed', 'false');
+            active.setAttribute('aria-label', active.dataset.prompt);
+            active.querySelector('svg')?.remove();
+            selection = '';
+          },
+          { once: true },
+        );
+    }
     stage(root, main, page);
     const job = main.querySelector('[data-job-prompt]');
     if (job)
@@ -267,7 +309,7 @@ export function dock(main, page, id, render) {
       e.preventDefault();
       e.stopPropagation();
       expand();
-      if (!logged || !state.memberUser || form.dataset.busy) return;
+      if (page === 'perfil' || !logged || !state.memberUser || form.dataset.busy) return;
       const text = input.value.trim();
       if (text.length < 2) {
         status.textContent = 'Escreva uma pergunta com pelo menos dois caracteres.';

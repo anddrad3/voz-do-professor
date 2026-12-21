@@ -71,9 +71,6 @@
   outline: 2px solid var(--red);
   outline-offset: -2px;
 }
-#bigode.in-button[data-phase='home'] #tap-bigode {
-  pointer-events: none;
-}
 #bigode[data-phase='held'] #tap-bigode {
   cursor: grabbing;
 }
@@ -84,23 +81,42 @@
   height: 100%;
   pointer-events: none;
 }
-#companion:not(.has-stage) button[data-restore] {
-  touch-action: none;
-  cursor: grab;
+#bigode .bigode-tip {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  left: 0;
+  width: 218px;
+  padding: 11px 14px;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.4;
+  background: var(--nav-ink);
+  color: var(--nav-panel);
+  border-radius: 16px;
+  box-shadow: 0 6px 18px #0002;
+  pointer-events: none;
+  text-align: left;
 }
-#companion:not(.has-stage) button[data-restore] svg {
-  visibility: hidden;
+#bigode .bigode-tip::after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: 18px;
+  width: 12px;
+  height: 12px;
+  transform: rotate(45deg);
+  background: inherit;
 }
-body:has(#bigode:not([data-phase='home'])) #companion button[data-restore] svg {
-  visibility: visible;
+@media (width < 1024px) {
+  #bigode .bigode-tip { left: auto; right: 0; }
+  #bigode .bigode-tip::after { left: auto; right: 18px; }
 }
-#companion .dock-hints .play-tip {
-  color: var(--dock-color);
-  background: var(--red-soft);
-}
-#companion .dock-hints .play-tip::before {
-  content: '↗';
-  font-size: 16px;
+@media (prefers-reduced-motion: no-preference) {
+  #bigode .bigode-tip { animation: welcome-bigode 6.8s ease both; }
+  @keyframes welcome-bigode {
+    0%, 100% { opacity: 0; transform: translateY(5px); }
+    6%, 92% { opacity: 1; transform: none; }
+  }
 }
 #runway {
   display: block;

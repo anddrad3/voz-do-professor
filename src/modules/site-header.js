@@ -121,23 +121,48 @@ export function installHeader(theme) {
   let last;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const rail = header.querySelector('.menu-control');
-  let transition;
+  const actions = header.querySelector('.header-actions');
+  let transition, timer;
+  function reveal() {
+    clearTimeout(timer);
+    root.classList.remove('header-away');
+  }
+  function placeRail() {
+    reveal();
+    if (compactScreen.matches) header.after(rail);
+    else actions.before(rail);
+    root.classList.remove('header-compact');
+  }
+  placeRail();
+  header.addEventListener('focusin', reveal);
+  header.addEventListener('pointerdown', reveal);
+  window.addEventListener('hashchange', reveal);
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (
+        !compactScreen.matches ||
+        scrollY <= 2 ||
+        header.querySelector('.searching, :focus-visible')
+      ) {
+        reveal();
+        return;
+      }
+      root.classList.add('header-away');
+      clearTimeout(timer);
+      timer = setTimeout(reveal, 200);
+    },
+    { passive: true },
+  );
 
   function update(scroll) {
     last = scroll;
-    const compact = !scroll.top && (!compactScreen.matches || scroll.direction === 'down');
+    if (compactScreen.matches) return;
+    const compact = !scroll.top;
     if (!compact) close();
     if (root.classList.contains('header-compact') === compact) return;
-    const focus = document.activeElement;
     const from = rail.getBoundingClientRect().top;
     transition?.cancel();
-
-    if (
-      compactScreen.matches &&
-      compact &&
-      focus.matches('.brand,#theme-toggle,#account-link,.header-instagram')
-    )
-      focus.blur();
     root.classList.toggle('header-compact', compact);
     if (!reduce.matches && rail.offsetHeight) {
       const dy = from - rail.getBoundingClientRect().top;
@@ -149,12 +174,11 @@ export function installHeader(theme) {
         { duration: 220, easing: 'cubic-bezier(.22,.85,.36,1)' },
       );
     }
-    if (!compact && focus === button && focus.matches(':focus-visible'))
-      header.querySelector('.brand').focus({ preventScroll: true });
   }
   onScrollDirection(update);
   compactScreen.addEventListener('change', () => {
     close();
+    placeRail();
     update(last);
   });
 }

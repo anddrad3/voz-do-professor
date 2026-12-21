@@ -57,7 +57,7 @@ export async function globalSearch(query) {
     heading(
       'Busca na plataforma',
       `Resultados para “${query}”`,
-      `${items.length} resultados em publicações, oportunidades e pesquisas.`,
+      '',
     ) +
     `${viewControls(state)}<div class="masonry" data-catalog-results>${
       items.length
@@ -66,7 +66,7 @@ export async function globalSearch(query) {
             state,
           )
         : empty()
-    }</div>${catalogPagination(state.catalogPage || 1, Math.ceil(items.length / 24), 'search')}`
+    }</div>${resultCount(items.length, Math.min(24, Math.max(0, items.length - ((state.catalogPage || 1) - 1) * 24)))}${catalogPagination(state.catalogPage || 1, Math.ceil(items.length / 24), 'search')}`
   );
 }
 const countryNames = {
@@ -83,6 +83,10 @@ const countryNames = {
   ZZ: 'Não identificado',
   GLOBAL: 'Internacional / remoto',
 };
+function resultCount(total, shown) {
+  return `<p class="catalog-count small-text muted" role="status">${total} ${total === 1 ? 'resultado' : 'resultados'} · ${shown} nesta página</p>`;
+}
+
 export async function catalog(kind) {
   const { network, ...catalogFilters } = locationFilters(kind);
   if (catalogFilters.level === 'Todos') catalogFilters.level = '';
@@ -144,11 +148,17 @@ export async function catalog(kind) {
       ? `<button class="button" data-action="calendar-toggle">${icon('calendar-days')}${state.showCalendar ? 'Ver cards' : 'Calendário'}</button>`
       : '',
   );
-  if (Object.values(state.filters[kind] || {}).some(Boolean))
-    out += `<button class="chip" data-action="clear-filters" data-kind="${kind}">${h(Object.values(state.filters[kind]).filter(Boolean).join(' · '))} ×</button>`;
+  const filters = state.filters[kind] || {};
+  const remaining = Object.entries(filters)
+    .filter(([key, value]) => value && key !== 'recent' && !(kind === 'content' && key === 'type' && TYPES.includes(value) && enabled('ai') && enabled('agent')))
+    .map(([, value]) => value);
+  if (remaining.length)
+    out += `<button class="chip" data-action="clear-filters" data-kind="${kind}">${h(remaining.join(' · '))} ×</button>`;
   if (kind === 'opportunity' && enabled('calendar') && state.showCalendar)
     out += calendar(filtered);
-  out += `<div class="section-title"><span class="small-text muted">${total} ${total === 1 ? 'resultado' : 'resultados'} · ${filtered.length} nesta página</span>${kind === 'opportunity' && enabled('calendar') ? '<button class="button small" data-action="export-calendar">Exportar calendário (.ics)</button>' : ''}</div>${viewControls(state)}<div class="masonry" data-catalog-results>${filtered.length ? recordCards(filtered, state) : empty()}</div>${catalogPagination(page, pages, kind)}`;
+  if (kind === 'opportunity' && enabled('calendar'))
+    out += '<button class="button small" data-action="export-calendar">Exportar calendário (.ics)</button>';
+  out += `${viewControls(state)}<div class="masonry" data-catalog-results>${filtered.length ? recordCards(filtered, state) : empty()}</div>${resultCount(total,filtered.length)}${catalogPagination(page, pages, kind)}`;
   return out;
 }
 function calendar(items) {

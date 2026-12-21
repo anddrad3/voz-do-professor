@@ -13,6 +13,7 @@ import './redesign.css';
 import './portal.css';
 import './modules/news-card.css';
 import './modules/site-header.css';
+import './modules/mobile-rail.css';
 import { installHeader, routeTitle } from './modules/site-header.js';
 import { mountPortal, workPage, refreshDiscussion, bootRoom, notFound } from './modules/portal.js';
 import {
@@ -103,6 +104,14 @@ const route = () => {
     id: area === 'trabalhos' && requested !== area ? requested : id,
   };
 };
+const mobileView = matchMedia('(width < 1024px)');
+mobileView.addEventListener('change', () => {
+  const main = document.querySelector('#main');
+  main.dataset.view = mobileView.matches ? 'list' : state.view;
+  if (main.querySelector('.news-card') && !hasEdits()) void render();
+  else arrangeCards();
+});
+
 async function render({ direction = 1, resetScroll = false, scrollTarget } = {}) {
   if (hasEdits() && !(await canLeave())) return;
   const renderStarted = performance.now();
@@ -237,7 +246,7 @@ async function render({ direction = 1, resetScroll = false, scrollTarget } = {})
       .querySelectorAll('[data-action="citation"]')
       .forEach((b) => (b.hidden = !enabled('citations')));
     main.querySelectorAll('.view-controls').forEach((b) => (b.hidden = !enabled('viewModes')));
-    main.dataset.view = state.view;
+    main.dataset.view = mobileView.matches ? 'list' : state.view;
     hydrateSavedChats(main);
     mountPortal(main, area, id, render);
     watchProfile(main);

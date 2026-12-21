@@ -256,7 +256,7 @@ export function recordCards(items, ctx) {
 function newsCard(r, ctx, mixed) {
   const saved = ctx.favorites.has(r.id);
   const features = ctx.config?.features || {};
-  const list = ctx.view === 'list';
+  const list = ctx.view === 'list' || globalThis.matchMedia?.('(width < 1024px)').matches;
   const item = h(r.id),
     url = detailUrl(r);
   const hasImage = /^[a-f0-9]{40}\.jpg$/.test(r.image || '') && r.imageCredit;

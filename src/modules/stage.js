@@ -136,29 +136,30 @@ function createActor() {
 
 let invited = false;
 function invite(root) {
-  if (invited || root.dataset.mode !== 'expanded') return;
+  if (invited || root.dataset.mode === 'blocked') return;
   try {
-    if (sessionStorage.getItem('voz-bigode-tip')) return;
+    if (sessionStorage.getItem('voz-bigode-welcome')) return;
   } catch {}
+  const tip = document.createElement('span');
+  tip.className = 'bigode-tip';
+  tip.setAttribute('aria-hidden', 'true');
+  tip.textContent =
+    root.dataset.mode === 'menu'
+      ? 'Toque para conversar ou me arraste e solte!'
+      : 'Arraste e solte para me lançar. Dois cliques para brincar!';
+  actor.node.append(tip);
   invited = true;
-  const hint = document.createElement('button');
-  hint.type = 'button';
-  hint.className = 'play-tip';
-  hint.textContent = 'Segure e lance o Bigode';
-  hint.title = 'Brinque com o mascote ou abra os bastidores';
-  hint.onclick = () => {
-    location.hash = '#/bastidores';
-  };
-  root.querySelector('.dock-hints').prepend(hint);
   try {
-    sessionStorage.setItem('voz-bigode-tip', '1');
+    sessionStorage.setItem('voz-bigode-welcome', '1');
   } catch {}
-  const remove = () => hint.remove();
-  setTimeout(() => {
-    if (hint.matches(':focus')) hint.addEventListener('blur', remove, { once: true });
-    else if (hint.matches(':hover')) hint.addEventListener('mouseleave', remove, { once: true });
-    else remove();
-  }, 8500);
+  const abort = new AbortController();
+  const dismiss = () => {
+    tip.remove();
+    abort.abort();
+  };
+  for (const name of ['pointerdown', 'keydown', 'scroll', 'hashchange', 'resize'])
+    window.addEventListener(name, dismiss, { once: true, passive: true, signal: abort.signal });
+  setTimeout(dismiss, 6800);
 }
 
 export function stage(root, main, page) {

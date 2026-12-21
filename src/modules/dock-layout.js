@@ -1,130 +1,112 @@
-import { onScrollDirection } from './scroll-direction.js';
-
-export function dockMode({ top, direction }, mobile, profile = false) {
-  if (profile) return 'mini';
-  if (top) return 'expanded';
-  if (mobile) return direction === 'down' ? 'mini' : 'compact';
-  return direction === 'down' ? 'compact' : 'expanded';
+// O gesto de rolagem pertence ao cabeçalho. Só ações explícitas trocam a barra.
+export function dockMode({ mobile, profile, menu, hints }) {
+  if (profile) return 'blocked';
+  if (mobile && menu) return 'menu';
+  return hints ? 'expanded' : 'compact';
 }
 
-// The conversation and the suggestions have distinct states. Only an explicit
-// action may fold a draft. No form content is copied into browser storage.
-export function installDockLayout(root, abortVoice, profile = false) {
+export function installDockLayout(root, abortVoice, profile = false, keepChat = false) {
   const viewport = window.visualViewport;
   const mobile = matchMedia('(width < 1024px)');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const narrow = matchMedia('(max-width: 375px)');
   const shell = root.querySelector('.dock-shell');
   const hints = root.querySelector('.dock-hints');
   const input = shell.querySelector('textarea[name=message]');
-  const restore = root.querySelector('[data-restore]');
-  const minimize = root.querySelector('[data-mini]');
+  const seat = document.querySelector('#bigode-seat');
+  const hasRail = !seat.closest('.menu-control').hidden;
+  const toggle = root.querySelector('[data-mini]');
+  const back = root.querySelector('[data-sections]');
   const hide = root.querySelector('[data-hide]');
-  const status = root.querySelector('.agent-status');
   const vars = document.documentElement.style;
   const prompt = input.placeholder;
-  const narrow = matchMedia('(max-width: 375px)');
-  function fitPrompt() {
-    input.placeholder = narrow.matches
-      ? prompt.startsWith('Disciplina')
-        ? 'Disciplina ou cidade…'
-        : 'Pergunte à IA…'
-      : prompt;
-  }
   const controller = new AbortController();
   const { signal } = controller;
-  narrow.addEventListener('change', fitPrompt, { signal });
-  fitPrompt();
-  let scroll, animation;
-  // A rota reutiliza o aside, mas cria botões novos até ao concluir o login.
-  delete root.dataset.mode;
-  function setMode(mode) {
-    const mini = mode === 'mini',
-      expanded = mode === 'expanded';
-    const before = root.dataset.mode;
+  let menu = !keepChat && !root.classList.contains('open');
+  let showHints = true;
+  const actor = () => document.querySelector('#tap-bigode');
+
+  function update() {
+    const mode = dockMode({ mobile: mobile.matches && hasRail, profile, menu, hints: showHints });
+    const hidden = mode === 'menu' || mode === 'blocked';
     root.dataset.mode = mode;
-    shell.inert = mini;
-    hints.inert = !expanded;
-    restore.hidden = !mini;
-    minimize.hidden = !expanded || root.classList.contains('open');
-    if (!expanded) root.classList.remove('open');
-    if (before === mode || !before || reduced.matches) return;
-    animation?.cancel();
-    const el = mini ? restore : expanded ? hints : shell;
-    animation = el.animate(
-      [
-        { opacity: 0.3, transform: mini ? 'scale(.8)' : 'translateY(5px)' },
-        { opacity: 1, transform: 'none' },
-      ],
-      { duration: 220, easing: 'cubic-bezier(.22,.8,.32,1)' },
-    );
-    animation.onfinish = () => root.dispatchEvent(new Event('dock-settled'));
+    shell.inert = hidden;
+    hints.inert = hidden || !showHints;
+    seat.hidden = mode !== 'menu';
+    back.hidden = !mobile.matches || hidden || !hasRail;
+    toggle.setAttribute('aria-expanded', String(showHints));
+    const label = showHints ? 'Recolher sugestões' : 'Mostrar sugestões';
+    toggle.setAttribute('aria-label', label);
+    toggle.title = label;
+    input.placeholder =
+      narrow.matches || (mobile.matches && innerWidth < 470)
+        ? prompt.startsWith('Disciplina')
+          ? 'Disciplina ou cidade…'
+          : 'Pergunte à IA…'
+        : prompt;
+    root.dispatchEvent(new Event('dock-settled'));
+    measure();
   }
   function expand() {
+    if (profile) return;
+    menu = false;
     root.classList.add('open');
-    setMode('expanded');
+    update();
   }
-  function fold(requestMini = false) {
+  function fold() {
     abortVoice();
     root.classList.remove('open');
-    status.textContent = '';
-    setMode(profile || (requestMini && mobile.matches && !input.value) ? 'mini' : 'compact');
+    update();
   }
-  function automatic() {
-    if (
-      input.value ||
-      shell.contains(document.activeElement) ||
-      document.querySelector('#bigode[data-phase=held]') ||
-      root.querySelector('[data-talk].listening,form[data-busy]')
-    )
-      return;
-    const next = dockMode(scroll, mobile.matches, profile);
-    if (root.dataset.mode !== next) setMode(next);
+  function showSections() {
+    menu = true;
+    fold();
+    const target = root.classList.contains('has-stage') ? seat : actor();
+    target?.focus({ preventScroll: true });
   }
+  seat.onclick = () => {
+    if (profile || !mobile.matches) return;
+    const keyboard = seat.matches(':focus-visible') || actor()?.matches(':focus-visible');
+    menu = false;
+    update();
+    if (input.value) expand();
+    if (keyboard) input.focus({ preventScroll: true });
+  };
+  toggle.onclick = () => {
+    showHints = !showHints;
+    update();
+  };
+  back.onclick = showSections;
+  hide.onclick = () => {
+    fold();
+    toggle.focus({ preventScroll: true });
+  };
   function outside(e) {
-    if (e.target.closest?.('#bigode')) return;
-    if (root.dataset.mode === 'expanded' && !e.composedPath().includes(root)) fold();
+    if (e.target.closest?.('#bigode, #bigode-seat') || e.composedPath().includes(root)) return;
+    if (root.classList.contains('open')) fold();
   }
-  // A touch that starts scrolling is not a tap outside the assistant.
   document.addEventListener('click', outside, { signal });
-  document.addEventListener(
-    'focusin',
-    (event) => {
-      if (root.contains(event.relatedTarget)) outside(event);
-    },
-    { signal },
-  );
   root.addEventListener(
     'keydown',
     (e) => {
-      if (e.key === 'Escape' && root.dataset.mode === 'expanded') {
-        e.preventDefault();
-        if (document.activeElement !== input) input.focus({ preventScroll: true });
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      if (root.classList.contains('open')) {
         fold();
-        if (profile) restore.focus({ preventScroll: true });
-      }
+        toggle.focus({ preventScroll: true });
+      } else if (mobile.matches) showSections();
     },
     { signal },
   );
-  minimize.onclick = () => fold(true);
-  hide.onclick = () => {
-    fold();
-    if (profile) restore.focus({ preventScroll: true });
-  };
-  restore.onclick = () => {
-    expand();
-    input.focus({ preventScroll: true });
-  };
   input.addEventListener('input', expand, { signal });
   input.addEventListener('click', expand, { signal });
-  const unsubscribe = onScrollDirection(
-    (next) => {
-      scroll = next;
-      automatic();
+  mobile.addEventListener(
+    'change',
+    () => {
+      menu = !input.value && !root.classList.contains('open');
+      update();
     },
-    { continuous: true },
+    { signal },
   );
-  if (root.classList.contains('open') || input.value) expand();
-  mobile.addEventListener('change', automatic, { signal });
   function viewportSize() {
     const height = viewport?.height || innerHeight;
     root.style.setProperty('--available', height + 'px');
@@ -135,23 +117,22 @@ export function installDockLayout(root, abortVoice, profile = false) {
   }
   function measure() {
     if (!root.isConnected) return;
-    // Folded chips stay measurable. Keep the same reading space even when
-    // the assistant becomes a floating button, avoiding scroll feedback loops.
-    const full = shell.offsetHeight + (root.dataset.mode === 'expanded' ? 0 : hints.offsetHeight);
-    vars.setProperty('--ai-bar-h', Math.ceil(full) + 'px');
+    const h = shell.inert ? (mobile.matches ? 76 : 0) : shell.offsetHeight;
+    vars.setProperty('--ai-bar-h', Math.ceil(h) + 'px');
   }
+  update();
   viewportSize();
   const observer = new ResizeObserver(measure);
   observer.observe(shell);
-  observer.observe(hints);
   for (const name of ['resize', 'scroll'])
     viewport?.addEventListener(name, viewportSize, { signal, passive: true });
   window.addEventListener('resize', viewportSize, { signal, passive: true });
+  narrow.addEventListener('change', update, { signal, passive: true });
   function dispose() {
     controller.abort();
-    animation?.cancel();
-    unsubscribe();
     observer.disconnect();
+    seat.onclick = null;
+    seat.hidden = true;
     vars.removeProperty('--ai-bar-h');
   }
   window.addEventListener('voz-session-ended', dispose, { once: true, signal });

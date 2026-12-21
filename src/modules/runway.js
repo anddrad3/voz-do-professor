@@ -58,18 +58,11 @@ export function runway(node, model, onTap, reduced, signal) {
     unit = 50,
     size = 48;
   const busy = () => !!drag || phase !== 'home';
+  const inMenu = () => !lab && dock.dataset.mode === 'menu';
   const home = () =>
-    lab ||
-    (dock.dataset.mode === 'mini'
-      ? dock.querySelector('[data-restore]')
-      : dock.querySelector('#runway'));
+    lab || (inMenu() ? document.querySelector('#bigode-seat') : dock.querySelector('#runway'));
   const destination = () => {
-    const anchor = home();
-    const rect = anchor.getBoundingClientRect();
-    if (!lab && dock.dataset.mode === 'mini') {
-      const bounds = dock.getBoundingClientRect();
-      return { x: bounds.right - 28, y: bounds.bottom - 28, size: 56 };
-    }
+    const rect = home().getBoundingClientRect();
     return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, size: rect.width };
   };
   function paint() {
@@ -83,13 +76,18 @@ export function runway(node, model, onTap, reduced, signal) {
   function setPhase(next) {
     phase = next;
     node.dataset.phase = next;
-    if (next !== 'home') node.classList.remove('in-button');
   }
   function sync() {
     if (!dock?.isConnected || !home()?.isConnected) return;
-    const mini = !lab && dock.dataset.mode === 'mini';
-    button.tabIndex = mini && !busy() ? -1 : 0;
-    node.classList.toggle('in-button', mini && !busy());
+    node.hidden = !lab && dock.dataset.mode === 'blocked';
+    if (node.hidden) return;
+    const seat = document.querySelector('#bigode-seat');
+    seat.tabIndex = lab ? 0 : -1;
+    seat.setAttribute('aria-hidden', String(!lab));
+    button.setAttribute(
+      'aria-label',
+      inMenu() ? 'Abrir o chat com o Bigode' : 'Bigode · Abrir bastidores com dois toques ou Enter',
+    );
     if (busy()) return;
     const target = destination();
     if (!target.size) return;
@@ -182,8 +180,10 @@ export function runway(node, model, onTap, reduced, signal) {
     setPhase('waiting');
     model.send('motion');
     // Fora da casa, mantenha a área de escrita e as ações da IA livres.
-    if (!lab && dock.dataset.mode !== 'mini') {
-      const bar = dock.querySelector('.dock-shell').getBoundingClientRect();
+    if (!lab) {
+      const bar = (
+        inMenu() ? document.querySelector('.menu-control') : dock.querySelector('.dock-shell')
+      ).getBoundingClientRect();
       if (x >= bar.left - size / 2 && x <= bar.right + size / 2 && y > bar.top - size / 2)
         y = bar.top - size / 2 - 4;
     }
@@ -327,7 +327,7 @@ export function runway(node, model, onTap, reduced, signal) {
       returnHome();
       return;
     }
-    if (!lab && dock.dataset.mode === 'mini') dock.querySelector('[data-restore]').click();
+    if (inMenu()) home().click();
     else onTap(e);
   };
   const observer = new ResizeObserver(sync);
@@ -368,23 +368,7 @@ export function runway(node, model, onTap, reduced, signal) {
     observer.observe(root.querySelector('.dock-shell'));
     changed.observe(root, { attributes: true, attributeFilter: ['data-mode', 'style', 'class'] });
     root.addEventListener('dock-settled', schedule, { signal });
-    if (!lab) {
-      const mini = root.querySelector('[data-restore]');
-      mini.onpointerdown = (event) => {
-        if (!busy()) button.onpointerdown(event);
-        else suppress = false;
-      };
-      mini.onpointermove = button.onpointermove;
-      for (const name of ['pointerup', 'pointercancel', 'lostpointercapture'])
-        mini.addEventListener(name, release);
-      mini.addEventListener(
-        'click',
-        (e) => {
-          if (suppress && e.detail) e.stopImmediatePropagation();
-        },
-        true,
-      );
-    }
+    observer.observe(document.querySelector('#bigode-seat'));
     settle();
     schedule();
   }
