@@ -1,8 +1,19 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '6.3.0-rc.5';
+export const PLATFORM_VERSION = '6.3.0-rc.6';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-21',
+    status: 'Em avaliação',
+    commits: ['77e4ac8'],
+    title: 'Etapa 6 · Simulação de curadoria',
+    changes: [
+      'Prévia editorial separada para comparar a relevância das notícias para professores.',
+      'A visibilidade das notícias e as tags do portal aguardam validação.',
+    ],
+  },
+  {
+    version: '6.3.0-rc.5',
     date: '2026-12-20',
     status: 'Em avaliação',
     commits: ['d64f570'],
