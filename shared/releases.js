@@ -1,8 +1,20 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '6.3.0-rc.4';
+export const PLATFORM_VERSION = '6.3.0-rc.5';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-20',
+    status: 'Em avaliação',
+    commits: ['d64f570'],
+    title: 'Etapa 5 · Resumos com base na fonte',
+    changes: [
+      'O portal só pede um resumo quando tem pelo menos 300 caracteres de conteúdo da fonte.',
+      'A revisão descarta comentários sobre o texto recebido e confere o formato antes de publicar.',
+      'Quando falta um resumo válido, Ler na fonte abre a publicação original. O título abre o detalhe no portal.',
+    ],
+  },
+  {
+    version: '6.3.0-rc.4',
     date: '2026-12-20',
     status: 'Em avaliação',
     commits: ['a0fad10'],
