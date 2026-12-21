@@ -139,3 +139,7 @@ Ao passar do desktop ao celular na busca ou em Direitos e Notícias, `render({ r
 - Em qualquer largura, o Bigode abre a conversa e o botão de seções volta ao menu. A largura não decide mais o modo da barra. O login e o perfil continuam bloqueando a conversa. O observador em `runway.js` acompanha mudanças de largura do menu para manter o mascote alinhado.
 - `mobile-rail.css` também estiliza o desktop. Abaixo de 1024 px, só o nome ativo acompanha o holograma, os subtítulos ficam ocultos e o catálogo usa lista. No desktop aparecem os cinco nomes e a escolha entre grade e lista.
 - Validar troca de abas, tema, rolagem, redimensionamento com rascunho e alinhamento do mascote. Retorno para v6.3.2 (5ed4a68) sem alteração de dados.
+
+### 6.3.4 · Rótulos exclusivos do desktop
+
+Abaixo de 1024 px, `mobile-rail.css` oculta o texto de todos os links, inclusive o ativo. Preservar `aria-label` em `src/app.js`, o destaque da seção ativa, os títulos das páginas e o Bigode. Conferir os cinco hologramas no celular e a volta dos cinco nomes a partir de 1024 px. Retorno para v6.3.3 (eb2fe66), sem migração.

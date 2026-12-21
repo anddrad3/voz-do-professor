@@ -1,8 +1,18 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '6.3.3';
+export const PLATFORM_VERSION = '6.3.4';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-21',
+    status: 'Disponível',
+    commits: ['35acc5d'],
+    title: 'Hologramas e Bigode no menu móvel',
+    changes: [
+      'No celular, o menu exibe só os hologramas e o Bigode. Os nomes continuam disponíveis para leitores de tela e visíveis no computador.',
+    ],
+  },
+  {
+    version: '6.3.3',
     date: '2026-12-21',
     status: 'Disponível',
     commits: ['31813ee'],
