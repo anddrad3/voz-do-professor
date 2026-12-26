@@ -14,7 +14,17 @@ Na versão de teste para o domínio próprio, usar a origem HTTPS sem subpasta e
 
 O adaptador opcional de envio usa `MEMBER_MAIL_PROVIDER=hostgator`, `MEMBER_MAIL_FROM` de uma conta cPanel, `MEMBER_MAIL_SMTP_HOST` do servidor brasileiro do plano e `MEMBER_MAIL_SMTP_PASSWORD` exclusiva dessa caixa, TLS na porta 465. Preservar a chave de associação de e-mails. A validação local da configuração não comprova entrega. Não reutilizar senhas de outros serviços.
 
-## Ensaio isolado
+## Plano M · adaptação em desenvolvimento
+
+Em 26/12 o terminal autenticado do cPanel executou PHP 8.3.38, Python 3.9.25 e SQLite 3.34.1 com JSON. Python oferece scrypt e cryptography. Não há Node ou FFmpeg no PATH. O [plano compartilhado](https://www.hostgator.com.br/termos-de-servico) restringe serviços autônomos, scripts de proxy e armazenamento de áudio/vídeo. Evitar dependência do endereço antigo. Resolver a geração e entrega dos Reels antes da baixa da origem, sem contratar serviços.
+
+O protótipo em `hosting/plan-m` usa a estrutura original do banco. Gere com `node hosting/plan-m/package.mjs` após instalar os pacotes do projeto. O ZIP privado em `tmp/hostgator` inclui código, regras e esquema extraído de banco vazio. Em Python com cryptography, execute `python tmp/hostgator/portal-check.zip selftest`. É um programa de teste, sem servidor ou rotina de envio.
+
+- Passaram localmente e pelo terminal da HostGator os testes isolados de senha, segundo fator administrativo e de membro, rejeição de repetição, inatividade, catálogo, tráfego, leituras e alteração de cópia. Banco temporário com dados sintéticos. Localmente o comando `offline` com Python 3.13 recebeu exclusivamente por stdin o snapshot preliminar decifrado em memória e validou catálogo, integridade, referências e presença do fator administrativo.
+- `verify.py` compara dois arquivos SQLite fechados e independentes, com igualdade byte a byte por SHA-256. Nunca aponte para a origem ativa. `runtime.py` não cria automaticamente um banco ausente. `accounts.py` conserva scrypt, AES-GCM dos fatores de membros e o último intervalo consumido. `catalog.py` usa as regras geradas do portal.
+- Ainda faltam validação HTTP, telas, administração, rotinas e transferência definitiva. Teste de terminal não libera a publicação. Manter a v6.3.4 no ar.
+
+## Ensaio isolado da aplicação original
 
 1. Validar Node.js 24 persistente, SQLite local gravável, Python, FFmpeg, bibliotecas nativas, HTTPS, armazenamento privado fora da raiz pública e reinício automático. Conferir a compatibilidade das dependências com o destino. Não substituir outros sites ou zonas DNS.
 2. Restaurar uma cópia privada em pasta vazia. Preservar chaves de MFA, e-mail, backup, credenciais e a caixa cifrada existente. Não executar a configuração inicial de TOTP, limpeza ou diagnóstico. Preservar a chave privada de backup fora da hospedagem.

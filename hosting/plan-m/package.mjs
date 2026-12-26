@@ -1,0 +1,51 @@
+// Build an isolated private runtime. No database, secrets or local configuration.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
+import { defaultFeatures } from '../../shared/features.js';
+import { VIEW_PAGES } from '../../shared/views.js';
+import { TRAFFIC_SOURCES } from '../../shared/traffic.js';
+import { TERMS_VERSION } from '../../shared/terms.js';
+import { IDLE_MINUTES, DEFAULT_IDLE_MINUTES } from '../../shared/admin-session.js';
+import * as news from '../../server/modules/news-topics.js';
+import { publicReleaseInfo } from '../../server/modules/releases.js';
+import { openDatabase } from '../../server/db.js';
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const db = openDatabase(':memory:');
+const schema = db
+  .prepare(
+    "SELECT sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY rowid",
+  )
+  .all()
+  .map((x) => x.sql + ';')
+  .join('\n');
+db.close();
+const rules = {
+  features: defaultFeatures(),
+  pages: VIEW_PAGES,
+  sources: TRAFFIC_SOURCES,
+  terms: TERMS_VERSION,
+  idle: IDLE_MINUTES,
+  defaultIdle: DEFAULT_IDLE_MINUTES,
+  news,
+  versions: publicReleaseInfo(),
+};
+mkdirSync(root + 'tmp/hostgator', { recursive: true });
+writeFileSync(root + 'tmp/hostgator/contracts.json', JSON.stringify({ rules, schema }));
+const pack = spawnSync(
+  'python',
+  [
+    '-c',
+    `
+import json, zipfile, pathlib
+src=pathlib.Path('hosting/plan-m')
+tmp=pathlib.Path('tmp/hostgator')
+with zipfile.ZipFile(tmp/'portal-check.zip','w',zipfile.ZIP_DEFLATED) as out:
+    for item in ('runtime.py','accounts.py','catalog.py','verify.py','__main__.py'):
+        out.write(src/item, item)
+    out.write(tmp/'contracts.json','contracts.json')
+`,
+  ],
+  { cwd: root, stdio: 'inherit' },
+);
+if (pack.status !== 0) process.exit(1);

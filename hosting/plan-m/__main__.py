@@ -1,0 +1,127 @@
+"""CLI only. No production binding, external request or live SQLite path."""
+import json
+import os
+from pathlib import Path
+import secrets
+import shutil
+import sqlite3
+import sys
+import tempfile
+import zipfile
+import base64
+import hashlib
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from accounts import login, logout, otp, session
+from runtime import Failure, connect, features, now, write
+from catalog import catalog, count
+from verify import compare, verify
+
+
+def reject(status, action):
+    try:
+        action()
+    except Failure as error:
+        if error.status == status:
+            return
+    raise ValueError('unexpected status')
+
+
+def check_snapshot(db):
+    db.row_factory = None
+    totals = verify(db)
+    db.row_factory = sqlite3.Row
+    flags = features(db, rules)
+    page = catalog(db, {}, flags, rules['news'])
+    if not page['items'] or not totals['records']:
+        raise ValueError('missing catalog')
+    return page
+
+
+def smoke():
+    with tempfile.TemporaryDirectory() as folder:
+        file = Path(folder)/'isolated.sqlite'
+        file.touch(mode=0o600)
+        db = connect(file)
+        # SQLite before 3.42 may reject json_extract expression indexes in untrusted schemas.
+        db.executescript(bundle['schema'])
+        secret = base64.b32encode(os.urandom(20)).decode()
+        password = secrets.token_urlsafe(20)
+        salt = secrets.token_hex(32)
+        encoded = salt+':'+hashlib.scrypt(password.encode(),salt=salt.encode(),n=16384,r=8,p=1,dklen=64).hex()
+        key, iv = os.urandom(32), os.urandom(12)
+        sealed = AESGCM(key).encrypt(iv, secret.encode(),b'VDP-member-mfa:reader')
+        db.execute("INSERT INTO admin_users VALUES('admin','test',?)",(encoded,))
+        db.execute("INSERT INTO admin_factors VALUES('admin',?,-1)",(secret,))
+        db.execute("""INSERT INTO members(id,username,password,created_at,recovery_hash,mfa_secret)
+                   VALUES('reader','reader',?,0,'',?)""",(encoded,base64.urlsafe_b64encode(iv+sealed).decode().rstrip('=')))
+        db.execute("INSERT INTO metadata VALUES('site-settings-v2',?)",(json.dumps(dict(features=dict(members=True))),))
+        for owner in (True,False):
+            payload = {'password':password, 'code':otp(secret,now()//30000)}
+            if not owner:
+                payload['username']='reader'
+            def attempt(data):
+                return login(db,data,owner,'127.0.0.1',key)
+            reject(401,lambda:attempt(dict(payload,password='invalid')))
+            reject(401,lambda:attempt(dict(payload,code='')))
+            raw = attempt(payload)
+            state = session(db,owner,raw,rules,key)
+            if not state['user'] or not state['csrf']:
+                raise ValueError('session')
+            reject(401,lambda:attempt(payload))
+            table = 'admin_session_activity' if owner else 'member_sessions'
+            db.execute('UPDATE '+table+' SET last_activity=0')
+            if session(db,owner,raw,rules,key)['user']:
+                raise ValueError('expiration')
+            logout(db,owner,raw)
+        print('OK owner/member, MFA, replay, expiry')
+        flags = features(db,rules)
+        for i in range(27):
+            doc = dict(title='Formação de professores nas escolas',type='Notícia',city='Franca',tags=[])
+            db.execute("""INSERT INTO records(id,kind,data,status,updated_at,demo)
+              VALUES(?,'content',?,?,?,?)""",(str(i),json.dumps(doc),'draft' if i==26 else 'published','2026-01-01',int(i==25)))
+        page = catalog(db,dict(page='2',city='franca',q='formacao'),flags,rules['news'])
+        if page['total']!=25 or len(page['items'])!=1:
+            raise ValueError('pagination')
+        def track(uid):
+            return count(db,flags,rules,'views',dict(page='detalhe',recordId=uid,consentVersion=rules['terms']),'local')
+        reject(404,lambda:track('26'))
+        reject(404,lambda:track('25'))
+        if track('1')['views']!=1 or track('1')['views']!=2:
+            raise ValueError('counter')
+        count(db,flags,rules,'traffic',dict(source='Instagram',consentVersion=rules['terms']),'local')
+        if db.execute('SELECT sum(total) FROM traffic_monthly').fetchone()[0]!=1:
+            raise ValueError('traffic')
+        db.close()
+        other = Path(folder)/'second.sqlite'
+        shutil.copyfile(file,other)
+        compare(file,other)
+        altered = connect(other)
+        altered.execute('UPDATE page_views SET total=0')
+        altered.close()
+        try:
+            compare(file,other)
+        except ValueError:
+            print('OK catalog, counters, snapshot equality and detection of divergence')
+            return
+        raise ValueError('undetected changes')
+
+
+if __name__=='__main__':
+    os.umask(0o077)
+    with zipfile.ZipFile(sys.argv[0]) as package:
+        bundle = json.loads(package.read('contracts.json'))
+    rules = bundle['rules']
+    if sys.argv[1:]==['selftest']:
+        smoke()
+    elif sys.argv[1:]==['offline'] and hasattr(sqlite3.Connection,'deserialize'):
+        raw = bytearray(sys.stdin.buffer.read(64*1024*1024))
+        if raw[:16]!=b'SQLite format 3\0':
+            raise ValueError('invalid SQLite')
+        raw[18:20] = bytes((1,1))
+        db = sqlite3.connect(':memory:')
+        db.deserialize(bytes(raw))
+        raw[:] = b''
+        check_snapshot(db)
+        print('OK offline SQLite, integrity, FK, MFA, catalog')
+    else:
+        sys.exit('selftest or offline required')
