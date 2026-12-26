@@ -1,3 +1,4 @@
+import { portalBase } from '../../shared/portal-url.js';
 // This module uses only the public aggregates already displayed. No API or AI call.
 export async function buildStatisticsPdf(report) {
   const { jsPDF } = await import('jspdf');
@@ -136,7 +137,7 @@ export async function buildStatisticsPdf(report) {
   text(
     'Este relatório reproduz os filtros e totais públicos exibidos. Não contém nome, foto, cidade, pergunta, histórico pessoal ou dados de administração. Gerar o PDF não aciona a IA.',
   );
-  const url = 'https://amerindia.alwaysdata.net/voz-do-professor/#/estatisticas';
+  const url = portalBase(globalThis.location?.origin, import.meta.env?.BASE_URL) + '#/estatisticas';
   room(16);
   pdf.setFontSize(9);
   pdf.setTextColor(160, 35, 45);

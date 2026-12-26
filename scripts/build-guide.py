@@ -9,6 +9,8 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.utils import ImageReader
 import shutil
+import os
+import re
 ROOT=Path(__file__).resolve().parent.parent
 OUT=ROOT/'output/pdf/guia-voz-do-professor.pdf'
 OUT.parent.mkdir(parents=True,exist_ok=True)
@@ -20,7 +22,11 @@ pdfmetrics.registerFont(TTFont('Guide',str(regular)))
 pdfmetrics.registerFont(TTFont('GuideBold',str(bold)))
 pdfmetrics.registerFontFamily('Guide',normal='Guide',bold='GuideBold',italic='Guide',boldItalic='GuideBold')
 INK=HexColor('#1f232a');RED=HexColor('#cf333b');MUTED=HexColor('#5d626b');PALE=HexColor('#f6f3ef')
-BASE='https://amerindia.alwaysdata.net/voz-do-professor/'
+ORIGIN=os.getenv('PUBLIC_ORIGIN','https://amerindia.alwaysdata.net').rstrip('/')
+PREFIX=os.getenv('BASE_PATH','' if 'PUBLIC_ORIGIN' in os.environ else '/voz-do-professor')
+if not re.fullmatch(r'https://[a-zA-Z0-9.-]+',ORIGIN) or not re.fullmatch(r'(?:/[a-zA-Z0-9_-]+)*/?',PREFIX):
+ raise ValueError('Verifique a origem HTTPS e a subpasta do guia.')
+BASE=ORIGIN+PREFIX.rstrip('/')+'/'
 styles={
  'kicker':ParagraphStyle('kicker',fontName='GuideBold',fontSize=9,leading=13,textColor=RED,spaceAfter=10),
  'title':ParagraphStyle('title',fontName='GuideBold',fontSize=26,leading=31,textColor=INK,spaceAfter=14),

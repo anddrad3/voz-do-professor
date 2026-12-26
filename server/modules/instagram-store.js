@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
+import { portalBase } from '../../shared/portal-url.js';
 import { unpack } from '../db.js';
 
 export function migrateInstagram(db) {
@@ -195,7 +196,7 @@ export function postCaption(record) {
         : record.illustration
           ? `\nImagem ilustrativa: ${record.illustration.author} / Wikimedia Commons\n${record.illustration.sourceUrl}\nLicença CC0: ${record.illustration.licenseUrl}`
           : '';
-  const portal = `${process.env.PUBLIC_ORIGIN || 'https://amerindia.alwaysdata.net'}${process.env.BASE_PATH ?? '/voz-do-professor'}/?utm_source=instagram&utm_medium=social&utm_campaign=noticias#/detalhe/${encodeURIComponent(record.id || '')}`;
+  const portal = `${portalBase(process.env.PUBLIC_ORIGIN, process.env.BASE_PATH)}?utm_source=instagram&utm_medium=social&utm_campaign=noticias#/detalhe/${encodeURIComponent(record.id || '')}`;
   const tail = `\n\nLeia no portal: ${portal}\n\nFonte: ${record.sourceName || record.source}\n${record.sourceUrl}${photoCredit}\n\nCompartilhe com quem ensina. Acompanhe @voz.professor. Conheça o portal pelo link na bio.\n\n#VozDoProfessor #Educação #Professores ${record.type === 'Legislação' ? '#DireitosDocentes' : '#NotíciasDaEducação'}`;
   const title = `${record.title}\n\n`;
   const room = 2200 - [...(title + tail)].length;

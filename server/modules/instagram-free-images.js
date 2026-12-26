@@ -1,5 +1,6 @@
 // Verified CC0 photographs only. No AI calls, API keys or visitor-provided URLs.
 import { createHash } from 'node:crypto';
+import { portalBase } from '../../shared/portal-url.js';
 import { mkdir, readFile, writeFile, access, readdir, stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
@@ -95,7 +96,7 @@ async function boundedFetch(fetcher, url, max) {
     redirect: 'error',
     signal: AbortSignal.timeout(8000),
     headers: {
-      'User-Agent': 'VozDoProfessor/3.9 (https://amerindia.alwaysdata.net/voz-do-professor/)',
+      'User-Agent': `VozDoProfessor/6 (${portalBase(process.env.PUBLIC_ORIGIN, process.env.BASE_PATH)})`,
     },
   });
   if (!response.ok || Number(response.headers.get('content-length')) > max)
