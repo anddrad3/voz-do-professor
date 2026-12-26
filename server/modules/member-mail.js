@@ -12,17 +12,25 @@ export function smtpSettings(env = process.env) {
     MEMBER_MAIL_PROVIDER: provider = 'gmail',
   } = env;
   if (!address.safeParse(from).success || !key || key.length < 32) return null;
-  // The hosted relay authenticates the originating account. Never forward Gmail credentials.
-  const local = provider === 'alwaysdata';
-  if (
-    local ? !/^[a-z0-9][a-z0-9-]{0,62}@alwaysdata[.]net$/.test(from) : provider !== 'gmail' || !pass
-  )
-    return null;
+  // Do not fall back to a different provider or forward its credentials.
+  let host, auth;
+  if (provider === 'alwaysdata') {
+    if (!/^[a-z0-9][a-z0-9-]{0,62}@alwaysdata[.]net$/.test(from)) return null;
+    host = 'smtp-' + from.split('@')[0] + '.alwaysdata.net';
+  } else if (provider === 'hostgator') {
+    host = env.MEMBER_MAIL_SMTP_HOST;
+    if (!/^br[0-9]+\.hostgator\.com\.br$/.test(host || '') || !env.MEMBER_MAIL_SMTP_PASSWORD)
+      return null;
+    auth = { user: from, pass: env.MEMBER_MAIL_SMTP_PASSWORD };
+  } else if (provider === 'gmail' && pass) {
+    host = 'smtp.gmail.com';
+    auth = { user: from, pass };
+  } else return null;
   const smtp = nodemailer.createTransport({
-    host: local ? 'smtp-' + from.split('@')[0] + '.alwaysdata.net' : 'smtp.gmail.com',
+    host,
     port: 465,
     secure: true,
-    ...(local ? {} : { auth: { user: from, pass } }),
+    ...(auth ? { auth } : {}),
     connectionTimeout: 8000,
     greetingTimeout: 8000,
     socketTimeout: 12000,

@@ -6,6 +6,14 @@ O serviço ativo continua no Alwaysdata, v6.3.4, commit `31153a5`. Esta etapa n�
 
 A cópia periódica cifrada aberta em memória passou em `integrity_check` e `foreign_key_check`. O fator do proprietário existe. A frase protegida no Windows abriu a chave de moderação da cópia sem ler relatos. A aplicação, a configuração privada, os arquivos de mídia, o Radar e as ferramentas foram copiados em partes cifradas e verificados fora do Git. Essa cópia é preliminar. Com a origem ativa, ela não representa o estado final.
 
+## Compatibilidade do Plano M
+
+O Portal do Cliente mostra o Plano M compartilhado e nenhum VPS. Não há autorização para novos gastos. A [tabela da HostGator](https://suporte.hostgator.com.br/hc/pt-br/articles/30811116692115-Quais-s%C3%A3o-as-compatibilidades-da-HostGator) não oferece servidor Node.js nesse plano. A opção Passenger no cPanel não comprova suporte a Node 24. O [intervalo mínimo do cron](https://suporte.hostgator.com.br/hc/pt-br/articles/30814729836435-Como-funciona-um-trabalho-cron) é 15 minutos. Não executar serviços persistentes no plano compartilhado.
+
+Na versão de teste para o domínio próprio, usar a origem HTTPS sem subpasta em `PUBLIC_ORIGIN` e `ADMIN_ORIGIN`, `BASE_PATH` vazio e `VITE_BASE_PATH=/`. Gerar o guia com a mesma origem. O relatório estatístico usa a origem do navegador e a base da compilação. Conferir separadamente a fila anterior e os links já publicados.
+
+O adaptador opcional de envio usa `MEMBER_MAIL_PROVIDER=hostgator`, `MEMBER_MAIL_FROM` de uma conta cPanel, `MEMBER_MAIL_SMTP_HOST` do servidor brasileiro do plano e `MEMBER_MAIL_SMTP_PASSWORD` exclusiva dessa caixa, TLS na porta 465. Preservar a chave de associação de e-mails. A validação local da configuração não comprova entrega. Não reutilizar senhas de outros serviços.
+
 ## Ensaio isolado
 
 1. Validar Node.js 24 persistente, SQLite local gravável, Python, FFmpeg, bibliotecas nativas, HTTPS, armazenamento privado fora da raiz pública e reinício automático. Conferir a compatibilidade das dependências com o destino. Não substituir outros sites ou zonas DNS.

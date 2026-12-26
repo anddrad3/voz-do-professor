@@ -104,6 +104,21 @@ test('leituras da sala respeitam limite por titular sem consumir a cota de escri
   assert.equal(use(write, 'a'), 429);
 });
 
+test('SMTP do cPanel isola as credenciais e exige servidor HostGator', () => {
+  const config = {
+    MEMBER_MAIL_PROVIDER: 'hostgator',
+    MEMBER_MAIL_FROM: 'portal@example.org',
+    MEMBER_MAIL_KEY: 'x'.repeat(32),
+    MEMBER_MAIL_SMTP_HOST: 'br01.hostgator.com.br',
+    MEMBER_MAIL_APP_PASSWORD: 'test',
+  };
+  assert.equal(smtpSettings(config), null);
+  config.MEMBER_MAIL_SMTP_PASSWORD = 'test';
+  assert.equal(typeof smtpSettings(config).send, 'function');
+  for (const host of ['', 'smtp.gmail.com', 'br01.hostgator.com.br.invalid', '127.0.0.1'])
+    assert.equal(smtpSettings({ ...config, MEMBER_MAIL_SMTP_HOST: host }), null);
+});
+
 test('SMTP da hospedagem exige modo explícito, domínio local e chave forte', () => {
   const local = {
     MEMBER_MAIL_PROVIDER: 'alwaysdata',
