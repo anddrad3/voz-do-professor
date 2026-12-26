@@ -1,5 +1,7 @@
 # Testes e implantação
 
+Para a mudança de provedor, seguir [a verificação da HostGator](MIGRACAO-HOSTGATOR.md) antes de trocar o endereço ou retirar a origem.
+
 1. `git status --short`, ler diff e não sobrescrever trabalho alheio.
 2. Node24; `npm run check`; testes da área, depois `npm test`. CI executa build antes dos testes HTTP. Python: `python -m unittest discover -s tests -p '*test*.py'` (conferir padrão dos arquivos no workflow).
 3. Build com `VITE_BASE_PATH=/voz-do-professor/ npm run build` (PowerShell: `$env:VITE_BASE_PATH='/voz-do-professor/'`). Testar assets e URLs da subpasta.

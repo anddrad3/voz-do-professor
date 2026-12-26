@@ -1,4 +1,6 @@
-## Portal 6 · 21/12/2026
+## Portal 6 · 26/12/2026
+
+HostGator em preparação. A origem continua ativa em v6.3.4. [Roteiro de migração](contexto/MIGRACAO-HOSTGATOR.md). Cópia preliminar privada verificada. Falta validar plano, domínio, restauração, e-mail, sincronização final e troca. Preservar o autenticador e o Ameríndia.
 
 6.3.4 · Menu inferior e cabeçalho retrátil em todas as larguras. Abaixo de 1024 px, só hologramas e Bigode, inclusive na aba ativa. Nomes visíveis no desktop. Guia em [Portal 6](contexto/PORTAL6.md). Retorno direto para v6.3.3 (eb2fe66), sem migração.
 
