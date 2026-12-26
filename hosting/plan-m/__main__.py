@@ -113,6 +113,15 @@ if __name__=='__main__':
     rules = bundle['rules']
     if sys.argv[1:]==['selftest']:
         smoke()
+    elif sys.argv[1:]==['recipient']:
+        from rehearse import create
+        create(Path('isolated-check'))
+    elif sys.argv[1:]==['rehearse']:
+        from rehearse import rehearse
+        try:
+            rehearse(Path('isolated-check'),Path('staging.enc'),rules)
+        except Exception as error:
+            sys.exit('Rehearsal failed: '+type(error).__name__)
     elif sys.argv[1:]==['offline'] and hasattr(sqlite3.Connection,'deserialize'):
         raw = bytearray(sys.stdin.buffer.read(64*1024*1024))
         if raw[:16]!=b'SQLite format 3\0':

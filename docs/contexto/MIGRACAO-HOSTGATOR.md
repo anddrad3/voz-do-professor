@@ -24,6 +24,12 @@ O protótipo em `hosting/plan-m` usa a estrutura original do banco. Gere com `no
 - `verify.py` compara dois arquivos SQLite fechados e independentes, com igualdade byte a byte por SHA-256. Nunca aponte para a origem ativa. `runtime.py` não cria automaticamente um banco ausente. `accounts.py` conserva scrypt, AES-GCM dos fatores de membros e o último intervalo consumido. `catalog.py` usa as regras geradas do portal.
 - Ainda faltam validação HTTP, telas, administração, rotinas e transferência definitiva. Teste de terminal não libera a publicação. Manter a v6.3.4 no ar.
 
+## Ensaio real no destino · 26/12/2026
+
+O terminal do Plano M abriu a cópia preliminar autorizada de 39 tabelas. Passou a comparação do SHA-256 do SQLite antes e depois da transferência, dos bytes escritos e relidos, integridade, referências, existência do MFA, catálogo paginado e consulta de visualizações. A autenticação de pessoas reais e o envio de e-mails ainda não foram testados. Nenhuma postagem ou cobrança foi disparada pelo ensaio.
+
+Para repetir em diretório privado vazio, verifique o SHA-256 do ZIP recebido no cPanel, execute `python3 -I portal-check.zip recipient` e confira o identificador da parte pública. Na máquina de origem execute `node hosting/plan-m/reseal.mjs <backup-cifrado> <arquivo-privado-local> <publica-destino-hex> <identificador> <saida>`. O segredo da origem não é enviado. Envie a saída cifrada como `staging.enc`, compare o SHA-256 do envelope e execute `python3 -I portal-check.zip rehearse`. O leitor usa somente a cópia descartável e abre SQLite com mode=ro e immutable=1. A chave de uso único e o banco de teste são removidos. Confira a limpeza mesmo se houver falha e retire o envelope duplicado. O ensaio foi encerrado com a limpeza confirmada. Não é uma implantação.
+
 ## Ensaio isolado da aplicação original
 
 1. Validar Node.js 24 persistente, SQLite local gravável, Python, FFmpeg, bibliotecas nativas, HTTPS, armazenamento privado fora da raiz pública e reinício automático. Conferir a compatibilidade das dependências com o destino. Não substituir outros sites ou zonas DNS.
