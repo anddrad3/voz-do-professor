@@ -135,6 +135,12 @@ if __name__=='__main__':
             import traceback
             frames=traceback.extract_tb(error.__traceback__)
             sys.exit('Probe failed: '+type(error).__name__+' lines '+','.join(str(f.lineno) for f in frames))
+    elif sys.argv[1:]==['daily-backup']:
+        from snapshot import daily
+        try:
+            daily(Path(sys.argv[0]).resolve().parent)
+        except Exception as error:
+            sys.exit('Backup failed: '+type(error).__name__)
     elif sys.argv[1:]==['recipient']:
         from rehearse import create
         create(Path('isolated-check'))

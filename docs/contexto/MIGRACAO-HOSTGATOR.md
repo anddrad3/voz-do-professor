@@ -93,3 +93,9 @@ Em 27/12 o teste vdp-site-01 falhou antes de criar o CGI por falta de importaç�
 ## Conferência independente do catálogo e dos indicadores
 
 Após empacotar, no computador privado com Node 24 e Python com sqlite3.deserialize, execute node hosting/plan-m/check-snapshot.mjs ARQUIVO_CIFRADO CAMINHO_DA_CHAVE_PRIVADA. Nunca envie a chave privada ao servidor. Abre a cópia offline em memória, confere integridade, referências e fator administrativo. Compara em bases temporárias na memória as projeções públicas do Node e do Python. Exclui do comparativo somente o instante de geração das visualizações. Nenhum valor de usuário é impresso. Em 27/12 a cópia preliminar de 39 tabelas passou nas seis consultas de catálogo e seis estatísticas (padrão, notícias, legislação, relatos, SP, concursos). Repetir após a suspensão das escritas, junto da comparação byte a byte, dos arquivos externos, da restauração e dos totais privados.
+
+## Cópia periódica do banco
+
+snapshot.py usa a API SQLite de backup, verifica integridade e referências, comprime e cifra com a chave pública do proprietário. O comando privado python3 -I pacote.zip daily-backup exige pasta restrita fora da raiz web, com portal.sqlite e backup-public.pem. Não usar na origem. Bloqueio de concorrência em Linux, duas gerações e intervalo de 24 horas. Sem tarefa agendada até o corte. A chave privada fica fora das hospedagens. Manter cópias externas independentes da mídia, configuração, chaves e Radar.
+
+Após o pacote, node hosting/plan-m/check-backup.mjs validou localmente com chave efêmera e banco sintético a leitura pelo módulo Node original, a restauração em SQLite, a rotação e a preservação da última cópia em caso de falha. Ainda testar no destino com o destinatário definitivo.

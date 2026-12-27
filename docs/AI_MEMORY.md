@@ -1,4 +1,4 @@
-Plano M · comparação da cópia preliminar em memória passou em 12 projeções e validou integridade de 39 tabelas. Pendente confirmação do vínculo do domínio no cPanel, SMTP, rotinas e corte. Consulte docs/contexto/MIGRACAO-HOSTGATOR.md.
+Plano M · backup Python restaurado em teste local pelo leitor Node. Confirmar domínio, rotinas, e-mail, integrações, restauração no destino e corte conforme docs/contexto/MIGRACAO-HOSTGATOR.md.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 

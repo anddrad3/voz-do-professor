@@ -67,6 +67,7 @@ with zipfile.ZipFile(tmp/'portal-check.zip','w',zipfile.ZIP_DEFLATED) as out:
     out.write(src/'management.py','management.py')
     out.write(src/'delivery.py','delivery.py')
     out.write(src/'avatar.py','avatar.py')
+    out.write(src/'snapshot.py','snapshot.py')
     out.write(src/'site_probe.py','site_probe.py')
     out.write(src/'routes.htaccess','routes.htaccess')
     if 'site' in __import__('sys').argv:
