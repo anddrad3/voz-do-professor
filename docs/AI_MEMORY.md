@@ -1,4 +1,4 @@
-Plano M · Render retomou após inatividade, com MP4 de teste. Testes sintéticos incluídos no CI. Pendente vínculo do domínio, rotinas, edição, e-mail, integrações, restauração no destino e corte conforme docs/contexto/MIGRACAO-HOSTGATOR.md.
+Plano M · testes de edição passaram no destino. CI inclui contas, moderação e restauração sintética. Render testado sem postagem. Pendente domínio, IA, coleta, envio real, rotinas, restauração no destino e corte conforme docs/contexto/MIGRACAO-HOSTGATOR.md.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 

@@ -51,6 +51,16 @@ def profile(db,method,body,user,idle,rules):
 
 def handle_admin(db,method,path,query,body,state,rules,cfg):
     user=state['user']
+    if path=='automation/pause' and method=='POST':
+        guard(set(body)=={'paused'} and type(body['paused']) is bool)
+        db.execute("INSERT OR REPLACE INTO metadata VALUES('ai-owner-paused',?)",(json.dumps(body['paused']),))
+        return body
+    if path.startswith('records/') and method in ('POST','PUT'):
+        from editorial import edit
+        return edit(db,method,path,body,user['name'],rules['schemas'],iso())
+    if path=='quality' and method=='GET':
+        from editorial import quality
+        return quality(db)
     def rows(sql,*args):
         return [dict(r) for r in db.execute(sql,args)]
     if path=='profile':

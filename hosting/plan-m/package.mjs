@@ -1,6 +1,7 @@
 // Build an isolated private runtime. No database, secrets or local configuration.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import sharp from 'sharp';
+import { z } from 'zod';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { defaultFeatures } from '../../shared/features.js';
@@ -37,6 +38,9 @@ const rules = {
   versions: publicReleaseInfo(),
   adminVersions: adminReleaseInfo(),
   categories: STORY_CATEGORIES,
+  schemas: Object.fromEntries(
+    Object.entries(recordSchemas).map(([kind, schema]) => [kind, z.toJSONSchema(schema)]),
+  ),
   storyDefaults: recordSchemas.story.omit({ title: true, consent: true }).parse({}),
 };
 mkdirSync(root + 'tmp/hostgator', { recursive: true });
@@ -65,6 +69,7 @@ with zipfile.ZipFile(tmp/'portal-check.zip','w',zipfile.ZIP_DEFLATED) as out:
     out.write(src/'render_probe.py','render_probe.py')
     out.write(src/'community.py','community.py')
     out.write(src/'management.py','management.py')
+    out.write(src/'editorial.py','editorial.py')
     out.write(src/'delivery.py','delivery.py')
     out.write(src/'avatar.py','avatar.py')
     out.write(src/'snapshot.py','snapshot.py')

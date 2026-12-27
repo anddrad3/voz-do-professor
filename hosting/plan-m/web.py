@@ -157,7 +157,8 @@ def dispatch(db, rules, cfg, env, stream):
             if not current['user'] or current['user']['id']!=state['user']['id']:
                 raise Failure(401,'Sessão encerrada.')
             result=handle_admin(db,method,path[6:],query,body,current,rules,cfg)
-        return 200,result,None
+        created=method=='POST' and path in {'admin/records/'+kind for kind in rules['schemas']}
+        return (201 if created else 200),result,None
     if method=='POST' and action in ('mfa/start','mfa/confirm'):
         from accounts import enroll
         data,token=enroll(db,rules,key,raw,state['user']['id'],action,body)

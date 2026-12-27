@@ -171,8 +171,55 @@ def exercise(bundle):
                 raise AssertionError('anonymous story')
             call('member/submissions/'+new+'/withdraw','POST',{},c)
             call('record/'+ref,expect=404)
+            admin('records/'+ref+'/publish','POST',dict(attestation=True),409)
             admin('stories/'+ref,'DELETE',{},400)
             admin('stories/'+ref,'DELETE',dict(confirmation='EXCLUIR'))
+            admin('automation/pause','POST',dict(paused=1),400)
+            admin('automation/pause','POST',dict(paused=True))
+            if not admin('automation')[0]['ai']['paused']:
+                raise AssertionError('pause')
+            admin('automation/pause','POST',dict(paused=False))
+            draft=dict(title='Legislação educacional',type='Legislação')
+            call('admin/records/content','POST',draft,c,401)
+            for invalid in [dict(sourceUrl='javascript:void(0)'),dict(sourceDate='2025-02-29'),
+                            dict(status='published'),dict(hours=0),dict(year=True),dict(image='../x.jpg')]:
+                admin('records/content','POST',dict(draft,**invalid),400)
+            uid=admin('records/content','POST',draft,201)[0]['id']
+            publish='records/'+uid+'/publish'
+            check=dict(attestation=True)
+            call('record/'+uid,expect=404)
+            admin(publish,'POST',check,400)
+            draft.update(sourceDate='2026-01-01',sourceName='Teste',sourceUrl='https://example.invalid/test')
+            admin('records/content/'+uid,'PUT',draft)
+            admin(publish,'POST',check,400)
+            draft.update(summary='Resumo de teste')
+            admin('records/content/'+uid,'PUT',draft)
+            admin(publish,'POST',dict(attestation=1),400)
+            first=admin(publish,'POST',check)[0]
+            call('record/'+uid)
+            admin('records/'+uid+'/archive','POST')
+            call('record/'+uid,expect=404)
+            if admin(publish,'POST',check)[0]['firstPublishedAt']!=first['firstPublishedAt']:
+                raise AssertionError('first publication')
+            if db.execute('SELECT count(*) FROM revisions WHERE record_id=?',(uid,)).fetchone()[0]!=6:
+                raise AssertionError('audit trail')
+            admin('records/story','POST',dict(story,consent=1),400)
+            if admin('records/story','POST',story,201)[0]['author']:
+                raise AssertionError('anonymity')
+            school=dict(title='Escola de teste',network='Municipal')
+            admin('records/school','POST',dict(school,lat=-91),400)
+            admin('records/school','POST',school,201)
+            if len(admin('quality')[0])<2:
+                raise AssertionError('quality')
+            job=dict(title='Oportunidade de ensino',type='Concurso público',discipline='',level='',education='',
+                     requirements='',opens='2026-01-02',closes='2026-01-03')
+            admin('records/opportunity','POST',dict(job,closes='2026-01-01'),400)
+            admin('records/opportunity','POST',job,201)
+            poll=dict(title='Pesquisa de teste',topic='Enquete',purpose='Teste interno',
+                      questions=[dict(id='q1',label='Questão',options=['Sim','Não'])])
+            admin('records/survey','POST',dict(poll,questions=poll['questions']*2),400)
+            admin('records/survey','POST',poll,201)
+            print('OK drafts, editorial validation, publication, archive, audit, withdrawal and pause')
             admin('community/members/'+person+'/status','PUT',dict(status='blocked'))
             call('member/space',client=c,expect=401)
             admin('auth/logout','POST')

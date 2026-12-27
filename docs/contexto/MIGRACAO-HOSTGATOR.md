@@ -103,3 +103,7 @@ Após o pacote, node hosting/plan-m/check-backup.mjs validou localmente com chav
 ## Regressão automática e retomada do Render
 
 A verificação no GitHub também empacota os contratos e roda selftest e check-backup com banco sintético, sem credenciais, acesso à Meta ou disparos de e-mail. O ensaio de vídeo repetido após inatividade demorou 40,771 s no total, dos quais 27 s de codificação. Rejeição sem assinatura, deduplicação e leitura parcial MP4 passaram novamente. Não houve postagem. O tempo observado não garante prazo de publicação.
+
+## Edição na homologação
+
+O pacote vdp-editorial-01 passou em 27/12 na HostGator com dados sintéticos. O empacotamento deriva contratos de server/domain.js. editorial.py valida campos, datas, endereços, coordenadas, consentimento e regras de publicação dentro da transação do painel. Testados cinco tipos de rascunho, edição, revisão, data da primeira publicação, arquivamento, bloqueio de republicação após retirada, relatório de escolas e gravação da pausa. A pausa ainda depende da execução das rotinas no destino. A área de gestão anterior descreve o ensaio inicial. As fotos e a edição já possuem testes posteriores. O endereço público e as rotinas continuam na origem.
