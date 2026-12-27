@@ -1,4 +1,6 @@
-## Portal 6 · 26/12/2026
+## Portal 6 · 27/12/2026
+
+Ensaio HTTPS no hostname temporário do Plano M passou com SQLite sintético, login, CSRF, sessão e logout. Domínio próprio ainda sem vínculo confirmado. Ver [roteiro e pendências](contexto/MIGRACAO-HOSTGATOR.md). Branch codex/portal-6. Nenhuma virada de produção.
 
 Decisão atualizada: manter Plano M e isolar somente a composição de Reels no Render Free. Serviço assinado e cliente implementados, composição local testada, sem ativação externa. Ver [estado da migração](contexto/MIGRACAO-HOSTGATOR.md). Não remover a origem antes da cópia final, restauração e paridade funcional.
 

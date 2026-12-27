@@ -113,6 +113,17 @@ if __name__=='__main__':
     rules = bundle['rules']
     if sys.argv[1:]==['selftest']:
         smoke()
+        from webtest import exercise
+        exercise(bundle)
+    elif sys.argv[1:]==['cgi']:
+        from web import main
+        main(rules,Path(sys.argv[0]).resolve().parent)
+    elif len(sys.argv)==3 and sys.argv[1]=='probe':
+        from probe import probe
+        try:
+            probe(bundle,sys.argv[2])
+        except Exception as error:
+            sys.exit('Probe failed: '+type(error).__name__)
     elif sys.argv[1:]==['recipient']:
         from rehearse import create
         create(Path('isolated-check'))

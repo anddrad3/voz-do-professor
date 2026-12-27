@@ -12,6 +12,16 @@ Teste local `node --test tests/render-free.test.js`. Defina VDP_TEST_FFMPEG e VD
 
 O serviço ativo continua no Alwaysdata, v6.3.4, commit `31153a5`. Esta etapa não muda a produção. Confirmar plano, domínio, acesso e recursos antes de implantar. Ameríndia é independente e deve permanecer intacto.
 
+### Atualização de 27/12 · testes HTTPS no Plano M
+
+O domínio próprio ainda aparecia em propagação e sem associação ao plano. O IP público diferia do IP da hospedagem. O teste foi pelo endereço temporário do cPanel, sem alterar DNS, raiz do site, servidor de origem ou dados reais. Confirmar antes da virada o vínculo, o certificado e os registros de e-mail.
+
+O ZIP privado agora inclui um adaptador CGI por requisição (`web.py`), contas por e-mail (`mailer.py`), sala e relatos (`classroom.py`). Não expor o ZIP, banco, settings.json ou mfa.key. O parâmetro `cgi` usa o diretório privado do próprio pacote. O código ainda não é a implantação de produção.
+
+- Rodar `node hosting/plan-m/package.mjs` e `python tmp/hostgator/portal-check.zip selftest` com cryptography. Tabelas e contas de teste temporárias. Verificações locais e no terminal do destino com SMTP simulado, código de uso único, recuperação, revogação de sessões, MFA, tentativas repetidas, isolamento entre usuários, concorrência da sala e relatos. A cifra da sala mantém a disposição IV, tag e conteúdo da versão Node.
+- No diretório privado de migração do cPanel, conferir SHA-256 e executar `python3 -I arquivo.zip probe HOST_TEMPORARIO`. Cria somente um CGI protegido com prazo de 180 segundos, segredo aleatório por ensaio e SQLite sintético. Remove ao sair. Ensaio 01 reprovou ao substituir o cookie da sessão por outro do provedor. Ensaio 02 selecionou o cookie correto e verificou atributos. Passaram saúde e catálogo, login, leitura da sala, bloqueio sem CSRF (403), atividade válida, logout e negação após saída (401). Conferido zero CGI residual. O ensaio não testa o domínio final nem usuários reais.
+- Faltam a implantação estática e regras Apache, paridade dos módulos editoriais, estatísticas, Radar, gestão e automações, envio SMTP real, Render, validação da migração definitiva e restauração. Não executar o plano de retirada com estas pendências.
+
 A cópia periódica cifrada aberta em memória passou em `integrity_check` e `foreign_key_check`. O fator do proprietário existe. A frase protegida no Windows abriu a chave de moderação da cópia sem ler relatos. A aplicação, a configuração privada, os arquivos de mídia, o Radar e as ferramentas foram copiados em partes cifradas e verificados fora do Git. Essa cópia é preliminar. Com a origem ativa, ela não representa o estado final.
 
 ## Compatibilidade do Plano M

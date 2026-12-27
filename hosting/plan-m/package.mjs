@@ -41,7 +41,7 @@ import json, zipfile, pathlib
 src=pathlib.Path('hosting/plan-m')
 tmp=pathlib.Path('tmp/hostgator')
 with zipfile.ZipFile(tmp/'portal-check.zip','w',zipfile.ZIP_DEFLATED) as out:
-    for item in ('runtime.py','accounts.py','catalog.py','verify.py','rehearse.py','__main__.py'):
+    for item in ('runtime.py','accounts.py','catalog.py','verify.py','rehearse.py','web.py','webtest.py','mailer.py','classroom.py','reels.py','probe.py','__main__.py'):
         out.write(src/item, item)
     out.write(tmp/'contracts.json','contracts.json')
 `,
