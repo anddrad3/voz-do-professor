@@ -1,3 +1,5 @@
+Plano M · ativação MFA de membros validada em banco sintético. Próxima etapa de gestão em docs/contexto/MIGRACAO-HOSTGATOR.md.
+<!-- plano-m -->
 ## Portal 6 · 27/12/2026
 
 Radar portado em modo somente leitura com 8 comparações locais idênticas. Render Free ativo em 33c6cc4. HostGator assinou o teste Ed25519 e recebeu MP4 (206) com deduplicação. Fila Meta permanece na origem. Não presumir que os serviços de hospedagem foram ativados por um push.

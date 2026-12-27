@@ -75,3 +75,7 @@ Para repetir em diretório privado vazio, verifique o SHA-256 do ZIP recebido no
 3. Testar acesso HTTPS, links, catálogo, mídia, Radar, login com o autenticador existente, moderação, cópias cifradas e recuperação. Validar o domínio efetivo e a versão em `api/versions`. Ativar um único executor de rotinas. Não repetir publicações de resultado incerto.
 4. Se falhar antes da abertura, restaurar o tráfego na origem e reativar somente seus agendadores. Se o destino já aceitou alterações, congelá-lo e preservar os dados novos antes de reconciliar e voltar. Não restaurar a cópia preliminar sobre dados posteriores.
 5. Somente após a validação completa e uma restauração de prova fora da origem, retirar serviço, tarefa de saúde e arquivos exclusivos do Voz no Alwaysdata. Conferir o Ameríndia antes e depois. Não excluir conta, raiz compartilhada, DNS, e-mail ou recursos do outro projeto.
+
+## Autenticador de membros
+
+Ativação com senha e confirmação TOTP em cinco minutos. Envelope AES-GCM e contadores compatíveis com o servidor Node. A confirmação encerra sessões anteriores e consome o passo usado. A recuperação por e-mail não remove o fator. O selftest sintético validou rejeição de senha inválida, troca de usuário, reuso do código, substituição indevida e sessão antiga. Não executar ativação sobre contas migradas. O fator administrativo permanece separado.

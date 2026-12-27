@@ -85,6 +85,22 @@ def exercise(bundle):
                 return client,data['user']['id'],issue
             a,uid,issue=create('caller1')
             b,_,_=create('caller2')
+            from accounts import otp
+            from runtime import now
+            reg=issue('reset')
+            call('member/mfa/start','POST',dict(password='invalid'),a,401)
+            setup=call('member/mfa/start','POST',dict(password=reg['password']),a)[0]
+            code=otp(setup['secret'],now()//30000)
+            call('member/mfa/confirm','POST',dict(code=code),b,400)
+            old=a
+            data,a=call('member/mfa/confirm','POST',dict(code=code),old)
+            if not data['user']['mfaEnabled'] or old==a:
+                raise AssertionError('factor activation')
+            call('member/space',client=old,expect=401)
+            credentials=dict(username='caller1',password=reg['password'],code=code)
+            call('member/login','POST',credentials,expect=401)
+            call('member/mfa/start','POST',dict(password=reg['password']),a,409)
+            print('OK member enrollment, rotation, isolation, replay and overwrite blocked')
             value=dict(payload='{"view":"list"}',revision=0,favorites=[])
             call('member/space','PUT',value,(a[0],'wrong'),403)
             call('member/space','PUT',value,a)
@@ -104,7 +120,8 @@ def exercise(bundle):
             call(route,'POST',payload,a,201)
             call(route+'/withdraw','POST',{},b,404)
             call(route+'/withdraw','POST',{},a)
-            call('member/recover','POST',issue('reset'))
+            call('member/recover','POST',reg)
+            call('member/login','POST',dict(credentials,code=''),expect=401)
             call('member/space',client=a,expect=401)
             call('member/logout','POST',{},b)
             call('member/space',client=b,expect=401)

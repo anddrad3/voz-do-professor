@@ -151,6 +151,10 @@ def dispatch(db, rules, cfg, env, stream):
         return 200,session(db,owner,raw,rules,key) if owner else dict(ok=True),None
     if owner:
         raise Failure(404,'Área administrativa indisponível.')
+    if method=='POST' and action in ('mfa/start','mfa/confirm'):
+        from accounts import enroll
+        data,token=enroll(db,rules,key,raw,state['user']['id'],action,body)
+        return 200,data,cookie(token) if token else None
     from classroom import handle
     with write(db):
         current=session(db,False,raw,rules,key)

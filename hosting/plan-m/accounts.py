@@ -107,6 +107,52 @@ def logout(db,owner,raw):
     db.execute('DELETE FROM '+table+' WHERE token=?',(digest(raw),))
 
 
+def enroll(db, rules, key, raw, uid, action, body):
+    """Rotate only the enrolling member's sessions. Never touch admin_factors."""
+    if not key:
+        raise Failure(503,'Autenticador indisponível.')
+    start=action=='mfa/start'
+    if start:
+        password=body.get('password')
+        if set(body)!={'password'} or not isinstance(password,str) or not 1<=len(password)<=128:
+            raise Failure(400,'Informe sua senha.')
+        limit(db,'mfa:'+uid,5,900000)
+        saved=db.execute('SELECT password FROM members WHERE id=?',(uid,)).fetchone()
+        if not saved or not verify_password(password,saved[0]):
+            raise Failure(401,'Senha inválida.')
+    else:
+        if set(body)!={'code'} or not isinstance(body['code'],str) or not re.fullmatch('[0-9]{6}',body['code']):
+            raise Failure(400,'Código inválido.')
+        limit(db,'mfa-confirm:'+uid,6,300000)
+    with write(db):
+        member=session(db,False,raw,rules,key)['user']
+        if not member or member['id']!=uid:
+            raise Failure(401,'Sessão encerrada.')
+        if member['mfaEnabled']:
+            raise Failure(409,'Autenticador já ativado.')
+        at=now()
+        if start:
+            secret=base64.b32encode(secrets.token_bytes(20)).decode()
+            iv=secrets.token_bytes(12)
+            data=iv+AESGCM(key).encrypt(iv,secret.encode(),('VDP-member-mfa:'+uid).encode())
+            db.execute('INSERT OR REPLACE INTO member_mfa_pending VALUES(?,?,?)',
+                       (uid,base64.urlsafe_b64encode(data).decode().rstrip('='),at+300000))
+            uri='otpauth://totp/Voz%20do%20Professor:'+member['username']+'?secret='+secret
+            return dict(secret=secret,uri=uri+'&issuer=Voz%20do%20Professor&algorithm=SHA1&digits=6&period=30'),None
+        pending=db.execute('SELECT secret FROM member_mfa_pending WHERE member_id=? AND expires>?',(uid,at)).fetchone()
+        if not pending or not second_factor(db,dict(id=uid,mfa_secret=pending[0],mfa_last_step=-1),
+                                            body['code'],False,key,at):
+            raise Failure(400,'Código inválido ou expirado.')
+        db.execute('UPDATE members SET mfa_secret=? WHERE id=?',(pending[0],uid))
+        db.execute('DELETE FROM member_mfa_pending WHERE member_id=?',(uid,))
+        db.execute('DELETE FROM member_sessions WHERE member_id=?',(uid,))
+        new=secrets.token_hex(32)
+        db.execute('INSERT INTO member_sessions VALUES(?,?,?,?,?,?)',
+                   (digest(new),uid,secrets.token_hex(32),at,at+28800000,at))
+        db.execute("INSERT INTO member_security_events(member_id,event,created_at) VALUES(?,'mfa-enabled',?)",(uid,at))
+        return session(db,False,new,rules,key),new
+
+
 def session(db,owner,raw,rules,key):
     state = dict(user=None,csrf=None,idleMinutes=rules['defaultIdle'],idleDeadline=None)
     if owner:
