@@ -1,7 +1,7 @@
 """The private job runner passes already-cleared images, never its credentials or URLs."""
 import base64
 import hashlib
-import hmac
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 import json
 import re
 import time
@@ -34,12 +34,13 @@ def dispatch(origin, key, record, media, sources):
     body = json.dumps(data,ensure_ascii=False,separators=(',',':')).encode()
     stamp = str(int(time.time()))
     digest = hashlib.sha256(body).hexdigest()
-    signature = hmac.digest(bytes.fromhex(key),f'v1:{stamp}:{digest}'.encode(),'sha256').hex()
+    signer = Ed25519PrivateKey.from_private_bytes(bytes.fromhex(key))
+    signature = signer.sign(f'v1:{stamp}:{digest}'.encode()).hex()
     req = Request(origin+'/v1/render',data=body,headers={'Content-Type':'application/json',
         'X-Voz-Time':stamp,'X-Voz-Hash':digest,'X-Voz-Signature':signature})
     with build_opener(NoRedirect()).open(req,timeout=230) as response:
         result=json.loads(response.read(1024))
-    expected=hmac.digest(bytes.fromhex(key),('media:'+digest).encode(),'sha256').hex()
-    if not hmac.compare_digest(result['id'],expected) or result['expires']<time.time()*1000+240000:
+    if (result.get('digest')!=digest or not re.fullmatch('[a-f0-9]{64}',result['id'])
+            or result['expires']<time.time()*1000+240000):
         raise ValueError('Resposta expirada ou inválida')
-    return origin+'/media/'+expected+'.mp4'
+    return origin+'/media/'+result['id']+'.mp4'

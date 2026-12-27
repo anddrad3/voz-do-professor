@@ -9,5 +9,5 @@ services:
     branch: codex/portal-6
     healthCheckPath: /health
     envVars:
-      - key: REEL_SIGNING_KEY
+      - key: REEL_VERIFY_KEY
         sync: false

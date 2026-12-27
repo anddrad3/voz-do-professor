@@ -1,5 +1,6 @@
 // Build an isolated private runtime. No database, secrets or local configuration.
 import { mkdirSync, writeFileSync } from 'node:fs';
+import sharp from 'sharp';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { defaultFeatures } from '../../shared/features.js';
@@ -34,7 +35,16 @@ const rules = {
   versions: publicReleaseInfo(),
 };
 mkdirSync(root + 'tmp/hostgator', { recursive: true });
-writeFileSync(root + 'tmp/hostgator/contracts.json', JSON.stringify({ rules, schema }));
+const fixtures = await Promise.all(
+  ['#af2326', '#082031', '#136d67'].map(async (background) =>
+    (
+      await sharp({ create: { width: 720, height: 1280, channels: 3, background } })
+        .jpeg()
+        .toBuffer()
+    ).toString('base64'),
+  ),
+);
+writeFileSync(root + 'tmp/hostgator/contracts.json', JSON.stringify({ rules, schema, fixtures }));
 const pack = spawnSync(
   'python',
   [
@@ -47,6 +57,7 @@ with zipfile.ZipFile(tmp/'portal-check.zip','w',zipfile.ZIP_DEFLATED) as out:
     for item in ('runtime.py','accounts.py','catalog.py','verify.py','rehearse.py','web.py','webtest.py','mailer.py','classroom.py','reels.py','probe.py','reports.py','radar.py','__main__.py'):
         out.write(src/item, item)
     out.write(tmp/'contracts.json','contracts.json')
+    out.write(src/'render_probe.py','render_probe.py')
 `,
   ],
   { cwd: root, stdio: 'inherit' },

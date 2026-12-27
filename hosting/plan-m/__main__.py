@@ -115,6 +115,12 @@ if __name__=='__main__':
         smoke()
         from webtest import exercise
         exercise(bundle)
+    elif sys.argv[1:]==['render-key'] or (len(sys.argv)==3 and sys.argv[1]=='render-test'):
+        from render_probe import run
+        try:
+            run(Path(sys.argv[0]).resolve().parent, bundle['fixtures'], sys.argv[2:])
+        except Exception as error:
+            sys.exit('Render check failed: '+type(error).__name__+' '+str(getattr(error,'code','')))
     elif sys.argv[1:]==['cgi']:
         from web import main
         main(rules,Path(sys.argv[0]).resolve().parent)

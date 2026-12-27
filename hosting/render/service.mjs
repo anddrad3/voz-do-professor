@@ -1,6 +1,6 @@
 // Stateless, single-encoder Render service. No database, arbitrary URLs, or Meta access.
 import express from 'express';
-import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, createPublicKey, randomBytes, verify } from 'node:crypto';
 import { mkdtemp, rm, writeFile, access, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -31,7 +31,12 @@ function inputs(body) {
 }
 export function service({ key, audio, ffmpeg, clock = Date.now, encode = renderReel }) {
   if (!/^[a-f0-9]{64}$/.test(key || '')) throw Error('Chave de renderização ausente ou inválida.');
-  const sign = (data) => createHmac('sha256', Buffer.from(key, 'hex')).update(data).digest('hex');
+  const verifier = createPublicKey({
+    key: Buffer.from('302a300506032b6570032100' + key, 'hex'),
+    type: 'spki',
+    format: 'der',
+  });
+  const mediaSecret = randomBytes(32);
   const app = express(),
     jobs = new Map();
   let busy = false;
@@ -58,8 +63,8 @@ export function service({ key, audio, ffmpeg, clock = Date.now, encode = renderR
       !/^\d{10}$/.test(ts) ||
       Math.abs(clock() / 1000 - Number(ts)) > 180 ||
       !/^[a-f0-9]{64}$/.test(digest) ||
-      !/^[a-f0-9]{64}$/.test(sig) ||
-      !timingSafeEqual(Buffer.from(sig), Buffer.from(sign('v1:' + ts + ':' + digest)))
+      !/^[a-f0-9]{128}$/.test(sig) ||
+      !verify(null, Buffer.from('v1:' + ts + ':' + digest), verifier, Buffer.from(sig, 'hex'))
     )
       return res.sendStatus(401);
     next();
@@ -71,10 +76,11 @@ export function service({ key, audio, ffmpeg, clock = Date.now, encode = renderR
     async (req, res) => {
       if (!Buffer.isBuffer(req.body) || hash(req.body) !== req.get('X-Voz-Hash'))
         return res.sendStatus(400);
-      const id = sign('media:' + req.get('X-Voz-Hash'));
+      const digest = req.get('X-Voz-Hash');
+      const id = createHmac('sha256', mediaSecret).update(digest).digest('hex');
       const existing = jobs.get(id);
       if (existing && existing.ready && existing.expires > clock() + 300000)
-        return res.json({ id, expires: existing.expires });
+        return res.json({ id, digest, expires: existing.expires });
       if (busy || jobs.size >= 8 || existing) return res.sendStatus(429);
       let data;
       try {
@@ -101,7 +107,7 @@ export function service({ key, audio, ffmpeg, clock = Date.now, encode = renderR
           jobs.delete(id);
           void rm(dir, { recursive: true, force: true }).catch(() => {});
         }, 7200000).unref();
-        return res.json({ id, expires });
+        return res.json({ id, digest, expires });
       } catch {
         if (dir) await rm(dir, { recursive: true, force: true }).catch(() => {});
         res.sendStatus(503);
@@ -128,7 +134,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     await writeFile(audio, bytes, { mode: 0o600 });
   }
   await Promise.all([access(audio), access(ffmpeg)]);
-  const server = service({ key: process.env.REEL_SIGNING_KEY, audio, ffmpeg }).listen(
+  const server = service({ key: process.env.REEL_VERIFY_KEY, audio, ffmpeg }).listen(
     Number(process.env.PORT) || 10000,
     '0.0.0.0',
   );

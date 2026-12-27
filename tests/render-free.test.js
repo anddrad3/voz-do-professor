@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { randomBytes, createHash, createHmac } from 'node:crypto';
+import { generateKeyPairSync, createHash, sign } from 'node:crypto';
 import { service } from '../hosting/render/service.mjs';
 import { once } from 'node:events';
 import { writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
 test('Render isolado: autenticação, integridade, composição, Range e idempotência', async (t) => {
-  const key = randomBytes(32),
+  const { publicKey, privateKey } = generateKeyPairSync('ed25519'),
+    key = publicKey.export({ type: 'spki', format: 'der' }).subarray(-32),
     time = Date.now();
   let now = time,
     runs = 0;
@@ -46,9 +47,9 @@ test('Render isolado: autenticação, integridade, composição, Range e idempot
     const body = JSON.stringify(data),
       stamp = String(Math.floor(time / 1000)),
       hash = createHash('sha256').update(body).digest('hex');
-    const signature = createHmac('sha256', key)
-      .update('v1:' + stamp + ':' + hash)
-      .digest('hex');
+    const signature = sign(null, Buffer.from('v1:' + stamp + ':' + hash), privateKey).toString(
+      'hex',
+    );
     return fetch(base + '/v1/render', {
       method: 'POST',
       body,
@@ -62,10 +63,12 @@ test('Render isolado: autenticação, integridade, composição, Range e idempot
     });
   }
   assert.equal((await post(input, { 'X-Voz-Signature': '0'.repeat(64) })).status, 401);
+  assert.equal((await post(input, { 'X-Voz-Signature': '0'.repeat(128) })).status, 401);
   assert.equal((await post({ ...input, images: Array(3).fill(images[0]) })).status, 422);
   const first = await post(input);
   assert.equal(first.status, 200);
   const info = await first.json();
+  assert.equal(info.digest, createHash('sha256').update(JSON.stringify(input)).digest('hex'));
   assert.deepEqual(await (await post(input)).json(), info);
   if (!real) assert.equal(runs, 1);
   const url = base + '/media/' + info.id + '.mp4';
