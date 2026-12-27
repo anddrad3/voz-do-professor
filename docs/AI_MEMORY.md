@@ -1,5 +1,7 @@
 ## Portal 6 · 26/12/2026
 
+Decisão atualizada: manter Plano M e isolar somente a composição de Reels no Render Free. Serviço assinado e cliente implementados, composição local testada, sem ativação externa. Ver [estado da migração](contexto/MIGRACAO-HOSTGATOR.md). Não remover a origem antes da cópia final, restauração e paridade funcional.
+
 HostGator Plano M em preparação. A origem continua ativa em v6.3.4. [Roteiro de migração](contexto/MIGRACAO-HOSTGATOR.md). Ensaio real da cópia preliminar com 39 tabelas e protótipo Python/SQLite em `hosting/plan-m` validados no terminal do destino. Teste removido, sem implantação. Falta validar HTTP, funcionalidades e automações, domínio, e-mail, sincronização final e troca. Preservar o autenticador e o Ameríndia.
 
 6.3.4 · Menu inferior e cabeçalho retrátil em todas as larguras. Abaixo de 1024 px, só hologramas e Bigode, inclusive na aba ativa. Nomes visíveis no desktop. Guia em [Portal 6](contexto/PORTAL6.md). Retorno direto para v6.3.3 (eb2fe66), sem migração.

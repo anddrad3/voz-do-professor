@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: voz-professor-reels
+    runtime: docker
+    dockerfilePath: ./hosting/render/Dockerfile
+    dockerContext: .
+    plan: free
+    autoDeployTrigger: "off"
+    branch: codex/portal-6
+    healthCheckPath: /health
+    envVars:
+      - key: REEL_SIGNING_KEY
+        sync: false

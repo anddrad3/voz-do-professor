@@ -1,5 +1,13 @@
 # Migração do Voz do Professor para a HostGator
 
+## Destino autorizado · Plano M e Render Free
+
+Sem VPS, adicionais, cartão no Render, disco pago ou aumento de orçamento. O serviço isolado usa `hosting/render/blueprint.yaml` e o Dockerfile da pasta. O plano é Free com deploy manual. Não copiar o ambiente da origem para o Render. Configurar somente REEL_SIGNING_KEY (32 bytes aleatórios em hexadecimal, independente das demais chaves, também no executor privado do Plano M) e o arquivo secreto de texto reel-music.b64 (base64 do trecho autorizado de 30 s, abaixo de 1 MB). O áudio não vai ao Git. Documentação de [limites](https://render.com/docs/free) e [arquivos secretos](https://render.com/docs/configure-environment-variables).
+
+O cliente `hosting/plan-m/reels.py` aceita apenas a seleção previamente autorizada, envia três JPEGs diferentes e campos editoriais por HTTPS com assinatura e prazo curto. Sem URL de entrada, dados de conta, token da Meta, credencial do Gemini ou acesso ao banco. O serviço devolve um endereço temporário opaco com suporte a Range, por até duas horas. O armazenamento é efêmero e pode desaparecer antes disso. Se a mídia faltar antes de criar o contêiner, gerar novamente. Se a Meta já recebeu uma tentativa, reconciliar o ID e o estado da fila antes de prosseguir. Nunca reenviar por timeout. Não usar pings para impedir a suspensão do plano gratuito.
+
+Teste local `node --test tests/render-free.test.js`. Defina VDP_TEST_FFMPEG e VDP_TEST_AUDIO para exercitar o encoder real. Passou com o trecho autorizado e JPEGs de teste. Falta testar Docker, acesso Render, suspensão e retomada, fila, URL de mídia na Meta e a preservação das prévias históricas. Não ativar a rotina em paralelo à origem.
+
 ## Preparação em 26/12/2026
 
 O serviço ativo continua no Alwaysdata, v6.3.4, commit `31153a5`. Esta etapa não muda a produção. Confirmar plano, domínio, acesso e recursos antes de implantar. Ameríndia é independente e deve permanecer intacto.

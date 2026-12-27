@@ -1,0 +1,9 @@
+**
+!package.json
+!package-lock.json
+!server/modules/instagram-reel.js
+!server/modules/instagram-reel-frames.js
+!server/modules/instagram-image.js
+!server/modules/instagram-copy.js
+!scripts/instagram-reel-frames.mjs
+!hosting/render/service.mjs
