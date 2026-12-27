@@ -1,6 +1,6 @@
 ## Portal 6 · 27/12/2026
 
-Radar portado em modo somente leitura com 8 comparações locais idênticas. Render Hobby acessível. Cliente de Reels com assinatura Ed25519, FFmpeg local testado. Validar ponta a ponta antes de ativar a fila. Não presumir que os serviços de hospedagem foram ativados por um push.
+Radar portado em modo somente leitura com 8 comparações locais idênticas. Render Free ativo em 33c6cc4. HostGator assinou o teste Ed25519 e recebeu MP4 (206) com deduplicação. Fila Meta permanece na origem. Não presumir que os serviços de hospedagem foram ativados por um push.
 
 Ensaio HTTPS no hostname temporário do Plano M passou com SQLite sintético, login, CSRF, sessão e logout. Estatísticas adaptadas e consultadas em memória na cópia preliminar. Domínio próprio ainda sem vínculo confirmado. Ver [roteiro e pendências](contexto/MIGRACAO-HOSTGATOR.md). Branch codex/portal-6. Nenhuma virada de produção.
 
