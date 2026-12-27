@@ -1,4 +1,4 @@
-Plano M · selftest de gestão, MFA e moderação passou no cPanel com dados sintéticos. PHP GD disponível. Domínio ainda fora do plano. Ver docs/contexto/MIGRACAO-HOSTGATOR.md.
+Plano M · ensaio vdp-site-02 passou em HTTPS no host temporário. Login TOTP, GD e leitura testados com dados sintéticos. Pendente vínculo do domínio, rotinas, SMTP e corte final. Guia em docs/contexto/MIGRACAO-HOSTGATOR.md.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 

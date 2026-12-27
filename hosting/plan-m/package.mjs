@@ -37,7 +37,7 @@ const rules = {
   versions: publicReleaseInfo(),
   adminVersions: adminReleaseInfo(),
   categories: STORY_CATEGORIES,
-  storyDefaults: recordSchemas.story.omit({title:true,consent:true}).parse({}),
+  storyDefaults: recordSchemas.story.omit({ title: true, consent: true }).parse({}),
 };
 mkdirSync(root + 'tmp/hostgator', { recursive: true });
 const fixtures = await Promise.all(
@@ -65,7 +65,16 @@ with zipfile.ZipFile(tmp/'portal-check.zip','w',zipfile.ZIP_DEFLATED) as out:
     out.write(src/'render_probe.py','render_probe.py')
     out.write(src/'community.py','community.py')
     out.write(src/'management.py','management.py')
+    out.write(src/'delivery.py','delivery.py')
+    out.write(src/'avatar.py','avatar.py')
+    out.write(src/'site_probe.py','site_probe.py')
+    out.write(src/'routes.htaccess','routes.htaccess')
+    if 'site' in __import__('sys').argv:
+        __import__('sys').path.insert(0,str(src.resolve()))
+        from site_probe import pack_site
+        pack_site(tmp/'root-portal',out)
 `,
+    ...(process.argv.includes('--site') ? ['site'] : []),
   ],
   { cwd: root, stdio: 'inherit' },
 );

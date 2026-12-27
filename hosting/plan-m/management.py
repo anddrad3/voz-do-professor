@@ -40,8 +40,9 @@ def profile(db,method,body,user,idle,rules):
     guard(method=='PUT' and set(body)=={'name','avatar','idleMinutes'})
     name,avatar,minutes=body['name'],body['avatar'],body['idleMinutes']
     guard(isinstance(name,str) and 1<=len(name.strip())<=60 and type(minutes)==int and minutes in rules['idle'])
-    # Until image re-encoding is available, retain the validated original or allow removal.
-    guard(avatar in ('',old),503)
+    if avatar not in ('',old):
+        from avatar import clean
+        avatar=clean(avatar)
     db.execute('UPDATE admin_users SET name=? WHERE id=?',(name.strip(),uid))
     db.executemany('INSERT OR REPLACE INTO metadata VALUES(?,?)',
                    [('owner-avatar:'+uid,avatar),('owner-idle:'+uid,str(minutes))])
@@ -96,6 +97,8 @@ def handle_admin(db,method,path,query,body,state,rules,cfg):
             return dict(state=dict(meta(db,'instagram-settings'),configured=False),page=page,queue=queue,
                         total=db.execute('SELECT count(*) FROM instagram_queue'+extra,args).fetchone()[0],
                         events=rows('SELECT action,at,detail FROM instagram_events ORDER BY id DESC LIMIT 20'))
+        if path=='instagram/profile':
+            return meta(db,'instagram-profile') or dict(profile=None,posts=[],updatedAt=None)
         if re.fullmatch('records/(story|content|survey|opportunity|school)',path):
             items=[]
             for row in db.execute("""SELECT r.*,coalesce(p.n,0) visits FROM records r LEFT JOIN

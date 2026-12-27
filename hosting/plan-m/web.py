@@ -183,6 +183,11 @@ def main(rules,folder):
         if len(cfg['mfaKey'])!=32:
             raise Failure(503,'Configuração indisponível.')
         with closing(connect(folder/'portal.sqlite')) as db:
+            path=os.environ['REQUEST_URI'].partition('?')[0]
+            if not path.startswith('/api/') or path=='/api/sala/gestao' or path.startswith('/api/admin/media/'):
+                from delivery import serve
+                sys.stdout.buffer.write(serve(db,rules,cfg,os.environ,folder))
+                return
             status,value,header=dispatch(db,rules,cfg,os.environ,sys.stdin.buffer)
         if header:
             headers.append('Set-Cookie: '+header)

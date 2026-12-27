@@ -83,3 +83,9 @@ Ativação com senha e confirmação TOTP em cinco minutos. Envelope AES-GCM e c
 ## Gestão em homologação
 
 O pacote privado vdp-gestao-01 passou no servidor do Plano M com banco sintético e SMTP simulado. Foram testados login e ativação MFA, perfis separados, sessão revogada, limites de cadastro, leitura de indicadores e da fila, controles de ferramentas, vínculo de sala, comentários, bloqueio de conta e aprovação de relato com consentimento, anonimato e retirada. A chave de moderação existente só pode ser lida pelo administrador. Não há troca dessa chave. Ainda faltam operações editoriais, avatar novo, execução das rotinas, imagens, validação via interface real e SMTP. Estado de integração desativado no adaptador de teste.
+
+## Entrega de páginas e mídia no Plano M
+
+Build de ensaio com VITE_BASE_PATH=/, node scripts/version.mjs e vite build --outDir tmp/hostgator/root-portal. Depois rode node hosting/plan-m/package.mjs --site. Fora da raiz pública, valide SHA-256 e rode python3 -I pacote.zip site-test HOST_TEMPORARIO. O teste extrai apenas a lista de arquivos permitidos, gera uma rota CGI com autorização efêmera e usa SQLite sintético. Não apontar para o domínio definitivo. O painel, o HTML de leitura e os PDFs ficam em pasta privada. Fotos novas passam por reprocessamento PHP GD. A raiz do domínio próprio ainda precisará de um instalador específico e de verificação HTTPS.
+
+Em 27/12 o teste vdp-site-01 falhou antes de criar o CGI por falta de importação do relógio. O vdp-site-02 passou no host temporário, incluindo Apache, HTML com notícia escapada, JavaScript, catálogo, JPEG, PDFs, login administrativo com TOTP, painel, edição de foto e saída. Painel de dados respondeu 401 antes e depois da sessão. Confirmada remoção do CGI. Não comprova interação em navegador, envio real de e-mail, IA ou publicação na Meta.
