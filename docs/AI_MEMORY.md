@@ -1,4 +1,4 @@
-Plano M · testes de edição passaram no destino. CI inclui contas, moderação e restauração sintética. Render testado sem postagem. Pendente domínio, IA, coleta, envio real, rotinas, restauração no destino e corte conforme docs/contexto/MIGRACAO-HOSTGATOR.md.
+Plano M · edição e restauração de duas gerações sintéticas passaram na HostGator. Render testado sem postagem. Aguardar vínculo do domínio, concluir IA, coleta, e-mail, rotinas e conferência final. Ver docs/contexto/MIGRACAO-HOSTGATOR.md.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 

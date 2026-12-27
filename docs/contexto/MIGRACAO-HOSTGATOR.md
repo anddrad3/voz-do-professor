@@ -107,3 +107,7 @@ A verificação no GitHub também empacota os contratos e roda selftest e check-
 ## Edição na homologação
 
 O pacote vdp-editorial-01 passou em 27/12 na HostGator com dados sintéticos. O empacotamento deriva contratos de server/domain.js. editorial.py valida campos, datas, endereços, coordenadas, consentimento e regras de publicação dentro da transação do painel. Testados cinco tipos de rascunho, edição, revisão, data da primeira publicação, arquivamento, bloqueio de republicação após retirada, relatório de escolas e gravação da pausa. A pausa ainda depende da execução das rotinas no destino. A área de gestão anterior descreve o ensaio inicial. As fotos e a edição já possuem testes posteriores. O endereço público e as rotinas continuam na origem.
+
+## Ensaio de restauração na HostGator
+
+O selftest Linux do vdp-backup-01 passou no cPanel em 27/12. Em pasta privada temporária com SQLite sintético e chaves descartáveis, confirmou bloqueio de execução concorrente, intervalo diário, permissões, falha com destinatário inválido sem sobrescrever a última cópia e rotação. As duas gerações foram abertas isoladamente e conferidas por integridade, referências, presença de MFA e totais distintos de visualizações. Nenhuma rotina foi agendada. Repetir a restauração da cópia final fora da hospedagem com a chave do proprietário.

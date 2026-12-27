@@ -92,6 +92,9 @@ def smoke():
         if db.execute('SELECT sum(total) FROM traffic_monthly').fetchone()[0]!=1:
             raise ValueError('traffic')
         db.close()
+        if os.name=='posix':
+            from snapshot_test import check_daily
+            check_daily(file)
         other = Path(folder)/'second.sqlite'
         shutil.copyfile(file,other)
         compare(file,other)
