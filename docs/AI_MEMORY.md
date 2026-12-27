@@ -1,4 +1,4 @@
-Plano M · ensaio vdp-site-02 passou em HTTPS no host temporário. Login TOTP, GD e leitura testados com dados sintéticos. Pendente vínculo do domínio, rotinas, SMTP e corte final. Guia em docs/contexto/MIGRACAO-HOSTGATOR.md.
+Plano M · comparação da cópia preliminar em memória passou em 12 projeções e validou integridade de 39 tabelas. Pendente confirmação do vínculo do domínio no cPanel, SMTP, rotinas e corte. Consulte docs/contexto/MIGRACAO-HOSTGATOR.md.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 
