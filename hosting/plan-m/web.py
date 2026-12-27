@@ -150,11 +150,20 @@ def dispatch(db, rules, cfg, env, stream):
     if method=='POST' and action=='activity':
         return 200,session(db,owner,raw,rules,key) if owner else dict(ok=True),None
     if owner:
-        raise Failure(404,'Área administrativa indisponível.')
+        from management import handle_admin
+        query=parse_qs(env.get('QUERY_STRING',''),keep_blank_values=True,max_num_fields=8)
+        with write(db):
+            current=session(db,True,raw,rules,key)
+            if not current['user'] or current['user']['id']!=state['user']['id']:
+                raise Failure(401,'Sessão encerrada.')
+            result=handle_admin(db,method,path[6:],query,body,current,rules,cfg)
+        return 200,result,None
     if method=='POST' and action in ('mfa/start','mfa/confirm'):
         from accounts import enroll
         data,token=enroll(db,rules,key,raw,state['user']['id'],action,body)
         return 200,data,cookie(token) if token else None
+    if action=='comment' and method=='POST':
+        limit(db,'comments:'+state['user']['id'],8,3600000)
     from classroom import handle
     with write(db):
         current=session(db,False,raw,rules,key)

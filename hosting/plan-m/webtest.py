@@ -70,7 +70,7 @@ def exercise(bundle):
             call('member/space',expect=401)
             call('member/login','POST',origin='https://other.invalid',expect=403)
             call('admin/auth/activity','POST',expect=401)
-            def create(name):
+            def create(name,repeat_status=400):
                 codes=[]
                 password='Aa1!'+secrets.token_hex(10)
                 fields=dict(username=name,email=name+'@example.invalid')
@@ -80,7 +80,7 @@ def exercise(bundle):
                     return dict(fields,password=password,mailCode=codes.pop())
                 reg=dict(issue('register'),termsVersion=rules['terms'])
                 call('member/register','POST',reg,expect=201)
-                call('member/register','POST',reg,expect=400)
+                call('member/register','POST',reg,expect=repeat_status)
                 data,client=call('member/login','POST',dict(username=name,password=password))
                 return client,data['user']['id'],issue
             a,uid,issue=create('caller1')
@@ -125,4 +125,57 @@ def exercise(bundle):
             call('member/space',client=a,expect=401)
             call('member/logout','POST',{},b)
             call('member/space',client=b,expect=401)
+            import base64,hashlib
+            owner_secret=base64.b32encode(os.urandom(20)).decode()
+            pw,salt=secrets.token_hex(20),secrets.token_hex(32)
+            encoded=salt+':'+hashlib.scrypt(pw.encode(),salt=salt.encode(),n=16384,r=8,p=1,dklen=64).hex()
+            db.execute("INSERT INTO admin_users VALUES('owner','Gestão',?)",(encoded,))
+            db.execute("INSERT INTO admin_factors VALUES('owner',?,-1)",(owner_secret,))
+            _,owner=call('admin/auth/login','POST',dict(password=pw,code=otp(owner_secret,now()//30000)))
+            c,person,_=create('caller3',429)
+            call('admin/dashboard',client=c,expect=401)
+            call('admin/community/inbox-key',client=c,expect=401)
+            call('admin/classroom-link','PUT',dict(username='caller3'),(owner[0],'wrong'),403)
+            def admin(route,method='GET',body=None,expect=200):
+                return call('admin/'+route,method,body,owner,expect)
+            if admin('dashboard')[0]['views']['total']!=7 or admin('community/members')[0]['protected']!=1:
+                raise AssertionError('dashboard')
+            for path in ['costs','views','automation','instagram','changelog','records/content','profile']:
+                admin(path)
+            settings=admin('settings')[0]
+            admin('settings','PUT',dict(features=dict(settings['features'],ai=1)),400)
+            admin('settings','PUT',dict(features=settings['features']))
+            admin('classroom-link','PUT',dict(username='caller3'))
+            if not call('member/space',client=c)[0]['owner']:
+                raise AssertionError('owner link')
+            for invalid in ['<script>', 'contato@example.invalid','www.example.invalid']:
+                call('member/comment','POST',dict(body=invalid,record='pub'),c,400)
+            msg=dict(body='Participação na sala de aula',record='pub')
+            call('member/comment','POST',msg,c,201)
+            call('member/comment','POST',msg,c,409)
+            comment=admin('discussion')[0]['items'][0]
+            admin('discussion/'+comment['id'],'PUT',dict(status='approved'))
+            admin('discussion/'+comment['id'],'PUT',dict(status='remove'))
+            story=dict(title='Formação docente',body='Relato sintético para homologação.',author='Remover',
+                        anonymous=True,consent=True,city='',state='',categories=['Saúde mental'])
+            new=str(uuid.uuid4())
+            payload['envelope']['context']=f'submission:{person}:{new}:{key}'
+            call('member/submissions/'+new,'POST',payload,c,201)
+            review='community/submissions/'+new
+            admin(review)
+            admin(review+'/review','POST',dict(action='approve',story=dict(story,consent=False)),400)
+            admin(review+'/review','POST',dict(action='approve',story=dict(story,categories=['invalid'])),400)
+            ref=admin(review+'/review','POST',dict(action='approve',story=story))[0]['recordId']
+            admin(review+'/review','POST',dict(action='approve',story=story),409)
+            if call('record/'+ref)[0]['author'] or admin('records/story')[0][0]['status']!='published':
+                raise AssertionError('anonymous story')
+            call('member/submissions/'+new+'/withdraw','POST',{},c)
+            call('record/'+ref,expect=404)
+            admin('stories/'+ref,'DELETE',{},400)
+            admin('stories/'+ref,'DELETE',dict(confirmation='EXCLUIR'))
+            admin('community/members/'+person+'/status','PUT',dict(status='blocked'))
+            call('member/space',client=c,expect=401)
+            admin('auth/logout','POST')
+            admin('dashboard',expect=401)
+            print('OK management, isolation, settings, comments, review, anonymity, withdrawal and blocking')
             print('OK HTTP contracts, origins, mail challenge, sessions, CSRF, classroom, conflicts, reports, withdrawal, reset')

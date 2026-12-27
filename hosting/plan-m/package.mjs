@@ -10,7 +10,9 @@ import { TRAFFIC_SOURCES } from '../../shared/traffic.js';
 import { TERMS_VERSION } from '../../shared/terms.js';
 import { IDLE_MINUTES, DEFAULT_IDLE_MINUTES } from '../../shared/admin-session.js';
 import * as news from '../../server/modules/news-topics.js';
-import { publicReleaseInfo } from '../../server/modules/releases.js';
+import { publicReleaseInfo, adminReleaseInfo } from '../../server/modules/releases.js';
+import { STORY_CATEGORIES } from '../../shared/story-categories.js';
+import { recordSchemas } from '../../server/domain.js';
 import { openDatabase } from '../../server/db.js';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const db = openDatabase(':memory:');
@@ -33,6 +35,9 @@ const rules = {
   states: BRAZIL_STATES,
   topics: AI_TOPICS,
   versions: publicReleaseInfo(),
+  adminVersions: adminReleaseInfo(),
+  categories: STORY_CATEGORIES,
+  storyDefaults: recordSchemas.story.omit({title:true,consent:true}).parse({}),
 };
 mkdirSync(root + 'tmp/hostgator', { recursive: true });
 const fixtures = await Promise.all(
@@ -58,6 +63,8 @@ with zipfile.ZipFile(tmp/'portal-check.zip','w',zipfile.ZIP_DEFLATED) as out:
         out.write(src/item, item)
     out.write(tmp/'contracts.json','contracts.json')
     out.write(src/'render_probe.py','render_probe.py')
+    out.write(src/'community.py','community.py')
+    out.write(src/'management.py','management.py')
 `,
   ],
   { cwd: root, stdio: 'inherit' },

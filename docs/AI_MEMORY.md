@@ -1,4 +1,4 @@
-Plano M · ativação MFA de membros validada em banco sintético. Próxima etapa de gestão em docs/contexto/MIGRACAO-HOSTGATOR.md.
+Plano M · selftest de gestão, MFA e moderação passou no cPanel com dados sintéticos. PHP GD disponível. Domínio ainda fora do plano. Ver docs/contexto/MIGRACAO-HOSTGATOR.md.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 

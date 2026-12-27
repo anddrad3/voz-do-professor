@@ -72,6 +72,9 @@ def handle(db,method,action,body,identity,flags,master):
         guard(db.execute('SELECT page_count*page_size FROM pragma_page_count(),pragma_page_size()').fetchone()[0]<25165824,503)
     if action=='space':
         return space(db,method,user,body,master)
+    if action=='comment' and method=='POST':
+        from community import comment
+        return comment(db,uid,body,flags)
     if action=='keys':
         if method=='GET':
             return 200,dict(publicKey=user['public_key'],backup=json.loads(user['key_backup'] or 'null'))

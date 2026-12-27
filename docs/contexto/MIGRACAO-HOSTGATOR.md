@@ -79,3 +79,7 @@ Para repetir em diretório privado vazio, verifique o SHA-256 do ZIP recebido no
 ## Autenticador de membros
 
 Ativação com senha e confirmação TOTP em cinco minutos. Envelope AES-GCM e contadores compatíveis com o servidor Node. A confirmação encerra sessões anteriores e consome o passo usado. A recuperação por e-mail não remove o fator. O selftest sintético validou rejeição de senha inválida, troca de usuário, reuso do código, substituição indevida e sessão antiga. Não executar ativação sobre contas migradas. O fator administrativo permanece separado.
+
+## Gestão em homologação
+
+O pacote privado vdp-gestao-01 passou no servidor do Plano M com banco sintético e SMTP simulado. Foram testados login e ativação MFA, perfis separados, sessão revogada, limites de cadastro, leitura de indicadores e da fila, controles de ferramentas, vínculo de sala, comentários, bloqueio de conta e aprovação de relato com consentimento, anonimato e retirada. A chave de moderação existente só pode ser lida pelo administrador. Não há troca dessa chave. Ainda faltam operações editoriais, avatar novo, execução das rotinas, imagens, validação via interface real e SMTP. Estado de integração desativado no adaptador de teste.
