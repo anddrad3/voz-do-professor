@@ -20,7 +20,11 @@ O ZIP privado agora inclui um adaptador CGI por requisição (`web.py`), contas 
 
 - Rodar `node hosting/plan-m/package.mjs` e `python tmp/hostgator/portal-check.zip selftest` com cryptography. Tabelas e contas de teste temporárias. Verificações locais e no terminal do destino com SMTP simulado, código de uso único, recuperação, revogação de sessões, MFA, tentativas repetidas, isolamento entre usuários, concorrência da sala e relatos. A cifra da sala mantém a disposição IV, tag e conteúdo da versão Node.
 - No diretório privado de migração do cPanel, conferir SHA-256 e executar `python3 -I arquivo.zip probe HOST_TEMPORARIO`. Cria somente um CGI protegido com prazo de 180 segundos, segredo aleatório por ensaio e SQLite sintético. Remove ao sair. Ensaio 01 reprovou ao substituir o cookie da sessão por outro do provedor. Ensaio 02 selecionou o cookie correto e verificou atributos. Passaram saúde e catálogo, login, leitura da sala, bloqueio sem CSRF (403), atividade válida, logout e negação após saída (401). Conferido zero CGI residual. O ensaio não testa o domínio final nem usuários reais.
-- Faltam a implantação estática e regras Apache, paridade dos módulos editoriais, Radar, gestão e automações, envio SMTP real, Render, validação da migração definitiva e restauração. Não executar o plano de retirada com estas pendências.
+- Faltam a implantação estática e regras Apache, paridade dos módulos editoriais, gestão e automações, envio SMTP real, Render, validação da migração definitiva e restauração. Não executar o plano de retirada com estas pendências.
+
+### Radar
+
+O adaptador `hosting/plan-m/radar.py` abre `schools.sqlite` em modo somente leitura fora da raiz pública. Filtros e marcadores usam parâmetros validados e limitam a 24 fichas por página e 4.000 pontos por janela. Rodar `node hosting/plan-m/check-radar.mjs data/schools-20261211-geo-v2.sqlite` com a base privada e as dependências Python. Oito respostas completas idênticas ao módulo Node em 27/12, incluindo Franca, páginas 1 e 2, uma ficha, municípios, metadados, estado, país e mapa. Conferir a versão e o hash da base no corte final. Falta conferir a consulta externa de CEP, as rotas no domínio definitivo e a tela com dados reais.
 
 ### Estatísticas
 

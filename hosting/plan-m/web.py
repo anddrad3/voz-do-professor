@@ -103,6 +103,14 @@ def dispatch(db, rules, cfg, env, stream):
         query=parse_qs(env.get('QUERY_STRING',''),keep_blank_values=True,max_num_fields=105)
         if path!='health':
             limit(db,'public:'+ip,240)
+        if path=='schools' or path.startswith('schools/'):
+            from radar import search
+            if not flags['school']:
+                raise Failure(404,'Radar indisponível.')
+            limit(db,'schools:'+ip,120)
+            if path.startswith('schools/cep/'):
+                limit(db,'cep:'+ip,15)
+            return 200,search(cfg['schools'],path[8:],query,rules['states']),None
         return 200,public(db,rules,flags,path,query,cfg),None
     if owner and not cfg.get('admin') or not owner and not flags['members']:
         raise Failure(403,'Acesso indisponível.')
@@ -157,6 +165,7 @@ def main(rules,folder):
              'X-Content-Type-Options: nosniff',"Content-Security-Policy: default-src 'none'; frame-ancestors 'none'"]
     try:
         cfg=json.loads((folder/'settings.json').read_text(encoding='utf8'))
+        cfg['schools']=folder/'schools.sqlite'
         cfg['mfaKey']=(folder/'mfa.key').read_bytes()
         if len(cfg['mfaKey'])!=32:
             raise Failure(503,'Configuração indisponível.')
