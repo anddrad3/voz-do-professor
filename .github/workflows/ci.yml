@@ -21,4 +21,12 @@ jobs:
       - run: npm run build
       - run: npm test
       - run: python3 -m unittest discover -s tests -p '*test*.py'
+      - name: Validar o Plano M e restaurar backup sintético
+        run: |
+          /usr/bin/python3 -m venv --without-pip --system-site-packages "$RUNNER_TEMP/plan-m"
+          export PATH="$RUNNER_TEMP/plan-m/bin:$PATH"
+          python -c "import cryptography, sqlite3; assert hasattr(sqlite3.Connection, 'deserialize')"
+          node hosting/plan-m/package.mjs
+          python -I tmp/hostgator/portal-check.zip selftest
+          node hosting/plan-m/check-backup.mjs
       - run: npm audit --omit=dev --audit-level=high

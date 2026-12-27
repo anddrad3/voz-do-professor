@@ -1,4 +1,4 @@
-Plano M · backup Python restaurado em teste local pelo leitor Node. Confirmar domínio, rotinas, e-mail, integrações, restauração no destino e corte conforme docs/contexto/MIGRACAO-HOSTGATOR.md.
+Plano M · Render retomou após inatividade, com MP4 de teste. Testes sintéticos incluídos no CI. Pendente vínculo do domínio, rotinas, edição, e-mail, integrações, restauração no destino e corte conforme docs/contexto/MIGRACAO-HOSTGATOR.md.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 
