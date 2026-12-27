@@ -40,6 +40,33 @@ def exercise(bundle):
 
             call('health')
             call('catalog/content')
+            from reports import statistics
+            from runtime import features, today
+            flags=features(db,rules)
+            day=today()
+            db.execute("INSERT INTO statistics_queries VALUES(?,'news','SP',4)",(day[:7],))
+            db.execute("INSERT INTO page_views VALUES(?,'detalhe','pub',7)",(day,))
+            db.execute("INSERT INTO records(id,kind,data,status,updated_at,demo) VALUES('pub','content',?,'published',?,0)",
+                       (json.dumps(dict(title='Educação',type='Notícia',state='SP')),day))
+            db.execute("INSERT INTO instagram_metrics(day,followers,details) VALUES(?,12,?)",
+                       (day,json.dumps(dict(posts=[dict(category='Notícia',publishedAt=day+'T17:00:00Z',views=6,secret='hidden')]))))
+            stats=call('statistics')[0]
+            if (stats['queryTopics'] or len(stats['timeline'])!=12 or stats['total']!=1
+                or stats['views']['total']!=7 or stats['impact']['news'][0]['reads']!=7
+                or stats['instagram']['growth'] is not None or stats['instagram']['history'][0]['views']!=6
+                or 'secret' in stats['instagram']['posts'][0]):
+                raise AssertionError('statistics')
+            db.execute('UPDATE statistics_queries SET total=5')
+            if call('statistics')[0]['queryTopics'][0]['value']!=5:
+                raise AssertionError('privacy threshold')
+            try:
+                statistics(db,rules,flags,{'from':['2020-01'],'to':['2025-09']})
+            except Failure as e:
+                if e.status!=400:
+                    raise
+            else:
+                raise AssertionError('period')
+            print('OK statistics, publications, private fields, privacy threshold, Instagram history')
             call('member/space',expect=401)
             call('member/login','POST',origin='https://other.invalid',expect=403)
             call('admin/auth/activity','POST',expect=401)

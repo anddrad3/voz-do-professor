@@ -21,6 +21,9 @@ def public(db, rules, flags, path, query, cfg):
                     ai=dict(catalog=False,interactive=False))
     if path=='versions' and flags['versions']:
         return rules['versions']
+    if path=='statistics':
+        from reports import statistics
+        return statistics(db,rules,flags,query)
     if path=='discussion' and flags['content']:
         ids=query.get('id',[])
         if not 1<=len(ids)<=100 or not all(1<=len(i)<=160 for i in ids):

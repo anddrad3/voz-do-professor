@@ -142,6 +142,11 @@ if __name__=='__main__':
         db.deserialize(bytes(raw))
         raw[:] = b''
         check_snapshot(db)
+        from reports import statistics
+        stats=statistics(db,rules,features(db,rules),{})
+        if len(stats['timeline'])!=12:
+            raise ValueError('Report')
+        print('OK offline statistics')
         print('OK offline SQLite, integrity, FK, MFA, catalog')
     else:
         sys.exit('selftest or offline required')
