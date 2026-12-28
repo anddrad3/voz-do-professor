@@ -80,7 +80,7 @@ def handle_admin(db,method,path,query,body,state,rules,cfg):
                 latest=latest[0] if latest else None)
         if path=='automation':
             return dict(jobs=rows('SELECT * FROM imports ORDER BY started_at DESC LIMIT 30'),
-                        sources=[],ai=ai_status(db,cfg),daily=rows('SELECT * FROM ai_daily_runs ORDER BY day DESC LIMIT 30'))
+                        sources=rules['daily']['sources'],ai=ai_status(db,cfg),daily=rows('SELECT * FROM ai_daily_runs ORDER BY day DESC LIMIT 30'))
         if path=='costs':
             data=rows("""SELECT strftime('%Y-%m-%d',at/1000,'unixepoch','-3 hours') day,purpose,model,
                count(*) calls,sum(input_tokens) input,sum(output_tokens) output,sum(cost_microusd)/1000000.0 usd,

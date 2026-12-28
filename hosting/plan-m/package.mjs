@@ -17,6 +17,9 @@ import { publicReleaseInfo, adminReleaseInfo } from '../../server/modules/releas
 import { STORY_CATEGORIES } from '../../shared/story-categories.js';
 import { recordSchemas } from '../../server/domain.js';
 import { openDatabase } from '../../server/db.js';
+import { DAILY_SOURCES } from '../../server/modules/daily-ai.js';
+import { LEGAL_BASES } from '../../server/modules/legislation.js';
+import { REGION_CITIES } from '../../server/modules/regional-news.js';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const db = openDatabase(':memory:');
 const schema = db
@@ -28,6 +31,7 @@ const schema = db
   .join('\n');
 db.close();
 const rules = {
+  daily: { sources: DAILY_SOURCES, bases: LEGAL_BASES, cities: REGION_CITIES },
   features: defaultFeatures(),
   pages: VIEW_PAGES,
   sources: TRAFFIC_SOURCES,
@@ -89,6 +93,8 @@ with zipfile.ZipFile(tmp/'portal-check.zip','w',zipfile.ZIP_DEFLATED) as out:
     out.write(src/'credentials.py','credentials.py')
     out.write(src/'providers.py','providers.py')
     out.write(src/'social_sync.py','social_sync.py')
+    for item in ('feeds.py','daily.py','daily_test.py'):
+        out.write(src/item,item)
     out.write(src/'assets.py','assets.py')
     out.write(src/'combined.py','combined.py')
     out.write(src/'staging.py','staging.py')

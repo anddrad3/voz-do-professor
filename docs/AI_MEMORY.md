@@ -1,4 +1,4 @@
-Plano M · 28/12. DNS ns138/ns139 confirmado no Registro.br, AutoSSL válido, e-mail de teste recebido. Entrada 302 temporária para Alwaysdata. Ensaio HTTPS direto passou, DNS normal ainda oscilava. Não retirar a origem. Validar rotinas, fila, funcionalidades acadêmicas, acesso real, cópia final e corte. Ver docs/contexto/MIGRACAO-HOSTGATOR.md.
+Plano M · Edição diária implementada em ambiente isolado, inativa. DNS em 28/12 às 10h13 mudou para Cloudflare sem A/MX. Confirmar destino, testar cron e concluir fila e cópia final. Ver docs/contexto/MIGRACAO-HOSTGATOR.md. Não remover o Alwaysdata.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 

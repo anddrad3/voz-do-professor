@@ -120,8 +120,19 @@ if __name__=='__main__':
         smoke()
         from social_sync import test
         test(bundle)
+        from daily_test import check
+        check(bundle)
         from webtest import exercise
         exercise(bundle)
+    elif sys.argv[1:]==['feed-check']:
+        from feeds import check_sources
+        check_sources(rules)
+    elif sys.argv[1:]==['daily-refresh']:
+        try:
+            from daily import scheduled
+            scheduled(Path(sys.argv[0]).resolve().parent,rules)
+        except Exception:
+            sys.exit('Daily refresh unavailable')
     elif sys.argv[1:]==['social-refresh']:
         try:
             from social_sync import scheduled
