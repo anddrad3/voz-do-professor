@@ -123,3 +123,9 @@ Em settings.json privado, a seção ai segue os campos de aiConfig do Node, sem 
 No computador privado, com Python com sqlite3.deserialize e cryptography, executar python hosting/plan-m/check_media.py DIRETORIO_CIFRADO CHAVE_LOCAL BASE_RADAR. Lê os blocos cifrados de content e schools e a cópia SQLite em memória, verifica tamanhos, hashes dos TARs e assinaturas de formato. Falta de qualquer foto referenciada, mídia da fila, capa ou do arquivo de referência do Radar bloqueia a conferência. Verificar também os hashes finais no destino. O ensaio não testa a reprodução integral de vídeos.
 
 Na cópia preliminar de 26/12, presentes 54 fotos distintas referenciadas, 103 mídias da fila e 6 capas. Radar geo-v2 idêntico. Foram excluídos da contagem 15 arquivos vazios em profile-cache. Nenhuma das 51 URLs da última leitura oficial correspondeu a uma prévia íntegra em cache. URLs de CDN podem mudar. Refazer a leitura autorizada do perfil e validar prévias no painel. Preservar os vídeos anteriores na cópia externa independente e resolver sua exibição sem armazenar vídeo na hospedagem compartilhada. Não usar a mídia efêmera do Render como backup.
+
+## Prévias privadas com URL expirada
+
+A conferência de 28/12 também cruzou media_id exato com o snapshot privado do perfil. Os 50 posts da última sincronização têm uma imagem ou capa correspondente. As 51 entradas citadas acima incluem o avatar. delivery.py usa primeiro o cache oficial válido, depois só aceita correspondência única de publicação pelo ID oficial com asset local. Um ID desconhecido não recebe a imagem de outro post. A foto do perfil ainda requer atualização pela Meta. Isso não recupera o vídeo no navegador. O MP4 original permanece na cópia externa cifrada.
+
+Ensaio HTTPS vdp-site-03 na HostGator com fixture local, sem Meta. HTTP 401 sem sessão e após saída, 200 com MFA para a capa e o download, 404 para outro ID. Conteúdo binário conferido. O teste removeu o CGI temporário.

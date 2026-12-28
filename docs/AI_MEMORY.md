@@ -1,4 +1,4 @@
-Plano M · mídia referenciada e Radar conferidos na cópia preliminar. 51 prévias de perfil precisam de atualização. Render e assistente simulados sem posts ou cobrança. Aguardando autorização para domínio e configuração privada. Pendentes integrações, rotinas e corte. Ver docs/contexto/MIGRACAO-HOSTGATOR.md.
+Plano M · as 50 prévias de posts do snapshot possuem capas locais por ID, validadas por HTTPS com fixture. Avatar e vídeos exigem Meta. Render gerou MP4 sem postagem. Gemini simulado. Aguardar confirmação de domínio e configuração, conferir rotinas, restauração e corte em docs/contexto/MIGRACAO-HOSTGATOR.md.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 

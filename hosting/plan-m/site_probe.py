@@ -88,10 +88,18 @@ def probe(bundle,host):
         photo='a'*40+'.jpg'
         (root/'media').mkdir()
         (root/'media'/photo).write_bytes(base64.b64decode(bundle['fixtures'][0]))
+        (root/'instagram').mkdir()
+        cover=base64.b64decode(bundle['fixtures'][1])
+        (root/'instagram'/('b'*64+'.jpg')).write_bytes(cover)
         with closing(connect(file)) as db:
             db.executescript(bundle['schema'])
             db.execute("INSERT INTO admin_users VALUES('owner','Gestão',?)",(hashed,))
             db.execute("INSERT INTO admin_factors VALUES('owner',?,-1)",(factor,))
+            profile=dict(posts=[dict(id='123',media_type='VIDEO',thumbnail_url='https://example.invalid/expired')])
+            db.execute("INSERT INTO metadata VALUES('instagram-profile',?)",(json.dumps(profile),))
+            db.execute("""INSERT INTO instagram_queue(id,record_id,source_key,publication_seq,payload,status,asset,
+                media_id,created_at,updated_at) VALUES('sample','example','local',1,'{}','published',?,
+                '123','2026-12-27','2026-12-27')""",('b'*64+'.mp4',))
             doc=dict(title='Formação de professores nas escolas',type='Notícia',image=photo,imageCredit='Teste',
                      body='</script><b>texto</b>',sourceUrl='https://example.invalid/',tags=[])
             db.execute("""INSERT INTO records(id,kind,data,status,updated_at,demo)
@@ -143,6 +151,8 @@ main(rules, Path({str(root)!r}))
                 if name.endswith('.pdf') and not request('/'+name).startswith(b'%PDF'):
                     raise ValueError('PDF')
             request('/admin.html',404)
+            preview='/api/admin/instagram/media/123/image'
+            request(preview,401)
             request('/api/sala/gestao',404)
             request('/api/admin/dashboard',401)
             if b'data-admin="true"' not in request('/painel'):
@@ -150,11 +160,15 @@ main(rules, Path({str(root)!r}))
             state=json.loads(request('/api/admin/auth/login',200,'POST',dict(password=password,code=otp(factor,now()//30000))))
             headers['X-CSRF-Token']=state['csrf']
             request('/api/admin/dashboard')
+            if request(preview)!=cover or request('/api/admin/instagram/sample/image?download=1')!=cover:
+                raise ValueError('cover')
+            request('/api/admin/instagram/media/124/image',404)
             payload=dict(name='Gestão',idleMinutes=15,avatar='data:image/jpeg;base64,'+bundle['fixtures'][0])
             profile=json.loads(request('/api/admin/profile',200,'PUT',payload))
             if not profile['avatar'].startswith('data:image/jpeg;base64,') or profile['avatar']==payload['avatar']:
                 raise ValueError('GD')
             request('/api/admin/auth/logout',200,'POST',{})
+            request(preview,401)
             request('/api/admin/dashboard',401)
             print('OK HTTPS, static files, private pages, media, PDFs, MFA, GD')
         finally:

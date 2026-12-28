@@ -93,6 +93,11 @@ def check(root,key,radar):
     failures=0
     print('Arquivos vazios no cache de perfil, excluídos da contagem',empty_cache)
     print('Prévias do perfil que dependem de nova leitura oficial',len(previews-instagram),'de',len(previews))
+    by_id={ref:asset for ref,asset in db.execute(
+        "SELECT media_id,asset FROM instagram_queue WHERE status='published' AND asset IS NOT NULL AND media_id IS NOT NULL")}
+    posts=profile.get('posts',[])
+    available=sum(by_id.get(post.get('id'),'').replace('.mp4','.jpg') in instagram for post in posts)
+    print('Publicações do perfil com prévia local pelo identificador oficial',available,'de',len(posts))
     for label,needed,found in [('Fotos do catálogo',expected,site),('Arquivos da fila',assets,instagram),
                                ('Capas dos Reels',covers,instagram)]:
         missing=len(needed-found)

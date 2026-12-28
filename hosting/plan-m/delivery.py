@@ -1,5 +1,6 @@
 """Pages served from a private bundle and media restricted by publication status."""
 import json
+import hashlib
 import re
 from html import escape
 from http.cookies import SimpleCookie
@@ -80,6 +81,46 @@ def reading(db,template,rules,flags,cfg,env,uid):
     return output.replace('</body>','<script type="application/json" id="public-bootstrap">'+bootstrap+'</script></body>').encode()
 
 
+def preview(db,folder,path):
+    published=re.fullmatch(r'/api/admin/instagram/media/(avatar|[0-9]{1,30})/image',path)
+    queued=re.fullmatch(r'/api/admin/instagram/([a-zA-Z0-9_-]{1,160})/image',path)
+    directory=folder/'instagram'
+    guard(not directory.is_symlink(),404)
+    def load(file):
+        if file.is_file() and not file.is_symlink() and 0<file.stat().st_size<=8388608:
+            data=file.read_bytes()
+            if data.startswith(b'\xff\xd8') and data.endswith(b'\xff\xd9'):
+                return data
+    if published:
+        ref=published[1]
+        row=db.execute("SELECT value FROM metadata WHERE key='instagram-profile'").fetchone()
+        guard(row,404)
+        profile=json.loads(row[0])
+        if ref=='avatar':
+            url=(profile.get('profile') or {}).get('profile_picture_url')
+        else:
+            post=next((p for p in profile.get('posts',[]) if p.get('id')==ref),None)
+            guard(post,404)
+            url=post.get('thumbnail_url' if post.get('media_type')=='VIDEO' else 'media_url')
+        cache=directory/'profile-cache'
+        if url and not cache.is_symlink():
+            cached=load(cache/(hashlib.sha256(url.encode()).hexdigest()+'.jpg'))
+            if cached:
+                return cached
+        guard(ref!='avatar',404)
+        # Official CDN URLs expire. Only fall back on the exact published media ID.
+        rows=db.execute("SELECT asset FROM instagram_queue WHERE media_id=? AND status='published' LIMIT 2",
+                        (ref,)).fetchall()
+    elif queued:
+        rows=db.execute('SELECT asset FROM instagram_queue WHERE id=?',(queued[1],)).fetchall()
+    else:
+        raise Failure(404,'Imagem indisponível.')
+    guard(len(rows)==1 and re.fullmatch(r'[a-f0-9]{64}\.(jpg|mp4)',rows[0][0] or ''),404)
+    image=load(directory/(rows[0][0][:-4]+'.jpg'))
+    guard(image,404)
+    return image
+
+
 def serve(db,rules,cfg,env,folder):
     guard(env['REQUEST_METHOD'] in ('GET','HEAD'),405)
     guard(env.get('HTTPS','').lower() in ('on','1') and 'https://'+env.get('HTTP_HOST','')==cfg['origin'],403)
@@ -93,7 +134,14 @@ def serve(db,rules,cfg,env,folder):
     private=folder/'pages'
     content='text/html; charset=utf-8'
     media=re.fullmatch(r'/(media|api/admin/media)/([0-9a-f]{40}\.jpg)',path)
-    if media:
+    download=False
+    if path.startswith('/api/admin/instagram/'):
+        guard(cfg.get('admin') and identity(True),401)
+        limit(db,'preview:'+env['REMOTE_ADDR'],240)
+        body=preview(db,folder,path)
+        content='image/jpeg'
+        download=parse_qs(env.get('QUERY_STRING','')).get('download')==['1']
+    elif media:
         kind,filename=media.groups()
         if kind=='media':
             guard(flags['content'],404)
@@ -130,4 +178,6 @@ def serve(db,rules,cfg,env,folder):
              'Cache-Control: '+('public, max-age=3600' if path.startswith('/media/') else 'no-store'),
              'X-Frame-Options: '+('SAMEORIGIN' if frame else 'DENY'),
              'Content-Security-Policy: '+CSP+("'self'" if frame else "'none'")]
+    if download:
+        headers.append('Content-Disposition: attachment; filename="voz-do-professor.jpg"')
     return ('\r\n'.join(headers)+'\r\n\r\n').encode()+(body if env['REQUEST_METHOD']=='GET' else b'')
