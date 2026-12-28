@@ -34,6 +34,12 @@ def validate(data,require_meta=True):
     require(isinstance(serialization.load_pem_public_key(data['backup'].encode()),X25519PublicKey))
 
 
+def owned_parent(path):
+    """cPanel upload directory may be traversable. Only encrypted envelopes and code here."""
+    require(path.is_dir() and not path.is_symlink() and path.resolve(strict=True)==path)
+    require(not path.stat().st_mode & 0o022 and path.stat().st_uid==os.geteuid())
+
+
 def restricted(path):
     require(not path.is_symlink() and path.resolve(strict=True)==path and not path.stat().st_mode & 0o077)
     require(path.stat().st_uid==os.geteuid())
@@ -61,7 +67,8 @@ def web_config(folder,root):
     require(settings['origin']==ORIGIN and settings['active'] is True)
     require(all(type(settings[k]) is bool for k in ('admin','ai','mail')))
     require(re.fullmatch('cred-v[1-9][0-9]*',settings['credentials']))
-    vault=root/settings['credentials']
+    owned_parent(root.parent)
+    vault=root.parent/settings['credentials']
     restricted(vault)
     private=read_vault(vault/'vault',require_meta=False)
     result=dict(origin=ORIGIN,contact='vozdoprofessoroficial@gmail.com',admin=settings['admin'],

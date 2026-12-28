@@ -146,10 +146,17 @@ if __name__=='__main__':
             daily(Path(sys.argv[0]).resolve().parent)
         except Exception as error:
             sys.exit('Backup failed: '+type(error).__name__)
-    elif sys.argv[1:]==['combined-check']:
+    elif len(sys.argv)==5 and sys.argv[1] in ('release-test','release-stage'):
+        try:
+            from staging import run
+            run(rules,*sys.argv[1:])
+        except Exception as err:
+            import traceback
+            sys.exit('Release refused: '+type(err).__name__+' lines '+','.join(str(f.lineno) for f in traceback.extract_tb(err.__traceback__)))
+    elif len(sys.argv) in (2,4) and sys.argv[1]=='combined-check':
         try:
             from combined import combined
-            combined(rules)
+            combined(rules,*sys.argv[2:])
         except Exception as err:
             import traceback
             sys.exit('Combined test refused: '+type(err).__name__+' lines '+','.join(str(f.lineno) for f in traceback.extract_tb(err.__traceback__)))

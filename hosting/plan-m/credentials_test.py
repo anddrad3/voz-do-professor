@@ -15,9 +15,9 @@ def check_cgi(folder):
     from email import message_from_bytes,policy
     from unittest.mock import patch
     from mailer import deliver
-    root=folder/'migration'
+    root=folder/'runtime'
     app=root/'app-v1'
-    vault=root/'cred-v1'
+    vault=folder/'cred-v1'
     root.mkdir(mode=0o700)
     app.mkdir(mode=0o700)
     vault.mkdir(mode=0o700)

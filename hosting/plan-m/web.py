@@ -185,7 +185,7 @@ def dispatch(db, rules, cfg, env, stream):
 def configuration(folder):
     if folder.name.startswith('app-'):
         from credentials import web_config
-        return web_config(folder,Path.home().resolve()/'voz-professor-migracao')
+        return web_config(folder,Path.home().resolve()/'voz-professor-migracao'/'runtime')
     cfg=json.loads((folder/'settings.json').read_text(encoding='utf8'))
     if not re.fullmatch(r'https://[a-z0-9-]+\.[a-z0-9]+\.meusitehostgator\.com\.br',cfg['origin']):
         raise Failure(503,'Configuração indisponível.')

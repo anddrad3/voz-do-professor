@@ -7,9 +7,10 @@ import json
 from pathlib import Path
 import sqlite3
 import tempfile
+import re
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from assets import eligible
-from credentials import restricted,require,read_vault
+from credentials import restricted,require,read_vault,owned_parent
 from delivery import preview
 from rehearse import open_envelope
 from verify import verify
@@ -18,9 +19,7 @@ from reports import statistics
 from catalog import catalog
 
 
-def check(db,root,rules):
-    private=read_vault(root/'cred-v1'/'vault')
-    folder=root/'assets-v1'/'data'
+def check(db,private,folder,rules):
     restricted(folder)
     tables=verify(db)
     db.row_factory=sqlite3.Row
@@ -56,16 +55,24 @@ def check(db,root,rules):
     print('OK same Instagram identity. Resolved official post previews:',len(profile['posts']))
 
 
-def combined(rules):
+def inputs(cred,assets):
     folder=Path.cwd()
     root=Path.home().resolve()/'voz-professor-migracao'
-    require(folder==root/'check-v2')
+    require(folder.parent==root and re.fullmatch(r'check-v[1-9][0-9]*',folder.name))
+    require(re.fullmatch(r'cred-v[1-9][0-9]*',cred) and re.fullmatch(r'assets-v[1-9][0-9]*',assets))
     key=folder/'isolated-check'/'one-use.key'
-    for path in (folder,key.parent,key):
+    owned_parent(root)
+    for path in (folder,key.parent,key,root/cred,root/assets,root/assets/'data'):
         restricted(path)
-    source=root/'vdp-data-02.enc'
-    require(not source.is_symlink())
+    source=root/('vdp-data-'+folder.name[7:].zfill(2)+'.enc')
+    require(not source.is_symlink() and source.is_file() and 0<source.stat().st_size<=48*1024*1024)
     data=open_envelope(source.read_bytes(),key.read_bytes())
+    return key,data,read_vault(root/cred/'vault'),root/assets/'data'
+
+
+def combined(rules,cred='cred-v1',assets='assets-v1'):
+    folder=Path.cwd()
+    key,data,private,media=inputs(cred,assets)
     with tempfile.TemporaryDirectory(dir=folder) as tmp:
         dbfile=Path(tmp)/'check.sqlite'
         dbfile.write_bytes(data)
@@ -74,7 +81,7 @@ def combined(rules):
         same()
         with closing(sqlite3.connect(dbfile.as_uri()+'?mode=ro&immutable=1',uri=True)) as db:
             db.execute('PRAGMA trusted_schema=OFF')
-            check(db,root,rules)
+            check(db,private,media,rules)
         same()
     key.unlink()
     key.parent.rmdir()

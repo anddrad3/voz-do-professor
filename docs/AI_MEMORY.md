@@ -1,4 +1,4 @@
-Plano M · 28/12. Cofre, 224 arquivos privados e cópia diária de 39 tabelas verificados no cPanel. Envio local de códigos simulado. DNS, HTTPS, e-mail real, login, automações e corte pendentes. Produção segue no Alwaysdata. Ver docs/contexto/MIGRACAO-HOSTGATOR.md.
+Plano M · 28/12. Ensaio release-test com cópia diária passou na HostGator, sem ativação. Domínio vinculado no cPanel. DNS e e-mail de teste aguardam confirmação. Validar HTTPS, login real, automações e cópia final antes de retirar a origem. Ver docs/contexto/MIGRACAO-HOSTGATOR.md.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 

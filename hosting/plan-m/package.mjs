@@ -90,6 +90,7 @@ with zipfile.ZipFile(tmp/'portal-check.zip','w',zipfile.ZIP_DEFLATED) as out:
     out.write(src/'providers.py','providers.py')
     out.write(src/'assets.py','assets.py')
     out.write(src/'combined.py','combined.py')
+    out.write(src/'staging.py','staging.py')
     out.write(src/'credentials_test.py','credentials_test.py')
     out.write(src/'conversation.py','conversation.py')
     out.write(src/'agent_test.py','agent_test.py')
