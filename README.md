@@ -3,11 +3,13 @@
 **Portal 6** • [Guia técnico e migração](docs/contexto/PORTAL6.md). O acesso público é livre. Entre na Minha Sala de Aula para conversar com a IA, salvar itens, comentar e enviar relatos. Trabalhos reúne o mapa de escolas, vagas e concursos. A documentação da Atualização Japonesa registra a versão anterior.
 
 
-[Abrir o portal](https://amerindia.alwaysdata.net/voz-do-professor/) · [Versão 6.0.0](https://github.com/anddrad3/voz-do-professor/tree/v6.0.0) · [Histórico da mudança](https://github.com/anddrad3/voz-do-professor/issues/1)
+[Abrir o portal](https://vozdoprofessor.com.br/) · [Versão 6.4.0](https://github.com/anddrad3/voz-do-professor/tree/v6.4.0) · [Histórico da mudança](https://github.com/anddrad3/voz-do-professor/issues/1)
+
+A produção usa Python CGI e SQLite na HostGator, com Reels no Render Free. Consulte o [guia de implantação e retorno](docs/contexto/MIGRACAO-HOSTGATOR.md). As instruções Node e Alwaysdata abaixo documentam a arquitetura anterior.
 
 ## Marco anterior · Atualização Japonesa · 5.0.0-japonesa.17
 
-[Portal](https://amerindia.alwaysdata.net/voz-do-professor/) · [Minha Sala de Aula](https://amerindia.alwaysdata.net/voz-do-professor/#/perfil) · [Versão publicada](https://github.com/anddrad3/voz-do-professor/tree/v5.0.0-japonesa.17)
+[Portal](https://vozdoprofessor.com.br/) · [Minha Sala de Aula](https://vozdoprofessor.com.br/#/perfil) · [Versão publicada](https://github.com/anddrad3/voz-do-professor/tree/v5.0.0-japonesa.17)
 
 O portal reúne notícias, direitos, concursos e relatos de professores. A leitura continua aberta. Crie uma conta na Minha Sala de Aula para pesquisar com IA, salvar conteúdos no cofre cifrado e enviar relatos para moderação. A confirmação do cadastro e a recuperação de senha usam códigos por e-mail.
 
@@ -17,7 +19,7 @@ Em 16/12/2026, o Alwaysdata passou da 4.3.0 à Atualização Japonesa. O assiste
 
 ## Histórico das versões anteriores
 
-Site publicado: [Voz do Professor](https://amerindia.alwaysdata.net/voz-do-professor/).
+Site publicado: [Voz do Professor](https://vozdoprofessor.com.br/).
 
 Plataforma de informação docente com cards adaptativos, temas claro/escuro, catálogo público e administração privada. Versão 3: **sem contas de visitantes, sem upload e sem coleta de relatos ou respostas no servidor**.
 
@@ -63,7 +65,7 @@ O formulário informa **vozdoprofessoroficial@gmail.com**. Para trocar esse ende
 
 ## Painel exclusivo do proprietário
 
-**Acesso pelo celular ou computador:** https://amerindia.alwaysdata.net/voz-do-professor/painel. Não há botão administrativo no site público nem cadastro de visitantes. Não é necessário manter o computador ligado ou executar um túnel SSH.
+**Acesso pelo celular ou computador:** https://vozdoprofessor.com.br/painel. Não há botão administrativo no site público nem cadastro de visitantes. Não é necessário manter o computador ligado ou executar um túnel SSH.
 
 O login do proprietário exige senha e um código do autenticador (TOTP, seis dígitos, 30 segundos). Há dez códigos de recuperação de uso único, que substituem o código do autenticador; a senha continua obrigatória. A configuração inicial e os códigos ficam em arquivos privados, fora do Git e do diretório público. Consulte [operação](docs/operacao.md).
 

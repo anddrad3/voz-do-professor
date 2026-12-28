@@ -1,4 +1,4 @@
-Plano M · 6.4.0 candidata. Cron do destino verificado em espera. Origem 6.3.4, ponto de retorno 31153a5. app-v1 é somente ensaio. Registrar a troca real e os resultados em docs/contexto/MIGRACAO-HOSTGATOR.md.
+Plano M · 6.4.0 (0ebf6e2) no domínio próprio em app-v2 desde 28/12/2026. Cron ativo e backup cifrado. Alwaysdata só redireciona o Voz, preservar Ameríndia. Não restaurar 31153a5 sem conciliar escritas novas. Consulte o fim de docs/contexto/MIGRACAO-HOSTGATOR.md para pendências e retorno.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 
