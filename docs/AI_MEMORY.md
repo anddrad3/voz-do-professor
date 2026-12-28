@@ -1,4 +1,4 @@
-Plano M · teste do assistente com provedor simulado aprovado na HostGator. Edição, restauração sintética e Render sem postagem passaram. Faltam domínio, IA real, coleta, e-mail, Meta, rotinas, conferência e corte. Ver docs/contexto/MIGRACAO-HOSTGATOR.md.
+Plano M · mídia referenciada e Radar conferidos na cópia preliminar. 51 prévias de perfil precisam de atualização. Render e assistente simulados sem posts ou cobrança. Aguardando autorização para domínio e configuração privada. Pendentes integrações, rotinas e corte. Ver docs/contexto/MIGRACAO-HOSTGATOR.md.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 
