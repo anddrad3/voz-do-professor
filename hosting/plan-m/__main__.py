@@ -138,6 +138,12 @@ if __name__=='__main__':
     elif sys.argv[1:]==['art-test']:
         from ig_test import art_test
         art_test(bundle,True)
+    elif sys.argv[1:]==['timer-setup']:
+        from timer import setup
+        try:
+            setup()
+        except Exception as err:
+            sys.exit('Scheduler unavailable: '+type(err).__name__)
     elif len(sys.argv) in (4,5) and sys.argv[1]=='switch':
         try:
             from switch import cli

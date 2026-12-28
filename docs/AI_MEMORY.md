@@ -1,4 +1,4 @@
-Plano M · app-v1 inativo na HostGator. 39 tabelas e 228 arquivos conferidos em ensaio. Fila→Render Free passou, Meta simulada. Síntese estatística adicionada depois. Não ligar duas origens. Necessários pacote final, pausa, sincronização final, cron, conferências e validação real. Ver docs/contexto/MIGRACAO-HOSTGATOR.md.
+Plano M · Plano de troca em docs/contexto/MIGRACAO-HOSTGATOR.md. app-v1 inativo, ensaio da fila até o Render passou. Agendador de 15 min em teste. Sem corte, preservar a origem, reconciliar alterações e habilitar rotinas só no destino validado.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 

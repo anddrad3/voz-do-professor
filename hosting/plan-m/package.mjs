@@ -110,6 +110,7 @@ with zipfile.ZipFile(tmp/'portal-check.zip','w',zipfile.ZIP_DEFLATED) as out:
     out.write(src/'transition.py','transition.py')
     out.write(src/'switch.py','switch.py')
     out.write(src/'switch_test.py','switch_test.py')
+    out.write(src/'timer.py','timer.py')
     out.write(src/'transition.htaccess','transition.htaccess')
     out.write(src/'routes.htaccess','routes.htaccess')
     if 'site' in __import__('sys').argv:

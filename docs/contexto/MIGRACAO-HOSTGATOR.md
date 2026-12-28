@@ -224,3 +224,9 @@ Pacote f486119 em área privada da HostGator, app-v1 INATIVO, assets-v2, cred-v1
 art-render-test funcionou do cPanel até o Render Free com MP4 em 48,8 segundos, resposta 206 e geração GD. Sem chamada à Meta, sem publicação real e sem dados de leitores. A origem ainda publica sozinha.
 
 daily-refresh agora também executa a síntese de estatísticas após a edição. O Gemini recebe só contagens do catálogo e o período. Reutiliza ai_usage e a reserva diária existente. O cache v3 segue os totais editoriais sem invalidar por novas visitas. Mantida a leitura de v2 e a tentativa única por dia. Passou localmente com Gemini simulado. Gerar outro pacote antes do corte.
+
+## Agendador privado do Plano M
+
+Um único cron a cada 15 minutos, conforme o [limite do plano](https://suporte.hostgator.com.br/hc/pt-br/articles/30814729836435-Como-funciona-um-trabalho-cron). Instalar pelo comando timer-setup a partir do pacote conferido, no diretório privado. Programar python3 -I "$HOME/voz-professor-migracao/runtime/timer.py". O processo sai ao terminar. Sem runtime/serving o único resultado é um sinal de atividade em heartbeat.json. Não acessa os dados nem chama provedores nessa fase. O bloqueio timer.lock evita sobreposição.
+
+Depois do corte, só habilitar daily-active, social-active e publisher-active (arquivos privados 0600, cada um contendo o nome da versão ativa) ao validar o banco, a autenticação e o encerramento das rotinas antigas. O backup tenta a cada hora e conserva a janela de 24 horas. A edição usa America/Sao_Paulo a partir de 08h. As métricas e a fila continuam com limites próprios. A frequência do cron não indica a frequência das postagens. Verificar heartbeat.json e os registros dos módulos. Um retorno ok pode representar uma rotina sem trabalho elegível.

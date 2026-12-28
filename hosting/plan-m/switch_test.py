@@ -11,6 +11,8 @@ from credentials import require
 
 
 def exercise(app,folder):
+    from datetime import datetime
+    from timer import cycle,tick
     www=folder/'test-domain'
     www.mkdir()
     (www/'cgi-bin').mkdir()
@@ -42,6 +44,8 @@ def exercise(app,folder):
             return
         raise AssertionError(args[0])
     settings(app,False)
+    tick(root)
+    require(b'waiting' in (root/'heartbeat.json').read_bytes())
     with lease(root):
         with (root/'traffic.lock').open('rb') as lock:
             try:
@@ -76,8 +80,18 @@ def exercise(app,folder):
     refuse('unmount')
     for marker in MARKERS:
         (root/marker).write_text(app.name)
+    def fake(path,job):
+        require(path==package)
+        if job=='social-refresh':
+            raise ValueError()
+        return 'ok'
+    require(cycle(root,datetime(2026,12,28,7,45),fake)['jobs']=={
+            'social-refresh':'failed','publish-next':'ok'})
+    require(cycle(root,datetime(2026,12,28,8,0),fake)['jobs']=={
+            'daily-refresh':'ok','publish-next':'ok','social-refresh':'failed','daily-backup':'ok'})
     (app/'portal.sqlite').write_bytes(b'new synthetic data')
     apply(app,www,'pause')
+    require(cycle(root,datetime(2026,12,28,8,0),fake)['jobs']=={})
     check_file(www/'.htaccess',MAINTENANCE)
     require(not any((root/n).exists() for n in MARKERS))
     refuse('return-after-reconciliation',proof)
