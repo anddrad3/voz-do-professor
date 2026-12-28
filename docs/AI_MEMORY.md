@@ -1,4 +1,4 @@
-Plano M · as 50 prévias de posts do snapshot possuem capas locais por ID, validadas por HTTPS com fixture. Avatar e vídeos exigem Meta. Render gerou MP4 sem postagem. Gemini simulado. Aguardar confirmação de domínio e configuração, conferir rotinas, restauração e corte em docs/contexto/MIGRACAO-HOSTGATOR.md.
+Plano M · cPanel confirmou domínio em pasta própria. Cofre privado importado e conferido. DNS e MX ainda sem troca. Sempre validar integrações, cópia final e restauração antes do corte. Ver docs/contexto/MIGRACAO-HOSTGATOR.md.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 

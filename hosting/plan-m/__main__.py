@@ -95,6 +95,8 @@ def smoke():
         if os.name=='posix':
             from snapshot_test import check_daily
             check_daily(file)
+            from credentials_test import exercise as check_credentials
+            check_credentials()
         other = Path(folder)/'second.sqlite'
         shutil.copyfile(file,other)
         compare(file,other)
@@ -144,6 +146,12 @@ if __name__=='__main__':
             daily(Path(sys.argv[0]).resolve().parent)
         except Exception as error:
             sys.exit('Backup failed: '+type(error).__name__)
+    elif sys.argv[1:]==['import-config']:
+        try:
+            from credentials import cli
+            cli()
+        except Exception as error:
+            sys.exit('Private import refused: '+type(error).__name__)
     elif sys.argv[1:]==['recipient']:
         from rehearse import create
         create(Path('isolated-check'))
