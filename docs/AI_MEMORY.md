@@ -1,4 +1,4 @@
-Plano M · Redirecionamento temporário ativo. Instalador reversível e ensaio da fila com Render em validação. Não efetuar corte sem cópia final, origem pausada e conciliação. Ver docs/contexto/MIGRACAO-HOSTGATOR.md.
+Plano M · app-v1 inativo na HostGator. 39 tabelas e 228 arquivos conferidos em ensaio. Fila→Render Free passou, Meta simulada. Síntese estatística adicionada depois. Não ligar duas origens. Necessários pacote final, pausa, sincronização final, cron, conferências e validação real. Ver docs/contexto/MIGRACAO-HOSTGATOR.md.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 

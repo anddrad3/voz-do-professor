@@ -216,3 +216,11 @@ A partir da geração instalada, executar python3 -I portal.zip switch OPERAÇÃ
 - art-render-test usa as imagens sintéticas do pacote e a assinatura privada da HostGator para gerar um vídeo no Render e validar a faixa inicial do MP4. A Meta é simulada. Links antigos de itens aguardando envio mudam para o novo domínio só antes da primeira tentativa.
 
 Testes locais de contratos e restauração do backup Python no Node passaram. Verificar a etapa Linux no GitHub e no cPanel antes do uso. Nenhuma mudança no serviço ativo.
+
+## Ensaio da instalação e síntese diária · 28/12/2026
+
+Pacote f486119 em área privada da HostGator, app-v1 INATIVO, assets-v2, cred-v1. A base de ensaio é uma cópia periódica e não autoriza a virada. O cPanel confirmou o hash dos dois envelopes, validação de 228 arquivos, Radar, 39 tabelas incluindo a interna, chaves da sala e autenticação, 158 imagens referenciadas e 50 prévias. Na máquina do proprietário o material externo cifrado inclui os 7 MP4 da fila. O Radar coincidiu por SHA-256 com o da origem. Há dois itens antigos incertos sem identificador de contêiner ou mídia. Mantê-los bloqueados sem reenvio. O teste HTTPS da versão passou no domínio em área efêmera. A prova em pasta temporária passou por montagem, desmontagem, bloqueio dos gravadores, pausa, retomada e restauração da entrada anterior com retenção de dados. Não foi uma reversão do site de produção.
+
+art-render-test funcionou do cPanel até o Render Free com MP4 em 48,8 segundos, resposta 206 e geração GD. Sem chamada à Meta, sem publicação real e sem dados de leitores. A origem ainda publica sozinha.
+
+daily-refresh agora também executa a síntese de estatísticas após a edição. O Gemini recebe só contagens do catálogo e o período. Reutiliza ai_usage e a reserva diária existente. O cache v3 segue os totais editoriais sem invalidar por novas visitas. Mantida a leitura de v2 e a tentativa única por dia. Passou localmente com Gemini simulado. Gerar outro pacote antes do corte.

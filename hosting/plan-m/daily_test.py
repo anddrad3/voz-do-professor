@@ -89,4 +89,26 @@ def check(bundle):
         require(edition(db,rules,cfg,clock,fetch=fetch,transport=answer) is None)
         require(edition(db,rules,cfg,lambda:now+timedelta(hours=3),fetch=fetch,transport=answer)=='partial')
         require(json.loads(db.execute('SELECT summary FROM ai_daily_runs').fetchone()[0])['attempts']==2)
-    print('OK daily edition, federal laws, sources, credited photos, AI failure, recovery and deduplication')
+    from daily import insight
+    from reports import statistics
+    from runtime import features
+    from unittest.mock import patch
+    import sqlite3
+    with closing(scratch(bundle)) as db,patch('reports.today',return_value=day):
+        db.row_factory=sqlite3.Row
+        require(edition(db,rules,cfg,clock,fetch=fetch,transport=answer)=='partial')
+        def summarize(_,payload):
+            text=payload['contents'][0]['parts'][0]['text']
+            require('tools' not in payload and 'queryTopics' not in text and 'trafficSources' not in text)
+            require('Escolas de Franca' not in text)
+            result=dict(summary='O catálogo reúne publicações sobre educação das fontes integradas.')
+            return dict(candidates=[dict(finishReason='STOP',content=dict(parts=[dict(text=json.dumps(result))]))])
+        require(insight(db,rules,cfg,clock,summarize))
+        db.execute("INSERT INTO traffic_monthly(month,source,total) VALUES('2026-12','Instagram',10)")
+        require(statistics(db,rules,features(db,rules),{})['insight']['schemaVersion']==3)
+        require(not insight(db,rules,cfg,clock,summarize))
+        db.execute("UPDATE records SET status='archived' WHERE kind='opportunity'")
+        require(not statistics(db,rules,features(db,rules),{})['insight'])
+        require(not insight(db,rules,cfg,clock,summarize))
+        require(db.execute('SELECT count(*) FROM ai_usage').fetchone()[0]==2)
+    print('OK daily edition, aggregate-only report, federal laws, sources, credited photos, AI failure, recovery and deduplication')

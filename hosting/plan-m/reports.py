@@ -93,6 +93,14 @@ def impact(db,period,state,category,flags):
     return dict(news=news,feed=feed)
 
 
+def editorial_counts(report):
+    return {key:report[key] for key in ('from','to','total','stories','surveys','types','places','timeline')}
+
+
+def editorial_digest(report):
+    return digest(json.dumps(editorial_counts(report),ensure_ascii=False,separators=(',',':')))
+
+
 def statistics(db,rules,flags,query):
     if not flags['statistics']:
         raise Failure(404,'Estatísticas desativadas.')
@@ -143,7 +151,9 @@ def statistics(db,rules,flags,query):
             'queryPlaces':entries(areas,5),'queryTimeline':entries(months,5,True),'minimumQueryCount':5,'trafficSources':traffic}
     stored=meta(db,'statistics-ai') or {}
     signature=digest(json.dumps(result,ensure_ascii=False,separators=(',',':')))
-    result['insight']=stored if stored.get('digest')==signature and stored.get('schemaVersion')==2 else None
+    matches=(stored.get('digest')==signature if stored.get('schemaVersion')==2
+             else stored.get('schemaVersion')==3 and stored.get('digest')==editorial_digest(result))
+    result['insight']=stored if matches and not state and not category else None
     reads=[dict(r) for r in db.execute("""SELECT substr(day,1,7) label,sum(total) value FROM page_views
           WHERE substr(day,1,7) BETWEEN ? AND ? GROUP BY label ORDER BY label""",period)]
     result['views']=dict(total=sum(r['value'] for r in reads),timeline=reads,
