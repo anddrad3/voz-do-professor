@@ -1,4 +1,4 @@
-Plano M · 28/12. Vínculo no cPanel, cofre e 224 arquivos privados. Ensaio conjunto passou em cópia diária, 39 tabelas e 50 prévias. DNS, HTTPS, e-mail, login real, automações e corte pendentes. Produção segue no Alwaysdata. Ver docs/contexto/MIGRACAO-HOSTGATOR.md.
+Plano M · 28/12. Cofre, 224 arquivos privados e cópia diária de 39 tabelas verificados no cPanel. Envio local de códigos simulado. DNS, HTTPS, e-mail real, login, automações e corte pendentes. Produção segue no Alwaysdata. Ver docs/contexto/MIGRACAO-HOSTGATOR.md.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 

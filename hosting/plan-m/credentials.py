@@ -20,7 +20,7 @@ def require(ok):
         raise ValueError('Private configuration refused')
 
 
-def validate(data):
+def validate(data,require_meta=True):
     require(set(data)=={'version','origin','mfa','mail','ai','instagram','backup'})
     require(data['version']==1 and data['origin']==ORIGIN)
     require(len(base64.b64decode(data['mfa'],validate=True))==32 and len(data['mail'])>=32)
@@ -29,7 +29,8 @@ def validate(data):
     require(len(ai['key'])>20 and ai['billingMode'] in ('free','paid'))
     ig=data['instagram']
     require(re.fullmatch(r'[0-9]{1,40}',ig['userId']) and re.fullmatch(r'[a-zA-Z0-9_.|-]{20,4096}',ig['token']))
-    require(not ig.get('revoked') and (ig.get('mode')=='unified' or ig.get('expiresAt',0)>time.time()*1000))
+    if require_meta:
+        require(not ig.get('revoked') and (ig.get('mode')=='unified' or ig.get('expiresAt',0)>time.time()*1000))
     require(isinstance(serialization.load_pem_public_key(data['backup'].encode()),X25519PublicKey))
 
 
@@ -38,14 +39,37 @@ def restricted(path):
     require(path.stat().st_uid==os.geteuid())
 
 
-def read_vault(directory):
+def read_vault(directory,*,require_meta=True):
     key=directory/'service.key'
     store=directory/'credentials.enc'
     for item in (directory,key,store):
         restricted(item)
     blob=store.read_bytes()
     result=json.loads(AESGCM(key.read_bytes()).decrypt(blob[:12],blob[12:],AAD))
-    validate(result)
+    validate(result,require_meta)
+    return result
+
+
+def web_config(folder,root):
+    """Private release only. No Meta token or backup credentials in the CGI config."""
+    require(folder.parent==root and re.fullmatch('app-v[1-9][0-9]*',folder.name))
+    path=folder/'settings.json'
+    for entry in (root,folder,path,folder/'portal.sqlite',folder/'schools.sqlite'):
+        restricted(entry)
+    settings=json.loads(path.read_text('utf8'))
+    require(set(settings)=={'origin','credentials','active','admin','ai','mail'})
+    require(settings['origin']==ORIGIN and settings['active'] is True)
+    require(all(type(settings[k]) is bool for k in ('admin','ai','mail')))
+    require(re.fullmatch('cred-v[1-9][0-9]*',settings['credentials']))
+    vault=root/settings['credentials']
+    restricted(vault)
+    private=read_vault(vault/'vault',require_meta=False)
+    result=dict(origin=ORIGIN,contact='vozdoprofessoroficial@gmail.com',admin=settings['admin'],
+                schools=folder/'schools.sqlite',mfaKey=base64.b64decode(private['mfa'],validate=True))
+    if settings['ai']:
+        result['ai']=private['ai']
+    if settings['mail']:
+        result['mail']=dict(key=private['mail'],transport='local',sender='acesso@vozdoprofessor.com.br')
     return result
 
 

@@ -8,7 +8,51 @@ import tempfile
 from cryptography.hazmat.primitives import serialization as ser
 from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
 from cryptography.exceptions import InvalidTag
-from credentials import ORIGIN,import_config,read_vault
+from credentials import ORIGIN,import_config,read_vault,web_config
+
+
+def check_cgi(folder):
+    from email import message_from_bytes,policy
+    from unittest.mock import patch
+    from mailer import deliver
+    root=folder/'migration'
+    app=root/'app-v1'
+    vault=root/'cred-v1'
+    root.mkdir(mode=0o700)
+    app.mkdir(mode=0o700)
+    vault.mkdir(mode=0o700)
+    (folder/'vault').rename(vault/'vault')
+    for file in ['settings.json','portal.sqlite','schools.sqlite']:
+        (app/file).touch(mode=0o600)
+    settings=dict(origin=ORIGIN,credentials='cred-v1',active=True,admin=True,mail=True,ai=False)
+    def load(**overrides):
+        (app/'settings.json').write_text(json.dumps(dict(settings,**overrides)))
+        return web_config(app,root)
+    for case in [dict(active=False),dict(origin='https://test.invalid'),dict(credentials='../cred-v1'),
+                 dict(mail='false'),dict(extra='unsupported')]:
+        try:
+            load(**case)
+        except ValueError:
+            continue
+        raise AssertionError('config')
+    cfg=load()
+    assert set(cfg)=={'origin','contact','admin','schools','mfaKey','mail'}
+    assert len(cfg['mfaKey'])==32 and 'mail' not in load(mail=False) and 'ai' in load(ai=True)
+    with patch('mailer.subprocess.run') as send:
+        deliver(cfg['mail'],'reader@example.invalid','12345678','reset')
+        args,kwargs=send.call_args
+        assert args==(['/sbin/sendmail','-oi','-t'],) and kwargs['check'] is True
+        msg=message_from_bytes(kwargs['input'],policy=policy.default)
+        assert str(msg['To'])=='reader@example.invalid' and '12345678' in msg.get_content()
+        try:
+            deliver(cfg['mail'],'a@example.invalid\nCc: b@example.invalid','12345678','reset')
+        except ValueError:
+            pass
+        else:
+            raise AssertionError('invalid address')
+        send.assert_called_once()
+    (vault/'vault').rename(folder/'vault')
+    print('OK private web configuration, switches and simulated local delivery')
 
 
 def exercise():
@@ -44,6 +88,7 @@ def exercise():
         directory=folder/'vault'
         if key.exists() or read_vault(directory)!=sample:
             raise AssertionError('vault')
+        check_cgi(folder)
         encrypted=directory/'credentials.enc'
         encrypted.write_bytes(encrypted.read_bytes()[:-1])
         try:

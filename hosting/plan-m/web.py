@@ -182,15 +182,28 @@ def dispatch(db, rules, cfg, env, stream):
     return status,data,None
 
 
+def configuration(folder):
+    if folder.name.startswith('app-'):
+        from credentials import web_config
+        return web_config(folder,Path.home().resolve()/'voz-professor-migracao')
+    cfg=json.loads((folder/'settings.json').read_text(encoding='utf8'))
+    if not re.fullmatch(r'https://[a-z0-9-]+\.[a-z0-9]+\.meusitehostgator\.com\.br',cfg['origin']):
+        raise Failure(503,'Configuração indisponível.')
+    cfg['schools']=folder/'schools.sqlite'
+    cfg['mfaKey']=(folder/'mfa.key').read_bytes()
+    if len(cfg['mfaKey'])!=32:
+        raise Failure(503,'Configuração indisponível.')
+    return cfg
+
+
 def main(rules,folder):
     headers=['Content-Type: application/json; charset=utf-8','Cache-Control: no-store',
              'X-Content-Type-Options: nosniff',"Content-Security-Policy: default-src 'none'; frame-ancestors 'none'"]
     try:
-        cfg=json.loads((folder/'settings.json').read_text(encoding='utf8'))
-        cfg['schools']=folder/'schools.sqlite'
-        cfg['mfaKey']=(folder/'mfa.key').read_bytes()
-        if len(cfg['mfaKey'])!=32:
-            raise Failure(503,'Configuração indisponível.')
+        try:
+            cfg=configuration(folder)
+        except Exception:
+            raise Failure(503,'Configuração indisponível.') from None
         with closing(connect(folder/'portal.sqlite')) as db:
             path=os.environ['REQUEST_URI'].partition('?')[0]
             if (not path.startswith('/api/') or path=='/api/sala/gestao' or path.startswith('/api/admin/media/')

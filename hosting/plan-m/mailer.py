@@ -5,6 +5,9 @@ import re
 import secrets
 import smtplib
 import ssl
+import subprocess
+from email.policy import SMTP
+from email.utils import formatdate,make_msgid
 import uuid
 import hashlib
 import unicodedata
@@ -12,16 +15,30 @@ from email.message import EmailMessage
 from accounts import login, session
 from runtime import Failure, digest, now, limit, write
 
+ADDRESS=re.compile(r"[a-z0-9_+'-]+(?:\.[a-z0-9_+'-]+)*@(?:[a-z0-9-]+\.)+[a-z]{2,63}")
+
 
 def deliver(mail, recipient, code, purpose):
-    if not re.fullmatch(r'br[0-9]+\.hostgator\.com\.br',mail['host']):
-        raise ValueError('Servidor SMTP inválido')
+    if (purpose not in ('register','reset') or not re.fullmatch(r'[0-9]{8}',code)
+            or len(recipient)>254 or not ADDRESS.fullmatch(recipient)):
+        raise ValueError('Mensagem inválida')
     msg=EmailMessage()
     msg['From']=mail['sender']
     msg['To']=recipient
+    msg['Date']=formatdate(localtime=False)
+    msg['Message-ID']=make_msgid(domain='vozdoprofessor.com.br')
     msg['Subject']='Voz do Professor • '+('Cadastro' if purpose=='register' else 'Recuperação de senha')
     msg.set_content(f'Seu código é {code}. Válido por dez minutos para um único uso. '
                     'Não compartilhe. Se você não fez este pedido, ignore a mensagem.')
+    if mail.get('transport')=='local':
+        if mail['sender']!='acesso@vozdoprofessor.com.br':
+            raise ValueError('Remetente inválido')
+        subprocess.run(['/sbin/sendmail','-oi','-t'],input=msg.as_bytes(policy=SMTP),
+                       env={'PATH':'/usr/bin:/bin'},stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
+                       check=True,timeout=12)
+        return
+    if not re.fullmatch(r'br[0-9]+\.hostgator\.com\.br',mail['host']):
+        raise ValueError('Servidor SMTP inválido')
     with smtplib.SMTP_SSL(mail['host'],465,timeout=12,context=ssl.create_default_context()) as client:
         client.login(mail['sender'],mail['password'])
         client.send_message(msg)
@@ -39,7 +56,7 @@ def account(db, action, data, ip, cfg, rules, send=deliver):
         raise Failure(400,'Informe um usuário e um e-mail.')
     name,email=name.strip().lower(),email.strip().lower()
     if (not re.fullmatch('[a-z0-9][a-z0-9_.-]{2,39}',name) or len(email)>254
-        or not re.fullmatch(r"[a-z0-9_+'-]+(?:\.[a-z0-9_+'-]+)*@(?:[a-z0-9-]+\.)+[a-z]{2,63}",email)):
+        or not ADDRESS.fullmatch(email)):
         raise Failure(400,'Confira o usuário e o e-mail.')
     purpose=data.get('purpose') if action=='email-code' else ('register' if action=='register' else 'reset')
     if purpose not in ('register','reset'):
