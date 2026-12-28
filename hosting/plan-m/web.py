@@ -22,6 +22,14 @@ def public(db, rules, flags, path, query, cfg):
                     ai=switches(cfg.get('ai',{})))
     if path=='versions' and flags['versions']:
         return rules['versions']
+    if path=='diagnostics' and flags['versions']:
+        import ig_queue
+        latest=db.execute("""SELECT started_at,finished_at,status FROM ai_daily_runs
+                              ORDER BY started_at DESC LIMIT 1""").fetchone()
+        ig=ig_queue.settings(db)
+        return dict(status='operational',editorial=dict(latest) if latest else None,
+                    schedule='08:00 America/Sao_Paulo',instagram=dict(
+                    enabled=ig['enabled'],mode=ig['mode'],configured=bool(cfg.get('publisher'))))
     if path=='statistics':
         from reports import statistics
         return statistics(db,rules,flags,query)
@@ -166,6 +174,8 @@ def dispatch(db, rules, cfg, env, stream):
                 raise Failure(401,'Sessão encerrada.')
             result=handle_admin(db,method,path[6:],query,body,current,rules,cfg)
         created=method=='POST' and path in {'admin/records/'+kind for kind in rules['schemas']}
+        if method=='POST' and path in ('admin/automation/run','admin/instagram/profile/refresh'):
+            return 202,result,None
         return (201 if created else 200),result,None
     if method=='POST' and action in ('mfa/start','mfa/confirm'):
         from accounts import enroll

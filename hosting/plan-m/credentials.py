@@ -78,10 +78,11 @@ def web_config(folder,root):
     private=read_vault(directory,require_meta=False)
     result=dict(origin=ORIGIN,contact='vozdoprofessoroficial@gmail.com',admin=settings['admin'],
                 schools=folder/'schools.sqlite',mfaKey=base64.b64decode(private['mfa'],validate=True))
-    marker=root/'publisher-active'
-    if settings['admin'] and marker.exists():
-        restricted(marker)
-        result['publisher']=marker.read_text('ascii').strip()==folder.name
+    for key in ('publisher','daily','social'):
+        marker=root/(key+'-active')
+        if settings['admin'] and marker.exists():
+            restricted(marker)
+            result[key]=marker.read_text('ascii').strip()==folder.name
     if settings['ai']:
         result['ai']=private['ai']
     if settings['mail']:

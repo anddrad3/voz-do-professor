@@ -87,7 +87,9 @@ def check(bundle):
         require(edition(db,rules,cfg,clock,fetch=fetch,transport=fail)=='failed')
         require(db.execute('SELECT count(*) FROM records').fetchone()[0]==0)
         require(edition(db,rules,cfg,clock,fetch=fetch,transport=answer) is None)
-        require(edition(db,rules,cfg,lambda:now+timedelta(hours=3),fetch=fetch,transport=answer)=='partial')
+        db.execute("INSERT INTO metadata VALUES('plan-m-request-daily','pending')")
+        require(edition(db,rules,cfg,lambda:now+timedelta(minutes=14),fetch=fetch,transport=answer) is None)
+        require(edition(db,rules,cfg,lambda:now+timedelta(minutes=15),fetch=fetch,transport=answer)=='partial')
         require(json.loads(db.execute('SELECT summary FROM ai_daily_runs').fetchone()[0])['attempts']==2)
     from daily import insight
     from reports import statistics

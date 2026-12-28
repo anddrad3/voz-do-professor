@@ -69,7 +69,8 @@ def refresh(db,folder,ig,reader=profile,cache=avatar):
     with write(db):
         key='plan-m-profile-at'
         row=db.execute('SELECT value FROM metadata WHERE key=?',(key,)).fetchone()
-        if row and int(row[0])>at-900000:
+        pending=db.execute("SELECT 1 FROM metadata WHERE key='plan-m-request-social'").fetchone()
+        if row and int(row[0])>at-(600000 if pending else 900000):
             return
         db.execute('INSERT OR REPLACE INTO metadata VALUES(?,?)',(key,str(at)))
     try:
@@ -143,7 +144,10 @@ def scheduled(folder,rules):
     ig=read_vault(vault)['instagram']
     with closing(connect(folder/'portal.sqlite')) as db:
         clock=datetime.now(ZoneInfo('America/Sao_Paulo'))
+        requested=db.execute("SELECT value FROM metadata WHERE key='plan-m-request-social'").fetchone()
         current=refresh(db,folder,ig)
+        if requested and current:
+            db.execute("DELETE FROM metadata WHERE key='plan-m-request-social' AND value=?",(requested[0],))
         if current and due(db,rules,clock):
             collect(db,ig,clock.date().isoformat(),current)
 

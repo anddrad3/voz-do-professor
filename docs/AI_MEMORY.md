@@ -1,4 +1,4 @@
-Plano M · Plano de troca em docs/contexto/MIGRACAO-HOSTGATOR.md. app-v1 inativo, ensaio da fila até o Render passou. Agendador de 15 min em teste. Sem corte, preservar a origem, reconciliar alterações e habilitar rotinas só no destino validado.
+Plano M · Um cron instalado em espera, verificar heartbeat após 16h de Brasília. app-v1 é só ensaio. Recriar com pacote final e cópia congelada antes da virada. Sem serviço ativo na HostGator. Resolver divergência DNS local. Ver docs/contexto/MIGRACAO-HOSTGATOR.md.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 

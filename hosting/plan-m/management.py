@@ -45,6 +45,12 @@ def profile(db,method,body,user,idle,rules):
 
 def handle_admin(db,method,path,query,body,state,rules,cfg):
     user=state['user']
+    if method=='POST' and path in ('automation/run','instagram/profile/refresh'):
+        guard(not body)
+        task='daily' if path=='automation/run' else 'social'
+        guard(cfg.get(task),503)
+        db.execute('INSERT OR IGNORE INTO metadata VALUES(?,?)',('plan-m-request-'+task,iso()))
+        return dict(ok=True,queued=True)
     if path.startswith('instagram/') and method in ('POST','PUT'):
         return ig_queue.control(db,method,path,body,cfg,rules)
     if path=='automation/pause' and method=='POST':

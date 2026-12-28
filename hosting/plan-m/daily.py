@@ -78,8 +78,10 @@ def reserve(db,rules,cfg,now):
         tries=0
         if previous:
             tries=int(json.loads(previous[1]).get('attempts',1))
+            pending=db.execute("SELECT 1 FROM metadata WHERE key='plan-m-request-daily'").fetchone()
+            wait=900 if pending and previous[0] in ('failed','waiting') else 10800
             if (previous[0] not in ('failed','waiting','running') or tries>=3
-                    or (now-datetime.fromisoformat(previous[2].replace('Z','+00:00'))).total_seconds()<10800):
+                    or (now-datetime.fromisoformat(previous[2].replace('Z','+00:00'))).total_seconds()<wait):
                 return
         elif now.hour<8:
             return
@@ -289,9 +291,12 @@ def scheduled(folder,rules):
     require(marker.read_text('ascii').strip()==folder.name)
     clock=lambda:datetime.now(ZoneInfo('America/Sao_Paulo'))
     with closing(connect(folder/'portal.sqlite')) as db:
+        requested=db.execute("SELECT value FROM metadata WHERE key='plan-m-request-daily'").fetchone()
         legislation(db,rules,clock)
         if settings['ai']:
             cfg=read_vault(vault,require_meta=False)['ai']
             if edition(db,rules,cfg,clock,folder)=='failed':
                 raise ValueError('edition')
             insight(db,rules,cfg,clock)
+        if requested:
+            db.execute("DELETE FROM metadata WHERE key='plan-m-request-daily' AND value=?",(requested[0],))

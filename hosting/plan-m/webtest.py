@@ -140,6 +140,17 @@ def exercise(bundle):
                 return call('admin/'+route,method,body,owner,expect)
             if admin('dashboard')[0]['views']['total']!=7 or admin('community/members')[0]['protected']!=1:
                 raise AssertionError('dashboard')
+            if set(call('diagnostics')[0]['instagram'])!={'enabled','mode','configured'}:
+                raise AssertionError('public diagnostics')
+            for endpoint,job in [('automation/run','daily'),('instagram/profile/refresh','social')]:
+                admin(endpoint,'POST',{},503)
+                cfg[job]=True
+                call('admin/'+endpoint,'POST',{},c,401)
+                admin(endpoint,'POST',{'force':True},400)
+                for _ in range(2):
+                    admin(endpoint,'POST',{},202)
+                if db.execute('SELECT count(*) FROM metadata WHERE key=?',('plan-m-request-'+job,)).fetchone()[0]!=1:
+                    raise AssertionError('job deduplication')
             for path in ['costs','views','automation','instagram','changelog','records/content','profile']:
                 admin(path)
             settings=admin('settings')[0]
