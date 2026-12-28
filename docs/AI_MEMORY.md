@@ -1,4 +1,4 @@
-Plano M · Edição diária implementada em ambiente isolado, inativa. DNS em 28/12 às 10h13 mudou para Cloudflare sem A/MX. Confirmar destino, testar cron e concluir fila e cópia final. Ver docs/contexto/MIGRACAO-HOSTGATOR.md. Não remover o Alwaysdata.
+Plano M · DNS da HostGator restabelecido no registro, ainda há caches divergentes. Edição diária testada no cPanel. Fila e reconciliação testadas localmente, inativas. Próximos passos em docs/contexto/MIGRACAO-HOSTGATOR.md. Não apagar a origem.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 

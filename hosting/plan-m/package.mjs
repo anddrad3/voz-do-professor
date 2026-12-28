@@ -93,7 +93,7 @@ with zipfile.ZipFile(tmp/'portal-check.zip','w',zipfile.ZIP_DEFLATED) as out:
     out.write(src/'credentials.py','credentials.py')
     out.write(src/'providers.py','providers.py')
     out.write(src/'social_sync.py','social_sync.py')
-    for item in ('feeds.py','daily.py','daily_test.py'):
+    for item in ('feeds.py','daily.py','daily_test.py','ig_queue.py','ig_send.py','ig_test.py'):
         out.write(src/item,item)
     out.write(src/'assets.py','assets.py')
     out.write(src/'combined.py','combined.py')

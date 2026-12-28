@@ -6,6 +6,7 @@ from classroom import guard
 from community import moderate, page_number
 from reports import meta
 from runtime import features, now
+import ig_queue
 
 
 def iso():
@@ -44,6 +45,8 @@ def profile(db,method,body,user,idle,rules):
 
 def handle_admin(db,method,path,query,body,state,rules,cfg):
     user=state['user']
+    if path.startswith('instagram/') and method in ('POST','PUT'):
+        return ig_queue.control(db,method,path,body,cfg,rules)
     if path=='automation/pause' and method=='POST':
         guard(set(body)=={'paused'} and type(body['paused']) is bool)
         db.execute("INSERT OR REPLACE INTO metadata VALUES('ai-owner-paused',?)",(json.dumps(body['paused']),))
@@ -76,7 +79,7 @@ def handle_admin(db,method,path,query,body,state,rules,cfg):
             latest=rows('SELECT day,status,finished_at FROM ai_daily_runs ORDER BY started_at DESC LIMIT 1')
             return dict(release=rules['adminVersions'],views=view_report(db),ai=ai_status(db,cfg),
                 records=rows('SELECT kind,status,count(*) total FROM records WHERE demo=0 GROUP BY kind,status'),
-                instagram=dict(configured=False),encryptedBackup=meta(db,'encrypted-backup-status') or None,
+                instagram=ig_queue.summary(db,cfg),encryptedBackup=meta(db,'encrypted-backup-status') or None,
                 latest=latest[0] if latest else None)
         if path=='automation':
             return dict(jobs=rows('SELECT * FROM imports ORDER BY started_at DESC LIMIT 30'),
@@ -97,7 +100,7 @@ def handle_admin(db,method,path,query,body,state,rules,cfg):
                        *args,(page-1)*24)
             for row in queue:
                 row['payload']=json.loads(row['payload'])
-            return dict(state=dict(meta(db,'instagram-settings'),configured=False),page=page,queue=queue,
+            return dict(state=ig_queue.summary(db,cfg),page=page,queue=queue,
                         total=db.execute('SELECT count(*) FROM instagram_queue'+extra,args).fetchone()[0],
                         events=rows('SELECT action,at,detail FROM instagram_events ORDER BY id DESC LIMIT 20'))
         if path=='instagram/profile':

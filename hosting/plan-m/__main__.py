@@ -122,6 +122,8 @@ if __name__=='__main__':
         test(bundle)
         from daily_test import check
         check(bundle)
+        from ig_test import check as check_instagram
+        check_instagram(bundle)
         from webtest import exercise
         exercise(bundle)
     elif sys.argv[1:]==['feed-check']:
