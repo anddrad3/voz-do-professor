@@ -143,3 +143,9 @@ O servidor gerou um destinatário X25519 de uso único com recipient em subpasta
 No cPanel, provider-check executado dentro do diretório de credenciais. Passaram a consulta aos metadados do modelo Gemini e as consultas oficiais da Meta ao perfil voz.professor, últimas publicações, foto do perfil, capa de Reel e leitura da cota de publicação. Não gerou resposta de IA, não enviou e-mail e não publicou. O teste de leitura não garante autorização ou sucesso de uma publicação futura. O perfil é consultado novamente antes do corte.
 
 A zona do cPanel indica ns138 e ns139 da HostGator. A zona pública ainda estava em dns3 e dns4. Conferir registros existentes e permissão antes de alterar. O HTTPS direto com o domínio no servidor novo ainda não apresentou um certificado correspondente. Não desativar validação TLS.
+
+## Arquivos do destino · 28/12
+
+Cópia preliminar de 224 arquivos presente fora da raiz pública na HostGator. O conjunto contém 55 imagens do portal, 106 artes e capas, 54 fotos de apoio, 8 arquivos de metadados e a base geográfica geo-v2. A versão assets-v1 não contém vídeos, trilha, perfis em cache, credenciais nem a base de contas. Os MP4s anteriores permanecem no arquivo externo privado. A entrega não substitui a sincronização final.
+
+Para outra geração, criar destinatário temporário com recipient em nova pasta assets-vN restrita e vazia. No computador privado, assets.py DIRETORIO_CIFRADO CHAVE_LOCAL BASE_RADAR DESTINATARIO_PUBLICO CONFERENCIA ARQUIVO_CIFRADO. Transferir vdp-assets-NN.enc para a pasta privada superior, comparar SHA-256 do ZIP do programa e do envio e executar receive-assets dentro da pasta da geração. Cada bloco cifrado é validado e o arquivo gravado é conferido por tamanho e SHA-256. O ensaio na HostGator verificou integridade SQLite, total do catálogo, busca de Franca e ficha pelo identificador. A chave temporária foi removida após confirmação. Não apontar as páginas públicas para a pasta de recebimento.

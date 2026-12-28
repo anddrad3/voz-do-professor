@@ -1,4 +1,4 @@
-Plano M · domínio vinculado no cPanel, credenciais importadas. Leituras oficiais da Meta e metadados Gemini passaram no servidor. Verificar aprovação para DNS e correio, validar HTTPS, rotinas e cópia final. Ver docs/contexto/MIGRACAO-HOSTGATOR.md.
+Plano M · domínio e credenciais confirmados na HostGator, leituras Meta e Gemini passaram, 224 arquivos preliminares recebidos e Radar consultado. Sem corte. DNS e certificado pendentes, correio, rotinas e dados finais em docs/contexto/MIGRACAO-HOSTGATOR.md.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 

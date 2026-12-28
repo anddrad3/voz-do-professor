@@ -29,7 +29,7 @@ def create(folder):
     print('Check',hashlib.sha256(public).hexdigest()[:16])
 
 
-def open_envelope(payload, private):
+def decrypt(payload, private):
     if len(payload)>48*1024*1024:
         raise ValueError()
     obj = json.loads(payload)
@@ -40,7 +40,11 @@ def open_envelope(payload, private):
         raise ValueError()
     shared = X25519PrivateKey.from_private_bytes(private).exchange(pub)
     key = HKDF(hashes.SHA256(),32,read('salt'),CONTEXT).derive(shared)
-    blob = AESGCM(key).decrypt(read('iv'),read('data')+read('tag'),CONTEXT)
+    return AESGCM(key).decrypt(read('iv'),read('data')+read('tag'),CONTEXT)
+
+
+def open_envelope(payload, private):
+    blob = decrypt(payload, private)
     unzip = zlib.decompressobj(31)
     data = unzip.decompress(blob[32:],64*1024*1024)
     if not unzip.eof or unzip.unused_data or hashlib.sha256(data).digest()!=blob[:32]:

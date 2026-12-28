@@ -88,6 +88,7 @@ with zipfile.ZipFile(tmp/'portal-check.zip','w',zipfile.ZIP_DEFLATED) as out:
     out.write(src/'gemini.py','gemini.py')
     out.write(src/'credentials.py','credentials.py')
     out.write(src/'providers.py','providers.py')
+    out.write(src/'assets.py','assets.py')
     out.write(src/'credentials_test.py','credentials_test.py')
     out.write(src/'conversation.py','conversation.py')
     out.write(src/'agent_test.py','agent_test.py')
