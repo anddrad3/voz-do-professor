@@ -22,8 +22,8 @@ pdfmetrics.registerFont(TTFont('Guide',str(regular)))
 pdfmetrics.registerFont(TTFont('GuideBold',str(bold)))
 pdfmetrics.registerFontFamily('Guide',normal='Guide',bold='GuideBold',italic='Guide',boldItalic='GuideBold')
 INK=HexColor('#1f232a');RED=HexColor('#cf333b');MUTED=HexColor('#5d626b');PALE=HexColor('#f6f3ef')
-ORIGIN=os.getenv('PUBLIC_ORIGIN','https://amerindia.alwaysdata.net').rstrip('/')
-PREFIX=os.getenv('BASE_PATH','' if 'PUBLIC_ORIGIN' in os.environ else '/voz-do-professor')
+ORIGIN=os.getenv('PUBLIC_ORIGIN','https://vozdoprofessor.com.br').rstrip('/')
+PREFIX=os.getenv('BASE_PATH','')
 if not re.fullmatch(r'https://[a-zA-Z0-9.-]+',ORIGIN) or not re.fullmatch(r'(?:/[a-zA-Z0-9_-]+)*/?',PREFIX):
  raise ValueError('Verifique a origem HTTPS e a subpasta do guia.')
 BASE=ORIGIN+PREFIX.rstrip('/')+'/'
@@ -31,9 +31,9 @@ styles={
  'kicker':ParagraphStyle('kicker',fontName='GuideBold',fontSize=9,leading=13,textColor=RED,spaceAfter=10),
  'title':ParagraphStyle('title',fontName='GuideBold',fontSize=26,leading=31,textColor=INK,spaceAfter=14),
  'intro':ParagraphStyle('intro',fontName='Guide',fontSize=12,leading=18,textColor=MUTED,spaceAfter=17),
- 'h':ParagraphStyle('h',fontName='GuideBold',fontSize=13,leading=18,textColor=INK,spaceBefore=13,spaceAfter=6),
- 'p':ParagraphStyle('p',fontName='Guide',fontSize=10.2,leading=15.3,textColor=INK,spaceAfter=9),
- 'small':ParagraphStyle('small',fontName='Guide',fontSize=9,leading=13.5,textColor=MUTED,spaceAfter=7),
+ 'h':ParagraphStyle('h',fontName='GuideBold',fontSize=14,leading=19,textColor=INK,spaceBefore=16,spaceAfter=6),
+ 'p':ParagraphStyle('p',fontName='Guide',fontSize=11.5,leading=17.8,textColor=INK,spaceAfter=9),
+ 'small':ParagraphStyle('small',fontName='Guide',fontSize=10,leading=15,textColor=MUTED,spaceAfter=7),
 }
 def P(text,style='p'):return Paragraph(text,styles[style])
 def section(title,text):return [P(title,'h'),P(text)]
@@ -44,71 +44,61 @@ pages=[]
 def page(n,title,intro,body):
  if pages:pages.append(PageBreak())
  pages.extend([P(f'GUIA DE USO  /  {n:02d}','kicker'),P(title,'title'),P(intro,'intro'),*body])
-page(1,'Informação para quem ensina','Conheça o Voz do Professor e comece a usar a plataforma em poucos passos.',[
- *section('O que é o projeto','O Voz do Professor reúne notícias, direitos, oportunidades e experiências docentes para fortalecer a informação profissional, a autonomia e a valorização de quem ensina. É um produto técnico-tecnológico de pesquisa com foco na educação básica e na região de Franca (SP).'),
- *section('Autoria e pesquisa','Idealização e desenvolvimento: <b>Matheus da Silva Andrade</b>, mestrando em Planejamento e Análise de Políticas Públicas, na Faculdade de Ciências Humanas e Sociais da Unesp, câmpus de Franca. Orientação: <b>Prof. Dr. Genaro Alvarenga Fonseca</b>.'),
- box('Comece por aqui','<b>1.</b> Abra '+link('#/perfil','Minha Sala de Aula')+' e salve sua região.<br/><b>2.</b> Explore '+link('#/direitos','Direitos e Notícias')+' ou '+link('#/oportunidades','Oportunidades')+'.<br/><b>3.</b> Para uma consulta nova com IA, escolha os filtros e uma pergunta.<br/><b>4.</b> Confira as fontes e guarde o que interessa na sua Sala de Aula.'),
- *section('Acesso aberto, sem cadastro','Não é necessário criar conta. Preferências, favoritos e consultas salvas ficam neste navegador. A IA organiza informações com referências; a autoria pedagógica e as decisões de ensino permanecem com o professor.'),
- P('Edição 3.5.0 · 4 de novembro de 2026<br/>'+link('','Abrir o Voz do Professor'),'small'),
+page(1,'Informação para quem ensina','Guia do Voz do Professor • vozdoprofessor.com.br',[
+ *section('O projeto','O Voz do Professor reúne notícias, direitos, oportunidades e experiências docentes. É um produto de pesquisa de mestrado com atenção à educação básica e à região de Franca (SP).'),
+ box('Por onde começar?','Para ler uma notícia, abra '+link('#/direitos','Direitos e Notícias')+'. Para descobrir escolas ou procurar uma vaga, escolha '+link('#/trabalhos','Trabalhos')+'. Para compartilhar uma experiência, visite '+link('#/voz','Voz do Professor')+'.'),
+ *section('O que posso fazer sem conta?','Leia o catálogo, consulte o mapa e acompanhe as estatísticas. Para salvar, comentar, enviar relatos pelo site ou conversar com o assistente, entre na '+link('#/perfil','Minha Sala de Aula')+'.'),
+ *section('No celular e no computador','Use os hologramas na barra inferior para mudar de seção. No celular os ícones aparecem sem os nomes. A lupa no cabeçalho procura conteúdo. Ao voltar ao início pelo logotipo, você retorna às notícias.'),
+ *section('Autoria e pesquisa','Idealização e desenvolvimento de <b>Matheus da Silva Andrade</b>, mestrando em Planejamento e Análise de Políticas Públicas na Faculdade de Ciências Humanas e Sociais da Unesp, câmpus de Franca. Orientação do Prof. Dr. Genaro Alvarenga Fonseca.'),
+ P(link('#/transparencia','Conheça as fontes, o projeto e as regras de uso'),'small'),
 ])
-page(2,'Notícias, direitos e piso','Abra a seta Filtro personalizado com IA para acessar filtros e consultas.',[
- *section('Explore as categorias','Em '+link('#/direitos','Direitos e Notícias')+', escolha as pílulas Recentes, Notícia, Legislação, Piso salarial, ou Plano de carreira. Os cards identificam categoria, fonte e data. Abra o título para ler o conteúdo e conferir a origem.'),
- *section('Filtrar o catálogo não chama a IA','Preencha país, estado, cidade, assunto e nível de ensino e clique em <b>Filtrar publicações do site</b>. Essa ação procura no acervo já publicado e não consome uma consulta de IA. Se não houver resultado, use <b>Limpar filtros</b> ou amplie a região. A ausência de classificação por cidade não prova ausência de informação sobre ela.'),
- *section('Fazer uma pesquisa nova com IA','Escolha a região e os demais campos. Leia as declarações de elegibilidade e de envio dos filtros ao Google. Marque-as somente se concordar e clique em uma das perguntas propostas. São três confirmações obrigatórias: elegibilidade e termos, envio ao Google e contagem estatística agregada. As consultas individuais atendem regiões do Brasil; o catálogo também tem fontes internacionais.'),
- *section('Consultar o piso salarial','Selecione <b>Piso salarial</b>, confira estado, cidade e rede e use <b>Consultar piso na minha região</b>. Outros botões ajudam a comparar rede e jornada, conferir reajustes ou encontrar a norma. Distinga o piso nacional do vencimento local: ano, jornada, carreira e vínculo podem mudar o valor aplicável.'),
- box('Confira antes de usar','Resumos e respostas por IA podem conter erros. Abra <b>Fontes consultadas</b> ou <b>Conferir fonte original</b> e verifique data, vigência e contexto. Uma notícia sobre uma proposta não torna essa proposta lei. O site não oferece aconselhamento jurídico individual.'),
- *section('Ler do seu jeito','Use os controles de grade ou lista e o botão de modo claro/escuro. Quando disponível, <b>Ouvir</b> inicia a leitura pelo navegador e <b>Citar</b> prepara a referência da publicação.'),
+page(2,'Minha Sala de Aula','Guarde o que encontrou e retome a leitura em outro dispositivo.',[
+ *section('Primeiro acesso','Abra o ícone de conta no cabeçalho e escolha criar conta. Use um e-mail ao qual você tenha acesso. Siga os critérios de senha e confirme o cadastro com o código enviado por e-mail.'),
+ *section('Já usava o endereço antigo?','Acesse '+link('#/perfil','Minha Sala de Aula')+' com a mesma conta. O navegador pode solicitar novo login. Preferências locais do navegador e itens antigos que só existiam no dispositivo podem não aparecer no novo domínio. Preserve o navegador anterior se precisar deles.'),
+ box('Esqueci minha senha','Na tela de entrada, use a opção de recuperação. Confira a caixa de entrada e o spam. Digite o código apenas no site e escolha uma senha exclusiva. Se já usa autenticador, preserve o aplicativo e sua configuração.'),
+ *section('Perfil e favoritos','Ajuste a localização para facilitar as pesquisas. Ao escolher uma foto, arraste para enquadrar, ajuste o zoom e salve. Para guardar um conteúdo, toque no marcador do cartão e consulte seus favoritos na Sala.'),
+ *section('Privacidade no dia a dia','Em computador compartilhado, encerre a sessão ao terminar. Guarde sua senha e seus códigos em local seguro. Não compartilhe dados de estudantes em comentários ou perguntas.'),
+ P(link('#/perfil','Acessar minha conta'),'small'),
 ])
-page(3,'Vagas e concursos','Escolha a área conforme a oportunidade que está procurando.',[
- *section('Oportunidades: comece pela rede privada','A área '+link('#/oportunidades','Oportunidades')+' abre com a rede <b>Privada</b>. Informe cidade, estado, cargo e nível. A busca orienta a IA a consultar páginas de recrutamento, sites de instituições e anúncios públicos de perfis institucionais. Você pode mudar a rede ou escolher Todas.'),
- *section('Entenda o tipo de resultado','<b>Vaga anunciada:</b> há uma oportunidade específica identificada na fonte.<br/><b>Banco de talentos:</b> o empregador recebe perfis para possíveis vagas futuras.<br/><b>Trabalhe conosco:</b> é um canal de candidatura, sem comprovar vaga aberta.<br/>Se não houver evidência atual de vagas privadas, a resposta deve dizer isso, sem substituí-las por concursos.'),
- *section('Perguntas objetivas','Use os botões para ver oportunidades, requisitos, prazos ou canais oficiais de contato. A candidatura acontece no site ou canal indicado pelo empregador, não no Voz do Professor. Confira se o anúncio ainda está ativo antes de enviar currículo ou documentos.'),
- *section('Concursos públicos','Em '+link('#/concursos','Concursos públicos')+', filtre os comunicados já disponíveis ou faça uma consulta nova com IA. Confira o edital original, o cargo, o município e as datas. Um resultado de prova ou uma homologação não significa que as inscrições estejam abertas. A cobertura automática das fontes é parcial.'),
- *section('Guardar oportunidades','Após receber uma resposta, clique em <b>Salvar na Minha Sala de Aula</b>. A consulta, os links e as vagas mencionadas ficam guardados juntos no navegador. Cards publicados também podem ser salvos pelo marcador de favoritos. Links e prazos devem ser conferidos novamente quando você voltar.'),
- box('Radar de Escolas: contatos por região','No '+link('#/radar','Radar de Escolas')+', escolha cidade, estado ou Brasil. Use cidade/UF, o CEP do seu endereço (consulta opcional ao ViaCEP) ou Usar minha localização. A sugestão de cidade pode ser corrigida. Os resultados têm nome, telefone, e-mail e endereço, com 24 por página e navegação Anterior/Próxima. A base CNPJ inclui apenas situação ativa nos arquivos de origem, prioriza nome fantasia e também abrange cursos. Não usa nome civil de empresário individual como substituto da escola. Contatos e funcionamento devem ser confirmados. Para correção ou retirada, consulte Transparência. Não há consulta de IA nem garantia de vagas.'),
+page(3,'Direitos, notícias e IA','Confira a origem de cada informação antes de tomar uma decisão.',[
+ *section('Leia a publicação','Em '+link('#/direitos','Direitos e Notícias')+', abra o título do cartão. Confira a data, o local e a fonte. Para ler o texto integral, siga o link da instituição responsável. A página original pode mudar depois da coleta.'),
+ *section('Procure um tema','A lupa busca no portal. Para uma pergunta, toque no Bigode, o mascote da barra inferior. Entre na sua conta, escolha uma sugestão ou escreva a dúvida. Informe município, estado e rede de ensino quando forem relevantes.'),
+ box('Exemplo de consulta','“Qual é o piso salarial docente em Franca, SP, para a rede municipal? Indique a norma e a jornada de referência.” Confira o ano e a carga horária no documento indicado.'),
+ *section('Como verificar uma resposta','O Bigode usa inteligência artificial. Compare o resumo com a fonte original. Uma proposta ainda em tramitação pode mudar. Em questões funcionais, confirme a norma vigente com a instituição responsável.'),
+ *section('Quando a resposta não chega','Se faltar contexto, detalhe a pergunta. Se houver limite de uso ou indisponibilidade do serviço, consulte os cartões existentes e tente mais tarde. Evite envios repetidos.'),
+ P(link('#/direitos','Abrir o catálogo'),'small'),
 ])
-page(4,'Minha Sala de Aula','Sua região, favoritos, consultas e alertas ficam reunidos em um único espaço.',[
- *section('Defina sua região uma vez','Abra '+link('#/perfil','Minha Sala de Aula')+', escolha país, estado e cidade, ajuste seus interesses e clique em <b>Salvar neste navegador</b>. Essa região preenche os outros formulários. Você pode mudar um filtro para uma consulta sem alterar sua preferência salva.'),
- *section('Usar minha localização','O botão pede autorização ao navegador. A cidade é sugerida pela sede municipal mais próxima, usando uma base no próprio site e cálculo local. Confira e corrija a sugestão se necessário, principalmente em divisas e áreas rurais. As coordenadas de GPS não são enviadas à IA. Recusar a permissão não impede escolher a cidade manualmente.'),
- *section('Publicações favoritas','Use o marcador do card ou o botão <b>Salvar</b> nos detalhes para guardar notícias, leis e publicações. Elas aparecem em <b>Publicações que você salvou</b>. O marcador permite remover o favorito. Uma cópia local pode ficar desatualizada; verifique a fonte e os avisos ao abri-la.'),
- *section('Consultas salvas','O botão <b>Salvar na Minha Sala de Aula</b> guarda a resposta inteira com seus links. São até 20 consultas por 90 dias. Use <b>Apagar esta consulta</b> para removê-la. Repetir a mesma pergunta com os mesmos filtros durante a sessão pode reutilizar a resposta por até seis horas, sem nova chamada à IA.'),
- *section('Novidades e alertas','A seção <b>Novidades para sua região</b> compara o catálogo com seus interesses quando você abre o site. Marque itens como lidos ou salve-os. Não são enviados e-mails, notificações push ou alertas com o site fechado. O antigo endereço Meus Alertas abre esta mesma Sala de Aula.'),
- box('O que “salvo no navegador” significa','Não há sincronização entre computador e celular ou entre navegadores. Limpar os dados locais pode apagar tudo; a navegação privada pode descartar o conteúdo ao fechar. Quem usa o mesmo navegador pode ver os itens. <b>Apagar meus dados locais</b> limpa essas preferências e coleções. Consultas novas e atualização do catálogo precisam de internet.'),
+page(4,'Escolas, vagas e concursos','Escolha a opção de Trabalhos que corresponde ao seu objetivo.',[
+ *section('Localize uma escola','Em '+link('#/radar','Escolas')+', pesquise pela região ou autorize a localização quando preferir. Escolha o município sugerido e confira os resultados. O mapa acompanha a região selecionada.'),
+ *section('Explore o mapa','Use os controles ou a roda do mouse para ajustar a escala. Toque em um marcador para consultar o cadastro. Na lista, use <b>Onde fica?</b> para destacar o ponto no mapa. A posição pode ser aproximada.'),
+ box('Antes de fazer uma visita','Confirme telefone, e-mail e endereço com a instituição. A presença de um estabelecimento no cadastro não indica vaga aberta.'),
+ *section('Vagas privadas','Abra '+link('#/oportunidades','Vagas privadas')+' e indique disciplina, cidade e distância desejada. Procure o anúncio da instituição para confirmar requisitos, prazo e canal de candidatura.'),
+ *section('Concursos públicos','Em '+link('#/concursos','Concursos públicos')+', procure oportunidades compatíveis com sua formação. Confira edital, retificações, período de inscrição, jornada e remuneração na página oficial da banca.'),
+ P(link('#/trabalhos','Ir para Trabalhos'),'small'),
 ])
-page(5,'Relatos e participação','O envio é feito por você, pelo seu serviço de e-mail. O site não recebe o arquivo.',[
- *section('Como enviar um relato','<b>1.</b> Abra '+link('#/voz','Voz do Professor')+' e baixe o formulário editável.<br/><b>2.</b> Salve uma cópia no seu dispositivo e abra em um leitor de PDF com suporte a formulários.<br/><b>3.</b> Selecione Enviar relato, escreva a mensagem e escolha nome, pseudônimo ou anonimato.<br/><b>4.</b> Confira a autorização de publicação, salve e reabra o PDF para verificar se os campos foram preservados.<br/><b>5.</b> Anexe-o a uma mensagem e envie para <b>vozdoprofessoroficial@gmail.com</b>.'),
- *section('Fotos junto ao relato','Anexe as fotos ao mesmo e-mail do PDF. Informe se autoriza sua publicação; use imagens próprias ou autorizadas, sem identificar alunos ou terceiros. O site não recebe as fotos.'),
- *section('Sugestão, correção ou remoção','Use o mesmo PDF e selecione o motivo adequado. Para corrigir ou remover uma publicação, inclua seu link ou código. Essa opção não autoriza publicar o pedido. Seu contato será o endereço remetente do e-mail; não há necessidade de cadastrar uma conta no site.'),
- *section('Anonimato na publicação','Você pode omitir o nome ou pedir publicação sem identificação. O endereço de e-mail continuará visível ao responsável e ao provedor de e-mail. Evite dados de alunos, terceiros e detalhes que identifiquem pessoas. O responsável revisa e publica manualmente apenas o texto autorizado e a identificação pública escolhida.'),
- *section('Pesquisas e escuta docente','Quando houver uma pesquisa publicada, leia o objetivo, as orientações e o consentimento do instrumento antes de participar. Não presuma que uma publicação de pesquisa seja um resultado ou uma resposta coletada. O site não lê automaticamente os formulários recebidos por e-mail.'),
- box('Se o PDF não salvar seus campos','Baixe o arquivo antes de preencher. Experimente um leitor de PDF que aceite campos editáveis e use Salvar como. Reabra a cópia para conferir o texto antes de enviá-la. Guarde uma cópia do envio e não coloque senhas ou documentos pessoais no formulário.'),
- P(link('formularios/voz-do-professor.pdf','Baixar formulário de relato, sugestão ou remoção'),'small'),
+page(5,'A voz dos professores','Compartilhe experiências sem expor alunos ou terceiros.',[
+ *section('Prepare seu relato','Em '+link('#/voz','Voz do Professor')+', leia as experiências publicadas. Para contribuir, entre em sua conta, escolha um tema e escreva o que aconteceu. Revise o pedido de anonimato e o consentimento antes de enviar.'),
+ box('Proteja as pessoas envolvidas','Retire nomes de alunos, documentos, contatos particulares e detalhes que identifiquem terceiros. Mesmo sem assinatura, uma combinação de escola, turma e data pode identificar pessoas.'),
+ *section('Após o envio','O texto segue para análise. A publicação depende da moderação. Guarde a referência do relato para solicitar correção ou retirada. Um comentário também pode passar por revisão.'),
+ *section('Alternativa por e-mail','Baixe o '+link('formularios/voz-do-professor.pdf','formulário editável')+', abra em um leitor compatível, escolha a finalidade e preencha os campos. Salve uma cópia e confira se as respostas ficaram gravadas. Envie ao endereço indicado no próprio PDF.'),
+ *section('O que significa anonimato?','O nome pode ser omitido na publicação. Se enviar por e-mail, o destinatário e o provedor poderão ver o endereço remetente.'),
+ P(link('#/voz','Abrir a área de relatos'),'small'),
 ])
-page(6,'Estatísticas e dúvidas','Saiba o que os números representam e como resolver os problemas mais comuns.',[
- *section('Como ler as estatísticas','Em '+link('#/estatisticas','Estatísticas')+', escolha o mês inicial e final, até 24 meses, e clique em <b>Aplicar filtros</b>. Os gráficos mostram publicações por categoria, mês e localidade. Relatos e pesquisas são contados como publicações, sem análise dos textos privados ou das respostas enviadas por e-mail.'),
- *section('Assuntos mais procurados','Consultas concluídas com ciência estatística alimentam os contadores por tema, estado e mês. Grupos menores que cinco ficam ocultos. Ausência no gráfico não significa zero; os valores não são visitantes únicos nem representam todos os professores. A IA interpreta contagens do catálogo. Filtrar gráficos não gera chamadas à IA.'),
- *section('Por que a IA pode pedir para aguardar?','Existem limites de consultas, velocidade e orçamento, separados entre si. A configuração desta edição permite até 30 consultas por conexão em 24 horas e 60 chamadas globais, com reserva para o catálogo. Conexões compartilhadas podem dividir a cota. Respeite o prazo informado, evite cliques repetidos e consulte os conteúdos e respostas já salvos.'),
- *section('O uso tem cobrança para mim?','O visitante não paga para consultar. A API é custeada pelo projeto e pode ser pausada ao atingir o orçamento. O painel administrativo apresenta uma <b>estimativa em dólares americanos (US$)</b>, não reais nem uma fatura. Consumo pequeno em dinheiro não elimina limites de chamadas.'),
- *section('Não apareceu resultado','Confira cidade, estado e rede; use Limpar filtros ou amplie a região. Nem toda fonte tem dados locais. O catálogo é atualizado a partir das 08h de Brasília, com até 20 notícias inéditas conforme as fontes e o orçamento. Falhas externas podem reduzir a quantidade. Consultas por IA não garantem encontrar uma vaga ou norma atual.'),
- *section('Atualizações, fontes e privacidade','Consulte '+link('#/transparencia','Transparência')+' para conhecer o projeto, as fontes e seus limites. Funções podem ser temporariamente desativadas. Nenhum sistema é infalível: confira o original antes de tomar decisões. Para sugestões e correções, utilize o formulário e o e-mail descritos na página anterior.'),
- P('Este guia descreve a edição 3.5.0. O site pode receber melhorias após esta data.','small'),
+page(6,'Estatísticas e transparência','Leia os resultados do portal considerando o período e a origem dos dados.',[
+ *section('Escolha o período','Abra '+link('#/estatisticas','Estatísticas')+' e consulte os destaques. Na análise avançada, ajuste o intervalo e os filtros disponíveis. Verifique se o recorte selecionado corresponde ao que deseja comparar.'),
+ *section('Leve os gráficos com você','Na análise avançada, use a opção de baixar o relatório em PDF. Confira o período e os filtros antes de compartilhar. Guarde também a data da consulta, pois o portal recebe atualizações.'),
+ box('O que os números mostram?','Uma mesma pessoa pode abrir várias páginas. Visualizações do portal, alcance no Instagram e número de publicações medem fenômenos diferentes. Não some esses indicadores para estimar pessoas únicas.'),
+ *section('Compare com cuidado','Um mês ainda em andamento cobre menos dias. Alguns dados podem ficar indisponíveis ou agrupados para proteger a privacidade. A ausência de um número não significa zero.'),
+ *section('Fontes e atualizações','Veja a metodologia e o histórico em '+link('#/transparencia','Transparência')+'. A coleta diária começa às 8h de Brasília e depende da disponibilidade das fontes. Consulte o documento original para confirmar mudanças recentes.'),
+ P(link('','Voltar ao Voz do Professor'),'small'),
 ])
-page(7,'Personalize e compartilhe','Novidades da versão 3.5: sua experiência, relatórios e condições transparentes.',[
- *section('Seu nome e sua foto','Abra Minha Sala de Aula pelo cabeçalho. Informe seu nome e clique em Escolher e ajustar foto. Arraste uma imagem ou selecione JPG, PNG ou WebP de até 5 MB; ajuste ampliação e posição, clique em Usar esta foto e salve o perfil. Ao salvar, a imagem é reduzida e guardada só no navegador, sem os metadados do original. Nome e foto não são enviados ao Google. Remova a foto ou apague os dados locais quando quiser.'),
- *section('Relatório estatístico em PDF','Em Estatísticas, escolha meses, estado e categoria e clique em <b>Baixar relatório em PDF</b>. O documento reproduz os gráficos, totais, filtros e limites metodológicos. Categoria filtra o catálogo; estado filtra publicações e consultas. Dados nacionais sem UF não são atribuídos a um estado. Gerar o arquivo não aciona a IA.'),
- *section('Compare os dados com cuidado','Antes de 29/10/2026 a contribuição estatística era opcional. Na versão 3.2, a confirmação da contagem agregada é requisito da consulta com IA. Essa mudança pode afetar comparações. Grupos com menos de cinco registros seguem ocultos. O relatório não contém nome, foto, pergunta ou histórico pessoal.'),
- *section('Menu e leitura em cascata','A entrada abre Direitos e Notícias. No celular, use a barra inferior: Notícias, Vagas, Concursos, Relatos e Mais. Mais abre Radar, Estatísticas e Transparência. Minha Sala de Aula fica no cabeçalho. No computador, as pílulas continuam com rolagem circular e o botão Menu abre ou recolhe a navegação. Use Voltar para retornar dentro do site. Ao abrir uma publicação, o texto principal aparece acima e seus complementos e fontes seguem conectados em cascata. São dados reais da publicação, não comentários inventados. As animações respeitam a opção de reduzir movimento do dispositivo.'),
- *section('Termos e histórico de versões','Leia '+link('#/termos','Termos e Condições')+' antes de consultar a IA. O catálogo pode ser lido sem enviar consultas. '+link('#/versoes','Versões e mudanças')+' mostra as melhorias de cada edição. Ambos ficam em Transparência. O histórico público se chama Estatísticas para Nerds e mostra um resumo; o histórico detalhado é privado. No primeiro clique, um aviso no rodapé pede o aceite dos termos, guardado neste navegador.'),
- *section('Controles do responsável','Ferramentas podem ser temporariamente desativadas pelo proprietário. Por isso alguns botões e áreas descritos aqui podem não aparecer. Fontes, créditos e condições de uso não são removidos de respostas ativas. Sugestões obrigatórias do Google aparecem sob Termos utilizados.'),
-])
-
 def decorate(c,doc):
  w,h=doc.pagesize
  c.setFillColor(RED);c.rect(0,h-8,w,8,fill=1,stroke=0)
  c.setFont('GuideBold',9);c.setFillColor(RED);c.drawString(46,h-35,'VOZ DO PROFESSOR')
  c.setFont('Guide',8);c.setFillColor(MUTED);c.drawRightString(w-46,h-35,'GUIA DA PLATAFORMA')
  c.setStrokeColor(HexColor('#ded9d2'));c.line(46,43,w-46,43)
- c.setFont('Guide',8);c.drawString(46,29,'Edição 3.5.0  |  04/11/2026');c.drawRightString(w-46,29,f'{doc.page} / 7')
+ c.setFont('Guide',8);c.drawString(46,29,'Portal 6.4  |  28/12/2026');c.drawRightString(w-46,29,f'{doc.page} / 6')
  c.linkURL(BASE,(46,20,290,42),relative=0,thickness=0)
 doc=SimpleDocTemplate(str(OUT),pagesize=(595.28,841.89),rightMargin=46,leftMargin=46,topMargin=61,bottomMargin=57,title='Voz do Professor - Guia de uso',author='Matheus da Silva Andrade',subject='Funcionalidades e instruções para usuários da plataforma')
 doc.build(pages,onFirstPage=decorate,onLaterPages=decorate)
