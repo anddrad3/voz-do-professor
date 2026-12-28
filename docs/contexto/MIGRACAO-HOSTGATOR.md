@@ -236,3 +236,11 @@ Depois do corte, só habilitar daily-active, social-active e publisher-active (a
 O pacote 727bdbc passou no GitHub Actions e no cPanel. O crontab da HostGator recebeu uma única linha do Voz, após salvar e comparar a configuração anterior. Execução manual em espera às 15h45 de Brasília, sem tarefas nem acesso ao banco. Verificar se o horário em heartbeat.json avança em execução agendada. O portal privado de ensaio app-v1 não deve ser ativado.
 
 A versão seguinte recupera api/diagnostics (consumido por Versões), POST administrativo de atualização do perfil e verificação editorial. Pedidos aguardam o próximo ciclo elegível, com uma única solicitação pendente por módulo e resposta 202. Exigem autenticação, CSRF e marcador de ativação. Reconsulta social solicitada respeita dez minutos desde a última tentativa. A verificação manual da edição pode antecipar nova tentativa após 15 minutos em caso de falha ou espera. Preservar teto de três tentativas diárias, proteção de execução em curso e orçamento. Os testes locais com dados de demonstração passaram.
+
+## Candidata 6.4.0 e pausa controlada
+
+O agendador do cPanel executou sozinho às 20h15 de 28/12, com estado waiting e zero jobs. Não habilitar cron na origem e no destino simultaneamente. A configuração pública de produção ainda é a 6.3.4 até a troca.
+
+O utilitário hold.mjs é um ponto de entrada temporário no serviço HTTP do Voz em releases/hold-N/server/index.js, com package.json, ambiente e módulo de criptografia da versão original. Conferir current e a versão 6.3.4 antes da substituição atômica. Reiniciar apenas o serviço Voz e verificar o 503 de manutenção. O marcador privado capture só deve ser criado depois da pausa. O processo HTTP proprietário faz a cópia SQLite em modo de leitura e grava o envelope cifrado. O terminal só transfere o envelope. A cópia é bloqueada se houver edição ou envio em curso. Verificar integridade, chaves, mídia e conciliação antes de abrir. O marcador forward permite redirecionar apenas navegação de leitura após ativação. Formulários, APIs e parâmetros não são encaminhados.
+
+Antes da primeira gravação no destino, o retorno é apontar current para releases/20261221-v634 e reiniciar somente o Voz. Depois da primeira gravação pausar ambos, preservar e conciliar conforme a seção de troca reversível. Não remover os dados durante a validação.

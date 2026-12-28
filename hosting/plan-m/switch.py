@@ -68,6 +68,12 @@ try:
     with lease(folder.parent):
         if (folder.parent/'serving').read_text('ascii')!=folder.name:
             unavailable()
+        from datetime import datetime,timezone
+        stamp=datetime.fromtimestamp((folder/'went-live').stat().st_mtime,timezone.utc).isoformat()
+        for key in ('versions','adminVersions'):
+            release=rules[key]
+            release.update(environment='production',status='deployed',deployedAt=stamp,
+                           synchronized=bool(release.get('commit') and not release.get('dirty')))
         main(rules,folder)
 except Exception:
     unavailable()

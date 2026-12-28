@@ -1,8 +1,20 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '6.3.4';
+export const PLATFORM_VERSION = '6.4.0';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-28',
+    status: 'Disponível',
+    commits: ['21355bb', 'f486119', '602065c', '727bdbc', '14bcc9a'],
+    title: 'Domínio próprio e portabilidade do portal',
+    changes: [
+      'O Voz do Professor ganha um endereço próprio e mantém o acesso à sala, ao acervo e às estatísticas.',
+      'O portal pode usar Python, SQLite e PHP no Plano M. Os vídeos são processados separadamente no Render.',
+      'Controles de pausa e cópias cifradas permitem verificar os dados antes da troca de servidor.',
+    ],
+  },
+  {
+    version: '6.3.4',
     date: '2026-12-21',
     status: 'Disponível',
     commits: ['35acc5d'],

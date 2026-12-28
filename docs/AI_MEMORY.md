@@ -1,4 +1,4 @@
-Plano M · Um cron instalado em espera, verificar heartbeat após 16h de Brasília. app-v1 é só ensaio. Recriar com pacote final e cópia congelada antes da virada. Sem serviço ativo na HostGator. Resolver divergência DNS local. Ver docs/contexto/MIGRACAO-HOSTGATOR.md.
+Plano M · 6.4.0 candidata. Cron do destino verificado em espera. Origem 6.3.4, ponto de retorno 31153a5. app-v1 é somente ensaio. Registrar a troca real e os resultados em docs/contexto/MIGRACAO-HOSTGATOR.md.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 
