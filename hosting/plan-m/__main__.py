@@ -126,6 +126,15 @@ if __name__=='__main__':
         check_instagram(bundle)
         from webtest import exercise
         exercise(bundle)
+    elif sys.argv[1:]==['art-test']:
+        from ig_test import art_test
+        art_test(bundle,True)
+    elif sys.argv[1:]==['publish-next']:
+        try:
+            from ig_worker import scheduled
+            scheduled(Path(sys.argv[0]).resolve().parent,rules)
+        except Exception:
+            sys.exit('Publisher unavailable')
     elif sys.argv[1:]==['feed-check']:
         from feeds import check_sources
         check_sources(rules)

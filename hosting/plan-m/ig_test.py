@@ -78,3 +78,86 @@ def check(bundle):
             else:
                 raise ValueError('unsafe retry')
     print('OK Instagram history, pause, window, duplicate sources, ambiguous POSTs and retry refusal')
+    art_test(bundle)
+
+
+def art_test(bundle,real=False):
+    from ig_worker import cycle
+    from ig_art import cover
+    from delivery import serve
+    import base64
+    import hashlib
+    from pathlib import Path
+    import tempfile
+    rules=bundle['rules']
+    now=datetime(2026,12,28,12,tzinfo=ZoneInfo('America/Sao_Paulo'))
+    with closing(scratch(bundle)) as db,tempfile.TemporaryDirectory() as tmp:
+        folder=Path(tmp)
+        sources=folder/'instagram'/'sources'
+        sources.mkdir(parents=True)
+        (folder/'media').mkdir()
+        images=[]
+        for i,raw in enumerate(bundle['fixtures']):
+            photo=base64.b64decode(raw)
+            name=hashlib.sha256(photo).hexdigest()+'.jpg'
+            (sources/name).write_bytes(photo)
+            images.append(dict(file=name,author='Teste',license='CC0 1.0',
+                        licenseUrl='https://creativecommons.org/publicdomain/zero/1.0/',
+                        sourceUrl='https://commons.wikimedia.org/wiki/File:Teste'+str(i)))
+        (sources/'books.json').write_text(json.dumps(dict(images=images)))
+        db.row_factory=sqlite3.Row
+        db.execute("INSERT INTO ai_daily_runs VALUES('2026-12-28','2026-12-28',NULL,'completed','{}')")
+        control(db,'POST','instagram/activate',dict(mode='api',confirmation='SOMENTE NOVAS PUBLICACOES'),dict(publisher=True),rules)
+        def add(ref,extra):
+            data=dict(title='Educação e formação dos professores nas escolas de Franca',type='Notícia',sourceName='Senado Federal',
+                      automatic=True,sourceUrl='https://www12.senado.leg.br/'+ref,
+                      summary='As escolas oferecem oportunidades de formação para professores de várias áreas.',**extra)
+            db.execute("INSERT INTO records(id,kind,data,status,updated_at) VALUES(?,'content',?,'published','2026-12-28')",
+                       (ref,json.dumps(data)))
+        add('test',{})
+        api=Mock(None)
+        def mock_draw(folder,data,name):
+            (folder/'instagram'/(name[:-4]+'.jpg')).write_bytes(photo)
+        def video(folder,record):
+            require(len({p['file'] for p in record['reelImages']})==3)
+            return 'https://voz-professor-reels.onrender.com/media/'+'a'*64+'.mp4'
+        def run():
+            cycle(db,rules,folder,lambda:now,api,network=False,draw=cover if real else mock_draw,video=video)
+        run()
+        def current(ref):
+            return db.execute("SELECT * FROM instagram_queue WHERE record_id=?",(ref,)).fetchone()
+        require(current('test')['status']=='published' and current('test')['asset'].endswith('.mp4'))
+        add('reserved',{})
+        run()
+        require(current('reserved')['status']=='review')
+        name='c'*40+'.jpg'
+        (folder/'media'/name).write_bytes(photo)
+        add('photo',dict(image=name,imageCredit='Foto de teste'))
+        run()
+        require(current('photo')['status']=='scheduled' and current('photo')['asset'].endswith('.jpg'))
+        cfg=dict(origin='https://vozdoprofessor.com.br',publisher=True)
+        env=dict(REQUEST_METHOD='GET',HTTPS='on',HTTP_HOST='vozdoprofessor.com.br',
+                 REQUEST_URI='/instagram-media/'+current('photo')['asset'])
+        def blocked():
+            try:
+                serve(db,rules,cfg,env,folder)
+            except Failure as e:
+                require(e.status==404)
+                return
+            raise ValueError('public preview')
+        blocked()
+        previous=api.post
+        def inspect(action,fields):
+            if action=='media':
+                require(fields['image_url']==cfg['origin']+env['REQUEST_URI'])
+                require(b'Content-Type: image/jpeg' in serve(db,rules,cfg,env,folder))
+            return previous(action,fields)
+        api.post=inspect
+        now+=timedelta(minutes=31)
+        run()
+        require(current('photo')['status']=='published')
+        blocked()
+        db.execute("UPDATE instagram_queue SET status='publishing' WHERE record_id='photo'")
+        run()
+        require(current('photo')['status']=='uncertain' and len(api.calls)==4)
+    print('OK Reel, photo, credits, spacing, restricted delivery and interrupted publisher. GD:',real)

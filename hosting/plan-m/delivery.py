@@ -135,7 +135,19 @@ def serve(db,rules,cfg,env,folder):
     content='text/html; charset=utf-8'
     media=re.fullmatch(r'/(media|api/admin/media)/([0-9a-f]{40}\.jpg)',path)
     download=False
-    if path.startswith('/api/admin/instagram/'):
+    if re.fullmatch(r'/instagram-media/[a-f0-9]{64}\.jpg',path):
+        from ig_queue import eligible,settings
+        name=path.split('/')[-1]
+        guard(cfg.get('publisher') and settings(db)['mode']=='api' and flags['content'],404)
+        row=db.execute("""SELECT * FROM instagram_queue WHERE asset=? AND status IN ('publishing','scheduled')
+                     AND attempts>0 AND media_id IS NULL""",(name,)).fetchone()
+        guard(row and eligible(db,rules,row),404)
+        file=folder/'instagram'/name
+        guard(not file.parent.is_symlink() and not file.is_symlink() and file.is_file() and file.stat().st_size<=1500000,404)
+        body=file.read_bytes()
+        guard(body.startswith(b'\xff\xd8') and body.endswith(b'\xff\xd9'),404)
+        content='image/jpeg'
+    elif path.startswith('/api/admin/instagram/'):
         guard(cfg.get('admin') and identity(True),401)
         limit(db,'preview:'+env['REMOTE_ADDR'],240)
         body=preview(db,folder,path)

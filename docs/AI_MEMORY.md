@@ -1,4 +1,4 @@
-Plano M · DNS da HostGator restabelecido no registro, ainda há caches divergentes. Edição diária testada no cPanel. Fila e reconciliação testadas localmente, inativas. Próximos passos em docs/contexto/MIGRACAO-HOSTGATOR.md. Não apagar a origem.
+Plano M · Ensaio HTTPS por DNS normal e artes com GD passaram na HostGator. Fila e coleta inativas, Meta simulada. Falta corte, dados finais, cron e testes integrados. Ver docs/contexto/MIGRACAO-HOSTGATOR.md. Preservar Alwaysdata.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 
