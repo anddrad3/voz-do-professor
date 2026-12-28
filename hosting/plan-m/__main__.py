@@ -146,6 +146,12 @@ if __name__=='__main__':
             daily(Path(sys.argv[0]).resolve().parent)
         except Exception as error:
             sys.exit('Backup failed: '+type(error).__name__)
+    elif sys.argv[1:]==['provider-check']:
+        try:
+            from providers import check
+            check()
+        except Exception:
+            sys.exit('Incomplete provider check')
     elif sys.argv[1:]==['import-config']:
         try:
             from credentials import cli

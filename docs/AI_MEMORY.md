@@ -1,4 +1,4 @@
-Plano M · cPanel confirmou domínio em pasta própria. Cofre privado importado e conferido. DNS e MX ainda sem troca. Sempre validar integrações, cópia final e restauração antes do corte. Ver docs/contexto/MIGRACAO-HOSTGATOR.md.
+Plano M · domínio vinculado no cPanel, credenciais importadas. Leituras oficiais da Meta e metadados Gemini passaram no servidor. Verificar aprovação para DNS e correio, validar HTTPS, rotinas e cópia final. Ver docs/contexto/MIGRACAO-HOSTGATOR.md.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 
