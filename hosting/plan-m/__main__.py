@@ -118,8 +118,23 @@ if __name__=='__main__':
     rules = bundle['rules']
     if sys.argv[1:]==['selftest']:
         smoke()
+        from social_sync import test
+        test(bundle)
         from webtest import exercise
         exercise(bundle)
+    elif sys.argv[1:]==['social-refresh']:
+        try:
+            from social_sync import scheduled
+            scheduled(Path(sys.argv[0]).resolve().parent,rules)
+        except Exception:
+            sys.exit('Social refresh unavailable')
+    elif sys.argv[1:]==['social-test']:
+        try:
+            from social_sync import live_test
+            live_test(bundle)
+        except Exception as err:
+            import traceback
+            sys.exit('Social check failed: '+type(err).__name__+' lines '+','.join(str(f.lineno) for f in traceback.extract_tb(err.__traceback__)))
     elif sys.argv[1:]==['render-key'] or (len(sys.argv)==3 and sys.argv[1]=='render-test'):
         from render_probe import run
         try:

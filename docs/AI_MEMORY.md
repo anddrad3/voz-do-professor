@@ -1,4 +1,4 @@
-Plano M · 28/12. Ensaio release-test com cópia diária passou na HostGator, sem ativação. Domínio vinculado no cPanel. DNS e e-mail de teste aguardam confirmação. Validar HTTPS, login real, automações e cópia final antes de retirar a origem. Ver docs/contexto/MIGRACAO-HOSTGATOR.md.
+HostGator · 28/12. Ensaio integral privado passou com o backup diário. Perfil e métricas reais do Instagram em leitura validados. DNS e envio de teste aguardam confirmação. Faltam HTTPS, paridade acadêmica, rotinas editoriais, fila, login e cópia final. Produção continua no Alwaysdata. Ver docs/contexto/MIGRACAO-HOSTGATOR.md.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 

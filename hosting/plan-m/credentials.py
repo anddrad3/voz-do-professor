@@ -56,8 +56,7 @@ def read_vault(directory,*,require_meta=True):
     return result
 
 
-def web_config(folder,root):
-    """Private release only. No Meta token or backup credentials in the CGI config."""
+def release_settings(folder,root):
     require(folder.parent==root and re.fullmatch('app-v[1-9][0-9]*',folder.name))
     path=folder/'settings.json'
     for entry in (root,folder,path,folder/'portal.sqlite',folder/'schools.sqlite'):
@@ -70,7 +69,13 @@ def web_config(folder,root):
     owned_parent(root.parent)
     vault=root.parent/settings['credentials']
     restricted(vault)
-    private=read_vault(vault/'vault',require_meta=False)
+    return settings,vault/'vault'
+
+
+def web_config(folder,root):
+    """Private release only. No Meta token or backup credentials in the CGI config."""
+    settings,directory=release_settings(folder,root)
+    private=read_vault(directory,require_meta=False)
     result=dict(origin=ORIGIN,contact='vozdoprofessoroficial@gmail.com',admin=settings['admin'],
                 schools=folder/'schools.sqlite',mfaKey=base64.b64decode(private['mfa'],validate=True))
     if settings['ai']:

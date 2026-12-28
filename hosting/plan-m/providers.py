@@ -25,10 +25,11 @@ def model_info(ai):
     require(response['name']==model and 'generateContent' in response['supportedGenerationMethods'])
 
 
-def meta_read(ig,query):
-    require(re.fullmatch('[0-9]{1,40}',ig['userId']))
+def meta_read(ig,query,*,media_id=None):
+    target=ig['userId'] if media_id is None else media_id
+    require(re.fullmatch('[0-9]{1,40}',target))
     host='graph.facebook.com' if ig.get('mode')=='unified' else 'graph.instagram.com'
-    return json.loads(fetch('https://'+host+'/v27.0/'+ig['userId']+query,
+    return json.loads(fetch('https://'+host+'/v27.0/'+target+query,
                             {'Authorization':'Bearer '+ig['token']}))
 
 
