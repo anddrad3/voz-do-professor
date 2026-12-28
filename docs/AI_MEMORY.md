@@ -1,4 +1,4 @@
-Plano M · Ensaio HTTPS por DNS normal e artes com GD passaram na HostGator. Fila e coleta inativas, Meta simulada. Falta corte, dados finais, cron e testes integrados. Ver docs/contexto/MIGRACAO-HOSTGATOR.md. Preservar Alwaysdata.
+Plano M · Redirecionamento temporário ativo. Instalador reversível e ensaio da fila com Render em validação. Não efetuar corte sem cópia final, origem pausada e conciliação. Ver docs/contexto/MIGRACAO-HOSTGATOR.md.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 

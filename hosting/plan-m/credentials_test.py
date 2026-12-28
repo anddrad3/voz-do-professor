@@ -51,6 +51,8 @@ def check_cgi(folder):
         else:
             raise AssertionError('invalid address')
         send.assert_called_once()
+    from switch_test import exercise as switch_test
+    switch_test(app,folder)
     (vault/'vault').rename(folder/'vault')
     print('OK private web configuration, switches and simulated local delivery')
 

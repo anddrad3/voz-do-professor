@@ -61,6 +61,11 @@ def cycle(db,rules,folder,clock,api,*,network=True,draw=cover,video=render):
             if not eligible(db,rules,item):
                 change(db,item,clock,'review','Confira a fonte, o resumo e a versão publicada.')
                 return
+            legacy='https://amerindia.alwaysdata.net/voz-do-professor/'
+            if (item['asset'] and not item['attempts'] and not item['container_id']
+                    and legacy in (item['caption'] or '')):
+                change(db,item,clock,item['status'],caption=item['caption'].replace(
+                    legacy,'https://vozdoprofessor.com.br/'))
             if not item['asset']:
                 if item['container_id'] or db.execute("SELECT count(*) FROM instagram_queue WHERE asset IS NOT NULL").fetchone()[0]>=500:
                     change(db,item,clock,'review','Verifique o histórico e a capacidade do acervo.')

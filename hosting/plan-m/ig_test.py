@@ -81,7 +81,7 @@ def check(bundle):
     art_test(bundle)
 
 
-def art_test(bundle,real=False):
+def art_test(bundle,real=False,renderer=None):
     from ig_worker import cycle
     from ig_art import cover
     from delivery import serve
@@ -91,8 +91,9 @@ def art_test(bundle,real=False):
     import tempfile
     rules=bundle['rules']
     now=datetime(2026,12,28,12,tzinfo=ZoneInfo('America/Sao_Paulo'))
-    with closing(scratch(bundle)) as db,tempfile.TemporaryDirectory() as tmp:
-        folder=Path(tmp)
+    with closing(scratch(bundle)) as db,tempfile.TemporaryDirectory(dir=renderer) as tmp:
+        folder=Path(tmp)/'synthetic'
+        folder.mkdir(mode=0o700)
         sources=folder/'instagram'/'sources'
         sources.mkdir(parents=True)
         (folder/'media').mkdir()
@@ -120,6 +121,17 @@ def art_test(bundle,real=False):
             (folder/'instagram'/(name[:-4]+'.jpg')).write_bytes(photo)
         def video(folder,record):
             require(len({p['file'] for p in record['reelImages']})==3)
+            if renderer:
+                from ig_art import render
+                from reels import NoRedirect
+                from urllib.request import Request,build_opener
+                import time
+                start=time.monotonic()
+                url=render(folder,record)
+                with build_opener(NoRedirect()).open(Request(url,headers={'Range':'bytes=0-11'}),timeout=25) as res:
+                    require(res.status==206 and res.read(12)[4:8]==b'ftyp')
+                print('OK signed queue to Render, 206 MP4 in',round(time.monotonic()-start,1),'s. Meta mocked.',flush=True)
+                return url
             return 'https://voz-professor-reels.onrender.com/media/'+'a'*64+'.mp4'
         def run():
             cycle(db,rules,folder,lambda:now,api,network=False,draw=cover if real else mock_draw,video=video)
@@ -136,6 +148,8 @@ def art_test(bundle,real=False):
         run()
         require(current('photo')['status']=='scheduled' and current('photo')['asset'].endswith('.jpg'))
         cfg=dict(origin='https://vozdoprofessor.com.br',publisher=True)
+        db.execute("UPDATE instagram_queue SET caption=replace(caption,?,?) WHERE record_id='photo'",
+                   (cfg['origin']+'/','https://amerindia.alwaysdata.net/voz-do-professor/'))
         env=dict(REQUEST_METHOD='GET',HTTPS='on',HTTP_HOST='vozdoprofessor.com.br',
                  REQUEST_URI='/instagram-media/'+current('photo')['asset'])
         def blocked():
@@ -149,6 +163,7 @@ def art_test(bundle,real=False):
         previous=api.post
         def inspect(action,fields):
             if action=='media':
+                require(cfg['origin']+'/' in fields['caption'] and 'alwaysdata.net' not in fields['caption'])
                 require(fields['image_url']==cfg['origin']+env['REQUEST_URI'])
                 require(b'Content-Type: image/jpeg' in serve(db,rules,cfg,env,folder))
             return previous(action,fields)

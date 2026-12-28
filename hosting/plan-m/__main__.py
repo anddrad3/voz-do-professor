@@ -126,30 +126,33 @@ if __name__=='__main__':
         check_instagram(bundle)
         from webtest import exercise
         exercise(bundle)
+    elif sys.argv[1:]==['art-render-test']:
+        from ig_test import art_test
+        try:
+            directory=Path(sys.argv[0]).resolve().parent
+            if directory!=Path.home().resolve()/'voz-professor-migracao':
+                raise ValueError()
+            art_test(bundle,True,directory)
+        except Exception as err:
+            sys.exit('Integrated test failed: '+type(err).__name__)
     elif sys.argv[1:]==['art-test']:
         from ig_test import art_test
         art_test(bundle,True)
-    elif sys.argv[1:]==['publish-next']:
+    elif len(sys.argv) in (4,5) and sys.argv[1]=='switch':
         try:
-            from ig_worker import scheduled
-            scheduled(Path(sys.argv[0]).resolve().parent,rules)
-        except Exception:
-            sys.exit('Publisher unavailable')
+            from switch import cli
+            cli(*sys.argv[2:])
+        except Exception as err:
+            sys.exit('Site switch refused: '+type(err).__name__)
+    elif sys.argv[1:] in (['publish-next'],['daily-refresh'],['social-refresh'],['daily-backup']):
+        try:
+            from switch import run_job
+            run_job(sys.argv[1],rules)
+        except Exception as err:
+            sys.exit('Scheduled task refused: '+type(err).__name__)
     elif sys.argv[1:]==['feed-check']:
         from feeds import check_sources
         check_sources(rules)
-    elif sys.argv[1:]==['daily-refresh']:
-        try:
-            from daily import scheduled
-            scheduled(Path(sys.argv[0]).resolve().parent,rules)
-        except Exception:
-            sys.exit('Daily refresh unavailable')
-    elif sys.argv[1:]==['social-refresh']:
-        try:
-            from social_sync import scheduled
-            scheduled(Path(sys.argv[0]).resolve().parent,rules)
-        except Exception:
-            sys.exit('Social refresh unavailable')
     elif sys.argv[1:]==['social-test']:
         try:
             from social_sync import live_test
@@ -186,12 +189,6 @@ if __name__=='__main__':
             import traceback
             frames=traceback.extract_tb(error.__traceback__)
             sys.exit('Probe failed: '+type(error).__name__+' lines '+','.join(str(f.lineno) for f in frames))
-    elif sys.argv[1:]==['daily-backup']:
-        from snapshot import daily
-        try:
-            daily(Path(sys.argv[0]).resolve().parent)
-        except Exception as error:
-            sys.exit('Backup failed: '+type(error).__name__)
     elif len(sys.argv)==5 and sys.argv[1] in ('release-test','release-stage'):
         try:
             from staging import run
