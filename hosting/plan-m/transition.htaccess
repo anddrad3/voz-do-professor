@@ -1,0 +1,11 @@
+# VDP temporary entry before the final cutover. Keep ACME and the scoped probes available.
+Options -Indexes
+RewriteEngine On
+RewriteCond %{HTTP_HOST} ^(?:www\.)?vozdoprofessor\.com\.br$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
+RewriteRule ^$ https://amerindia.alwaysdata.net/voz-do-professor/ [R=302,L,QSD]
+RewriteCond %{HTTP_HOST} ^(?:www\.)?vozdoprofessor\.com\.br$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
+RewriteRule ^painel/?$ https://amerindia.alwaysdata.net/voz-do-professor/painel [R=302,L,QSD]
+Header always set Referrer-Policy "no-referrer"
+Header always set Cache-Control "no-store"

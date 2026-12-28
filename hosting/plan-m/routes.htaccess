@@ -1,5 +1,7 @@
 Options -Indexes -MultiViews
 RewriteEngine On
+RewriteRule ^\.well-known/(?:acme-challenge|pki-validation)/[a-zA-Z0-9_.-]+$ - [END]
+RewriteRule ^cgi-bin/@HANDLER@$ - [END]
 RewriteRule ^(?:assets/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\.(?:js|mjs|css|woff2?|traineddata\.gz)|theme-init\.js|mascote\.html|logo\.png|instagram-red\.png|instagram-profile\.(?:jpg|svg)|data/(?:municipios\.json|LICENSE-municipios\.txt))$ - [END]
 RewriteRule ^(?:api/.*|media/.*|formularios/.*|guias/.*|leitura(?:/.*)?|painel/?)?$ /cgi-bin/@HANDLER@ [L]
 RewriteRule ^ - [R=404,L]

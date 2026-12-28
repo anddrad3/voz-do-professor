@@ -182,12 +182,17 @@ def dispatch(db, rules, cfg, env, stream):
     return status,data,None
 
 
-def configuration(folder):
+def configuration(folder,domain_probe=False):
     if folder.name.startswith('app-'):
         from credentials import web_config
         return web_config(folder,Path.home().resolve()/'voz-professor-migracao'/'runtime')
     cfg=json.loads((folder/'settings.json').read_text(encoding='utf8'))
-    if not re.fullmatch(r'https://[a-z0-9-]+\.[a-z0-9]+\.meusitehostgator\.com\.br',cfg['origin']):
+    if domain_probe:
+        from credentials import ORIGIN,restricted,require
+        restricted(folder)
+        require(folder.parent==Path.home().resolve()/'voz-professor-migracao' and
+                folder.name.startswith('tmp') and cfg['origin']==ORIGIN and cfg['contact']=='probe@example.invalid')
+    elif not re.fullmatch(r'https://[a-z0-9-]+\.[a-z0-9]+\.meusitehostgator\.com\.br',cfg['origin']):
         raise Failure(503,'Configuração indisponível.')
     cfg['schools']=folder/'schools.sqlite'
     cfg['mfaKey']=(folder/'mfa.key').read_bytes()
@@ -196,12 +201,12 @@ def configuration(folder):
     return cfg
 
 
-def main(rules,folder):
+def main(rules,folder,*,domain_probe=False):
     headers=['Content-Type: application/json; charset=utf-8','Cache-Control: no-store',
              'X-Content-Type-Options: nosniff',"Content-Security-Policy: default-src 'none'; frame-ancestors 'none'"]
     try:
         try:
-            cfg=configuration(folder)
+            cfg=configuration(folder,domain_probe)
         except Exception:
             raise Failure(503,'Configuração indisponível.') from None
         with closing(connect(folder/'portal.sqlite')) as db:

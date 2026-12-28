@@ -1,4 +1,4 @@
-"""Temporary Apache routing rehearsal on the provider hostname, never the domain root."""
+"""Scoped, temporary Apache rehearsal with an isolated synthetic database."""
 import base64
 import hashlib
 import json
@@ -9,7 +9,7 @@ import sys
 import tempfile
 import time
 import zipfile
-from contextlib import closing
+from contextlib import closing,contextmanager
 from http.client import HTTPSConnection
 from pathlib import Path
 
@@ -57,18 +57,66 @@ def stage(package,private,public,handler):
     public.chmod(0o755)
 
 
-def probe(bundle,host):
+@contextmanager
+def handler_file(wrapper,script,domain):
+    # The addon domain does not inherit the primary site's ScriptAlias.
+    # Do not install a wrapper unless this is our empty, dedicated directory.
+    rule=wrapper.parent/'.htaccess'
+    created=False
+    try:
+        if domain:
+            if any(wrapper.parent.iterdir()):
+                raise ValueError('Unexpected handler directory')
+            with rule.open('x') as out:
+                created=True
+                out.write('Options -Indexes +ExecCGI\n<Files "'+wrapper.name+'">\nSetHandler cgi-script\n</Files>\n')
+            rule.chmod(0o644)
+        with wrapper.open('x') as out:
+            out.write(script)
+        try:
+            wrapper.chmod(0o755)
+            yield
+        finally:
+            wrapper.unlink()
+            print('Handler removed')
+    finally:
+        if created:
+            rule.unlink()
+
+
+def probe(bundle,host,*,direct=False):
     from runtime import connect
     from accounts import otp
     from runtime import now
-    if not re.fullmatch(r'[a-z0-9-]+\.[a-z0-9]+\.meusitehostgator\.com\.br',host):
+    domain=host=='vozdoprofessor.com.br'
+    if direct and not domain:
+        raise ValueError('Direct mode requires the canonical host')
+    if not domain and not re.fullmatch(r'[a-z0-9-]+\.[a-z0-9]+\.meusitehostgator\.com\.br',host):
         raise ValueError()
     home=Path.home().resolve()
-    www=home/'public_html'
+    www=home/(host if domain else 'public_html')
     cgi=www/'cgi-bin'
     package=Path(sys.argv[0]).resolve()
     if cgi.resolve(strict=True)!=cgi or package.parent!=home/'voz-professor-migracao':
         raise ValueError()
+    def connection_to_host():
+        connection=HTTPSConnection(host,timeout=20)
+        if domain:
+            # Never re-resolve between checking the IP and sending a request.
+            # Preserve the real hostname for HTTP, SNI and certificate validation.
+            import socket
+            def dial(endpoint,*args,**kwargs):
+                if endpoint!=(host,443):
+                    raise ValueError('Destination')
+                target='192.185.177.96' if direct else socket.gethostbyname(host)
+                if target!='192.185.177.96':
+                    raise ValueError('DNS pending')
+                return socket.create_connection((target,443),*args,**kwargs)
+            connection._create_connection=dial
+        return connection
+    if domain:
+        with closing(connection_to_host()) as precheck:
+            precheck.connect()
     origin='https://'+host
     auth=secrets.token_hex(32)
     with tempfile.TemporaryDirectory(dir=package.parent) as tmp, tempfile.TemporaryDirectory(dir=www,prefix='voz-') as public:
@@ -117,11 +165,11 @@ from web import main
 with zipfile.ZipFile(sys.path[0]) as z:
     rules=json.loads(z.read('contracts.json'))['rules']
 os.environ['REQUEST_URI']=url[{len(prefix)}:]
-main(rules, Path({str(root)!r}))
+main(rules, Path({str(root)!r}),domain_probe={domain!r})
 """
         headers={'X-Voz-Probe':auth,'Content-Type':'application/json','Origin':origin}
         def request(path,status=200,method='GET',data=None):
-            connection=HTTPSConnection(host,timeout=20)
+            connection=connection_to_host()
             try:
                 connection.request(method,prefix+path,json.dumps(data) if data is not None else None,headers)
                 res=connection.getresponse()
@@ -131,14 +179,17 @@ main(rules, Path({str(root)!r}))
                 for name,cookie in res.getheaders():
                     if name.lower()=='set-cookie' and cookie.startswith('voz_session='):
                         headers['Cookie']=cookie.split(';')[0]
-                return res.read(2000000)
+                body=res.read(2000000)
+                if res.getheader('Content-Type','').startswith('application/cgi') or body.startswith(b'#!'):
+                    raise ValueError('Unexecuted CGI')
+                if path=='/api/health' and res.headers.get_content_type()!='application/json':
+                    raise ValueError('Unexpected health response')
+                return body
             finally:
                 connection.close()
-        with wrapper.open('x') as out:
-            out.write(script)
-        try:
-            wrapper.chmod(0o755)
-            request('/api/health')
+        with handler_file(wrapper,script,domain):
+            if json.loads(request('/api/health'))!={'ok':True}:
+                raise ValueError('health')
             html=request('/').decode()
             entry=re.search(r'src="(/assets/main-[\w-]+\.js)"',html)
             if not entry or 'public-bootstrap' not in html or not request(entry[1]):
@@ -171,6 +222,3 @@ main(rules, Path({str(root)!r}))
             request(preview,401)
             request('/api/admin/dashboard',401)
             print('OK HTTPS, static files, private pages, media, PDFs, MFA, GD')
-        finally:
-            wrapper.unlink()
-            print('Handler removed')

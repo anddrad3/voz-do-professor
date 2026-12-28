@@ -141,16 +141,25 @@ if __name__=='__main__':
             run(Path(sys.argv[0]).resolve().parent, bundle['fixtures'], sys.argv[2:])
         except Exception as error:
             sys.exit('Render check failed: '+type(error).__name__+' '+str(getattr(error,'code','')))
+    elif sys.argv[1:]==['transition']:
+        try:
+            from transition import install
+            install()
+        except Exception as error:
+            sys.exit('Transition refused: '+type(error).__name__)
     elif sys.argv[1:]==['cgi']:
         from web import main
         main(rules,Path(sys.argv[0]).resolve().parent)
-    elif len(sys.argv)==3 and sys.argv[1] in ('probe','site-test'):
-        if sys.argv[1]=='site-test':
+    elif len(sys.argv)==3 and sys.argv[1] in ('probe','site-test','site-test-direct'):
+        if sys.argv[1] in ('site-test','site-test-direct'):
             from site_probe import probe
         else:
             from probe import probe
         try:
-            probe(bundle,sys.argv[2])
+            if sys.argv[1]=='site-test-direct':
+                probe(bundle,sys.argv[2],direct=True)
+            else:
+                probe(bundle,sys.argv[2])
         except Exception as error:
             import traceback
             frames=traceback.extract_tb(error.__traceback__)

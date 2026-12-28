@@ -101,6 +101,8 @@ with zipfile.ZipFile(tmp/'portal-check.zip','w',zipfile.ZIP_DEFLATED) as out:
     out.write(src/'snapshot.py','snapshot.py')
     out.write(src/'snapshot_test.py','snapshot_test.py')
     out.write(src/'site_probe.py','site_probe.py')
+    out.write(src/'transition.py','transition.py')
+    out.write(src/'transition.htaccess','transition.htaccess')
     out.write(src/'routes.htaccess','routes.htaccess')
     if 'site' in __import__('sys').argv:
         __import__('sys').path.insert(0,str(src.resolve()))

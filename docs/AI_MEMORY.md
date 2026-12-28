@@ -1,4 +1,4 @@
-HostGator · 28/12. Ensaio integral privado passou com o backup diário. Perfil e métricas reais do Instagram em leitura validados. DNS e envio de teste aguardam confirmação. Faltam HTTPS, paridade acadêmica, rotinas editoriais, fila, login e cópia final. Produção continua no Alwaysdata. Ver docs/contexto/MIGRACAO-HOSTGATOR.md.
+Plano M · 28/12. DNS ns138/ns139 confirmado no Registro.br, AutoSSL válido, e-mail de teste recebido. Entrada 302 temporária para Alwaysdata. Ensaio HTTPS direto passou, DNS normal ainda oscilava. Não retirar a origem. Validar rotinas, fila, funcionalidades acadêmicas, acesso real, cópia final e corte. Ver docs/contexto/MIGRACAO-HOSTGATOR.md.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 
