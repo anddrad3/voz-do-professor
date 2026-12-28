@@ -146,6 +146,13 @@ if __name__=='__main__':
             daily(Path(sys.argv[0]).resolve().parent)
         except Exception as error:
             sys.exit('Backup failed: '+type(error).__name__)
+    elif sys.argv[1:]==['combined-check']:
+        try:
+            from combined import combined
+            combined(rules)
+        except Exception as err:
+            import traceback
+            sys.exit('Combined test refused: '+type(err).__name__+' lines '+','.join(str(f.lineno) for f in traceback.extract_tb(err.__traceback__)))
     elif sys.argv[1:]==['receive-assets']:
         try:
             from assets import receive

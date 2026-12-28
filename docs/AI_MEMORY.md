@@ -1,4 +1,4 @@
-Plano M · domínio e credenciais confirmados na HostGator, leituras Meta e Gemini passaram, 224 arquivos preliminares recebidos e Radar consultado. Sem corte. DNS e certificado pendentes, correio, rotinas e dados finais em docs/contexto/MIGRACAO-HOSTGATOR.md.
+Plano M · 28/12. Vínculo no cPanel, cofre e 224 arquivos privados. Ensaio conjunto passou em cópia diária, 39 tabelas e 50 prévias. DNS, HTTPS, e-mail, login real, automações e corte pendentes. Produção segue no Alwaysdata. Ver docs/contexto/MIGRACAO-HOSTGATOR.md.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 
