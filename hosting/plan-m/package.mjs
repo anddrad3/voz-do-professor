@@ -2,6 +2,8 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import sharp from 'sharp';
 import { z } from 'zod';
+import { education, guidance } from '../../shared/agent-policy.js';
+import { agentAreas, conversationPrompt } from '../../server/modules/agent-context.js';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { defaultFeatures } from '../../shared/features.js';
@@ -38,6 +40,19 @@ const rules = {
   versions: publicReleaseInfo(),
   adminVersions: adminReleaseInfo(),
   categories: STORY_CATEGORIES,
+  agent: {
+    areas: agentAreas,
+    education: education.source,
+    prompt: conversationPrompt({}, [], new Date('2001-01-01')).split('DADOS_JSON=')[0],
+    replies: [
+      'Quem é você?',
+      'Como enviar um relato?',
+      'Como salvar uma notícia?',
+      'Como recuperar a senha?',
+      'Obrigado',
+      '1+1',
+    ].map((message) => guidance({ message })),
+  },
   schemas: Object.fromEntries(
     Object.entries(recordSchemas).map(([kind, schema]) => [kind, z.toJSONSchema(schema)]),
   ),
@@ -70,6 +85,10 @@ with zipfile.ZipFile(tmp/'portal-check.zip','w',zipfile.ZIP_DEFLATED) as out:
     out.write(src/'community.py','community.py')
     out.write(src/'management.py','management.py')
     out.write(src/'editorial.py','editorial.py')
+    out.write(src/'gemini.py','gemini.py')
+    out.write(src/'conversation.py','conversation.py')
+    out.write(src/'agent_test.py','agent_test.py')
+    out.write('public/data/municipios.json','municipios.json')
     out.write(src/'delivery.py','delivery.py')
     out.write(src/'avatar.py','avatar.py')
     out.write(src/'snapshot.py','snapshot.py')

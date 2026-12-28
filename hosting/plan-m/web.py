@@ -17,8 +17,9 @@ def public(db, rules, flags, path, query, cfg):
     if path=='health':
         return {'ok':True}
     if path=='config':
+        from gemini import switches
         return dict(features=flags, contactEmail=cfg['contact'], demo=False,
-                    ai=dict(catalog=False,interactive=False))
+                    ai=switches(cfg.get('ai',{})))
     if path=='versions' and flags['versions']:
         return rules['versions']
     if path=='statistics':
@@ -97,7 +98,8 @@ def dispatch(db, rules, cfg, env, stream):
         value=count(db,flags,rules,path,body,ip)
         return (204 if value is None else 200),value,None
     owner=path.startswith('admin/')
-    if not owner and not path.startswith('member/'):
+    agent=path=='agent/conversation' and method=='POST'
+    if not owner and not path.startswith('member/') and not agent:
         if write_op:
             raise Failure(404,'Área indisponível.')
         query=parse_qs(env.get('QUERY_STRING',''),keep_blank_values=True,max_num_fields=105)
@@ -141,6 +143,12 @@ def dispatch(db, rules, cfg, env, stream):
         return status,data,cookie(token) if token else None
     if not state['user']:
         raise Failure(401,'Entre para continuar.')
+    if agent:
+        if length>32768:
+            raise Failure(413,'A conversa excedeu o limite.')
+        limit(db,'agent:'+ip,10)
+        from conversation import respond
+        return 200,respond(db,cfg,rules,flags,body,ip,raw,state['user']['id']),None
     if method=='POST' and action=='logout':
         logout(db,owner,raw)
         return 200,dict(ok=True),cookie('')

@@ -220,6 +220,8 @@ def exercise(bundle):
             admin('records/survey','POST',dict(poll,questions=poll['questions']*2),400)
             admin('records/survey','POST',poll,201)
             print('OK drafts, editorial validation, publication, archive, audit, withdrawal and pause')
+            from agent_test import exercise_agent
+            exercise_agent(db,rules,cfg,call,admin,c)
             admin('community/members/'+person+'/status','PUT',dict(status='blocked'))
             call('member/space',client=c,expect=401)
             admin('auth/logout','POST')

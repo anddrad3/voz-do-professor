@@ -111,3 +111,9 @@ O pacote vdp-editorial-01 passou em 27/12 na HostGator com dados sintéticos. O 
 ## Ensaio de restauração na HostGator
 
 O selftest Linux do vdp-backup-01 passou no cPanel em 27/12. Em pasta privada temporária com SQLite sintético e chaves descartáveis, confirmou bloqueio de execução concorrente, intervalo diário, permissões, falha com destinatário inválido sem sobrescrever a última cópia e rotação. As duas gerações foram abertas isoladamente e conferidas por integridade, referências, presença de MFA e totais distintos de visualizações. Nenhuma rotina foi agendada. Repetir a restauração da cópia final fora da hospedagem com a chave do proprietário.
+
+## Assistente no Plano M
+
+O pacote vdp-agente-01 passou no cPanel com provedor simulado e dados descartáveis. conversation.py usa a política, textos e instruções gerados a partir do portal. As consultas exigem sessão de membro, CSRF e consentimento. O contexto se limita ao catálogo público de conteúdo e oportunidades, histórico enviado e trecho fornecido. As sugestões iniciais e o pedido de região funcionam localmente. A seleção diferencia vagas privadas e concursos, remuneração e distância entre sedes municipais. A área acadêmica continua bloqueada no adaptador.
+
+Em settings.json privado, a seção ai segue os campos de aiConfig do Node, sem valores secretos no pacote. Sem configuração permanece desativada. gemini.py usa ai_usage, respeita a pausa, as reservas anteriores, o orçamento máximo de R$ 25, limites de conexão, minuto, dia e consumo acumulado quando configurado. O custo é uma estimativa compatível com o código anterior. Bloqueia chamadas simultâneas e não repete falhas. Exercitados saldo, pausa após 429, consentimento, privacidade, respostas sem fontes e classificação das vagas. Faltam validar provedor real, conferir condições e modelo antes do corte e recuperar a reutilização privada temporária de respostas. Não executar com credenciais reais em paralelo à origem.

@@ -41,7 +41,8 @@ def article(row,detail):
 
 
 def reading(db,template,rules,flags,cfg,env,uid):
-    data={'config':dict(features=flags,contactEmail=cfg['contact'],demo=False,ai=dict(catalog=False,interactive=False))}
+    from gemini import switches
+    data={'config':dict(features=flags,contactEmail=cfg['contact'],demo=False,ai=switches(cfg.get('ai',{})))}
     nav='<nav><a class="button small" href="/">Direitos e Notícias</a>'
     if flags['voice']:
         nav+=' <a class="button small" href="/formularios/voz-do-professor.pdf">Formulário de relato</a>'

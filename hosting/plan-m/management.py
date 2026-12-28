@@ -5,7 +5,7 @@ import re
 from classroom import guard
 from community import moderate, page_number
 from reports import meta
-from runtime import features, now, today
+from runtime import features, now
 
 
 def iso():
@@ -20,15 +20,8 @@ def view_report(db):
 
 
 def ai_status(db,cfg):
-    month=today()[:7]
-    start=int(datetime.fromisoformat(month+'-01T00:00:00-03:00').timestamp()*1000)
-    cost=db.execute("SELECT coalesce(sum(cost_microusd),0) FROM ai_usage WHERE billing_mode='paid' AND at>=?",
-                    (start,)).fetchone()[0]
-    rate=max(8,float(cfg.get('accountingBrlPerUsd',8)))
-    budget=max(0,min(25,float(cfg.get('monthlyBudgetBrl',25))))
-    monthly=dict(month=month,estimatedBrl=cost/1e6*rate,budgetBrl=budget,accountingBrlPerUsd=rate,
-                 costMicrousd=cost,limitMicrousd=int(1e6*budget/rate))
-    return dict(configured=False,paused=meta(db,'ai-owner-paused') is True,spending=dict(monthly=monthly))
+    from gemini import status
+    return status(db,cfg.get('ai',{}))
 
 
 def profile(db,method,body,user,idle,rules):

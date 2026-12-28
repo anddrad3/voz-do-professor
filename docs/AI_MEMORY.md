@@ -1,4 +1,4 @@
-Plano M · edição e restauração de duas gerações sintéticas passaram na HostGator. Render testado sem postagem. Aguardar vínculo do domínio, concluir IA, coleta, e-mail, rotinas e conferência final. Ver docs/contexto/MIGRACAO-HOSTGATOR.md.
+Plano M · teste do assistente com provedor simulado aprovado na HostGator. Edição, restauração sintética e Render sem postagem passaram. Faltam domínio, IA real, coleta, e-mail, Meta, rotinas, conferência e corte. Ver docs/contexto/MIGRACAO-HOSTGATOR.md.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 
