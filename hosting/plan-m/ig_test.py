@@ -5,7 +5,7 @@ import json
 import sqlite3
 from zoneinfo import ZoneInfo
 from credentials import require
-from ig_queue import control,enqueue,caption
+from ig_queue import control,enqueue,caption,correct_link
 from ig_send import deliver
 from runtime import Failure,write
 from social_sync import scratch
@@ -14,10 +14,13 @@ from social_sync import scratch
 class Mock:
     def __init__(self,fail):
         self.calls=[]
+        self.captions=[]
         self.fail=fail
 
     def post(self,action,fields):
         self.calls.append(action)
+        if action=='media':
+            self.captions.append(fields['caption'])
         if self.fail==action:
             raise TimeoutError()
         return '123' if action=='media' else '456'
@@ -63,7 +66,14 @@ def check(bundle):
                 return dict(db.execute('SELECT * FROM instagram_queue').fetchone())
             text=caption(json.loads(load()['payload']))
             require('vozdoprofessor.com.br/' in text and '#/detalhe/new' in text)
+            require(not correct_link(dict(record_id='new',caption=text.replace('/new','/another'))))
+            require(not correct_link(dict(record_id='new',caption=text+' https://amerindia.alwaysdata.net/')))
             db.execute("UPDATE instagram_queue SET status='scheduled',asset=?,caption=?",('b'*64+'.jpg',text))
+            if not fail:
+                db.execute("UPDATE instagram_queue SET container_id='123',caption='legacy'")
+                deliver(db,rules,load(),lambda:now,api,None)
+                require(not api.calls and load()['status']=='review')
+                db.execute("UPDATE instagram_queue SET status='scheduled',container_id=NULL,caption=?",(text,))
             deliver(db,rules,load(),lambda:now-timedelta(hours=3),api,None)
             require(not api.calls)
             deliver(db,rules,load(),lambda:now,api,None)
@@ -171,6 +181,10 @@ def art_test(bundle,real=False,renderer=None):
         now+=timedelta(minutes=31)
         run()
         require(current('photo')['status']=='published')
+        require(len(api.captions)==2)
+        for ref,text in zip(('test','photo'),api.captions):
+            require('Leia no portal: https://vozdoprofessor.com.br/?utm_source=instagram&utm_medium=social&utm_campaign=noticias#/detalhe/'+ref in text.splitlines())
+            require('alwaysdata.net' not in text and len(text)<=2200)
         blocked()
         db.execute("UPDATE instagram_queue SET status='publishing' WHERE record_id='photo'")
         run()

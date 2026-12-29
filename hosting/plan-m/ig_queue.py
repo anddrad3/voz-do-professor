@@ -143,11 +143,21 @@ def eligible(db,rules,item):
             ('id','revision','title','type','body','summary','excerpt','sourceName','sourceUrl','reviewedAt')))
 
 
+def portal_link(record_id):
+    return 'https://vozdoprofessor.com.br/?utm_source=instagram&utm_medium=social&utm_campaign=noticias#/detalhe/'+quote(record_id,safe='')
+
+
+def correct_link(item):
+    text=item.get('caption') or ''
+    return ('Leia no portal: '+portal_link(item['record_id']) in text.splitlines()
+            and 'alwaysdata.net' not in text.lower())
+
+
 def caption(data):
     text=data.get('summary') or data.get('excerpt') or data.get('body')
     title=data['title']+'\n\n'
     source=data['sourceUrl']
-    link='https://vozdoprofessor.com.br/?utm_source=instagram&utm_medium=social&utm_campaign=noticias#/detalhe/'+quote(data['id'],safe='')
+    link=portal_link(data['id'])
     tail='\n\nLeia no portal: '+link+'\n\nFonte: '+data['sourceName']+'\n'+source
     if data.get('instagramFormat')=='reel':
         tail+='\nImagens do vídeo (ilustrativas):'

@@ -5,7 +5,7 @@ from datetime import datetime
 from urllib.parse import urlencode
 from urllib.request import Request,build_opener
 from credentials import require,ORIGIN
-from ig_queue import event,settings,eligible
+from ig_queue import event,settings,eligible,correct_link
 from providers import meta_read
 from reels import NoRedirect
 from runtime import write
@@ -71,7 +71,7 @@ def allows_send(db,rules,item,clock):
     cfg=settings(db)
     if (cfg['mode']!='api' or not cfg['startHour']<=now.hour<cfg['endHour'] or not eligible(db,rules,item)
             or item['media_id'] or item['status'] not in ('failed','scheduled') or not item.get('asset')
-            or not item.get('caption') or not 15<=cfg['intervalMinutes']<=180):
+            or not correct_link(item) or not 15<=cfg['intervalMinutes']<=180):
         return False
     edition=db.execute('SELECT status FROM ai_daily_runs WHERE day=?',(now.date().isoformat(),)).fetchone()
     if not edition or edition[0]=='running':
@@ -115,6 +115,14 @@ def deliver(db,rules,item,clock,api,video):
             elif container:
                 with write(db):
                     change(db,item,clock,'uncertain','Aguardando conciliação.',next_at=later(60))
+            return
+        if not correct_link(item):
+            # Never mutate a caption already attached to a Meta container.
+            if container and api.status(numeric(container))=='PUBLISHED':
+                reconcile(db,item,clock,api)
+            else:
+                with write(db):
+                    change(db,item,clock,'review','Confira o link da matéria antes da publicação.')
             return
         if not allows_send(db,rules,item,clock):
             return
