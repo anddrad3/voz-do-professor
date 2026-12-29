@@ -1,7 +1,19 @@
 import { execFileSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { PLATFORM_VERSION } from '../shared/releases.js';
+import { PLATFORM_VERSION, RELEASES } from '../shared/releases.js';
+
+const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
+if (
+  [pkg.version, lock.version, lock.packages[''].version, RELEASES[0].version].some(
+    (version) => version !== PLATFORM_VERSION,
+  ) ||
+  RELEASES.slice(1).some(({ version }) => version === PLATFORM_VERSION)
+) {
+  throw new Error('Confira a versão do portal em package.json, package-lock.json e shared/releases.js.');
+}
+
 let commit = null;
 try {
   commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();

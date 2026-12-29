@@ -1,5 +1,5 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '6.6.0';
+export const PLATFORM_VERSION = '6.6.1';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
