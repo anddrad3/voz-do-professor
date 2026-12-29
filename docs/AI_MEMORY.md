@@ -1,4 +1,4 @@
-HostGator app-v2 · 6.5.1 (145f0d6), anterior 6.5.0 (bfcb5e2). Interface em docs/contexto/PORTAL6.md. Leia o fim de docs/contexto/MIGRACAO-HOSTGATOR.md. Edição 29/12 às 8h inseriu 3 editais de Franca e nenhuma notícia. Implantada nova tentativa para notícias. Primeiro backup restaurado, login e MFA confirmados na migração. Após 21h de Brasília conferir edição, envio real, métricas e rotação com check-automation.mjs. Manter Alwaysdata preservado até validar e não tocar no Ameríndia.
+6.6.0 em validação (docs/contexto/PORTAL6.md). HostGator app-v2 · 6.5.1 (145f0d6), anterior 6.5.0 (bfcb5e2). Interface em docs/contexto/PORTAL6.md. Leia o fim de docs/contexto/MIGRACAO-HOSTGATOR.md. Edição 29/12 às 8h inseriu 3 editais de Franca e nenhuma notícia. Implantada nova tentativa para notícias. Primeiro backup restaurado, login e MFA confirmados na migração. Após 21h de Brasília conferir edição, envio real, métricas e rotação com check-automation.mjs. Manter Alwaysdata preservado até validar e não tocar no Ameríndia.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 

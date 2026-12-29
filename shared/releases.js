@@ -1,8 +1,21 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '6.5.1';
+export const PLATFORM_VERSION = '6.6.0';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-29',
+    status: 'Disponível',
+    commits: ['cb601ec', '1fc10ad'],
+    title: 'O Bigode apresenta as seções em balões de texto',
+    changes: [
+      'Os menus voltam ao topo, inclusive na gestão. O Bigode convida para brincar com mais frequência e apresenta Estatísticas e Transparência sem áudio.',
+      'A barra da IA ficou mais fina no computador. No celular, o mascote acompanha a navegação. O tema segue o dispositivo até uma escolha manual.',
+      'O ícone de perfil abre opções separadas para entrar e criar conta.',
+      'As estatísticas distinguem Direitos e Notícias do acervo completo. O proprietário pode excluir perfis bloqueados após confirmar o identificador.',
+    ],
+  },
+  {
+    version: '6.5.1',
     date: '2026-12-29',
     status: 'Disponível',
     commits: ['2f9a533'],
