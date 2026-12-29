@@ -36,3 +36,8 @@ export function canReadSnapshot(r, enabled) {
     ['Concurso público', 'Processo simplificado'].includes(r.type) ? 'contests' : 'opportunity',
   );
 }
+
+// Limpar a sala não equivale a apagar a identidade e a região da conta.
+export function clearedClassroom({ profile, preferences, view }) {
+  return structuredClone({ favorites: [], profile, preferences, view });
+}

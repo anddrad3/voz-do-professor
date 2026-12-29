@@ -1,6 +1,6 @@
 import { state, enabled, setPrivateSaver } from '../api.js';
 import { unlockPrivateVault, openPrivate } from '../../shared/private-vault.js';
-import { vaultSnapshot, readLegacyVault } from './vault-snapshot.js';
+import { vaultSnapshot, readLegacyVault, clearedClassroom } from './vault-snapshot.js';
 import { toast } from '../ui.js';
 let generation = 0;
 let deadline = 0,
@@ -238,8 +238,9 @@ export async function importOldLocal() {
 }
 export async function erasePrivateState() {
   await saving.catch(() => {});
-  await savePrivateState({ favorites: [] });
-  applyPrivate({});
+  const emptyRoom = clearedClassroom(state);
+  await savePrivateState(emptyRoom);
+  applyPrivate(emptyRoom);
 }
 setPrivateSaver((data) =>
   savePrivateState(data)

@@ -1,6 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readLegacyVault, vaultSnapshot, canReadSnapshot } from '../src/modules/vault-snapshot.js';
+import {
+  readLegacyVault,
+  vaultSnapshot,
+  canReadSnapshot,
+  clearedClassroom,
+} from '../src/modules/vault-snapshot.js';
 
 test('preserva publicações salvas, sem restaurar relatos, pesquisas ou itens removidos', () => {
   const savedRecords = ['school', 'content', 'opportunity', 'story', 'survey', 'content'].map(
@@ -44,4 +49,24 @@ test('respeita controles separados para concursos, vagas e conteúdo privado', (
       canReadSnapshot({ kind }, () => true),
       false,
     );
+});
+
+test('limpar a sala remove itens e conversas e preserva cadastro, interesses e visualização', () => {
+  const saved = {
+    profile: { name: 'Teste', city: 'Franca' },
+    preferences: { news: true, legislation: false },
+    view: 'list',
+  };
+  const initial = {
+    ...saved,
+    favorites: ['1'],
+    savedRecords: [{ kind: 'content', id: '1' }],
+    chats: [{ text: 'teste' }],
+    readAlerts: ['a'],
+    memberUser: { id: 'a' },
+  };
+  const next = vaultSnapshot(clearedClassroom(initial));
+  assert.deepEqual(next, { ...saved, favorites: [], savedRecords: [] });
+  next.profile.name = 'Outro';
+  assert.equal(initial.profile.name, 'Teste');
 });

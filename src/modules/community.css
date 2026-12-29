@@ -63,3 +63,7 @@
 [data-level="2"] .pass-meter:before{background:#20976b;width:100%}
 .mail-check small,.pass-guide small{line-height:1.45}
 @media(prefers-reduced-motion:reduce){.pass-meter:before{transition:none}}
+
+[data-story-editor]:empty{display:none}
+
+[data-story-editor]{scroll-margin-top:calc(var(--header-rest) + 12px)}

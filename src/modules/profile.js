@@ -1,22 +1,9 @@
 import { canReadSnapshot } from './vault-snapshot.js';
-import { photoField, editedPhoto } from './photo-editor.js';
-import { greeting } from './personalization.js';
+import { editedPhoto } from './photo-editor.js';
+import { profileEditor } from './profile-editor.js';
 import { state, loadRecords, localAlerts, savePrivate, enabled } from '../api.js';
 import { savedChats } from './assistant.js';
-import {
-  viewControls,
-  h,
-  heading,
-  field,
-  select,
-  check,
-  recordCards,
-  empty,
-  notice,
-  icon,
-} from '../ui.js';
-const states =
-  'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
+import { viewControls, h, recordCards, empty, notice, icon } from '../ui.js';
 export async function profile(options = {}) {
   if (!enabled('members'))
     return empty(
@@ -43,14 +30,8 @@ export async function profile(options = {}) {
     (partial
       ? notice('Parte do catálogo está indisponível. Seus dados salvos foram preservados.')
       : '') +
-    greeting('Este é seu espaço para guardar publicações, consultas e preferências.') +
-    notice(
-      'Suas preferências, alertas e favoritos são sincronizados pela sua conta. Saia da conta ao usar um computador compartilhado.',
-    ) +
-    `<div class="form-actions"><button class="button" data-action="theme-system">Usar tema automático do dispositivo</button></div>` +
-    (enabled('preferences')
-      ? `<article class="card"><h2>Meu perfil, região e interesses</h2><p class="muted">Nome e foto são opcionais, ficam na conta e não são enviados à IA.</p><form data-form="local-profile"><div class="form-grid">${field('name', 'Como quer ser chamado', p.name || '', 'text', 'maxlength="60"')}${photoField(p.avatar)}${check('removeAvatar', 'Remover minha foto', false)}${field('country', 'País (código de duas letras)', p.country || 'BR', 'text', 'maxlength="2"')}${select('state', 'Estado', states, p.state)}${field('city', 'Cidade', p.city || '')}${field('discipline', 'Disciplina ou área', p.discipline || '')}</div><div class="form-actions"><button type="button" class="button" data-action="geolocate">${icon('locate-fixed')}Usar localização com minha permissão</button></div><div class="stack">${check('news', 'Notícias', state.preferences.news)}${check('legislation', 'Direitos e legislação', state.preferences.legislation)}${check('opportunities', 'Oportunidades', state.preferences.opportunities)}</div><div class="form-actions"><button class="button primary">Salvar na conta</button><button type="button" class="button" data-member-action="erase-vault">Apagar itens da sala</button></div></form></article>`
-      : '') +
+    (enabled('preferences') ? profileEditor(p, state.preferences) : '') +
+    `<div class="room-utility"><button class="button small" data-action="theme-system">${icon('sun')}Usar tema do dispositivo</button></div>` +
     (enabled('favorites')
       ? `<div class="section-title"><h2>Publicações que você salvou</h2></div>${viewControls(state)}<div class="masonry">${favorites.length ? recordCards(favorites, state) : empty('Nenhum favorito salvo', 'Use o marcador nos cards para guardar publicações na conta.')}</div>`
       : '') +
@@ -72,13 +53,15 @@ export const notifications = profile;
 export async function submitProfile(type, form, v) {
   if (type !== 'local-profile') return false;
   const photo = editedPhoto(form);
+  const prior = { profile: state.profile, preferences: state.preferences, filters: state.filters };
+  const owner = state.memberUser;
   state.profile = {
     name: String(v.name || '')
       .trim()
       .slice(0, 60),
     avatar: v.removeAvatar ? '' : photo || state.profile.avatar || '',
     country: v.country.toUpperCase(),
-    state: v.state,
+    state: v.state || '',
     city: v.city.trim(),
     discipline: v.discipline.trim(),
     radius: 0,
@@ -91,6 +74,12 @@ export async function submitProfile(type, form, v) {
     legislation: !!v.legislation,
     opportunities: !!v.opportunities,
   };
-  await savePrivate();
+  const pending = state.profile;
+  try {
+    await savePrivate();
+  } catch (error) {
+    if (owner === state.memberUser && state.profile === pending) Object.assign(state, prior);
+    throw error;
+  }
   return true;
 }

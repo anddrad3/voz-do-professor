@@ -37,22 +37,24 @@ async function content(privateProfile) {
     if (!state.memberUser || state.memberUser.id !== auth.user.id) throw error;
     return `<section class="card"><h1>Minha Sala de Aula</h1><p>Você está conectado. Não foi possível carregar seus itens agora.</p><p role="alert">${h(error.message)}</p><div class="form-actions"><button class="button primary" data-action="retry">Tentar novamente</button><button class="button" data-member-action="logout">Sair</button></div></section>`;
   }
-  let out = `<section class="card"><div class="section-title"><h1>Minha Sala de Aula</h1><button class="button" data-member-action="logout">Sair</button></div><p>${h(auth.user.username)} · sessão de 15 minutos sem atividade.</p>
+  let out = `<section class="room-title"><div class="section-title"><h1>Minha Sala de Aula</h1><button class="button" data-member-action="logout">Sair</button></div><p>${h(auth.user.username)} · sessão de 15 minutos sem atividade.</p>
   ${state.owner ? `<details class="room-settings"><summary>Configurações de gestão</summary><label><input type="checkbox" data-owner-visibility ${localStorage.getItem('voz-management') !== 'hidden' ? 'checked' : ''}> Mostrar gestão privada nesta sala</label></details><details class="owner-panel" ${localStorage.getItem('voz-management') === 'hidden' ? 'hidden' : ''}><summary>Abrir gestão privada</summary></details>` : ''}
   ${state.legacy ? `<details><summary>Importar dados protegidos da versão anterior</summary><form data-form="member-unlock" class="stack">${field('phrase', 'Frase antiga para esta importação', '', 'password', 'required')}<p>Ao importar, os itens passam a usar a proteção da conta no servidor. Importe antes de salvar novos itens.</p><button class="button">Importar agora</button></form></details>` : ''}</section>`;
+  const historyFirst = location.hash === '#/perfil/envios';
+  const roomHeader = out;
   if (state.vaultReady) out += await privateProfile();
-  out += `<article class="card"><h2>Segurança da conta</h2><p>MFA: ${auth.user.mfaEnabled ? 'ativado' : 'não ativado'}.</p>${!auth.user.mfaEnabled && auth.mfaAvailable ? `<form data-form="member-mfa-start" class="stack">${field('password', 'Confirme sua senha para ativar o autenticador', '', 'password', 'required')}<button class="button">Configurar MFA</button></form>` : ''}${pendingMfa ? `<p>Adicione esta chave manualmente no autenticador, sem compartilhá-la:</p><code>${h(pendingMfa.secret)}</code><form data-form="member-mfa-confirm" class="stack">${field('code', 'Código atual do autenticador', '', 'text', 'required pattern="[0-9]{6}" inputmode="numeric"')}<button class="button primary">Confirmar ativação</button></form>` : ''}</article>`;
+  out += `<details class="room-panel" ${pendingMfa ? 'open' : ''}><summary>Segurança da conta</summary><p>MFA: ${auth.user.mfaEnabled ? 'ativado' : 'não ativado'}.</p>${!auth.user.mfaEnabled && auth.mfaAvailable ? `<form data-form="member-mfa-start" class="stack">${field('password', 'Confirme sua senha para ativar o autenticador', '', 'password', 'required')}<button class="button">Configurar MFA</button></form>` : ''}${pendingMfa ? `<p>Adicione esta chave manualmente no autenticador, sem compartilhá-la:</p><code>${h(pendingMfa.secret)}</code><form data-form="member-mfa-confirm" class="stack">${field('code', 'Código atual do autenticador', '', 'text', 'required pattern="[0-9]{6}" inputmode="numeric"')}<button class="button primary">Confirmar ativação</button></form>` : ''}</details>`;
   const boxes = await Promise.allSettled([submissionForm(), submissionStatus()]);
   if (state.memberUser?.id !== auth.user.id)
     throw Error('Sua sessão mudou. Abra a sala novamente.');
-  out += boxes
-    .map((result, i) =>
-      result.status === 'fulfilled'
-        ? result.value
-        : `<p class="muted">${i ? 'Histórico de relatos' : 'Envio de relatos'} indisponível no momento.</p>`,
-    )
-    .join('');
-  return out;
+  const sections = boxes.map((result, i) =>
+    result.status === 'fulfilled'
+      ? result.value
+      : `<p class="muted">${i ? 'Histórico de relatos' : 'Envio de relatos'} indisponível no momento.</p>`,
+  );
+  if (historyFirst) sections.reverse();
+  const submissions = `<details class="room-panel" ${historyFirst ? 'open' : ''}><summary>Relatos e meus envios</summary>${sections.join('')}</details>`;
+  return historyFirst ? roomHeader + submissions + out.slice(roomHeader.length) : out + submissions;
 }
 export async function submitMember(type, form) {
   if (!type.startsWith('member-')) return false;
@@ -99,7 +101,12 @@ export async function memberAction(action) {
     pendingMfa = null;
   } else if (action === 'import-local') await importOldLocal();
   else if (action === 'erase-vault') {
-    if (!confirm('Apagar seus favoritos, consultas e preferências da sua conta?')) return;
+    if (
+      !confirm(
+        'Apagar os itens salvos, conversas e alertas? Seu perfil e seus interesses serão mantidos.',
+      )
+    )
+      return;
     await erasePrivateState();
   }
 }

@@ -257,7 +257,13 @@ async function render({ direction = 1, resetScroll = false, scrollTarget, resizi
     main.dataset.view = mobileView.matches ? 'list' : state.view;
     hydrateSavedChats(main);
     mountPortal(main, area, id, render, { resizing });
+    if (area === 'voz' && id === 'novo') {
+      history.replaceState(history.state, '', '#/voz');
+      void story().catch((error) => toast(error.message));
+    }
     watchProfile(main);
+    if (main.querySelector('.room-editor'))
+      (await import('./modules/profile-editor.js')).bindEditor(main);
     hydrateRadar(main);
     hydrateViews(area === 'trabalhos' ? id || 'radar' : area, id);
     arrangeCards();
@@ -462,6 +468,8 @@ document.addEventListener('click', async (e) => {
         async (p) => {
           try {
             const city = await locateForm(form, p.coords);
+            if (form.dataset.form === 'local-profile')
+              form.dispatchEvent(new Event('input', { bubbles: true }));
             if (form.dataset.form === 'radar') {
               await schoolRegionSelected(form);
               await render();
@@ -495,7 +503,11 @@ document.addEventListener('click', async (e) => {
         );
       return;
     }
-    if (action === 'new-story' || action === 'new-suggestion') {
+    if (action === 'new-suggestion') {
+      location.hash = '#/perfil';
+      return;
+    }
+    if (action === 'new-story') {
       await story();
       return;
     }

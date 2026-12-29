@@ -211,6 +211,7 @@ export function installPhotoEditor() {
       form.elements.avatarData.value = value;
       form.querySelector('[data-photo-preview]').innerHTML = avatar(value);
       if (form.elements.removeAvatar) form.elements.removeAvatar.checked = false;
+      form.elements.avatarData.dispatchEvent(new Event('input',{bubbles:true}));
       close(true);
       toast('Foto preparada. Salve o perfil para concluir.');
     });
