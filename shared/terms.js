@@ -1,6 +1,6 @@
-export const TERMS_VERSION = '2026-12-19';
+export const TERMS_VERSION = '2026-12-29';
 export const TERMS = [
-  ['E-mail de recuperação','O e-mail informado no cadastro e na recuperação é enviado ao provedor de entrega (Alwaysdata) para receber um código temporário. No banco da conta fica uma assinatura criptográfica vinculada ao identificador. O endereço não é exibido no seu perfil. Recuperar a senha não recupera a frase do cofre nem remove o autenticador.'],
+  ['E-mail de recuperação','O e-mail informado no cadastro e na recuperação é enviado ao provedor de entrega da hospedagem para receber um código temporário. No banco da conta fica uma assinatura criptográfica vinculada ao identificador. O endereço não é exibido no seu perfil. Recuperar a senha não recupera a frase do cofre nem remove o autenticador.'],
   [
     'Comentários e participação',
     'Os comentários passam por filtros e moderação antes de se tornarem públicos. A gestão pode vinculá-los à conta. Não publique informações pessoais, ofensas, ameaças ou conteúdo ilícito.',
@@ -19,7 +19,7 @@ export const TERMS = [
   ],
   [
     'Finalidade e acesso',
-    'O Voz do Professor é uma plataforma informativa de pesquisa, idealizada por Matheus da Silva Andrade. A leitura pública é gratuita. Consultas com IA, salvos e envio online de relatos exigem uma conta. As consultas com IA se destinam a profissionais da educação maiores de 18 anos no Brasil.',
+    'O Voz do Professor é uma plataforma informativa de pesquisa, idealizada por Matheus da Silva Andrade. A leitura pública é gratuita. É possível experimentar uma pergunta à IA sem entrar. Para limitar abusos, um identificador derivado da conexão restringe novas tentativas por 24 horas. Este navegador registra que o teste foi usado. Para continuar, salvar ou enviar relatos é preciso entrar. As consultas com IA se destinam a profissionais da educação maiores de 18 anos no Brasil.',
   ],
   [
     'Consultas e fontes',

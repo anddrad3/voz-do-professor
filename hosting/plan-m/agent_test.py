@@ -46,6 +46,13 @@ def exercise_agent(db,rules,cfg,call,admin,client):
             VALUES(?,'opportunity',?,'published',?,0)""",(kind,json.dumps(doc),today()))
     with patch('gemini.request',side_effect=transport) as gateway:
         call(route,'POST',question,expect=401)
+        trial='agent/trial'
+        call(trial,'POST',question,origin='https://other.invalid',expect=403)
+        call(trial,'POST',dict(question,consent=False),expect=400)
+        call(trial,'POST',dict(question,history=[dict(role='user',text='teste')]),expect=400)
+        require('Bigode' in call(trial,'POST',question)[0]['text'])
+        call(trial,'POST',question,expect=401)
+        call(trial,'POST',question,client,409)
         call(route,'POST',question,(client[0],'bad'),403)
         ask(400,consent=1)
         ask(400,message='Senha de pessoa@example.invalid')

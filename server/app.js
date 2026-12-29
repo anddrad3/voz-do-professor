@@ -157,7 +157,10 @@ export function createApp(
     requireMember(req, res, next);
   };
   if (gemini) app.use('/api/assistant', memberAI, memberCsrf, assistantRouter(db, gemini));
-  app.use('/api/agent', memberAI, memberCsrf, agentRouter(db, gemini));
+  app.use('/api/agent',(req,res,next)=>{
+    if(req.path==='/trial' && req.method==='POST' && !req.member && settings(db).features.members) return next();
+    return memberAI(req,res,next);
+  },memberCsrf,agentRouter(db,gemini));
   app.use('/api/traffic', trafficRouter(db));
   app.use('/api/views', viewsRouter(db));
   app.use('/api/schools', schoolsRouter(db, schools));

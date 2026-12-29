@@ -142,6 +142,13 @@ test('agente aplica origem e flags, reutiliza resposta sem repetir IA e não per
     assert.equal((await post()).status, 403);
     setFeatures(db, { ...defaultFeatures(), agent: true, members: true });
     assert.equal((await post()).status, 401);
+    const trial=(overrides={})=>fetch(base.replace('/conversation','/trial'),{
+      method:'POST',headers:{'Content-Type':'application/json',Origin:'https://portal.example'},
+      body:JSON.stringify({...question,area:'guide',message:'Quem é você?',history:[],...overrides})
+    });
+    assert.equal((await trial({consent:false})).status,400);
+    assert.equal((await trial()).status,200);
+    assert.equal((await trial()).status,401);
     const signup = await fetch(base.replace('/agent/conversation', '/member/register'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Origin: 'https://portal.example' },

@@ -1,3 +1,4 @@
+import { budget } from './member-auth.js';
 import { Router, json } from 'express';
 import { createHash } from 'node:crypto';
 import { limiter, clientAddress } from '../security.js';
@@ -34,7 +35,7 @@ export function agentRouter(db, gemini) {
   const router = Router(),
     cache = new Map();
   router.post(
-    '/conversation',
+    ['/conversation', '/trial'],
     limiter(10),
     (req, res, next) => {
       if (
@@ -53,6 +54,20 @@ export function agentRouter(db, gemini) {
         features = settings(db).features;
       if (!features[agentAreas[q.area]])
         return res.status(403).json({ error: 'Esta área está desativada.' });
+      const trial = req.path === '/trial';
+      if (trial) {
+        if (req.member) return res.status(409).json({ error: 'Reabra a conversa na sua conta.' });
+        if (q.history?.length || q.focus?.length || q.document || q.area === 'research')
+          return res.status(400).json({ error: 'Experimente com uma pergunta sem anexos.' });
+        try {
+          budget(db, 'guest-agent:' + (clientAddress(req) || 'unknown'), 1, 86400000);
+        } catch (e) {
+          if (e.status !== 429) throw e;
+          return res
+            .status(401)
+            .json({ error: 'Entre na Minha Sala de Aula para continuar a conversa.' });
+        }
+      }
       const local = guidance(q);
       if (local || (!q.state && needsPlace(q.area, q.message) && !q.document))
         return res.json({
@@ -78,7 +93,7 @@ export function agentRouter(db, gemini) {
         });
       const address = clientAddress(req) || 'unknown';
       const key = createHash('sha256')
-        .update(JSON.stringify({ member: req.member.id, address, q, records, features }))
+        .update(JSON.stringify({ member: req.member?.id, address, q, records, features }))
         .digest('hex');
       const now = Date.now();
       for (const [k, v] of cache) if (v.expires <= now) cache.delete(k);
@@ -108,6 +123,7 @@ export function agentRouter(db, gemini) {
         };
       }
       if (
+        !trial &&
         !db
           .prepare(
             "SELECT 1 FROM member_sessions s JOIN members m ON m.id=s.member_id WHERE s.token=? AND m.status='active' AND s.expires>? AND s.last_activity>?",

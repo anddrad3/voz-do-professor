@@ -38,7 +38,7 @@ function event(db, id, type) {
     Date.now() - 90 * 86400000,
   );
 }
-function budget(db, key, limit, windowMs) {
+export function budget(db, key, limit, windowMs) {
   const at = Date.now();
   db.prepare('DELETE FROM member_limits WHERE until<=?').run(at);
   let salt = db.prepare("SELECT value FROM metadata WHERE key='member-limit-salt'").get()?.value;

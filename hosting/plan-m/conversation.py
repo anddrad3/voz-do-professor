@@ -165,6 +165,15 @@ def respond(db,cfg,rules,flags,body,ip,raw,uid):
     policy=rules['agent']
     area=q['area']
     guard(flags['agent'] and flags['ai'] and flags[policy['areas'][area]],403)
+    if uid is None:
+        from runtime import limit
+        guard(not q['history'] and not q.get('document') and not q['focus'],400)
+        try:
+            limit(db,'guest-agent:'+ip,1,86400000)
+        except Failure as error:
+            if error.status!=429:
+                raise
+            raise Failure(401,'Entre na Minha Sala de Aula para continuar a conversa.')
     local=guide(q,policy)
     response=dict(text=local,local=True,model='Bigode',sources=[],searchSuggestions='',records=[],cached=False,
                   generatedAt=datetime.now(timezone.utc).isoformat().replace('+00:00','Z'))
@@ -198,8 +207,9 @@ def respond(db,cfg,rules,flags,body,ip,raw,uid):
             raise
         response.update(model='Catálogo do portal',text=error.message+(' Confira as referências do catálogo abaixo.' if records else ' Tente novamente mais tarde.'))
     with write(db):
-        state=session(db,False,raw,rules,cfg['mfaKey'])
-        guard(state['user'] and state['user']['id']==uid,401)
+        if uid is not None:
+            state=session(db,False,raw,rules,cfg['mfaKey'])
+            guard(state['user'] and state['user']['id']==uid,401)
         guard(features(db,rules)==flags,409)
         if records:
             guard(retrieve(db,q,flags)[:len(records)]==records,409)

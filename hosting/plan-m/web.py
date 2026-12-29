@@ -106,7 +106,8 @@ def dispatch(db, rules, cfg, env, stream):
         value=count(db,flags,rules,path,body,ip)
         return (204 if value is None else 200),value,None
     owner=path.startswith('admin/')
-    agent=path=='agent/conversation' and method=='POST'
+    trial=path=='agent/trial' and method=='POST'
+    agent=trial or (path=='agent/conversation' and method=='POST')
     if not owner and not path.startswith('member/') and not agent:
         if write_op:
             raise Failure(404,'Área indisponível.')
@@ -149,14 +150,16 @@ def dispatch(db, rules, cfg, env, stream):
         from mailer import account
         status,data,token=account(db,action,body,ip,cfg,rules)
         return status,data,cookie(token) if token else None
-    if not state['user']:
+    if not state['user'] and not trial:
         raise Failure(401,'Entre para continuar.')
+    if trial and state['user']:
+        raise Failure(409,'Reabra a conversa na sua conta.')
     if agent:
         if length>32768:
             raise Failure(413,'A conversa excedeu o limite.')
-        limit(db,'agent:'+ip,10)
+        limit(db,('trial-attempt:' if trial else 'agent:')+ip,10)
         from conversation import respond
-        return 200,respond(db,cfg,rules,flags,body,ip,raw,state['user']['id']),None
+        return 200,respond(db,cfg,rules,flags,body,ip,raw,None if trial else state['user']['id']),None
     if method=='POST' and action=='logout':
         logout(db,owner,raw)
         return 200,dict(ok=True),cookie('')
