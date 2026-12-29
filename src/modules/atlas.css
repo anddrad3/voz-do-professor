@@ -211,3 +211,172 @@ body:has(#main > .atlas) .shell {
     visibility: hidden;
   }
 }
+
+/* A lista usa a rolagem normal da página, independente dos gestos do mapa. */
+#main .atlas {
+  display: grid;
+  gap: 0;
+  align-items: start;
+  --map-h: clamp(270px, calc((100svh - var(--header-rest) - 76px) / 2), 530px);
+  grid-template-columns: minmax(0, 1fr);
+}
+.atlas .atlas-list {
+  min-width: 0;
+  padding: 0 16px 24px;
+  touch-action: pan-y pinch-zoom;
+}
+.atlas .atlas-list :is(.map-caption, #school-results) {
+  margin: 12px 0;
+  width: 100%;
+}
+.atlas .atlas-list .map-caption {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.atlas .map-caption p {
+  margin: 0 0 6px;
+}
+.atlas .school-map-card .school-filters {
+  z-index: 4;
+  top: auto;
+  bottom: 22px;
+  left: 10px;
+  gap: 5px;
+  max-width: calc(100% - 20px);
+}
+.atlas .school-map-card .school-filters button {
+  white-space: nowrap;
+}
+.atlas .school-map-card .school-map-tools {
+  top: 39%;
+  gap: 3px;
+}
+.atlas .school-map-tools button {
+  min-height: 32px;
+  height: 32px;
+  min-width: 32px;
+}
+.atlas .school-map-card .school-region-options:not(:empty) {
+  max-height: calc(var(--map-h) - 80px);
+  overflow-y: auto;
+}
+.atlas
+  .school-map-card:has(.leaflet-popup)
+  :is(.school-filters, .work-choices, .school-map-tools, .map-search) {
+  visibility: hidden;
+}
+.atlas #school-results .school-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (width>=1024px) {
+  #main .atlas {
+    --map-h: calc(100dvh - var(--header-rest));
+    padding-left: clamp(90px, 7.5vw, 118px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #main .atlas .school-map-card {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: var(--header-rest);
+    height: var(--map-h);
+  }
+  .atlas .atlas-list {
+    grid-column: 1;
+    grid-row: 1;
+    padding-inline: clamp(12px, 1.7vw, 28px);
+  }
+  .atlas .map-search {
+    width: calc(100% - 36px);
+    left: 18px;
+  }
+  .atlas .work-choices {
+    top: 75px;
+    left: 18px;
+    right: auto;
+  }
+  .atlas .work-choices .chip {
+    min-height: 36px;
+    font-size: 13px;
+    padding: 0 12px;
+  }
+  .atlas .school-map-card .school-filters {
+    left: 18px;
+    bottom: 118px;
+  }
+  .atlas .school-map-tools {
+    right: 16px;
+  }
+  .atlas .school-map-selection {
+    bottom: 168px;
+  }
+}
+@media (width<1024px) {
+  .atlas .map-search {
+    top: 9px;
+  }
+  .atlas #school-region-search {
+    height: 40px;
+  }
+  .atlas .work-choices {
+    top: 56px;
+  }
+  .atlas .work-choices .chip {
+    font-size: 11px;
+    padding: 0 9px;
+    min-height: 31px;
+  }
+  .atlas .school-filters .button {
+    min-height: 31px;
+  }
+  .atlas .school-map-card .school-map-tools {
+    top: 34%;
+  }
+  .atlas .school-map-card .school-map-tools button {
+    padding: 3px 8px;
+  }
+  .atlas .school-map-selection {
+    display: none;
+  }
+  .atlas .atlas-list .map-caption {
+    font-size: 12px;
+  }
+}
+
+.atlas #school-map {
+  margin: 0;
+  min-height: var(--school-popup-space, 0px);
+}
+.atlas .atlas-list .map-caption {
+  line-height: 1.35;
+}
+#main .atlas-list .map-caption p {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 13px;
+}
+#main .atlas-list .map-caption summary {
+  min-height: 32px;
+  padding: 0;
+  font-size: 13px;
+}
+.atlas-list .school-result-heading:empty {
+  display: none;
+}
+@media (width<1024px) {
+  #main .atlas .school-map-card {
+    position: relative;
+  }
+  #main .atlas .atlas-list .map-caption {
+    margin: 10px 0;
+  }
+  .atlas .school-result-heading {
+    display: none;
+  }
+  .atlas-list .masonry .school-card:first-child {
+    margin-top: 0;
+  }
+}

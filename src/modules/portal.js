@@ -22,6 +22,7 @@ export function bootRoom(render) {
   window.addEventListener('classroom-loaded', account);
   window.addEventListener('voz-session-ended', () => {
     account();
+    document.querySelector('[data-story-editor]')?.replaceChildren();
     document.querySelector('#companion')?.remove();
     document.querySelector('.owner-panel')?.remove();
   });
@@ -184,6 +185,16 @@ export function mountPortal(main, area, id, render, { resizing = false } = {}) {
       'beforeend',
       `<section class="card discussion" data-cs="skip" data-discussion="${h(id)}" hidden></section>`,
     );
+  const atlas = main.querySelector('.atlas');
+  if (atlas) {
+    const map = atlas.querySelector('.school-map-card');
+    const results = atlas.querySelector('#school-results');
+    const list = document.createElement('div');
+    list.className = 'atlas-list';
+    atlas.append(list);
+    list.append(map.querySelector('.map-caption'), results);
+    map.prepend(atlas.querySelector('.school-filters'), atlas.querySelector('.work-choices'));
+  }
   continueCatalog(main);
   void refreshDiscussion(main, area === 'detalhe' ? id : null);
   const panel = main.querySelector('.owner-panel');
