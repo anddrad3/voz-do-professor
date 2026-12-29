@@ -1,4 +1,4 @@
-Candidata 6.5.0 · interface, mapa, narração e uma pergunta visitante. Guia docs/contexto/PORTAL6.md. Produção HostGator app-v2 · 6.4.2 (4366bee), domínio próprio e métricas por formato. Leia o fim de docs/contexto/MIGRACAO-HOSTGATOR.md. Primeiro backup restaurado, login e MFA confirmados, consulta à Meta passou. Próxima tarefa após 29/12 às 21h de Brasília é conferir edição, envio real, métricas e rotação com check-automation.mjs. Preservar o Alwaysdata congelado e o Ameríndia até concluir a conferência.
+HostGator app-v2 · 6.5.0 (bfcb5e2), anterior 6.4.2 (4366bee). Nova interface e pergunta visitante em docs/contexto/PORTAL6.md. Leia o fim de docs/contexto/MIGRACAO-HOSTGATOR.md. Primeiro backup restaurado, login e MFA confirmados na migração. Em 29/12 às 02h17 o Instagram estava configurado. Após 21h de Brasília conferir edição, envio real, métricas e rotação com check-automation.mjs. Preservar o Alwaysdata congelado e o Ameríndia até concluir a conferência.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 
