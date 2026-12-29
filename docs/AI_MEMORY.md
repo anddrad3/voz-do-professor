@@ -1,4 +1,4 @@
-HostGator app-v2 · 6.4.2 em validação sobre 6.4.1 (0022d2b). Leia o fim de docs/contexto/MIGRACAO-HOSTGATOR.md. Conferir /api/versions e a cópia cifrada com check-automation.mjs. Aguardar edição, post real e métricas após a troca e rotação da cópia. Manter Alwaysdata congelado e preservar Ameríndia.
+Produção HostGator app-v2 · 6.4.2 (4366bee), domínio próprio e métricas por formato. Leia o fim de docs/contexto/MIGRACAO-HOSTGATOR.md. Primeiro backup restaurado, login e MFA confirmados, consulta à Meta passou. Próxima tarefa após 29/12 às 21h de Brasília é conferir edição, envio real, métricas e rotação com check-automation.mjs. Preservar o Alwaysdata congelado e o Ameríndia até concluir a conferência.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 
