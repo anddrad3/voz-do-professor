@@ -61,6 +61,7 @@ function createActor() {
       } else {
         lastTap = now;
         react('smile');
+        node.onbigodetap?.();
       }
     },
     reduced,
@@ -134,12 +135,30 @@ function createActor() {
   return { node, model, play, movement };
 }
 
-import { introduce } from './narrator.js';
+const hints = {
+  estatisticas: [
+    'O primeiro número conta só o que aparece em Direitos e Notícias.',
+    'Use a análise avançada para comparar períodos e filtrar por estado.',
+    'Uma pessoa pode abrir várias páginas. Visualizações não são visitantes únicos.',
+    'O PDF acompanha os filtros que você escolher.',
+  ],
+  transparencia: [
+    'Quer saber de onde vêm os dados? Consulte as fontes de cada seção.',
+    'Em Estatísticas para Nerds você encontra as mudanças de cada versão.',
+    'O guia de uso em PDF também está aqui. Você pode ler depois, sem internet.',
+  ],
+};
 let lastInvite = 0,
   invitation = 0,
-  timer;
+  contextualTurns = 0,
+  timer,
+  dismissTip;
+const nextHint = new Map();
 
-function invite(root) {
+function invite(root, page, requested = false) {
+  const lines = hints[page];
+  if (requested && !lines) return;
+  if (requested) dismissTip?.();
   if (
     !actor ||
     document.hidden ||
@@ -147,10 +166,9 @@ function invite(root) {
     root.classList.contains('open') ||
     ['blocked'].includes(root.dataset.mode) ||
     document.querySelector('dialog[open],.bigode-tip') ||
-    actor.node.classList.contains('presenting') ||
     document.documentElement.classList.contains('header-away') ||
     document.activeElement?.matches('input,textarea,select,[contenteditable]') ||
-    Date.now() - lastInvite < 36000
+    (!requested && Date.now() - lastInvite < 36000)
   )
     return;
   const tip = document.createElement('span');
@@ -167,15 +185,23 @@ function invite(root) {
     'Me jogue para o alto e tente me pegar no ar!',
     'Arraste e solte de lado para me ver girar!',
   ];
-  tip.textContent = tips[invitation++ % tips.length];
+  const i = nextHint.get(page) || 0;
+  if (lines && (requested || ++contextualTurns % 3 !== 0)) {
+    tip.textContent = lines[i % lines.length];
+    nextHint.set(page, i + 1);
+  } else {
+    tip.textContent = tips[invitation++ % tips.length];
+  }
   actor.node.append(tip);
   lastInvite = Date.now();
   react(Math.random() < 0.5 ? 'five' : 'smile');
   const abort = new AbortController();
   const dismiss = () => {
+    if (dismissTip === dismiss) dismissTip = null;
     tip.remove();
     abort.abort();
   };
+  dismissTip = dismiss;
   for (const name of ['pointerdown', 'keydown', 'scroll', 'hashchange', 'resize'])
     window.addEventListener(name, dismiss, { once: true, passive: true, signal: abort.signal });
   setTimeout(dismiss, 6800);
@@ -183,7 +209,17 @@ function invite(root) {
 
 export function stage(root, main, page) {
   clearInterval(timer);
+  dismissTip?.();
   actor ??= createActor();
+  const button = actor.node.querySelector('#tap-bigode');
+  button.onpointerenter = (e) => {
+    if (e.pointerType === 'mouse' && hints[page] && !actor.node.querySelector('.bigode-tip'))
+      invite(root, page, true);
+  };
+  button.onfocus = () => {
+    if (button.matches(':focus-visible')) invite(root, page, true);
+  };
+  actor.node.onbigodetap = () => invite(root, page, true);
   const lab = main.querySelector('#model-slot');
   root.classList.toggle('has-stage', !!lab);
   actor.movement.attach(root, lab);
@@ -212,11 +248,10 @@ export function stage(root, main, page) {
     }, 8500);
   } else if (main.querySelector('.lost')) react('e404');
   else if (page !== 'perfil') {
-    if (['estatisticas', 'transparencia'].includes(page)) introduce(main, page, actor);
-    else if (!root.classList.contains('open')) invite(root);
+    if (!root.classList.contains('open')) invite(root, page, !!hints[page]);
     timer = setInterval(() => {
       if (!root.isConnected) clearInterval(timer);
-      else invite(root);
+      else invite(root, page);
     }, 6000);
   }
 }

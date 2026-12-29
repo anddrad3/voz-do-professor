@@ -125,8 +125,8 @@
     margin-right: auto;
   }
   body #companion #runway {
-    width: 66px;
-    height: 56px;
+    width: 46px;
+    height: 40px;
   }
   body #companion .ask-line [data-sections] {
     display: none;
@@ -226,8 +226,7 @@
     background: none;
     border: 0;
   }
-  #bigode-seat::before,
-  body:has(#companion[data-mode='menu']:not(.has-stage)) #bigode[data-phase='home']::after {
+  #bigode-seat::before {
     display: none;
   }
   :root.header-away body > .menu-control:not(:has(:focus-visible)) {
@@ -236,15 +235,17 @@
     visibility: hidden;
   }
   body #companion:not(.has-stage) #runway {
-    display: none;
+    display: block;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    margin: 0 1px 0 0;
   }
   body #companion .dock-shell {
     max-height: calc(var(--available, 100dvh) - 94px - env(safe-area-inset-bottom));
   }
   body #companion .ask-line button[data-sections]:not([hidden]) {
-    position: absolute;
-    bottom: calc(100% + 9px);
-    right: 6vw;
+    position: static;
     color: #d61534;
     background: var(--nav-panel);
     box-shadow: var(--nav-shadow);
@@ -406,13 +407,6 @@
   }
 }
 
-@media (width>=1024px) {
-  body #bigode:not(.lab-mode)[data-phase='home'] iframe {
-    top: -10%;
-    left: -9%;
-  }
-}
-
 .header .header-actions #account-link:not([hidden]) {
   display: inline-flex;
   width: 42px;
@@ -505,7 +499,7 @@
     border-radius: 21px;
   }
   body #companion .dock-hints {
-    padding: 0 0 4px 71px;
+    padding: 0 0 4px 52px;
     max-height: 34px;
   }
   body #companion .dock-hints button {
@@ -515,7 +509,7 @@
     padding-inline: 11px;
   }
   body #companion #runway {
-    width: 66px;
+    width: 46px;
     height: 40px;
     min-height: 0;
   }
@@ -543,66 +537,135 @@
 }
 :root.header-away
   body:has(#companion:not(.open):not(:focus-within))
-  #bigode:not(.lab-mode)[data-phase='home']:not(.presenting) {
+  #bigode:not(.lab-mode)[data-phase='home'] {
   opacity: 0;
   visibility: hidden;
-}
-.guide-notes {
-  max-width: 48rem;
-  margin: 12px 0 22px;
-  text-align: left;
-  border-left: 2px solid var(--nav-red);
-  padding-left: 14px;
-}
-#main .guide-notes p {
-  display: block;
-  color: var(--muted);
-  font-size: clamp(0.88rem, 1.4vw, 1rem);
-  line-height: 1.5;
-  margin: 0;
-}
-.guide-notes.writing p:not(.placed) {
-  opacity: 0;
-}
-#bigode.presenting {
-  z-index: 2147483000;
-  pointer-events: none;
-}
-#bigode.presenting #tap-bigode {
-  pointer-events: none;
-}
-.guide-verse {
-  position: fixed;
-  pointer-events: none;
-  z-index: 2147483001;
-  opacity: 0;
-  background: var(--nav-panel);
-  border: 1px solid var(--nav-ring);
-  color: var(--nav-ink);
-  font-weight: 620;
-  font-size: clamp(15px, 1.6vw, 19px);
-  line-height: 1.4;
-  border-radius: 23px 23px 23px 5px;
-  box-shadow: 0 10px 34px #10102424;
-  padding: 16px 19px;
-  transform-origin: left center;
-}
-.guide-verse.from-right {
-  border-radius: 23px 23px 5px 23px;
-  transform-origin: right center;
-}
-.guide-verse::after {
-  content: '';
-  display: inline-block;
-  width: 2px;
-  height: 1em;
-  vertical-align: middle;
-  background: var(--nav-red);
 }
 @media (prefers-reduced-motion: no-preference) {
   #bigode:not(.lab-mode)[data-phase='home'] {
     transition:
       opacity 0.2s,
       visibility 0.2s;
+  }
+}
+
+@media (width >= 1024px) {
+  :root.header-away body > .menu-control:not(:has(:focus-visible)) {
+    opacity: 0;
+    pointer-events: none;
+    translate: -16px 0;
+  }
+  body #bigode:not(.lab-mode)[data-phase] iframe {
+    top: 50%;
+    left: 50%;
+    transform-origin: center;
+    transform: translate(-50%, -50%) scale(calc(var(--scale) * 1.18));
+  }
+  body
+    #bigode:not(.lab-mode):is(:has(#tap-bigode:hover), [data-phase='held'], [data-phase='fly'])
+    iframe {
+    transform: translate(-50%, -50%) scale(calc(var(--scale) * 1.6));
+  }
+  body #bigode:not(.lab-mode) .bigode-tip {
+    left: -4px;
+    bottom: calc(100% + 15px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #bigode:not(.lab-mode) iframe {
+    transition:
+      transform 0.23s cubic-bezier(0.2, 0.8, 0.25, 1),
+      opacity 0.15s;
+  }
+}
+@media (width<1024px) {
+  body #companion .dock-shell {
+    padding: 6px;
+    border-radius: 22px;
+  }
+  body #companion .dock-hints {
+    gap: 5px;
+    padding: 0 0 5px;
+    max-height: 36px;
+  }
+  body #companion .dock-hints button {
+    font-size: 12px;
+    min-height: 29px;
+    height: 29px;
+    padding: 0 10px;
+    gap: 3px;
+    line-height: 1.2;
+  }
+  body #companion[data-mode='compact'] .dock-hints {
+    max-height: 0;
+    padding: 0;
+  }
+  body #companion .ask-line {
+    gap: 3px;
+    min-height: 39px;
+  }
+  body #companion .ask-line button,
+  body #companion .ask-line button[data-sections]:not([hidden]) {
+    min-width: 34px;
+    width: 34px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+    box-shadow: none;
+  }
+  body #companion .ask-line button svg {
+    width: 17px;
+    height: 17px;
+  }
+  body #companion:not(.open) .ask-line textarea {
+    min-height: 37px;
+    height: 37px;
+    padding: 8px 2px;
+  }
+  body #companion .ask-line button[data-sections]:not([hidden]) {
+    background: var(--soft);
+    color: var(--nav-red);
+    border: 0;
+  }
+  body:has(#companion[data-mode='menu']:not(.has-stage)) #bigode[data-phase='home']::after {
+    content: 'AI';
+    display: block;
+    bottom: -2px;
+    right: -3px;
+  }
+}
+
+@media (width<1024px) {
+  body:has(#companion:is([data-mode='expanded'], [data-mode='compact']))
+    #bigode:not(.lab-mode)
+    .bigode-tip {
+    left: -26px;
+    bottom: calc(100% + 46px);
+  }
+  body:has(#companion:is([data-mode='expanded'], [data-mode='compact']))
+    #bigode:not(.lab-mode)
+    .bigode-tip::after {
+    left: 38px;
+  }
+  body #companion .ask-line textarea {
+    min-width: 0;
+    flex: 1;
+  }
+}
+@media (width<370px) {
+  body #companion {
+    width: calc(100vw - 12px);
+  }
+  body #companion .ask-line {
+    gap: 1px;
+  }
+  body #companion:not(.has-stage) #runway {
+    width: 31px;
+    height: 31px;
+  }
+  body #companion .ask-line button,
+  body #companion .ask-line button[data-sections]:not([hidden]) {
+    min-width: 32px;
+    width: 32px;
   }
 }

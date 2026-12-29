@@ -86,6 +86,9 @@ import {
   Signal,
   LockKeyhole,
   ChevronUp,
+  LayoutGrid,
+  Camera,
+  Trash2,
   Music,
 } from 'lucide';
 const icons = {
@@ -149,6 +152,9 @@ const icons = {
   Signal,
   LockKeyhole,
   ChevronUp,
+  LayoutGrid,
+  Camera,
+  Trash2,
   Music,
 };
 export const h = (v) =>
@@ -272,7 +278,9 @@ function newsCard(r, ctx, mixed) {
   const dateLabel =
     date &&
     (date === r.sourceDate ? 'Data da fonte' : 'Publicação no portal') + ' · ' + fmtDate(date);
-  const summary = r.sourceOnly ? '' : (r.aiGenerated ? r.body || r.summary : r.summary || r.excerpt || r.body) || '';
+  const summary = r.sourceOnly
+    ? ''
+    : (r.aiGenerated ? r.body || r.summary : r.summary || r.excerpt || r.body) || '';
   const direct = !summary && safeUrl(r.sourceUrl);
   const scope = r.scope ? [r.scope, r.state].filter(Boolean).join(' · ') : '';
   const level = r.level && r.level !== 'Todos' ? r.level : '';
@@ -292,9 +300,11 @@ function newsCard(r, ctx, mixed) {
     </div>
     <h3><a href="${url}">${h(r.title)}</a></h3>
     ${summary ? `<p class="news-summary">${h(summary)}</p>` : ''}
-    ${direct
-      ? `<a href="${direct}" class="news-more" target="_blank" rel="noopener noreferrer" aria-label="Ler na fonte: ${h(r.title)}">Ler na fonte${icon('arrow-up-right')}</a>`
-      : `<a href="${url}" class="news-more" aria-label="Ler mais sobre ${h(r.title)}">Ler mais${icon('arrow-right')}</a>`}
+    ${
+      direct
+        ? `<a href="${direct}" class="news-more" target="_blank" rel="noopener noreferrer" aria-label="Ler na fonte: ${h(r.title)}">Ler na fonte${icon('arrow-up-right')}</a>`
+        : `<a href="${url}" class="news-more" aria-label="Ler mais sobre ${h(r.title)}">Ler mais${icon('arrow-right')}</a>`
+    }
     <footer>
       ${
         tags.length || mixed || views

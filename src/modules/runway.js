@@ -63,9 +63,9 @@ export function runway(node, model, onTap, reduced, signal) {
     lab || (inMenu() ? document.querySelector('#bigode-seat') : dock.querySelector('#runway'));
   const destination = () => {
     const rect = home().getBoundingClientRect();
-    if(!lab&&!inMenu()){
-      const shell=dock.querySelector('.dock-shell');
-      rect.y-=shell.getBoundingClientRect().top-dock.getBoundingClientRect().top;
+    if (!lab && !inMenu()) {
+      const shell = dock.querySelector('.dock-shell');
+      rect.y -= shell.getBoundingClientRect().top - dock.getBoundingClientRect().top;
     }
     return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, size: rect.width };
   };
@@ -83,14 +83,16 @@ export function runway(node, model, onTap, reduced, signal) {
   }
   function sync() {
     if (!dock?.isConnected || !home()?.isConnected) return;
-    node.hidden = !lab && (dock.dataset.mode === 'blocked'||(!inMenu() && matchMedia('(width < 1024px)').matches));
+    node.hidden = !lab && dock.dataset.mode === 'blocked';
     if (node.hidden) return;
     const seat = document.querySelector('#bigode-seat');
     seat.tabIndex = lab ? 0 : -1;
     seat.setAttribute('aria-hidden', String(!lab));
     button.setAttribute(
       'aria-label',
-      inMenu() ? 'Abrir o chat com o Bigode' : 'Bigode · Abrir bastidores com dois toques ou Enter',
+      inMenu()
+        ? 'Abrir o chat com o Bigode. Dois toques para brincar.'
+        : 'Bigode · Abrir bastidores com dois toques ou Enter',
     );
     if (busy()) return;
     const target = destination();
@@ -239,15 +241,24 @@ export function runway(node, model, onTap, reduced, signal) {
     setPhase('held');
     if (!reduced.matches) model.send('motion', { phase });
   }
-  let suppress = false;
+  let suppress = false,
+    pendingTap;
+  function cancelTap() {
+    clearTimeout(pendingTap);
+    pendingTap = null;
+  }
+  signal.addEventListener('abort', cancelTap, { once: true });
   button.onpointerdown = (e) => {
     if (drag || e.button !== 0 || !e.isPrimary) return;
     const catching = busy();
+    const second = !!pendingTap;
+    cancelTap();
     cancel();
     suppress = false;
     model.send('gesture');
     const now = performance.now();
     drag = {
+      second,
       id: e.pointerId,
       ox: x,
       oy: y,
@@ -301,6 +312,7 @@ export function runway(node, model, onTap, reduced, signal) {
       hist.push([now, e.clientX, e.clientY]);
     unit = Math.max(50, innerHeight / 15);
     const speed = throwVelocity(e.type === 'pointerup' ? hist : [], now, unit);
+    button.dataset.second = String(d.second);
     suppress = d.spin || phase === 'held' || e.type !== 'pointerup';
     if (d.spin) model.send('release', { speed: cl(speed.vx * unit * 0.012, -24, 24) });
     if (phase !== 'held') {
@@ -331,8 +343,17 @@ export function runway(node, model, onTap, reduced, signal) {
       returnHome();
       return;
     }
-    if (inMenu()) home().click();
-    else onTap(e);
+    if (!inMenu()) return onTap(e);
+    if (!e.detail) return home().click();
+    if (button.dataset.second === 'true' || e.detail === 2) {
+      cancelTap();
+      location.hash = '#/bastidores';
+      return;
+    }
+    pendingTap = setTimeout(() => {
+      pendingTap = null;
+      if (inMenu() && !busy()) home().click();
+    }, 340);
   };
   const observer = new ResizeObserver(sync);
   const changed = new MutationObserver(schedule);
@@ -361,6 +382,7 @@ export function runway(node, model, onTap, reduced, signal) {
     observer.disconnect();
   });
   function attach(root, slot) {
+    cancelTap();
     dock = root;
     lab = slot;
     drag = null;
