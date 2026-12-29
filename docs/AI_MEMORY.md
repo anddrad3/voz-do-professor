@@ -1,4 +1,4 @@
-Plano M · 6.4.0 em app-v2, 6.4.1 candidata. Login confirmado. Cron ativo, API social e MP4 testados. Falta comprovar edição e envio reais pós-corte, caixa e recuperação. Ver fim de docs/contexto/MIGRACAO-HOSTGATOR.md. Preservar Ameríndia e origem congelada. Não restaurar 31153a5 sem conciliar dados.
+Produção HostGator app-v2 · 6.4.1 (0022d2b). Confirmados login real, restauração cifrada, chave da caixa, paridade e teste de Reel sem publicar. URE de Franca adaptada, IFSP retorna 403 no servidor. Alwaysdata congelado, preservar Ameríndia. Leia o fim de docs/contexto/MIGRACAO-HOSTGATOR.md antes de retirar a origem ou reverter. Aguardar evidência de edição, postagem real, métricas e rotação no destino.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 

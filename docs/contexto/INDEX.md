@@ -1,4 +1,4 @@
-**Produção 6.4.0** · [HostGator, Render, troca e retorno](MIGRACAO-HOSTGATOR.md). Comece pelo registro da troca de 28/12 ao final do guia. Os guias anteriores descrevem também a versão Node.
+**Produção 6.4.1** · [HostGator, Render, troca e retorno](MIGRACAO-HOSTGATOR.md). Comece pelo registro da troca de 28/12 ao final do guia. Os guias anteriores descrevem também a versão Node.
 
 **Portal 6** · [Sala, gestão, assistente, navegação e Instagram](PORTAL6.md). Consulte antes dos guias históricos para essas áreas.
 
