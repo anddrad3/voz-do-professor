@@ -74,6 +74,7 @@ export function acceptMemberSession(data) {
   if (!previous) generation++;
   session = { user: data.user, csrf: data.csrf, expiresAt: data.expiresAt };
   state.memberUser = data.user;
+  if(!previous)queueMicrotask(()=>window.dispatchEvent(new Event('voz-member-ready')));
   arm(data.idleDeadline);
   return data;
 }

@@ -14,6 +14,8 @@ import './portal.css';
 import './modules/news-card.css';
 import './modules/site-header.css';
 import './modules/mobile-rail.css';
+import './modules/reading.css';
+import {installTermsGate} from './modules/terms-gate.js';
 import { installHeader, routeTitle } from './modules/site-header.js';
 import { mountPortal, workPage, refreshDiscussion, bootRoom, notFound } from './modules/portal.js';
 import {
@@ -69,10 +71,16 @@ const nav = [
   ['versoes', 'Estatísticas para Nerds', 'clock', 'versions'],
   ['transparencia', 'Transparência', 'shield-check', null],
 ];
-let version = 0,
-  speechId = null;
+import {audioAction,endPresentation,syncSpeed} from './modules/narrator.js';
+let version=0;
 const routeTrail = [location.hash || '#/direitos'];
 function theme(value) {
+  if(document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const transition=document.startViewTransition(()=>setTheme(value));
+    transition.ready.catch(()=>{});
+  } else setTheme(value);
+}
+function setTheme(value) {
   value = applyTheme(value);
   const b = document.querySelector('#theme-toggle');
   b.setAttribute('aria-label', value === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro');
@@ -230,6 +238,7 @@ async function render({ direction = 1, resetScroll = false, scrollTarget, resizi
           output = notFound();
       }
     if (revision !== version) return;
+    endPresentation();
     await leaveContent(main, direction);
     if (revision !== version) return;
     if (resetScroll) window.scrollTo({ top: 0, behavior: 'instant' });
@@ -249,10 +258,15 @@ async function render({ direction = 1, resetScroll = false, scrollTarget, resizi
     main.dataset.view = mobileView.matches ? 'list' : state.view;
     hydrateSavedChats(main);
     mountPortal(main, area, id, render, { resizing });
+    if(area==='perfil' && id==='cadastro'){
+      const register=main.querySelector('[data-form=member-register]');
+      register?.closest('.card')?.scrollIntoView({block:'start'});
+      register?.elements.username.focus({preventScroll:true});
+    }
     watchProfile(main);
     hydrateRadar(main);
     hydrateViews(area === 'trabalhos' ? id || 'radar' : area, id);
-    arrangeCards();
+    arrangeCards();syncSpeed();
 
     // Measure the final layout before Genie temporarily transforms the page.
     if (scrollTarget)
@@ -410,34 +424,7 @@ document.addEventListener('click', async (e) => {
       }
       return;
     }
-    if (action === 'audio') {
-      if (!enabled('audio')) return;
-      if (!window.speechSynthesis) throw new Error('Leitura em voz alta indisponível.');
-      speechSynthesis.cancel();
-      if (speechId === el.dataset.id) {
-        speechId = null;
-        el.innerHTML = icon('play') + 'Ouvir';
-        refreshIcons();
-        return;
-      }
-      const r = state.records.get(el.dataset.id);
-      const u = new SpeechSynthesisUtterance(
-        [...new Set([r.title, r.body, r.summary].filter(Boolean))].join('. '),
-      );
-      u.lang = 'pt-BR';
-      const v = speechSynthesis.getVoices().find((v) => v.localService && v.lang.startsWith('pt'));
-      if (v) u.voice = v;
-      speechId = r.id;
-      u.onend = u.onerror = () => {
-        speechId = null;
-        el.innerHTML = icon('play') + 'Ouvir';
-        refreshIcons();
-      };
-      el.innerHTML = icon('square') + 'Parar';
-      speechSynthesis.speak(u);
-      refreshIcons();
-      return;
-    }
+    if (action==='audio'||action==='speed'){audioAction(el);return}
     if (action === 'content-category') {
       state.catalogPage = 1;
       state.filters.content = { ...locationFilters('content'), type: el.dataset.value };
@@ -649,7 +636,7 @@ window.addEventListener('pagehide', () => window.speechSynthesis?.cancel());
 window.addEventListener('storage', (e) => {
   if (e.key === 'voz-local-v2') location.reload();
 });
-installHeader(theme);
+installHeader(theme);installTermsGate();
 bootRoom(render);
 collectTraffic();
 installPhotoEditor();

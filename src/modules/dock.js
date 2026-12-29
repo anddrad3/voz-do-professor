@@ -8,7 +8,7 @@ import { askPlace } from './agent-place.js';
 
 import {
   portalReply,
-  portalGuide,
+  portalGuide,trialUsed,endTrial,
   submitAgent,
   hydrateAgent,
   turnsMarkup,
@@ -17,12 +17,12 @@ import {
 import { normalize } from '../../shared/filter.js';
 import { intent, safeHistory } from './agent-intent.js';
 import { BRAZIL_STATES } from '../../shared/assistant.js';
-import { TYPES, catalog } from './catalog.js';
+import { TYPES, catalog,continueCatalog } from './catalog.js';
 import { stage, react } from './stage.js';
 
 const prompts = {
   direitos: ['Recentes', ...TYPES],
-  trabalhos: ['Escolas em Franca SP', 'Vagas privadas', 'Concursos abertos', 'Ler edital'],
+  trabalhos: ['Escolas em Franca SP', 'Vagas privadas', 'Concursos públicos', 'Ler edital'],
   voz: ['Como enviar um relato?', 'Como manter o anonimato?', 'Como retirar meu relato?'],
   perfil: ['Como salvar uma notícia?', 'Como recuperar o acesso?', 'Como enviar um relato?'],
   estatisticas: [
@@ -166,7 +166,7 @@ export function dock(main, page, id, render) {
             .join(' · '),
         ).slice(0, 580)
       : '';
-  const promptList = prompts[page] || prompts.default;
+  const promptList=(prompts[page] || prompts.default).filter(p=>p==='Vagas privadas'?enabled('opportunity'):['Concursos públicos','Ler edital'].includes(p)?enabled('contests'):true);
   const logged = !!state.memberUser;
   function draw(area, open = false, value = '', selection = '', stay = false) {
     const filter = page === 'direitos' && state.filters.content;
@@ -178,9 +178,11 @@ export function dock(main, page, id, render) {
  <div class="dock-hints" id="dock-hints" role="group" aria-label="Sugestões de perguntas e filtros">${promptList.map((t) => `<button type="button" data-prompt="${h(t)}" aria-pressed="${t === selected}" aria-label="${h(t === selected ? 'Cancelar ' + t : t)}">${h(t)}${t === selected ? icon('x') : ''}</button>`).join('')}</div>
  <form class="dock-form" novalidate><div class="dock-body"><div class="dock-title"><strong>${areas[area]} · IA</strong><button type="button" data-agent-clear>Limpar</button><button type="button" data-hide aria-label="Recolher conversa">${icon('chevron-down')}</button></div>
  <div class="agent-turns" aria-live="polite">${turnsMarkup(area)}</div>
- ${logged ? `${reader(area)}<div class="place-question" hidden></div><label class="dock-ok"><input type="checkbox" required name="consent"> Tenho 18 anos ou mais, sou profissional da educação no Brasil e autorizo enviar pergunta, últimos turnos e região ao Google, com estatísticas agregadas. Não incluirei dados pessoais.</label>` : '<a class="button primary" href="#/perfil">Entre na Minha Sala de Aula para usar a IA</a>'}
+ ${logged?reader(area):''}<div class="place-question" hidden></div>
+ <label class="dock-ok"><input type="checkbox" required name="consent"> Tenho 18 anos ou mais, sou profissional da educação no Brasil e autorizo o envio da pergunta, região e contexto ao Google e a contagem agregada. Não incluirei dados pessoais.</label>
+ ${logged?'':'<div class="trial" data-trial>Experimente uma pergunta sem entrar. Depois, <a href="#/perfil">acesse sua conta</a> para continuar.</div>'}
  </div><input type="hidden" name="city"><input type="hidden" name="state"><span hidden class="agent-mascot"></span>
- <div class="ask-line"><button type="button" data-sections hidden title="Voltar às seções" aria-label="Voltar às seções">${icon('layout-grid')}</button><span id="runway"  aria-hidden="true"></span><textarea id="ai-question" rows="1" maxlength="1000" aria-label="Pergunta para a IA" name="message" placeholder="${page === 'trabalhos' ? 'Disciplina, cidade, escola ou concurso…' : 'Pergunte à IA do Voz do Professor…'}" required>${h(value)}</textarea>
+ <div class="ask-line"><button type="button" data-sections hidden title="Voltar às seções" aria-label="Voltar às seções">${icon('x')}</button><span id="runway"  aria-hidden="true"></span><textarea id="ai-question" rows="1" maxlength="1000" aria-label="Pergunta para a IA" name="message" placeholder="${page === 'trabalhos' ? 'Disciplina, cidade, escola ou concurso…' : 'Pergunte à IA do Voz do Professor…'}" required>${h(value)}</textarea>
  <button type="button" data-mini aria-controls="dock-hints" aria-label="Recolher sugestões">${icon('chevron-down')}</button>
  <button type="button" data-talk aria-pressed="false" aria-label="Ditar pergunta" title="Ditado pelo navegador. Revise antes de enviar.">${icon('mic')}</button>
  <button class="send-ai" aria-label="Enviar pergunta">${icon('arrow-up')}</button></div>
@@ -195,12 +197,14 @@ export function dock(main, page, id, render) {
     hydrateAgent(root);
     const form = root.querySelector('form'),
       input = form.elements.message;
+
     const status = form.querySelector('.agent-status');
     const expand = () => {
       layout.expand();
       if (!logged) react('think');
     };
     const resolvePlace = askPlace(form, area, state.profile, cities);
+    if(!logged && trialUsed())endTrial(form);
     input.onfocus = expand;
     form.addEventListener('invalid', expand, true);
     input.onkeydown = (e) => {
@@ -211,7 +215,7 @@ export function dock(main, page, id, render) {
     };
     root.querySelector('[data-talk]').onclick = (e) => {
       expand();
-      if (logged) dictate(input, e.currentTarget);
+      if (logged || !trialUsed()) dictate(input, e.currentTarget);
     };
     const suggest = async (t) => {
       if (t === selected && root.querySelector('[data-prompt][aria-pressed=true]')) {
@@ -247,7 +251,7 @@ export function dock(main, page, id, render) {
               ? 'Quais são os planos de carreira para professores na minha região? Compare as redes e cite fontes oficiais.'
               : t === 'Vagas privadas'
                 ? pillQuestions.jobs
-                : t === 'Concursos abertos'
+                : t === 'Concursos públicos'
                   ? pillQuestions.contests
                   : t;
       draw(intent(t, fallback), true, value, t);
@@ -256,6 +260,7 @@ export function dock(main, page, id, render) {
     };
     for (const b of root.querySelectorAll('.dock-hints button'))
       b.onclick = () => suggest(b.dataset.prompt);
+    for(const choice of main.querySelectorAll('[data-work-choice]'))choice.onclick=()=>suggest(choice.dataset.workChoice);
     const active = root.querySelector('[data-prompt][aria-pressed=true]');
     if (active) {
       const row = active.parentElement;
@@ -290,7 +295,7 @@ export function dock(main, page, id, render) {
         const consent = form.elements.consent?.checked;
         draw(kind, true, prompt);
         const next = root.querySelector('form');
-        if (!logged) {
+        if (!logged && trialUsed()) {
           root.querySelector('.dock-body a')?.focus();
           return;
         }
@@ -309,7 +314,14 @@ export function dock(main, page, id, render) {
       e.preventDefault();
       e.stopPropagation();
       expand();
-      if (page === 'perfil' || !logged || !state.memberUser || form.dataset.busy) return;
+      if (page === 'perfil' || form.dataset.busy) return;
+      if(!state.memberUser && trialUsed()){
+        endTrial(form);
+        form.querySelector('[data-trial] a')?.focus({preventScroll:true});
+        const panel=form.querySelector('.dock-body');panel.scrollTop=panel.scrollHeight;
+        status.textContent='Sua primeira pergunta já foi usada. Entre para continuar.';
+        return;
+      }
       const text = input.value.trim();
       if (text.length < 2) {
         status.textContent = 'Escreva uma pergunta com pelo menos dois caracteres.';
@@ -319,6 +331,7 @@ export function dock(main, page, id, render) {
       const quick = portalGuide({ area, message: text, document: documentSelected });
       if (quick) {
         portalReply(form, area, text, quick);
+        if(!state.memberUser)endTrial(form);
         react('smile');
         return;
       }
@@ -404,7 +417,7 @@ export function dock(main, page, id, render) {
             main.innerHTML = markup;
             refreshIcons();
             const { arrangeCards } = await import('../ui.js');
-            arrangeCards();
+            arrangeCards();continueCatalog(main);
             (await import('./portal.js')).refreshDiscussion(main);
             window.scrollTo(0, 0);
             if (
@@ -427,7 +440,7 @@ export function dock(main, page, id, render) {
           panel.scrollTop = panel.scrollHeight;
           return;
         }
-        if (!state.config.ai?.interactive) throw Error('Consultas de IA indisponíveis no momento.');
+        if (!state.config.ai?.interactive && state.memberUser) throw Error('Consultas de IA indisponíveis no momento.');
 
         react('think');
         await submitAgent(form, article);

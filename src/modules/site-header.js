@@ -24,17 +24,26 @@ export function installHeader(theme) {
   const button = document.querySelector('#account-menu-button');
   const popover = document.querySelector('#account-popover');
   const account = header.querySelector('#account-link');
+  const mobile = matchMedia('(width < 1024px)');
+  let opener = button;
+  account.addEventListener('click', (e) => {
+    if (!mobile.matches || e.ctrlKey || e.metaKey) return;
+    e.preventDefault();
+    open(e);
+  });
   const room = popover.querySelector('.menu-room');
   const root = document.documentElement;
   popover.querySelector('[data-instagram]').href = header.querySelector('.header-instagram').href;
   function close() {
     if (!popover.open) return;
     popover.close();
+    account.setAttribute('aria-expanded', 'false');
     button.setAttribute('aria-expanded', 'false');
-    button.focus({ preventScroll: true });
+    opener.focus({ preventScroll: true });
   }
   function sync() {
     const user = state.memberUser;
+    room.querySelector('[data-register]').hidden = !!user;
     room.hidden = account.hidden;
     room.querySelector('small').textContent = user
       ? state.profile?.name || user.username
@@ -53,13 +62,15 @@ export function installHeader(theme) {
   }
   const items = () =>
     Array.from(popover.querySelectorAll('a, button')).filter((el) => el.getClientRects().length);
-  function open() {
+  function open(event) {
+    opener = event?.currentTarget === account ? account : button;
     sync();
     button.setAttribute('aria-expanded', 'true');
     popover.style.setProperty(
       '--menu-left',
-      Math.max(8, button.getBoundingClientRect().left - 3) + 'px',
+      Math.max(8, Math.min(innerWidth - 330, opener.getBoundingClientRect().left - 3)) + 'px',
     );
+    if (opener === account) account.setAttribute('aria-expanded', 'true');
     popover.showModal();
     items()[0]?.focus({ preventScroll: true });
   }
@@ -116,6 +127,32 @@ export function installHeader(theme) {
   window.addEventListener('classroom-loaded', () => {
     if (popover.open) sync();
   });
+  const top = document.querySelector('#go-top');
+  top.onclick = () =>
+    window.scrollTo({
+      top: 0,
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    });
+  const rail = document.querySelector('#navigation');
+  function resetRail() {
+    for (const a of rail.children) a.style.removeProperty('--magnify');
+  }
+  rail.addEventListener('pointermove', (e) => {
+    if (
+      mobile.matches ||
+      e.pointerType !== 'mouse' ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return;
+    const factors = Array.from(rail.children, (a) => {
+      const r = a.getBoundingClientRect();
+      const d = Math.abs(e.clientY - r.top - r.height / 2);
+      return 1 + 0.4 * Math.exp(-(d * d) / 3100);
+    });
+    factors.forEach((f, i) => rail.children[i].style.setProperty('--magnify', f.toFixed(3)));
+  });
+  rail.addEventListener('pointerleave', resetRail);
+  mobile.addEventListener('change', resetRail);
   let timer;
   function reveal() {
     clearTimeout(timer);
@@ -127,6 +164,7 @@ export function installHeader(theme) {
   window.addEventListener(
     'scroll',
     () => {
+      top.hidden = scrollY < Math.max(350, innerHeight * 0.65);
       if (scrollY <= 2 || header.querySelector('.searching, :focus-visible')) {
         reveal();
         return;

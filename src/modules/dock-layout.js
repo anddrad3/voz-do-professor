@@ -20,18 +20,20 @@ export function installDockLayout(root, abortVoice, profile = false, keepChat = 
   const prompt = input.placeholder;
   const controller = new AbortController();
   const { signal } = controller;
+  const mobile = matchMedia('(width < 1024px)');
   let menu = !keepChat && !root.classList.contains('open');
   let showHints = true;
   const actor = () => document.querySelector('#tap-bigode');
 
   function update() {
-    const mode = dockMode({ hasRail, profile, menu, hints: showHints });
+    const mode = dockMode({ hasRail, profile, menu: mobile.matches && menu, hints: showHints });
     const hidden = mode === 'menu' || mode === 'blocked';
     root.dataset.mode = mode;
     shell.inert = hidden;
     hints.inert = hidden || !showHints;
     seat.hidden = mode !== 'menu';
-    back.hidden = hidden || !hasRail;
+    back.hidden = hidden || !hasRail || !mobile.matches;
+    back.setAttribute('aria-label', 'Fechar chat e voltar às seções');
     toggle.setAttribute('aria-expanded', String(showHints));
     const label = showHints ? 'Recolher sugestões' : 'Mostrar sugestões';
     toggle.setAttribute('aria-label', label);
@@ -79,7 +81,11 @@ export function installDockLayout(root, abortVoice, profile = false, keepChat = 
     toggle.focus({ preventScroll: true });
   };
   function outside(e) {
-    if (e.target.closest?.('#bigode, #bigode-seat') || e.composedPath().includes(root)) return;
+    if (
+      e.target.closest?.('#bigode, #bigode-seat, [data-work-choice]') ||
+      e.composedPath().includes(root)
+    )
+      return;
     if (root.classList.contains('open')) fold();
   }
   document.addEventListener('click', outside, { signal });
@@ -117,6 +123,14 @@ export function installDockLayout(root, abortVoice, profile = false, keepChat = 
   for (const name of ['resize', 'scroll'])
     viewport?.addEventListener(name, viewportSize, { signal, passive: true });
   window.addEventListener('resize', viewportSize, { signal, passive: true });
+  mobile.addEventListener(
+    'change',
+    () => {
+      menu = !root.classList.contains('open');
+      update();
+    },
+    { signal },
+  );
   narrow.addEventListener('change', update, { signal, passive: true });
   function dispose() {
     controller.abort();

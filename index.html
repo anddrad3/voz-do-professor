@@ -52,9 +52,9 @@
               placeholder="Buscar no portal…"
               autocomplete="off"
             />
-            <button type="submit" aria-label="Pesquisar"><i data-lucide="arrow-right"></i></button>
+
             <button type="button" aria-label="Fechar busca" data-close-search>
-              <i data-lucide="x"></i>
+              <i data-lucide="x"></i><i data-lucide="arrow-right"></i>
             </button>
           </form>
           <button
@@ -101,7 +101,7 @@
         <span aria-hidden="true">IA</span>
       </button>
     </div>
-    <div class="header-space" aria-hidden="true"></div>
+    <button id="go-top" type="button" aria-label="Voltar ao topo" hidden><i data-lucide="arrow-up"></i></button><div class="header-space" aria-hidden="true"></div>
     <dialog id="account-popover" aria-label="Menu do Voz do Professor">
       <div role="menu" id="account-menu" aria-label="Conta e preferências">
         <div class="menu-room" role="none">
@@ -109,7 +109,7 @@
             <span class="menu-avatar"></span>
             <div><strong>Minha Sala de Aula</strong><small>Entre ou crie sua conta</small></div>
           </div>
-          <a role="menuitem" href="#/perfil">Entrar</a>
+          <a role="menuitem" href="#/perfil">Entrar</a><a role="menuitem" data-register href="#/perfil/cadastro">Criar conta</a>
         </div>
         <a class="menu-row" role="menuitem" data-action="home" href="#/direitos"
           ><i data-lucide="house"></i>Página inicial</a

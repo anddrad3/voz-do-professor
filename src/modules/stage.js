@@ -134,12 +134,21 @@ function createActor() {
   return { node, model, play, movement };
 }
 
-let invited = false;
+import { introduce } from './narrator.js';
+let lastInvite = 0,
+  timer;
+
 function invite(root) {
-  if (invited || root.dataset.mode === 'blocked') return;
-  try {
-    if (sessionStorage.getItem('voz-bigode-welcome')) return;
-  } catch {}
+  if (
+    !actor ||
+    document.hidden ||
+    actor.movement.busy() ||
+    root.classList.contains('open') ||
+    ['blocked'].includes(root.dataset.mode) ||
+    document.querySelector('dialog[open],.bigode-tip') ||
+    Date.now() - lastInvite < 150000
+  )
+    return;
   const tip = document.createElement('span');
   tip.className = 'bigode-tip';
   tip.setAttribute('aria-hidden', 'true');
@@ -150,10 +159,8 @@ function invite(root) {
         : 'Toque para conversar ou me arraste e solte!'
       : 'Arraste e solte para me lançar. Dois cliques para brincar!';
   actor.node.append(tip);
-  invited = true;
-  try {
-    sessionStorage.setItem('voz-bigode-welcome', '1');
-  } catch {}
+  lastInvite = Date.now();
+  react(Math.random() < 0.5 ? 'five' : 'smile');
   const abort = new AbortController();
   const dismiss = () => {
     tip.remove();
@@ -165,6 +172,7 @@ function invite(root) {
 }
 
 export function stage(root, main, page) {
+  clearInterval(timer);
   actor ??= createActor();
   const lab = main.querySelector('#model-slot');
   root.classList.toggle('has-stage', !!lab);
@@ -193,5 +201,12 @@ export function stage(root, main, page) {
           'O personagem 3D requer WebGL 2. Confira a aceleração gráfica do navegador.';
     }, 8500);
   } else if (main.querySelector('.lost')) react('e404');
-  else if (page !== 'perfil' && !root.classList.contains('open')) invite(root);
+  else if (page !== 'perfil') {
+    if (['estatisticas', 'transparencia'].includes(page)) introduce(main, page, actor);
+    else if (!root.classList.contains('open')) invite(root);
+    timer = setInterval(() => {
+      if (!root.isConnected) clearInterval(timer);
+      else invite(root);
+    }, 160000);
+  }
 }

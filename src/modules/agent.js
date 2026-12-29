@@ -20,6 +20,22 @@ const areas = {
 };
 const conversations = new Map();
 let aborter;
+const trialKey='voz-agent-trial-v1';
+let consumed=false;
+export function trialUsed(){
+  try{return consumed||localStorage.getItem(trialKey)==='used'}catch{return consumed}
+}
+export function endTrial(form){
+  consumed=true;
+  try{localStorage.setItem(trialKey,'used')}catch{}
+  const notice=form.querySelector('[data-trial]');
+  if(notice){
+    notice.innerHTML='<a class="button primary" href="#/perfil">Entrar para continuar a conversa</a>';
+    form.querySelector('.dock-ok').hidden=true;
+    form.elements.consent.required=false;
+    form.querySelector('.place-question').hidden=true;
+  }
+}
 const session = (area) => {
   if (!conversations.has(area)) conversations.set(area, []);
   return conversations.get(area);
@@ -167,7 +183,7 @@ export async function submitAgent(form, article = '') {
     status = form.querySelector('.agent-status'),
     mascot = shell.querySelector('.agent-mascot');
   const buttons = [
-    ...form.querySelectorAll('button:not([data-hide]):not([data-agent-clear]),select'),
+    ...form.querySelectorAll('button:not([data-hide]):not([data-sections]):not([data-agent-clear]),select'),
   ].filter((el) => !el.disabled);
   const controller = new AbortController();
   aborter?.abort();
@@ -177,19 +193,20 @@ export async function submitAgent(form, article = '') {
   mascot.dataset.state = 'searching';
   status.textContent = 'Consultando catálogo e fontes. Você pode continuar navegando.';
   try {
-    const response = await fetch(`${import.meta.env.BASE_URL}api/agent/conversation`, {
+    const trial=!state.memberUser;
+    const response = await fetch(`${import.meta.env.BASE_URL}api/agent/${trial?'trial':'conversation'}`, {
       method: 'POST',
       credentials: 'same-origin',
       referrerPolicy: 'no-referrer',
       signal: controller.signal,
-      headers: await (await import('./member-client.js')).memberHeaders(),
+      headers: trial?{'Content-Type':'application/json'}:await (await import('./member-client.js')).memberHeaders(),
       body: JSON.stringify({
         area,
         message: article
           ? (message + ' — Publicação em leitura: ' + article).slice(0, 1000)
           : message,
-        ...userExcerpt(form),
-        history,
+        ...(trial?{}:userExcerpt(form)),
+        history:trial?[]:history,
         focus: area === 'research' ? focus : [],
         state: area === 'research' ? '' : region.state || '',
         city: area === 'research' ? '' : region.city || '',
@@ -202,6 +219,7 @@ export async function submitAgent(form, article = '') {
     const answer = await response.json().catch(() => {
       throw Error('A IA não respondeu. Tente novamente em instantes.');
     });
+    if(trial && (response.ok||response.status===401))endTrial(form);
     if (!response.ok) throw Error(answer.error || 'Não foi possível concluir a consulta.');
     if (controller.signal.aborted) return;
     const use = form.querySelector('[data-use]');

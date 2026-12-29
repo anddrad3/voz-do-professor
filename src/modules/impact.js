@@ -52,7 +52,7 @@ export function impactPage(r) {
         `<span style="--amount:${Math.round((m.value / peak) * 100)}%" title="${h(month(m.label))} · ${fmt(m.value)}"><i></i></span>`,
     )
     .join('');
-  return `<section class="impact" aria-label="Retrato da comunidade" data-cs="skip">
+  return `<section class="impact" aria-label="Retrato da comunidade" data-cs="none">
  <div class="impact-cover"><div><p class="meta">${h(month(r.from))} — ${h(month(r.to))} · ${h(r.state || 'Brasil')}${r.category ? ' · ' + h(r.category) : ''}</p><strong>${fmt(r.total)}</strong><h2>${r.category ? 'publicações na seleção' : 'publicações sobre educação'}</h2><p>Conteúdos publicados no período que continuam disponíveis para leitura.</p></div>
  <div><h3>Ritmo de publicação</h3><div class="impact-columns" aria-hidden="true">${chart}</div><p class="impact-range"><span>${h(month(r.from))}</span><span>${h(month(r.to))}</span></p><details><summary>Ver valores mensais</summary><ul>${r.timeline.map((m) => `<li>${h(month(m.label))}<b>${fmt(m.value)}</b></li>`).join('')}</ul></details></div></div>
  <div class="impact-read"><div><p class="meta">Leituras no portal</p><strong data-impact-views>${fmt(r.views?.total)}</strong><h2>visualizações de páginas</h2><p>Todo o portal no período, independentemente dos filtros de estado e categoria. Uma pessoa pode ler mais de uma vez.</p></div>

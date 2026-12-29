@@ -63,6 +63,10 @@ export function runway(node, model, onTap, reduced, signal) {
     lab || (inMenu() ? document.querySelector('#bigode-seat') : dock.querySelector('#runway'));
   const destination = () => {
     const rect = home().getBoundingClientRect();
+    if(!lab&&!inMenu()){
+      const shell=dock.querySelector('.dock-shell');
+      rect.y-=shell.getBoundingClientRect().top-dock.getBoundingClientRect().top;
+    }
     return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, size: rect.width };
   };
   function paint() {
@@ -79,7 +83,7 @@ export function runway(node, model, onTap, reduced, signal) {
   }
   function sync() {
     if (!dock?.isConnected || !home()?.isConnected) return;
-    node.hidden = !lab && dock.dataset.mode === 'blocked';
+    node.hidden = !lab && (dock.dataset.mode === 'blocked'||(!inMenu() && matchMedia('(width < 1024px)').matches));
     if (node.hidden) return;
     const seat = document.querySelector('#bigode-seat');
     seat.tabIndex = lab ? 0 : -1;
