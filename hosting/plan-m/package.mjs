@@ -72,6 +72,27 @@ const fixtures = await Promise.all(
     ).toString('base64'),
   ),
 );
+// The shared host uses the public notice boards in place of the retired regional feeds.
+rules.daily.sources = rules.daily.sources.map((source) => {
+  if (source.id === 'de-franca')
+    return {
+      ...source,
+      name: 'Unidade Regional de Ensino de Franca · Editais',
+      host: 'www.educacao.sp.gov.br',
+      terms: 'https://www.educacao.sp.gov.br/urefranca/',
+      url: 'https://www.educacao.sp.gov.br/urefranca/editais%20ure/editais',
+      board: 'franca',
+    };
+  if (source.id === 'ifsp')
+    return {
+      ...source,
+      host: 'concursopublico.ifsp.edu.br',
+      terms: 'https://concursopublico.ifsp.edu.br/',
+      url: 'https://concursopublico.ifsp.edu.br/',
+      board: 'ifsp',
+    };
+  return source;
+});
 writeFileSync(root + 'tmp/hostgator/contracts.json', JSON.stringify({ rules, schema, fixtures }));
 const pack = spawnSync(
   'python',
@@ -111,6 +132,7 @@ with zipfile.ZipFile(tmp/'portal-check.zip','w',zipfile.ZIP_DEFLATED) as out:
     out.write(src/'switch.py','switch.py')
     out.write(src/'switch_test.py','switch_test.py')
     out.write(src/'timer.py','timer.py')
+    out.write(src/'boards.py','boards.py')
     out.write(src/'transition.htaccess','transition.htaccess')
     out.write(src/'routes.htaccess','routes.htaccess')
     if 'site' in __import__('sys').argv:

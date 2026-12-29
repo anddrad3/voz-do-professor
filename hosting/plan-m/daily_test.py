@@ -13,10 +13,31 @@ from social_sync import scratch
 
 
 def check(bundle):
+    from boards import ifsp
+    from feeds import clean
     rules=bundle['rules']
     day='2026-12-28'
     now=datetime(2026,12,28,8,tzinfo=ZoneInfo('America/Sao_Paulo'))
     sources={row['id']:row for row in rules['daily']['sources']}
+    notice=('<span class="edital-name">Edital de processo seletivo para professor. Publicado em 28.12.2026.</span>'
+            ' <a href="https://drive.google.com/file/d/abc123456789abcdef/view?usp=sharing">PDF</a>')
+    valid=candidates(sources['de-franca'],notice,day,rules)
+    require(len(valid)==1 and valid[0][1]=='opportunity' and valid[0][2]['sourceDate']==day)
+    for unsafe in (notice.replace('28.12','31.11'),notice.replace('28.12','29.12'),
+                   notice.replace('google.com','google.com.invalid'),notice.replace('Edital','Resultado')):
+        require(not candidates(sources['de-franca'],unsafe,day,rules))
+    index=('<table><thead>Inscrições Abertas</thead><tr><td><a href="/editais/123-prof">'
+           'Edital de professor substituto</a></td></tr></table>')
+    calls=[]
+    def detail(address):
+        calls.append(address)
+        return '<meta name="dcterms.date" content="2026-12-27T15:35-03:00" />'
+    def listing(html):
+        return list(ifsp(sources['ifsp'],html,detail,clean,lambda seconds: require(seconds==10)))
+    require(listing(index)[0]['sourceDate']=='2026-12-27')
+    require(not listing(index.replace('/123-prof','/%2Foutside')))
+    require(not listing(index.replace('/editais/','https://elsewhere.invalid/')))
+    require(calls==['https://concursopublico.ifsp.edu.br/editais/123-prof'])
     clock=lambda:now
     cfg=dict(enabled=True,model='gemini-2.5-flash',billingMode='free',freeConfirmed=True,key='test')
     url='https://agenciabrasil.ebc.com.br/educacao/noticia/test'

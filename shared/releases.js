@@ -1,8 +1,20 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '6.4.0';
+export const PLATFORM_VERSION = '6.4.1';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-28',
+    status: 'Disponível',
+    commits: ['c800a49'],
+    title: 'Editais regionais e consulta direta',
+    changes: [
+      'A área de concursos oferece links oficiais de Franca e do IFSP mesmo quando uma fonte fica indisponível.',
+      'A coleta regional usa avisos datados e não presume que as inscrições estejam abertas.',
+      'O guia foi atualizado para o domínio próprio e explica o acesso à Minha Sala de Aula.',
+    ],
+  },
+  {
+    version: '6.4.0',
     date: '2026-12-28',
     status: 'Disponível',
     commits: ['21355bb', 'f486119', '602065c', '727bdbc', '14bcc9a'],

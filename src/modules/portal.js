@@ -102,7 +102,12 @@ export async function workPage(id) {
     <label>${contests ? 'Concursos públicos' : 'Vagas em escolas particulares'}<input name="subject" maxlength="180" placeholder="Ex. Filosofia em Franca, SP"></label>
     <button class="button primary">${icon('search')} Pesquisar com IA</button></form>`
       : '<p>A pesquisa com IA está desativada.</p>';
-  const extra = radarTab ? '' : search + (contests ? await catalog('contests') : '');
+  const boards = contests
+    ? `<p class="muted">Confira inscrições e retificações nas fontes oficiais.
+      A coleta pode ser parcial. <a href="https://concursopublico.ifsp.edu.br/" target="_blank" rel="noopener noreferrer">Concursos do IFSP ↗</a>
+      · <a href="https://www.educacao.sp.gov.br/urefranca/editais%20ure/editais" target="_blank" rel="noopener noreferrer">Editais da região de Franca ↗</a></p>`
+    : '';
+  const extra = radarTab ? '' : search + boards + (contests ? await catalog('contests') : '');
   return `<div class="work"><h1>Trabalhos</h1><nav class="work-tabs" aria-label="Áreas de Trabalhos" data-cs="skip">${buttons}</nav>${extra}${map}</div>`;
 }
 

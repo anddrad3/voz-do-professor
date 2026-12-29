@@ -1,4 +1,4 @@
-Plano M · 6.4.0 (0ebf6e2) em app-v2 desde 28/12/2026, guia atualizado separadamente. Cron ativo e backup cifrado. Alwaysdata redireciona o Voz. Preservar Ameríndia. Não restaurar 31153a5 sem conciliar escritas novas. Consultar final de docs/contexto/MIGRACAO-HOSTGATOR.md para validações pendentes.
+Plano M · 6.4.0 em app-v2, 6.4.1 candidata. Login confirmado. Cron ativo, API social e MP4 testados. Falta comprovar edição e envio reais pós-corte, caixa e recuperação. Ver fim de docs/contexto/MIGRACAO-HOSTGATOR.md. Preservar Ameríndia e origem congelada. Não restaurar 31153a5 sem conciliar dados.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 

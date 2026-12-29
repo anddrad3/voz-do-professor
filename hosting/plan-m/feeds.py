@@ -149,10 +149,15 @@ def british(source,raw):
                        sourceName=source['name'],attribution='GOV.UK / Department for Education. Open Government Licence v3.0.')
 
 
-def candidates(source,raw,day,rules):
+def candidates(source,raw,day,rules,fetch=get):
+    import boards
     ref=source['id']
-    kind='opportunity' if ref in ('ifsp','ifrs') else 'content'
-    if ref in ('legis-ac','senado-federal'):
+    kind='opportunity' if ref in ('ifsp','ifrs') or source.get('board') else 'content'
+    if source.get('board')=='franca':
+        rows=boards.franca(source,raw,clean)
+    elif source.get('board')=='ifsp':
+        rows=boards.ifsp(source,raw,fetch,clean)
+    elif ref in ('legis-ac','senado-federal'):
         rows=laws(source,raw)
     elif ref=='govuk':
         rows=british(source,raw)
@@ -179,7 +184,7 @@ def candidates(source,raw,day,rules):
 def collect(sources,day,rules,fetch=get):
     def read(src):
         try:
-            return candidates(src,fetch(src['url']),day,rules)
+            return candidates(src,fetch(src['url']),day,rules,fetch)
         except Exception:
             return None
     with ThreadPoolExecutor(max_workers=3) as pool:
