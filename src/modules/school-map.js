@@ -2,6 +2,7 @@ import { api, state } from '../api.js';
 import { schoolPopupHTML } from './school-map-popup.js';
 import { normalize } from '../../shared/filter.js';
 import './school-map.css';
+import './atlas.css';
 
 let municipalities;
 export const regionMatches = (rows, value) => {
@@ -21,9 +22,9 @@ export function mapCoverage({total,geocoding} = {}) {
 }
 
 export const schoolMapShell = (metadata) => `<section class="card school-map-card" data-cs-ignore>
-  <h2>Explore por região</h2><label for="school-region-search">Pesquisar cidade ou UF</label>
+  <div class="map-search"><h2>Explore por região</h2><label for="school-region-search">Pesquisar cidade ou UF</label>
   <input id="school-region-search" type="search" placeholder="Ex.: Franca, Campinas ou SP" autocomplete="off" maxlength="100" aria-controls="school-region-options" aria-describedby="school-map-note">
-  <div id="school-region-options" class="school-region-options" aria-label="Regiões encontradas"></div>
+  <div id="school-region-options" class="school-region-options" aria-label="Regiões encontradas"></div></div>
   <div class="school-map-stage">
   <div class="school-map-tools" role="group" aria-label="Controles do mapa">
     <button type="button" class="button small" data-school-zoom="in" aria-label="Aproximar mapa">+</button>
@@ -123,10 +124,11 @@ export async function mountSchoolMap(root, region, metadata) {
         });
         options.prepend(button);
       }
-      if (input.value.trim().length >= 2 && !matches.length)
+      if (input.value.trim().length >= 2 && !options.childElementCount)
         options.textContent = 'Nenhuma região encontrada. Tente cidade ou UF.';
     });
     input.addEventListener('keydown', (e) => {
+      if(e.key==='Enter'){e.preventDefault();options.querySelector('button')?.click()}
       if (e.key === 'ArrowDown') {
         e.preventDefault();
         options.querySelector('button')?.focus();
@@ -153,6 +155,9 @@ export async function mountSchoolMap(root, region, metadata) {
         { padding: [24, 24], maxZoom: 12 },
       );
     else map.setView([-14.2, -51.9], 4);
+    input.value=selectedRegion.scope==='country'?'':[selectedRegion.city,selectedRegion.state].filter(Boolean).join(' / ');
+    input.addEventListener('focus',()=>input.select());
+    input.closest('.map-search').addEventListener('focusout',e=>{if(!e.currentTarget.contains(e.relatedTarget))options.replaceChildren()});
     const overview = { center: map.getCenter(), zoom: map.getZoom() };
     const stage = root.querySelector('.school-map-stage');
     const selection = root.querySelector('#school-map-selection');

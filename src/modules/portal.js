@@ -1,6 +1,6 @@
 import { state, enabled } from '../api.js';
 import { h, icon, toast, refreshIcons } from '../ui.js';
-import { catalog } from './catalog.js';
+import { catalog,continueCatalog } from './catalog.js';
 import { radar } from './schools.js';
 import { refreshMember, syncClassroom, memberRequest } from './member-client.js';
 import { dock } from './dock.js';
@@ -95,6 +95,12 @@ export async function workPage(id) {
     .join('');
   const radarTab = selected[0] === 'radar';
   const map = radarTab ? await radar() : '';
+  if(radarTab && map.includes('school-map-stage')){
+   const choices=items.slice(1).map(([key,title])=>enabled('ai')&&enabled('agent')?
+       `<button type="button" class="chip" data-work-choice="${title}">${icon(key==='concursos'?'calendar-days':'briefcase-business')}${title}</button>`:
+       `<a class="chip" href="#/trabalhos/${key}">${title}</a>`).join('');
+   return `<div class="work atlas" data-cs="skip"><h1 class="sr-only">Trabalhos · Radar de Escolas</h1><div class="work-choices">${choices}<button class="chip" type="button" data-list-schools>${icon('list')}Escolas</button></div>${map}</div>`;
+  }
   const contests = selected[0] === 'concursos';
   const search =
     enabled('agent') && enabled('ai')
@@ -111,8 +117,8 @@ export async function workPage(id) {
   return `<div class="work"><h1>Trabalhos</h1><nav class="work-tabs" aria-label="Áreas de Trabalhos" data-cs="skip">${buttons}</nav>${extra}${map}</div>`;
 }
 
-export async function refreshDiscussion(main, detail) {
-  const fields = [...main.querySelectorAll('[data-discussion-stats]')];
+export async function refreshDiscussion(main, detail,nodes=[main]) {
+  const fields=nodes.flatMap(node=>[...node.querySelectorAll('[data-discussion-stats]')]);
   const ids = [
     ...new Set([...(detail ? [detail] : []), ...fields.map((el) => el.dataset.discussionStats)]),
   ].slice(0, 100);
@@ -138,6 +144,7 @@ export async function refreshDiscussion(main, detail) {
             .filter(Boolean)
             .join(' · ');
         }
+    if(!detail)return;
     const el = main.querySelector('[data-discussion]');
     const row = rows.find((x) => x.id === detail);
     if (!detail || el?.dataset.discussion !== detail || !row) return;
@@ -175,6 +182,7 @@ export function mountPortal(main, area, id, render, { resizing = false } = {}) {
       'beforeend',
       `<section class="card discussion" data-cs="skip" data-discussion="${h(id)}" hidden></section>`,
     );
+  continueCatalog(main);
   void refreshDiscussion(main, area === 'detalhe' ? id : null);
   const panel = main.querySelector('.owner-panel');
   if (panel && state.owner) {
@@ -192,6 +200,7 @@ export function mountPortal(main, area, id, render, { resizing = false } = {}) {
         );
     };
   }
+  main.querySelector('[data-list-schools]')?.addEventListener('click',()=>main.querySelector('#school-results')?.scrollIntoView({block:'start'}));
   main.querySelector('[data-country]')?.addEventListener('click', () => {
     state.filters.school = { scope: 'country', state: '', city: '', submitted: true, page: 1 };
     localStorage.removeItem('voz-school-region');

@@ -299,7 +299,7 @@ function newsCard(r, ctx, mixed) {
       ${
         tags.length || mixed || views
           ? `<div class="news-tags">
-        ${mixed && type ? `<span class="news-type">${h(type)}</span>` : ''}
+        ${(mixed || list) && type ? `<span class="news-type">${h(type)}</span>` : ''}
         ${tags.map((t) => `<span>${h(t)}</span>`).join('')}
         ${views ? viewCounter(r) : ''}
       </div>`
@@ -307,7 +307,7 @@ function newsCard(r, ctx, mixed) {
       }
       ${list ? `<span class="feed-meta" data-discussion-stats="${item}"></span>` : ''}
       <div class="news-actions">
-      ${features.audio !== false ? `<button data-action="audio" data-id="${item}" aria-label="Ouvir ${h(r.title)}">${icon('play')}Ouvir</button>` : ''}
+      ${features.audio !== false ? `<button data-action="audio" data-id="${item}" aria-label="Ouvir ${h(r.title)}">${icon('play')}Ouvir</button><button data-action="speed" aria-label="Alterar velocidade da leitura" title="Velocidade da leitura">1×</button>` : ''}
       ${features.favorites !== false ? `<button class="icon-button" data-action="favorite" data-id="${item}" aria-pressed="${saved}" aria-label="${saved ? 'Remover dos' : 'Adicionar aos'} favoritos">${icon(saved ? 'bookmark-check' : 'bookmark')}</button>` : ''}
       <button data-action="citation" data-id="${item}" aria-label="Citar publicação">${icon('copy')}Citar</button>
       </div>

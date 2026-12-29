@@ -5,10 +5,13 @@ let observer,
 export function arrangeCards() {
   observer?.disconnect();
   cancelAnimationFrame(scheduled);
-  // As linhas de notícias usam a maior altura da fileira via CSS Grid.
-  const grids = [...document.querySelectorAll('main[data-view="grid"] .masonry')].filter(
-    (grid) => !grid.querySelector(':scope > .news-card'),
-  );
+  for (const grid of document.querySelectorAll(
+    'main:not([data-view="grid"]) .masonry[data-arranged]',
+  )) {
+    delete grid.dataset.arranged;
+    for (const child of grid.children) child.style.removeProperty('grid-row-end');
+  }
+  const grids = [...document.querySelectorAll('main[data-view="grid"] .masonry')];
   if (!grids.length) return;
   const layout = () => {
     scheduled = 0;
@@ -17,11 +20,17 @@ export function arrangeCards() {
       .map((grid) => {
         const css = getComputedStyle(grid);
         const single = css.gridTemplateColumns.split(' ').length === 1;
+        const compact = window.innerWidth >= 1024;
         const gap = parseFloat(css.rowGap) || 0;
         return {
           grid,
           single,
-          items: [...grid.children].map((el) => ({ el, span: rowSpan(el.offsetHeight, 8, gap) })),
+          items: [...grid.children].map((el) => ({
+            el,
+            span: compact
+              ? Math.ceil((el.offsetHeight + 16) / 2)
+              : rowSpan(el.offsetHeight, 8, gap),
+          })),
         };
       });
     for (const { grid, single, items } of measurements) {

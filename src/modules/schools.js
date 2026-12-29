@@ -19,6 +19,7 @@ const UFS =
 const count = (n) => Number(n).toLocaleString('pt-BR');
 const cities = new Map();
 let mapMetadata;
+import {observeTail,tail} from './continuation.js';
 
 function preferences() {
   if (state.filters.school?.scope) return state.filters.school;
@@ -63,7 +64,7 @@ function schoolCard(item) {
   const email = /^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(item.email)
     ? `<a href="mailto:${h(encodeURIComponent(item.email))}">${h(item.email)}</a>`
     : h(item.email || 'Não informado');
-  return `<article class="card school-card"><h2>${h(item.name)}</h2><dl><dt>${icon('phone')}Telefone</dt><dd>${phones}</dd><dt>${icon('mail')}E-mail</dt><dd>${email}</dd><dt>${icon('map-pin')}Endereço</dt><dd>${h(item.address || 'Não informado')}<div class="school-map-actions">${item.location ? `<button type="button" class="button small" data-school-map-id="${item.id}">${icon('map-pin')}Onde fica?</button>` : `<span class="small-text">Localização ainda indisponível neste mapa: endereço sem coordenada verificada.</span>`}</div></dd></dl></article>`;
+  return `<article class="card school-card" data-record="school-${h(item.id)}"><h2>${h(item.name)}</h2><dl><dt>${icon('phone')}Telefone</dt><dd>${phones}</dd><dt>${icon('mail')}E-mail</dt><dd>${email}</dd><dt>${icon('map-pin')}Endereço</dt><dd>${h(item.address || 'Não informado')}<div class="school-map-actions">${item.location ? `<button type="button" class="button small" data-school-map-id="${item.id}">${icon('map-pin')}Onde fica?</button>` : `<span class="small-text">Localização ainda indisponível neste mapa: endereço sem coordenada verificada.</span>`}</div></dd></dl></article>`;
 }
 
 function resultsHTML(result) {
@@ -73,7 +74,7 @@ function resultsHTML(result) {
       'Confira a cidade e a UF, ou amplie a busca para o estado. A cobertura depende do arquivo cadastral importado.',
     );
   const start = (result.page - 1) * result.pageSize + 1;
-  return `<div class="school-result-heading">${enabled('viewModes') ? viewControls(state) : ''}</div><div class="masonry">${result.items.map(schoolCard).join('')}</div><p class="catalog-count small-text muted" role="status">${count(result.total)} estabelecimentos · exibindo ${count(start)}–${count(start + result.items.length - 1)}</p><div class="school-pagination" aria-label="Páginas de escolas"><button type="button" class="button small" data-school-page="${result.page - 1}" ${result.page <= 1 ? 'disabled' : ''}>${icon('chevron-left')}Anterior</button><span>Página ${count(result.page)} de ${count(result.pages)}</span><button type="button" class="button small" data-school-page="${result.page + 1}" ${result.page >= result.pages ? 'disabled' : ''}>Próxima${icon('chevron-right')}</button></div><form data-school-jump class="school-page-jump"><label>Ir à página <input name="page" type="number" min="1" max="${result.pages}" value="${result.page}" required aria-label="Número da página"></label><button class="button small">Ir</button></form>`;
+  return `<div class="school-result-heading">${enabled('viewModes') ? viewControls(state) : ''}</div><div class="masonry">${result.items.map(schoolCard).join('')}</div><p class="catalog-count small-text muted" role="status">${count(result.total)} estabelecimentos · exibindo ${count(start)}–${count(start + result.items.length - 1)}</p>${tail(result.page,result.pages)}`;
 }
 
 export async function radar() {
@@ -168,34 +169,15 @@ export async function schoolRegionSelected(form) {
   submitSchoolSearch(form);
 }
 
-let requestId = 0;
-async function changePage(page) {
-  const container = document.querySelector('#school-results');
-  if (!container || !Number.isInteger(page) || page < 1) return;
-  const request = ++requestId;
-  container.setAttribute('aria-busy', 'true');
-  try {
-    const region = { ...preferences(), page };
-    const result = await api('/schools?' + queryFor(region));
-    if (request !== requestId || !container.isConnected) return;
-    state.filters.school = { ...region, page: result.page };
-    container.innerHTML = resultsHTML(result);
-    arrangeCards();
-    refreshIcons();
-    container.scrollIntoView({
-      block: 'start',
-      behavior: 'instant',
-    });
-  } catch (error) {
-    toast(error.message);
-  } finally {
-    if (request === requestId) container.removeAttribute('aria-busy');
-  }
-}
 
 export function hydrateRadar(root) {
   const form = root.querySelector('form[data-form="radar"]');
   if (!form) return;
+  const active=preferences();
+  observeTail(root.querySelector('#school-results'),async page=>{
+    const r=await api('/schools?'+queryFor({...active,page}));
+    return {html:r.items.map(schoolCard).join(''),total:r.total,pages:r.pages};
+  });
   fieldState(form);
   void fillCities(form);
   void mountSchoolMap(root, preferences(), mapMetadata);
@@ -230,15 +212,6 @@ export function hydrateRadar(root) {
   });
 }
 
-document.addEventListener('click', (event) => {
-  const button = event.target.closest('[data-school-page]');
-  if (button && !button.disabled) void changePage(Number(button.dataset.schoolPage));
-});
-document.addEventListener('submit', (event) => {
-  if (!event.target.matches('form[data-school-jump]')) return;
-  event.preventDefault();
-  void changePage(Number(event.target.elements.page.value));
-});
 window.addEventListener('voz-local-cleared', () => {
   try {
     localStorage.removeItem(KEY);

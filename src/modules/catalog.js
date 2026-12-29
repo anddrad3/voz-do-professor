@@ -41,10 +41,22 @@ export const OPPORTUNITY_TYPES = [
 ];
 const uniq = (items, key) => [...new Set(items.map((i) => i[key]).filter(Boolean))].sort();
 const catalogPages = new Map();
-export function catalogPagination(page, pages, kind) {
-  return pages > 1
-    ? `<nav class="pagination" aria-label="Páginas do catálogo"><button class="button" data-action="catalog-page" data-kind="${kind}" data-page="${page - 1}" ${page <= 1 ? 'disabled' : ''}>${icon('chevron-left')}Anterior</button><span>Página ${page} de ${pages}</span><button class="button" data-action="catalog-page" data-kind="${kind}" data-page="${page + 1}" ${page >= pages ? 'disabled' : ''}>Próxima${icon('chevron-right')}</button></nav>`
-    : '';
+import {tail,observeTail} from './continuation.js';
+let searchItems=[];
+export function continueCatalog(main){
+ const grid=main.querySelector('[data-catalog-results]');
+ if(!grid)return;
+ const kind=grid.dataset.catalogResults;
+ const found=searchItems;
+ observeTail(main,async next=>{
+   const result=kind==='search'?{items:found.slice((next-1)*24,next*24),pages:Math.ceil(found.length/24),total:found.length}:await catalog(kind,next);
+   const html=recordCards(result.items,state);
+   return {...result,html,onAdd(nodes){
+     state.currentItems.push(...result.items);
+     for(const node of nodes)if(!enabled('citations'))node.querySelectorAll('[data-action=citation]').forEach(b=>b.hidden=true);
+     import('./portal.js').then(({refreshDiscussion})=>refreshDiscussion(main,null,nodes));
+   }};
+ });
 }
 export async function globalSearch(query) {
   const groups = await Promise.all(
@@ -52,21 +64,21 @@ export async function globalSearch(query) {
       loadRecords(kind, { q: query }),
     ),
   );
-  const items = groups.flat();
+  const items = groups.flat(); searchItems=items; state.currentItems=items.slice(0,24);
   return (
     heading(
       'Busca na plataforma',
       `Resultados para “${query}”`,
       '',
     ) +
-    `${viewControls(state)}<div class="masonry" data-catalog-results>${
+    `${viewControls(state)}<div class="masonry" data-catalog-results="search">${
       items.length
         ? recordCards(
             items.slice(((state.catalogPage || 1) - 1) * 24, (state.catalogPage || 1) * 24),
             state,
           )
         : empty()
-    }</div>${resultCount(items.length, Math.min(24, Math.max(0, items.length - ((state.catalogPage || 1) - 1) * 24)))}${catalogPagination(state.catalogPage || 1, Math.ceil(items.length / 24), 'search')}`
+    }</div>${resultCount(items.length, Math.min(24, Math.max(0, items.length - ((state.catalogPage || 1) - 1) * 24)))}${tail(state.catalogPage || 1, Math.ceil(items.length / 24), 'search')}`
   );
 }
 const countryNames = {
@@ -84,10 +96,10 @@ const countryNames = {
   GLOBAL: 'Internacional / remoto',
 };
 function resultCount(total, shown) {
-  return `<p class="catalog-count small-text muted" role="status">${total} ${total === 1 ? 'resultado' : 'resultados'} · ${shown} nesta página</p>`;
+  return `<p class="catalog-count small-text muted" role="status">${total} ${total === 1 ? 'resultado' : 'resultados'} · ${shown} exibidos</p>`;
 }
 
-export async function catalog(kind) {
+export async function catalog(kind,more) {
   const { network, ...catalogFilters } = locationFilters(kind);
   if (catalogFilters.level === 'Todos') catalogFilters.level = '';
   let filtered, total, page, pages;
@@ -97,7 +109,7 @@ export async function catalog(kind) {
         ([k, v]) => ['q', 'country', 'state', 'city', 'type', 'scope', 'level'].includes(k) && v,
       ),
     );
-    params.set('page', String(state.catalogPage || 1));
+    params.set('page', String(more||1));
     const key = params.toString();
     let cached = catalogPages.get(key);
     if (!cached || cached.until < Date.now()) {
@@ -116,9 +128,10 @@ export async function catalog(kind) {
     const result = await loadRecords(kind, catalogFilters);
     total = result.length;
     pages = Math.ceil(total / 24);
-    page = Math.min(state.catalogPage || 1, Math.max(1, pages));
+    page = Math.min(more||1, Math.max(1, pages));
     filtered = result.slice((page - 1) * 24, page * 24);
   }
+  if(more)return {items:filtered,total,pages};
   state.currentItems = filtered;
   const titles = {
     content: [
@@ -158,7 +171,7 @@ export async function catalog(kind) {
     out += calendar(filtered);
   if (kind === 'opportunity' && enabled('calendar'))
     out += '<button class="button small" data-action="export-calendar">Exportar calendário (.ics)</button>';
-  out += `${viewControls(state)}<div class="masonry" data-catalog-results>${filtered.length ? recordCards(filtered, state) : empty()}</div>${resultCount(total,filtered.length)}${catalogPagination(page, pages, kind)}`;
+  out += `${viewControls(state)}<div class="masonry" data-catalog-results="${kind}">${filtered.length ? recordCards(filtered, state) : empty()}</div>${resultCount(total,filtered.length)}${tail(page, pages, kind)}`;
   return out;
 }
 function calendar(items) {
@@ -235,7 +248,7 @@ export async function detail(id) {
       ]) +
       `<h3>Requisitos</h3><p>${h(r.requirements)}</p><h3 style="margin-top:20px">Documentação</h3><p>${h(r.documents || 'Confira a documentação no edital.')}</p><div class="form-actions">${external(r.sourceUrl, 'Edital oficial')}${external(r.registrationUrl, 'Página de inscrição')}${enabled('calendar') ? `<button class="button" data-action="export-calendar" data-id="${h(r.id)}">${icon('calendar-plus')}Salvar prazos</button>` : ''}</div>`;
   const revisions = localCopy ? [] : await historyRequest;
-  return `${localCopy ? notice('Cópia da sua conta. A publicação está indisponível no catálogo. Confira datas, vigência e condições na fonte original.') : ''}<div class="detail-board"><a class="button ghost small" href="#/${back}" data-action="back" style="margin-bottom:24px">${icon('arrow-left')}Voltar</a><div class="publication-thread"><article class="card"><div class="meta">${demo(r)}<span class="tag">${h(categoryLabel(r))}</span><span>${h(r.city ? `${r.city} / ${r.state}` : countryNames[r.country] || 'Localidade não informada')}</span></div><h1>${h(r.title)}</h1>${publicationAge(r)}${viewCounter(r)}${recordImage(r)}${r.excerpt ? `<blockquote class="excerpt"><p>${h(r.excerpt)}</p><cite>${h(r.excerptCredit)}</cite></blockquote>` : ''}<p class="body">${h(r.body)}</p><div class="form-actions">${enabled('favorites') ? `<button class="button" data-action="favorite" data-id="${h(r.id)}" aria-pressed="${state.favorites.has(r.id)}">${icon('bookmark')}${state.favorites.has(r.id) ? 'Salvo' : 'Salvar'}</button>` : ''}${enabled('audio') ? `<button class="button" data-action="audio" data-id="${h(r.id)}">${icon('play')}Ouvir</button>` : ''}<button class="button" data-action="citation" data-id="${h(r.id)}">${icon('copy')}Citar</button></div></article>${details ? `<div class="card thread-reply">${details}</div>` : ''}<div class="card thread-reply"><h3>Fonte e responsabilidade editorial</h3><p>${h(r.sourceName || 'Fonte não informada')}</p><p>Data da fonte: ${fmtDate(r.sourceDate)}${r.checkedAt ? `<br>Última consulta automática: ${fmtDate(r.checkedAt)}` : ''}<br>${h(r.automatic ? r.attribution : r.reviewer || 'Demonstração — sem validação humana')}<br>${h(r.locationBasis || '')}</p><div class="form-actions">${external(r.sourceUrl, 'Conferir fonte original')}</div><details><summary>Histórico de revisões</summary>${revisions.length ? revisions.map((v) => `<div class="timeline"><small>${fmtDate(v.date)} · ${h(v.reviewer)}</small><p>${h(v.summary || v.title)}</p>${external(v.sourceUrl, 'Fonte desta revisão')}</div>`).join('') : '<p class="small-text muted">Sem revisões publicadas.</p>'}</details></div></div></div>`;
+  return `${localCopy ? notice('Cópia da sua conta. A publicação está indisponível no catálogo. Confira datas, vigência e condições na fonte original.') : ''}<div class="detail-board"><a class="button ghost small" href="#/${back}" data-action="back" style="margin-bottom:24px">${icon('arrow-left')}Voltar</a><div class="publication-thread"><article class="card"><div class="meta">${demo(r)}<span class="tag">${h(categoryLabel(r))}</span><span>${h(r.city ? `${r.city} / ${r.state}` : countryNames[r.country] || 'Localidade não informada')}</span></div><h1>${h(r.title)}</h1>${publicationAge(r)}${viewCounter(r)}${recordImage(r)}${r.excerpt ? `<blockquote class="excerpt"><p>${h(r.excerpt)}</p><cite>${h(r.excerptCredit)}</cite></blockquote>` : ''}<p class="body">${h(r.body)}</p><div class="form-actions">${enabled('favorites') ? `<button class="button" data-action="favorite" data-id="${h(r.id)}" aria-pressed="${state.favorites.has(r.id)}">${icon('bookmark')}${state.favorites.has(r.id) ? 'Salvo' : 'Salvar'}</button>` : ''}${enabled('audio') ? `<button class="button" data-action="audio" data-id="${h(r.id)}">${icon('play')}Ouvir</button><button class="button" data-action="speed" aria-label="Velocidade da leitura">1×</button>` : ''}<button class="button" data-action="citation" data-id="${h(r.id)}">${icon('copy')}Citar</button></div></article>${details ? `<div class="card thread-reply">${details}</div>` : ''}<div class="card thread-reply"><h3>Fonte e responsabilidade editorial</h3><p>${h(r.sourceName || 'Fonte não informada')}</p><p>Data da fonte: ${fmtDate(r.sourceDate)}${r.checkedAt ? `<br>Última consulta automática: ${fmtDate(r.checkedAt)}` : ''}<br>${h(r.automatic ? r.attribution : r.reviewer || 'Demonstração — sem validação humana')}<br>${h(r.locationBasis || '')}</p><div class="form-actions">${external(r.sourceUrl, 'Conferir fonte original')}</div><details><summary>Histórico de revisões</summary>${revisions.length ? revisions.map((v) => `<div class="timeline"><small>${fmtDate(v.date)} · ${h(v.reviewer)}</small><p>${h(v.summary || v.title)}</p>${external(v.sourceUrl, 'Fonte desta revisão')}</div>`).join('') : '<p class="small-text muted">Sem revisões publicadas.</p>'}</details></div></div></div>`;
 }
 export function exportCalendar(items) {
   const esc = (s) =>

@@ -36,13 +36,15 @@ for (const view of ['list', 'grid']) {
       'data-action="favorite"',
       'data-action="citation"',
     ]) {
-      const offset = html.indexOf(bit, previous+1);
+      const offset = html.indexOf(bit, previous + 1);
       assert.ok(offset > previous, bit);
       previous = offset;
     }
     assert.match(html, /aria-label="Resumo gerado por IA a partir da fonte"/);
     assert.match(html, /href="#\/detalhe\/doc-1"/);
-    assert.doesNotMatch(html, /No site|Fonte:|Resumo por IA|\d+ visualizações|news-type/);
+    assert.doesNotMatch(html, /No site|Fonte:|Resumo por IA|\d+ visualizações/);
+    assert.equal(html.includes('news-type'), view === 'list');
+    assert.match(html, /data-action="speed"/);
     assert.equal(html.match(/>Educação</g).length, 1);
     const manual = card(
       { ...news, aiGenerated: false, views: 10 },
@@ -51,10 +53,14 @@ for (const view of ['list', 'grid']) {
     assert.match(manual, /10 visualizações/);
     assert.doesNotMatch(manual, /news-ai|data-action="audio"|data-action="favorite"/);
   });
-  test('Tipos em ' + view + ' aparecem apenas com categorias misturadas', () => {
+  test('Tipos em ' + view + ' identificam a lista e distinguem as grades mistas', () => {
     const law = { ...news, type: 'Legislação', id: 'law' };
     for (const r of [news, law])
-      assert.doesNotMatch(recordCards([r, { ...r, id: 'other' }], { ...ctx, view }), /news-type/);
+      assert.equal(
+        (recordCards([r, { ...r, id: 'other' }], { ...ctx, view }).match(/news-type/g) || [])
+          .length,
+        view === 'list' ? 2 : 0,
+      );
     const mixed = recordCards([news, law], { ...ctx, view });
     assert.match(mixed, /news-type">Notícia</);
     assert.match(mixed, /news-type">Legislação</);
