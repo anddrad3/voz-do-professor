@@ -51,6 +51,7 @@ def exercise(bundle):
             db.execute("INSERT INTO instagram_metrics(day,followers,details) VALUES(?,12,?)",
                        (day,json.dumps(dict(posts=[dict(category='Notícia',publishedAt=day+'T17:00:00Z',views=6,secret='hidden')]))))
             stats=call('statistics')[0]
+            assert stats['listing']['total']==call('catalog/content')[0]['total']==sum(m['value'] for m in stats['listing']['timeline'])
             if (stats['queryTopics'] or len(stats['timeline'])!=12 or stats['total']!=1
                 or stats['views']['total']!=7 or stats['impact']['news'][0]['reads']!=7
                 or stats['instagram']['growth'] is not None or stats['instagram']['history'][0]['views']!=6
@@ -233,8 +234,17 @@ def exercise(bundle):
             print('OK drafts, editorial validation, publication, archive, audit, withdrawal and pause')
             from agent_test import exercise_agent
             exercise_agent(db,rules,cfg,call,admin,c)
+            removal='community/members/'+person+'/remove'
+            admin(removal,'POST',dict(username='caller3'),409)
             admin('community/members/'+person+'/status','PUT',dict(status='blocked'))
             call('member/space',client=c,expect=401)
+            admin(removal,'POST',dict(username='caller1'),409)
+            admin(removal,'POST',dict(username='caller3'))
+            admin(removal,'POST',dict(username='caller3'),404)
+            for table in ('member_sessions','classroom_space','article_comments','member_vault','member_submissions'):
+                assert not db.execute('SELECT 1 FROM '+table+' WHERE member_id=?',(person,)).fetchone()
+            assert db.execute("SELECT 1 FROM members WHERE username='caller1'").fetchone()
+            assert not admin('classroom-link')[0]['username']
             admin('auth/logout','POST')
             admin('dashboard',expect=401)
             print('OK management, isolation, settings, comments, review, anonymity, withdrawal and blocking')

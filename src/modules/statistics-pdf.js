@@ -56,8 +56,10 @@ export async function buildStatisticsPdf(report) {
   text(
     `Gerado em ${new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })} (Brasília).`,
   );
+  if (report.listing)
+    text(`Em Direitos e Notícias no período e filtros escolhidos: ${report.listing.total}.`);
   text(
-    `${report.total} publicações | ${report.stories} relatos | ${report.surveys} instrumentos de pesquisa publicados`,
+    `${report.total} no acervo | ${report.stories} relatos | ${report.surveys} instrumentos de pesquisa publicados`,
     { bold: true, gap: 8 },
   );
   if (Number.isFinite(report.views?.total))

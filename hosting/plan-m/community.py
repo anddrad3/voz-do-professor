@@ -102,6 +102,20 @@ def moderate(db,method,path,query,body,actor,rules):
                              (now(),now()-900000)).fetchone()[0],
            items=rows('''SELECT id,username,status,created_at,mfa_secret IS NOT NULL AS mfa
                       FROM members ORDER BY created_at DESC,id LIMIT 40 OFFSET ?''',(page-1)*40))
+    if method=='POST' and re.fullmatch('community/members/'+UUID+'/remove',path):
+        uid=path.split('/')[2]
+        guard(set(body)=={'username'} and isinstance(body['username'],str),400)
+        row=db.execute('SELECT username,status FROM members WHERE id=?',(uid,)).fetchone()
+        guard(row,404)
+        guard(row[1]=='blocked' and row[0]==body['username'],409)
+        # Owner transaction in web.py. Member foreign keys cascade, published works stay.
+        db.execute("DELETE FROM academic_entries WHERE member_id=? AND (status!='approved' OR kind IN ('profile','Perfil acadêmico'))",(uid,))
+        db.execute('UPDATE academic_entries SET member_id=NULL WHERE member_id=?',(uid,))
+        db.execute("DELETE FROM metadata WHERE key='owner-classroom-id' AND value=?",(uid,))
+        db.execute('UPDATE member_security_events SET member_id=NULL WHERE member_id=?',(uid,))
+        guard(db.execute("DELETE FROM members WHERE id=? AND status='blocked'",(uid,)).rowcount==1,409)
+        db.execute("INSERT INTO member_security_events(member_id,event,created_at) VALUES(NULL,'owner:removed',?)",(now(),))
+        return dict(ok=True)
     if method=='PUT' and re.fullmatch('community/members/'+UUID+'/status',path):
         uid=path.split('/')[2]
         guard(set(body)=={'status'} and body['status'] in ('active','blocked'))

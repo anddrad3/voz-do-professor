@@ -131,6 +131,36 @@ export function communityAdmin(db) {
         .all((page - 1) * 40),
     });
   });
+  r.post('/members/:id/remove', (req, res) => {
+    const id = identifier.parse(req.params.id);
+    const { username } = z
+      .object({ username: z.string().min(1).max(41) })
+      .strict()
+      .parse(req.body);
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      const row = db.prepare('SELECT username,status FROM members WHERE id=?').get(id);
+      if (!row || row.status !== 'blocked' || row.username !== username) {
+        db.exec('ROLLBACK');
+        return res.sendStatus(row ? 409 : 404);
+      }
+      db.prepare(
+        "DELETE FROM academic_entries WHERE member_id=? AND (status!='approved' OR kind IN ('profile','Perfil acadêmico'))",
+      ).run(id);
+      db.prepare('UPDATE academic_entries SET member_id=NULL WHERE member_id=?').run(id);
+      db.prepare("DELETE FROM metadata WHERE key='owner-classroom-id' AND value=?").run(id);
+      db.prepare('UPDATE member_security_events SET member_id=NULL WHERE member_id=?').run(id);
+      db.prepare("DELETE FROM members WHERE id=? AND status='blocked'").run(id);
+      db.prepare(
+        "INSERT INTO member_security_events(member_id,event,created_at) VALUES(NULL,'owner:removed',?)",
+      ).run(Date.now());
+      db.exec('COMMIT');
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
+    }
+    res.json({ ok: true });
+  });
   r.put('/members/:id/status', (req, res) => {
     const id = identifier.parse(req.params.id),
       { status } = z

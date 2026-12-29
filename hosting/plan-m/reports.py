@@ -3,6 +3,7 @@ import json
 import re
 from datetime import datetime, timezone
 from collections import Counter
+from catalog import decision
 from runtime import Failure, today, digest
 
 CATEGORIES=['','Notícia','Legislação','Piso salarial','Plano de carreira','Conselho de educação',
@@ -117,6 +118,8 @@ def statistics(db,rules,flags,query):
     timeline=Counter({month(i):0 for i in range(start,end+1)})
     kinds={'story':'voice','content':'content','survey':'survey','opportunity':'contests'}
     stories=surveys=0
+    listing=Counter()
+    listed_months=timeline.copy()
     for row in db.execute("""SELECT kind,data,substr(coalesce(first_published_at,updated_at),1,7) AS m
               FROM records WHERE status='published' AND demo=0 AND
               substr(coalesce(first_published_at,updated_at),1,7) BETWEEN ? AND ? ORDER BY updated_at DESC""",period):
@@ -129,6 +132,9 @@ def statistics(db,rules,flags,query):
             or kind=='content' and label=='Piso salarial' or category and label!=category
             or state and state!=data.get('state')):
             continue
+        if kind=='content' and decision(data,rules['news'])[0]:
+            listing[label]+=1
+            listed_months[row['m']]+=1
         stories+=int(kind=='story')
         surveys+=int(kind=='survey')
         if kind=='story':
@@ -149,6 +155,7 @@ def statistics(db,rules,flags,query):
             'stories':stories,'surveys':surveys,'types':entries(types),'storyCategories':entries(categories),
             'places':entries(places),'timeline':entries(timeline,0,True),'queryTopics':entries(topics,5),
             'queryPlaces':entries(areas,5),'queryTimeline':entries(months,5,True),'minimumQueryCount':5,'trafficSources':traffic}
+    result['listing']=dict(total=sum(listing.values()),types=entries(listing),timeline=entries(listed_months,0,True))
     stored=meta(db,'statistics-ai') or {}
     signature=digest(json.dumps(result,ensure_ascii=False,separators=(',',':')))
     matches=(stored.get('digest')==signature if stored.get('schemaVersion')==2

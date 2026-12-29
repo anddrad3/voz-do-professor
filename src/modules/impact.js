@@ -42,19 +42,38 @@ function social(r) {
     : '';
 }
 export function impactPage(r) {
-  const peak = Math.max(1, ...r.timeline.map((m) => m.value));
+  const listing =
+    r.listing &&
+    (!r.category ||
+      ['Notícia', 'Legislação', 'Conselho de educação', 'Plano de carreira'].includes(r.category))
+      ? r.listing
+      : null;
+  const timeline = listing?.timeline || r.timeline;
+  const summary = listing
+    ? listing.types
+        .map(
+          ({ label, value }) =>
+            fmt(value) +
+            ' ' +
+            (value === 1
+              ? label.toLowerCase()
+              : { Legislação: 'legislações', Notícia: 'notícias' }[label] || label),
+        )
+        .join(' · ')
+    : '';
+  const peak = Math.max(1, ...timeline.map((m) => m.value));
   const stories = r.storyCategories || [],
     topics = r.queryTopics || [],
     news = r.impact?.news || [];
-  const chart = r.timeline
+  const chart = timeline
     .map(
       (m) =>
         `<span style="--amount:${Math.round((m.value / peak) * 100)}%" title="${h(month(m.label))} · ${fmt(m.value)}"><i></i></span>`,
     )
     .join('');
   return `<section class="impact" aria-label="Retrato da comunidade" data-cs="none">
- <div class="impact-cover"><div><p class="meta">${h(month(r.from))} — ${h(month(r.to))} · ${h(r.state || 'Brasil')}${r.category ? ' · ' + h(r.category) : ''}</p><strong>${fmt(r.total)}</strong><h2>${r.category ? 'publicações na seleção' : 'publicações sobre educação'}</h2><p>Conteúdos publicados no período que continuam disponíveis para leitura.</p></div>
- <div><h3>Ritmo de publicação</h3><div class="impact-columns" aria-hidden="true">${chart}</div><p class="impact-range"><span>${h(month(r.from))}</span><span>${h(month(r.to))}</span></p><details><summary>Ver valores mensais</summary><ul>${r.timeline.map((m) => `<li>${h(month(m.label))}<b>${fmt(m.value)}</b></li>`).join('')}</ul></details></div></div>
+ <div class="impact-cover"><div><p class="meta">${h(month(r.from))} — ${h(month(r.to))} · ${h(r.state || 'Brasil')}${r.category ? ' · ' + h(r.category) : ''}</p><strong>${fmt(listing?.total ?? r.total)}</strong><h2>${listing ? 'em Direitos e Notícias' : 'publicações na seleção'}</h2><p>${listing ? h(summary || 'Nenhuma publicação na listagem neste período.') : 'Publicações do acervo que correspondem aos filtros.'}</p>${listing ? '<p>Acervo completo na seleção: ' + fmt(r.total) + ' publicações. Inclui itens fora do filtro editorial e outras categorias.</p>' : ''}</div>
+ <div><h3>Ritmo de publicação</h3><div class="impact-columns" aria-hidden="true">${chart}</div><p class="impact-range"><span>${h(month(r.from))}</span><span>${h(month(r.to))}</span></p><details><summary>Ver valores mensais</summary><ul>${timeline.map((m) => `<li>${h(month(m.label))}<b>${fmt(m.value)}</b></li>`).join('')}</ul></details></div></div>
  <div class="impact-read"><div><p class="meta">Leituras no portal</p><strong data-impact-views>${fmt(r.views?.total)}</strong><h2>visualizações de páginas</h2><p>Todo o portal no período, independentemente dos filtros de estado e categoria. Uma pessoa pode ler mais de uma vez.</p></div>
  ${news.length ? `<div><h3>Notícias mais lidas</h3><p>Por visualizações no intervalo, inclusive de matérias anteriores.</p><ol>${news.map((n) => `<li><a href="#/detalhe/${encodeURIComponent(n.id)}">${h(n.title)}</a><b>${fmt(n.reads)}</b></li>`).join('')}</ol></div>` : ''}</div>
  ${stories.length || topics.length ? `<div class="impact-themes">${stories.length ? `<div><h2>O que os professores relatam</h2><p>Um relato pode aparecer em até cinco temas.</p><ol>${podium(stories)}</ol></div>` : ''}${topics.length ? `<div><h2>Assuntos procurados na IA</h2><p>Apenas temas com cinco ou mais consultas.</p><ol>${podium(topics)}</ol></div>` : ''}</div>` : ''}

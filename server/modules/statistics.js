@@ -1,3 +1,4 @@
+import { reviewNews } from './news-relevance.js';
 import { viewReport } from './views.js';
 import { instagramMetrics } from './instagram-metrics.js';
 import { createHash } from 'node:crypto';
@@ -75,6 +76,7 @@ export function statistics(db, period = defaultPeriod()) {
     queryMonths = {},
     timeline = {};
   for (let n = monthNumber(from); n <= monthNumber(to); n++) timeline[monthString(n)] = 0;
+  const listing = { total: 0, types: {}, timeline: { ...timeline } };
   let total = 0,
     stories = 0,
     surveys = 0;
@@ -95,6 +97,11 @@ export function statistics(db, period = defaultPeriod()) {
       if ((state && r.state !== state) || (category && label !== category)) continue;
       const m = String(r.firstPublishedAt || r.updatedAt).slice(0, 7);
       if (m < from || m > to) continue;
+      if (kind === 'content' && (label !== 'Notícia' || reviewNews(r).visible)) {
+        listing.total++;
+        increment(listing.types, label);
+        listing.timeline[m]++;
+      }
       total++;
       stories += Number(kind === 'story');
       if (kind === 'story')
@@ -140,6 +147,11 @@ export function statistics(db, period = defaultPeriod()) {
     total,
     stories,
     surveys,
+    listing: {
+      total: listing.total,
+      types: sorted(listing.types),
+      timeline: Object.entries(listing.timeline).map(([label, value]) => ({ label, value })),
+    },
     types: sorted(types),
     storyCategories: sorted(storyCategories),
     views: viewReport(db, { from, to }),
