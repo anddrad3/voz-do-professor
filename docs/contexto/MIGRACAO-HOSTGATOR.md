@@ -299,3 +299,9 @@ O pacote bfcb5e2eb41c substituiu 4366bee96715 no app-v2. O atualizador conferiu 
 Passaram os 184 testes Node, a verificação de sintaxe, o pacote de testes Python local e na hospedagem e o [GitHub Actions da versão](https://github.com/anddrad3/voz-do-professor/actions/runs/52454904784). No navegador local, com larguras de 390 e 1366 px, foram conferidos o menu, busca, apresentação do Bigode, convite de login, pílula de vagas e a passagem de 24 a 48 cards. Em produção foram verificados o mapa com marcadores, a navegação, controles de velocidade, painel HTTP 200, contrato da versão e a rejeição de pedido vazio na demonstração. Sem consulta paga de teste.
 
 Diagnóstico operacional, Instagram em modo API habilitado e configurado. A última edição registrada ainda foi a parcial de 28/12 às 08h. Não há confirmação do ciclo de 29/12 ou da segunda cópia. Manter a origem preservada.
+
+### Edição de 29/12 e correção 6.5.1
+
+A rotina iniciou às 08h00 de Brasília e importou três processos simplificados da Unidade Regional de Ensino de Franca. Não entraram notícias nem legislação nessa edição parcial. A leitura local das fontes às 08h56 não achou notícia nova elegível. Os dez itens elegíveis da EBC já estavam no portal. Editais ficam fora da fila social por projeto.
+
+Em `daily.py` uma edição com inserções, mas zero notícias, pode voltar a consultar só o noticiário. Mantém o máximo de três tentativas por edição, no primeiro ciclo a partir de três horas após o término anterior, ou 15 minutos quando solicitado pelo painel. A busca termina quando entra uma notícia, se houver pausa ou ao alcançar o limite. Soma as inserções, preserva os erros da primeira busca e respeita as URLs já conhecidas e as reservas de orçamento. Teste sintético em `daily_test.py` com edital às 8h, fonte indisponível na segunda tentativa, notícia na terceira e sem quarta execução. Disponibilidade de matéria nova e entrega pela Meta ainda dependem das fontes e da fila.

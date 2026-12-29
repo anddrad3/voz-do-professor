@@ -1,8 +1,18 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '6.5.0';
+export const PLATFORM_VERSION = '6.5.1';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-29',
+    status: 'Disponível',
+    commits: ['2f9a533'],
+    title: 'Novas consultas às fontes ao longo do dia',
+    changes: [
+      'Quando entram editais ou leis sem notícias novas, a busca por notícias pode continuar mais tarde sem repetir os editais.',
+    ],
+  },
+  {
+    version: '6.5.0',
     date: '2026-12-29',
     status: 'Disponível',
     commits: ['3a690f4','500f30c','df2a925'],
