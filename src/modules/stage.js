@@ -136,6 +136,7 @@ function createActor() {
 
 import { introduce } from './narrator.js';
 let lastInvite = 0,
+  invitation = 0,
   timer;
 
 function invite(root) {
@@ -146,18 +147,27 @@ function invite(root) {
     root.classList.contains('open') ||
     ['blocked'].includes(root.dataset.mode) ||
     document.querySelector('dialog[open],.bigode-tip') ||
-    Date.now() - lastInvite < 150000
+    actor.node.classList.contains('presenting') ||
+    document.documentElement.classList.contains('header-away') ||
+    document.activeElement?.matches('input,textarea,select,[contenteditable]') ||
+    Date.now() - lastInvite < 36000
   )
     return;
   const tip = document.createElement('span');
   tip.className = 'bigode-tip';
   tip.setAttribute('aria-hidden', 'true');
-  tip.textContent =
+  const greeting =
     root.dataset.mode === 'menu'
       ? matchMedia('(pointer: fine)').matches
         ? 'Clique para conversar ou me arraste e solte!'
         : 'Toque para conversar ou me arraste e solte!'
       : 'Arraste e solte para me lançar. Dois cliques para brincar!';
+  const tips = [
+    greeting,
+    'Me jogue para o alto e tente me pegar no ar!',
+    'Arraste e solte de lado para me ver girar!',
+  ];
+  tip.textContent = tips[invitation++ % tips.length];
   actor.node.append(tip);
   lastInvite = Date.now();
   react(Math.random() < 0.5 ? 'five' : 'smile');
@@ -207,6 +217,6 @@ export function stage(root, main, page) {
     timer = setInterval(() => {
       if (!root.isConnected) clearInterval(timer);
       else invite(root);
-    }, 160000);
+    }, 6000);
   }
 }

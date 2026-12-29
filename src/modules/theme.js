@@ -1,4 +1,4 @@
-const fallback = document.documentElement.dataset.admin ? 'system' : 'light';
+const fallback = 'system';
 const preference = () => {
   try {
     return (
@@ -40,6 +40,7 @@ export function applyTheme(choice, persist = true) {
   document
     .querySelector('meta[name="theme-color"]')
     ?.setAttribute('content', value === 'dark' ? '#101114' : '#f5f6f8');
+  window.dispatchEvent(new CustomEvent('voz-theme-changed', { detail: value }));
   return value;
 }
 applyTheme(preference(), false);

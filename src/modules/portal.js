@@ -1,19 +1,16 @@
 import { state, enabled } from '../api.js';
 import { h, icon, toast, refreshIcons } from '../ui.js';
-import { catalog,continueCatalog } from './catalog.js';
+import { catalog, continueCatalog } from './catalog.js';
 import { radar } from './schools.js';
 import { refreshMember, syncClassroom, memberRequest } from './member-client.js';
 import { dock } from './dock.js';
 
 function account() {
-  const el = document.querySelector('#account-link'),
-    hour = new Date().getHours();
-  const greet =
-    hour < 5 ? 'Boa madrugada' : hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
+  const el = document.querySelector('#account-link');
   const img = state.profile?.avatar;
   el.innerHTML = state.memberUser
-    ? `<span>${greet}</span>${/^data:image\/(png|jpeg|webp);base64,/.test(img) ? `<img alt="" src="${h(img)}">` : icon('user-round-check')}`
-    : icon('user-round') + '<span>Entrar</span>';
+    ? `${/^data:image\/(png|jpeg|webp);base64,/.test(img) ? `<img alt="" src="${h(img)}">` : icon('user-round-check')}`
+    : icon('user-round');
   el.classList.toggle('signed', !!state.memberUser);
   el.title = state.memberUser
     ? 'Minha Sala de Aula'
@@ -95,11 +92,16 @@ export async function workPage(id) {
     .join('');
   const radarTab = selected[0] === 'radar';
   const map = radarTab ? await radar() : '';
-  if(radarTab && map.includes('school-map-stage')){
-   const choices=items.slice(1).map(([key,title])=>enabled('ai')&&enabled('agent')?
-       `<button type="button" class="chip" data-work-choice="${title}">${icon(key==='concursos'?'calendar-days':'briefcase-business')}${title}</button>`:
-       `<a class="chip" href="#/trabalhos/${key}">${title}</a>`).join('');
-   return `<div class="work atlas" data-cs="skip"><h1 class="sr-only">Trabalhos · Radar de Escolas</h1><div class="work-choices">${choices}<button class="chip" type="button" data-list-schools>${icon('list')}Escolas</button></div>${map}</div>`;
+  if (radarTab && map.includes('school-map-stage')) {
+    const choices = items
+      .slice(1)
+      .map(([key, title]) =>
+        enabled('ai') && enabled('agent')
+          ? `<button type="button" class="chip" data-work-choice="${title}">${icon(key === 'concursos' ? 'calendar-days' : 'briefcase-business')}${title}</button>`
+          : `<a class="chip" href="#/trabalhos/${key}">${title}</a>`,
+      )
+      .join('');
+    return `<div class="work atlas" data-cs="skip"><h1 class="sr-only">Trabalhos · Radar de Escolas</h1><div class="work-choices">${choices}<button class="chip" type="button" data-list-schools>${icon('list')}Escolas</button></div>${map}</div>`;
   }
   const contests = selected[0] === 'concursos';
   const search =
@@ -117,8 +119,8 @@ export async function workPage(id) {
   return `<div class="work"><h1>Trabalhos</h1><nav class="work-tabs" aria-label="Áreas de Trabalhos" data-cs="skip">${buttons}</nav>${extra}${map}</div>`;
 }
 
-export async function refreshDiscussion(main, detail,nodes=[main]) {
-  const fields=nodes.flatMap(node=>[...node.querySelectorAll('[data-discussion-stats]')]);
+export async function refreshDiscussion(main, detail, nodes = [main]) {
+  const fields = nodes.flatMap((node) => [...node.querySelectorAll('[data-discussion-stats]')]);
   const ids = [
     ...new Set([...(detail ? [detail] : []), ...fields.map((el) => el.dataset.discussionStats)]),
   ].slice(0, 100);
@@ -144,7 +146,7 @@ export async function refreshDiscussion(main, detail,nodes=[main]) {
             .filter(Boolean)
             .join(' · ');
         }
-    if(!detail)return;
+    if (!detail) return;
     const el = main.querySelector('[data-discussion]');
     const row = rows.find((x) => x.id === detail);
     if (!detail || el?.dataset.discussion !== detail || !row) return;
@@ -200,7 +202,11 @@ export function mountPortal(main, area, id, render, { resizing = false } = {}) {
         );
     };
   }
-  main.querySelector('[data-list-schools]')?.addEventListener('click',()=>main.querySelector('#school-results')?.scrollIntoView({block:'start'}));
+  main
+    .querySelector('[data-list-schools]')
+    ?.addEventListener('click', () =>
+      main.querySelector('#school-results')?.scrollIntoView({ block: 'start' }),
+    );
   main.querySelector('[data-country]')?.addEventListener('click', () => {
     state.filters.school = { scope: 'country', state: '', city: '', submitted: true, page: 1 };
     localStorage.removeItem('voz-school-region');
@@ -215,7 +221,8 @@ export function mountPortal(main, area, id, render, { resizing = false } = {}) {
       }
     });
   // A troca entre grade e lista por largura não deve recriar o formulário nem perder o rascunho.
-  const sameCatalog = ['direitos', 'busca'].includes(area) &&
+  const sameCatalog =
+    ['direitos', 'busca'].includes(area) &&
     document.getElementById('companion')?.dataset.page === area;
   if (!resizing || !sameCatalog) dock(main, area, id, render);
 }

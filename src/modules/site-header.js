@@ -27,13 +27,12 @@ export function installHeader(theme) {
   const mobile = matchMedia('(width < 1024px)');
   let opener = button;
   account.addEventListener('click', (e) => {
-    if (!mobile.matches || e.ctrlKey || e.metaKey) return;
+    if (state.memberUser || e.ctrlKey || e.metaKey) return;
     e.preventDefault();
     open(e);
   });
   const room = popover.querySelector('.menu-room');
   const root = document.documentElement;
-  popover.querySelector('[data-instagram]').href = header.querySelector('.header-instagram').href;
   function close() {
     if (!popover.open) return;
     popover.close();
@@ -45,20 +44,7 @@ export function installHeader(theme) {
     const user = state.memberUser;
     room.querySelector('[data-register]').hidden = !!user;
     room.hidden = account.hidden;
-    room.querySelector('small').textContent = user
-      ? state.profile?.name || user.username
-      : 'Entre ou crie sua conta';
     room.querySelector('a').textContent = user ? 'Minha conta' : 'Entrar';
-    const portrait = account.querySelector('img,svg,i');
-    room
-      .querySelector('.menu-avatar')
-      .replaceChildren(...(portrait ? [portrait.cloneNode(true)] : []));
-    popover.querySelector('.menu-appearance').hidden = header.querySelector('#theme-toggle').hidden;
-    popover
-      .querySelectorAll('[data-choice]')
-      .forEach((el) =>
-        el.setAttribute('aria-checked', String(el.dataset.choice === root.dataset.theme)),
-      );
   }
   const items = () =>
     Array.from(popover.querySelectorAll('a, button')).filter((el) => el.getClientRects().length);
@@ -68,9 +54,10 @@ export function installHeader(theme) {
     button.setAttribute('aria-expanded', 'true');
     popover.style.setProperty(
       '--menu-left',
-      Math.max(8, Math.min(innerWidth - 330, opener.getBoundingClientRect().left - 3)) + 'px',
+      Math.max(10, Math.min(innerWidth - 238, opener.getBoundingClientRect().right - 224)) + 'px',
     );
     if (opener === account) account.setAttribute('aria-expanded', 'true');
+    popover.style.top = header.getBoundingClientRect().bottom + 6 + 'px';
     popover.showModal();
     items()[0]?.focus({ preventScroll: true });
   }
@@ -88,7 +75,6 @@ export function installHeader(theme) {
   popover.addEventListener('click', (event) => {
     const target = event.target.closest('a,button');
     if (target) {
-      if (target.dataset.choice) theme(target.dataset.choice);
       close();
     } else if (event.target === popover) {
       const box = popover.getBoundingClientRect();
@@ -127,12 +113,6 @@ export function installHeader(theme) {
   window.addEventListener('classroom-loaded', () => {
     if (popover.open) sync();
   });
-  const top = document.querySelector('#go-top');
-  top.onclick = () =>
-    window.scrollTo({
-      top: 0,
-      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-    });
   const rail = document.querySelector('#navigation');
   function resetRail() {
     for (const a of rail.children) a.style.removeProperty('--magnify');
@@ -164,7 +144,6 @@ export function installHeader(theme) {
   window.addEventListener(
     'scroll',
     () => {
-      top.hidden = scrollY < Math.max(350, innerHeight * 0.65);
       if (scrollY <= 2 || header.querySelector('.searching, :focus-visible')) {
         reveal();
         return;

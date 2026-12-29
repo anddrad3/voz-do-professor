@@ -15,7 +15,7 @@ import './modules/news-card.css';
 import './modules/site-header.css';
 import './modules/mobile-rail.css';
 import './modules/reading.css';
-import {installTermsGate} from './modules/terms-gate.js';
+import { installTermsGate } from './modules/terms-gate.js';
 import { installHeader, routeTitle } from './modules/site-header.js';
 import { mountPortal, workPage, refreshDiscussion, bootRoom, notFound } from './modules/portal.js';
 import {
@@ -71,25 +71,24 @@ const nav = [
   ['versoes', 'Estatísticas para Nerds', 'clock', 'versions'],
   ['transparencia', 'Transparência', 'shield-check', null],
 ];
-import {audioAction,endPresentation,syncSpeed} from './modules/narrator.js';
-let version=0;
+import { audioAction, endPresentation, syncSpeed } from './modules/narrator.js';
+let version = 0;
 const routeTrail = [location.hash || '#/direitos'];
 function theme(value) {
-  if(document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches){
-    const transition=document.startViewTransition(()=>setTheme(value));
-    transition.ready.catch(()=>{});
+  if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const transition = document.startViewTransition(() => setTheme(value));
+    transition.ready.catch(() => {});
   } else setTheme(value);
 }
 function setTheme(value) {
-  value = applyTheme(value);
+  applyTheme(value);
+}
+window.addEventListener('voz-theme-changed', ({ detail: value }) => {
   const b = document.querySelector('#theme-toggle');
   b.setAttribute('aria-label', value === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro');
   b.innerHTML = icon(value === 'dark' ? 'sun' : 'moon');
-  try {
-    localStorage.setItem('voz-theme', value);
-  } catch {}
   refreshIcons();
-}
+});
 const initialTheme = resolvedTheme();
 document.documentElement.dataset.theme = initialTheme;
 document.querySelector('#theme-toggle').innerHTML = icon(initialTheme === 'dark' ? 'sun' : 'moon');
@@ -258,15 +257,11 @@ async function render({ direction = 1, resetScroll = false, scrollTarget, resizi
     main.dataset.view = mobileView.matches ? 'list' : state.view;
     hydrateSavedChats(main);
     mountPortal(main, area, id, render, { resizing });
-    if(area==='perfil' && id==='cadastro'){
-      const register=main.querySelector('[data-form=member-register]');
-      register?.closest('.card')?.scrollIntoView({block:'start'});
-      register?.elements.username.focus({preventScroll:true});
-    }
     watchProfile(main);
     hydrateRadar(main);
     hydrateViews(area === 'trabalhos' ? id || 'radar' : area, id);
-    arrangeCards();syncSpeed();
+    arrangeCards();
+    syncSpeed();
 
     // Measure the final layout before Genie temporarily transforms the page.
     if (scrollTarget)
@@ -305,6 +300,19 @@ document.querySelector('.skip').addEventListener('click', (e) => {
   main.scrollIntoView({ block: 'start', behavior: 'instant' });
 });
 document.addEventListener('click', async (e) => {
+  const link = e.target.closest('a[href^="#/"]');
+  if (
+    link &&
+    link.hash === location.hash &&
+    !e.defaultPrevented &&
+    !e.metaKey &&
+    !e.ctrlKey &&
+    !e.shiftKey &&
+    !e.altKey &&
+    !link.target
+  ) {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }
   const el = e.target.closest('[data-action]');
   if (!el) return;
   e.preventDefault();
@@ -424,7 +432,10 @@ document.addEventListener('click', async (e) => {
       }
       return;
     }
-    if (action==='audio'||action==='speed'){audioAction(el);return}
+    if (action === 'audio' || action === 'speed') {
+      audioAction(el);
+      return;
+    }
     if (action === 'content-category') {
       state.catalogPage = 1;
       state.filters.content = { ...locationFilters('content'), type: el.dataset.value };
@@ -630,13 +641,15 @@ window.addEventListener('hashchange', async (event) => {
   else if (routeTrail.at(-1) !== current) routeTrail.push(current);
   if (routeTrail.length > 60) routeTrail.shift();
   document.querySelector('#dialog').close();
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   void render({ direction: backwards ? -1 : 1, resetScroll: true });
 });
 window.addEventListener('pagehide', () => window.speechSynthesis?.cancel());
 window.addEventListener('storage', (e) => {
   if (e.key === 'voz-local-v2') location.reload();
 });
-installHeader(theme);installTermsGate();
+installHeader(theme);
+installTermsGate();
 bootRoom(render);
 collectTraffic();
 installPhotoEditor();

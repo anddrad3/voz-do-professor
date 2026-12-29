@@ -90,106 +90,179 @@ export function endPresentation() {
   stopIntro = null;
   stop();
 }
+// A apresentação é visual. Só os controles de leitura iniciam a síntese de voz.
 export function introduce(main, page, actor) {
-  if (
-    !['estatisticas', 'transparencia'].includes(page) ||
-    !actor ||
-    actor.node.hidden ||
-    main.querySelector('.tour-controls')
-  )
-    return;
-  const node = actor.node;
-  const card = document.createElement('aside');
-  card.className = 'tour-controls';
-  card.dataset.cs = 'skip';
-  card.innerHTML =
-    '<button type="button" class="chip" data-tour>' +
-    icon('play') +
-    'Ouvir o Bigode</button>' +
-    (enabled('audio') ? '<button class="chip" type="button" data-action="speed">1×</button>' : '');
-  const first = main.querySelector('h1');
-  if (first) first.after(card);
-  else main.prepend(card);
-  const b = card.firstElementChild;
-  const selectors =
-    page === 'estatisticas'
-      ? '.impact-cover>div:first-child,.impact-read>div:first-child,.impact-themes h2,.impact-themes li,.impact-social,.impact h3'
-      : '.card h2,.card p,.thread h2,.thread p';
-  const parts = [
-    page === 'estatisticas'
-      ? 'Vamos conhecer os números do Voz do Professor.'
-      : 'Conheça o Voz do Professor, suas fontes e compromissos.',
-    ...[...main.querySelectorAll(selectors)]
-      .map((el) =>
-        Array.from(el.childNodes, (c) => c.textContent.trim())
-          .filter(Boolean)
-          .join('. ')
-          .replace(/\s+/g, ' '),
-      )
-      .filter(Boolean),
-  ].flatMap(chunks);
-  let motion, timer;
-  function finish(failed) {
-    clearInterval(timer);
-    b.innerHTML = icon('play') + (failed ? 'Toque para ouvir' : 'Ouvir o Bigode');
-    refreshIcons();
+  if (!actor || actor.node.hidden || main.querySelector('.guide-notes')) return;
+  const stats = page === 'estatisticas';
+  if (!stats && page !== 'transparencia') return;
+  const title = main.querySelector('h1');
+  if (!title) return;
+  const lines = stats
+    ? [
+        'Aqui você acompanha o que a comunidade lê e publica.',
+        'Escolha um período para comparar publicações e leituras.',
+      ]
+    : [
+        'Quer saber de onde vem cada informação?',
+        'Aqui você encontra as fontes, os compromissos do projeto e as regras de privacidade.',
+      ];
+  const notes = document.createElement('div');
+  notes.className = 'guide-notes';
+  notes.dataset.cs = 'skip';
+  for (const line of lines) {
+    const p = document.createElement('p');
+    p.textContent = line;
+    notes.append(p);
   }
-  function play() {
-    if (current?.button === b) {
-      stop();
-      return;
-    }
-    if (!window.speechSynthesis) return;
-    b.innerHTML = icon('square') + 'Parar apresentação';
-    refreshIcons();
-    let step = 0;
-    const actions = ['five', 'think', 'thumbs', 'smile', 'watch', 'love'];
-    const gesture = () => {
-      if (!actor.movement.busy() && !reduced()) actor.play(actions[step++ % actions.length]);
-    };
-    gesture();
-    timer = setInterval(gesture, 5200);
-    read(parts, finish, b);
+  title.after(notes);
+  if (reduced() || !actor.node.animate || innerHeight < 450 || actor.movement.busy()) return;
+  const node = actor.node,
+    abort = new AbortController(),
+    { signal } = abort;
+  const speech = document.createElement('div');
+  speech.className = 'guide-verse';
+  speech.setAttribute('aria-hidden', 'true');
+  speech.dataset.cs = 'skip';
+  document.body.append(speech);
+  const animations = [];
+  let frame;
+  function finish() {
+    if (signal.aborted) return;
+    abort.abort();
+    cancelAnimationFrame(frame);
+    for (const animation of animations) animation.cancel();
+    speech.remove();
+    notes.classList.remove('writing');
+    node.classList.remove('presenting');
+    actor.movement.sync();
+    if (stopIntro === finish) stopIntro = null;
   }
-  b.onclick = play;
-  card.hidden = !enabled('audio') || !window.speechSynthesis;
-  syncSpeed();
-  if (!reduced()) {
+  stopIntro = finish;
+  const skip = (e) => {
+    if (
+      e.type !== 'keydown' ||
+      ['Escape', 'Tab', 'PageDown', 'End', 'ArrowDown', ' '].includes(e.key)
+    )
+      finish();
+  };
+  for (const event of ['wheel', 'touchstart', 'pointerdown', 'resize', 'keydown', 'pagehide'])
+    window.addEventListener(event, skip, { passive: true, signal });
+  const wait = (ms) =>
+    new Promise((resolve) => {
+      const timeout = setTimeout(resolve, ms);
+      signal.addEventListener(
+        'abort',
+        () => {
+          clearTimeout(timeout);
+          resolve();
+        },
+        { once: true },
+      );
+    });
+  const animate = (el, keys, duration) => {
+    const a = el.animate(keys, {
+      duration,
+      fill: 'forwards',
+      easing: 'cubic-bezier(.23,.72,.24,1)',
+    });
+    animations.push(a);
+    return a.finished.catch(() => {});
+  };
+  async function present() {
+    if (signal.aborted || !notes.isConnected || node.hidden) return finish();
     const r = node.getBoundingClientRect();
-    const scale = Math.min(
-      4,
-      (innerWidth * 0.55) / Math.max(r.width, 1),
-      (innerHeight * 0.45) / Math.max(r.height, 1),
-    );
-    const center =
-      'translate3d(' + (innerWidth - r.width) / 2 + 'px,' + (innerHeight - r.height) / 2 + 'px,0) ';
-    motion = node.animate(
+    if (!r.width) return finish();
+    node.classList.add('presenting');
+    const mobile = innerWidth < 760,
+      size = Math.min(mobile ? 104 : 166, innerWidth * 0.28, innerHeight * 0.25);
+    const width = Math.min(335, innerWidth - size - 36);
+    const left = (innerWidth - size - width - 4) / 2;
+    const mid = Math.max(145, innerHeight * 0.44);
+    const pose = (x, y, scale) =>
+      'translate3d(' +
+      (x - r.width / 2) +
+      'px,' +
+      (y - r.height / 2) +
+      'px,0) scale(' +
+      scale +
+      ')';
+    const home = node.style.transform;
+    let last = pose(innerWidth / 2, mid, (size / r.width) * 1.18);
+    await animate(
+      node,
       [
-        { transform: center + 'scale(' + scale * 0.8 + ')', opacity: 0 },
-        { offset: 0.15, transform: center + 'scale(' + scale + ')', opacity: 1 },
-        { offset: 0.49, transform: center + 'scale(' + scale + ')' },
-        { transform: node.style.transform, opacity: 1 },
+        { transform: last, opacity: 0 },
+        { transform: last, opacity: 1 },
       ],
-      { duration: 2350, easing: 'ease-in-out' },
+      320,
     );
-    if (!card.hidden) play();
-  }
-  const cancel = () => motion?.cancel();
-  const escape = (e) => {
-    if (e.key === 'Escape') {
-      cancel();
-      stop();
+    for (let i = 0; i < lines.length && !signal.aborted; i++) {
+      const x = i ? innerWidth - left - size / 2 : left + size / 2;
+      const next = pose(x, mid, size / r.width);
+      actor.play(i ? (stats ? 'thumbs' : 'think') : 'five');
+      await animate(
+        node,
+        [
+          { transform: last },
+          { transform: pose(innerWidth / 2, mid - 26, (size / r.width) * 1.08), offset: 0.43 },
+          { transform: next },
+        ],
+        i ? 560 : 370,
+      );
+      if (signal.aborted) return;
+      last = next;
+      speech.classList.toggle('from-right', !!i);
+      speech.style.width = width + 'px';
+      speech.style.left = (i ? left : left + size + 4) + 'px';
+      speech.style.top = mid + 'px';
+      speech.textContent = '';
+      await animate(
+        speech,
+        [
+          { transform: 'translateY(-50%) scale(.78)', opacity: 0 },
+          { transform: 'translateY(-50%) scale(1)', opacity: 1 },
+        ],
+        160,
+      );
+      if (signal.aborted) return;
+      const words = lines[i].split(' ');
+      for (const word of words) {
+        speech.append(document.createTextNode(word + ' '));
+        await wait(103);
+        if (signal.aborted) return;
+      }
+      await wait(740);
+      if (signal.aborted) return;
+      const target = notes.children[i],
+        to = target.getBoundingClientRect(),
+        from = speech.getBoundingClientRect();
+      await animate(
+        speech,
+        [
+          { transform: 'translateY(-50%)', opacity: 1 },
+          {
+            transform:
+              'translate(' + (to.left - from.left) + 'px,' + (to.top - mid) + 'px) scale(.72)',
+            opacity: 0,
+          },
+        ],
+        350,
+      );
+      if (signal.aborted) return;
+      target.classList.add('placed');
+      animate(
+        target,
+        [
+          { opacity: 0, transform: 'translateY(8px)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        240,
+      );
     }
-  };
-  window.addEventListener('keydown', escape);
-  window.addEventListener('pointerdown', cancel, { once: true });
-  window.addEventListener('scroll', cancel, { once: true });
-  stopIntro = () => {
-    clearInterval(timer);
-    cancel();
-    window.removeEventListener('keydown', escape);
-    window.removeEventListener('pointerdown', cancel);
-    window.removeEventListener('scroll', cancel);
-  };
+    if (!signal.aborted) await animate(node, [{ transform: last }, { transform: home }], 520);
+    finish();
+  }
+  notes.classList.add('writing');
+  frame = requestAnimationFrame(() => present().catch(finish));
 }
 window.addEventListener('pagehide', endPresentation);
