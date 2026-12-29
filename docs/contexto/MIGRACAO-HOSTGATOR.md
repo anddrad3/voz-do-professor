@@ -277,3 +277,11 @@ A cópia da HostGator das 20h42 foi guardada sob hostgator-live-20261228, no mes
 - Acompanhar a fila entre 10h e 20h. Conferir confirmação da Meta e link oficial de uma publicação criada após o corte. Validar Reel elegível, atualização de métricas das 19h e rotação da cópia diária. Não forçar postagem, substituir tentativa ambígua ou marcar como publicado por inferência.
 - Confirmar o fluxo real de recuperação de conta sem trocar credenciais. Transporte, fluxo em teste isolado, autenticação do proprietário e chave de moderação foram validados separadamente.
 - Antes de qualquer exclusão, manter reserva cifrada externa, conferir acesso aos arquivos históricos e revisar referências remanescentes. Preservar integralmente o serviço, dados, domínio e tarefas do Ameríndia. O endereço antigo do Voz ainda redireciona e não grava.
+
+### 29/12/2026 · validação da madrugada e correções 6.4.2
+
+À 1h30 de Brasília o agendador executou a fila e a leitura social. O último Reel confirmado pela Meta era de 28/12 às 10h01, ainda no serviço anterior. O link da bio usa www.vozdoprofessor.com.br, com redirecionamento ao domínio canônico. O código agora confere o link completo da matéria no envio de fotos e Reels. Só pode corrigir automaticamente uma legenda herdada antes da primeira tentativa e sem contêiner. Preservar as duas tentativas históricas incertas. Legendas já publicadas não foram editadas.
+
+A API recusou profile_visits com HTTP 400 no Reel e aceitou as outras cinco métricas. Fotos aceitam as seis. A 6.4.2 seleciona os campos por formato, trata mídias antigas sem indicação de formato e preserva os campos indisponíveis como nulos. Testes sem POST real incluem link incorreto, mídia indisponível e cota esgotada.
+
+Depois da rotação use `node hosting/plan-m/check-automation.mjs <cópia.sqlite.gz.enc> <chave-privada.pem> 2026-12-28T20:42:17-03:00` em ambiente privado com Python 3.11+ e Node 24. Só lê a cópia em memória. Compara a fila com as últimas mídias da Meta armazenadas na cópia, verifica os links por ID, as edições e os indicadores coletados. Código 1 indica erro e 2 indica evidências insuficientes. A primeira cópia das 20h42 retornou 2 como esperado. Mesmo com código 0, verificar o agendador, a data das cópias, o arquivo anterior, a restauração e as demais condições acima. A ferramenta nunca exclui dados nem autoriza a retirada sozinha.

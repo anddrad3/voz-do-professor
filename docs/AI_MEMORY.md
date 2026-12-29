@@ -1,4 +1,4 @@
-Produção HostGator app-v2 · 6.4.1 (0022d2b). Confirmados login real, restauração cifrada, chave da caixa, paridade e teste de Reel sem publicar. URE de Franca adaptada, IFSP retorna 403 no servidor. Alwaysdata congelado, preservar Ameríndia. Leia o fim de docs/contexto/MIGRACAO-HOSTGATOR.md antes de retirar a origem ou reverter. Aguardar evidência de edição, postagem real, métricas e rotação no destino.
+HostGator app-v2 · 6.4.2 em validação sobre 6.4.1 (0022d2b). Leia o fim de docs/contexto/MIGRACAO-HOSTGATOR.md. Conferir /api/versions e a cópia cifrada com check-automation.mjs. Aguardar edição, post real e métricas após a troca e rotação da cópia. Manter Alwaysdata congelado e preservar Ameríndia.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 

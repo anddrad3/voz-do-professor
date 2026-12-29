@@ -1,8 +1,19 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '6.4.1';
+export const PLATFORM_VERSION = '6.4.2';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-29',
+    status: 'Disponível',
+    commits: ['82a8bd0', '0bb9443'],
+    title: 'Links das matérias e métricas do Instagram',
+    changes: [
+      'O portal confere se cada legenda leva à matéria correta em vozdoprofessor.com.br antes de publicar.',
+      'A coleta distingue fotos e Reels para preservar as métricas disponíveis em cada formato.',
+    ],
+  },
+  {
+    version: '6.4.1',
     date: '2026-12-28',
     status: 'Disponível',
     commits: ['c800a49'],
