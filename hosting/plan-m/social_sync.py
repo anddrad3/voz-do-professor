@@ -10,6 +10,7 @@ import re
 import sqlite3
 import tempfile
 import time
+from urllib.error import HTTPError
 
 from credentials import read_vault,require,restricted,release_settings
 from providers import meta_read,profile,preview_bytes
@@ -23,8 +24,21 @@ def iso():
     return datetime.now(timezone.utc).isoformat(timespec='milliseconds').replace('+00:00','Z')
 
 
-def insights(ig,uid):
-    return meta_read(ig,'/insights?metric='+','.join(METRICS),media_id=uid)
+REEL_METRICS=tuple(k for k in METRICS if k!='profile_visits')
+
+
+def insights(ig,uid,*,reel=False,read=meta_read):
+    def query(fields):
+        return read(ig,'/insights?metric='+','.join(fields),media_id=uid)
+    if reel:
+        return query(REEL_METRICS)
+    try:
+        return query(METRICS)
+    except HTTPError as exc:
+        # Older imports can lack a format marker. Only retry a rejected metric set.
+        if exc.code!=400:
+            raise
+        return query(REEL_METRICS)
 
 
 def clean(response):
@@ -104,14 +118,21 @@ def collect(db,ig,day,snapshot,reader=insights):
         count=None
     details=dict(status='finished',posts=[],error=None if count is not None else 'Seguidores indisponíveis.')
     started=time.monotonic()
-    rows=db.execute("""SELECT id,media_id,payload,updated_at FROM instagram_queue
+    rows=db.execute("""SELECT id,media_id,payload,updated_at,asset FROM instagram_queue
         WHERE status='published' AND media_id IS NOT NULL ORDER BY updated_at DESC LIMIT 20""").fetchall()
-    for uid,media,payload,stamp in rows:
+    for uid,media,payload,stamp,asset in rows:
         try:
             require(time.monotonic()-started<35)
-            values=clean(reader(ig,media))
-            details['posts'].append(dict(id=uid,category=json.loads(payload).get('type'),
+            data=json.loads(payload)
+            reel=data.get('instagramFormat')=='reel' or (asset or '').endswith('.mp4')
+            values=clean(reader(ig,media,reel=reel))
+            require(any(v is not None for v in values.values()))
+            details['posts'].append(dict(id=uid,category=data.get('type'),
                                          publishedAt=stamp,**values))
+        except HTTPError as exc:
+            details['error']='Parte das métricas ficou indisponível.'
+            if exc.code not in (400,404):
+                break
         except Exception:
             details['error']='Algumas métricas estão indisponíveis. Confira a permissão de insights.'
             break
@@ -185,7 +206,8 @@ def test(bundle):
         db.execute("DELETE FROM metadata WHERE key='plan-m-profile-at'")
         last=refresh(db,Path('.'),ig,lambda _: {})
         require(last['error'] and last['profile']==current['profile'])
-        def response(*args):
+        def response(*args,reel):
+            require(not reel)
             return dict(data=[dict(name='views',values=[dict(value=0)]),dict(name='saved',values=[]),
                               dict(name='reach',total_value=dict(value=5)),dict(name='shares',total_value=dict(value=-1))])
         details=collect(db,ig,day,current,response)
@@ -195,6 +217,35 @@ def test(bundle):
         require(collect(db,ig,day,last,response) is None)
         require(db.execute('SELECT followers FROM instagram_metrics').fetchone()[0]==9)
         require(db.execute('SELECT status FROM instagram_queue').fetchone()[0]=='published')
+        def probe(query,code):
+            calls=[]
+            def read(ig,path,media_id):
+                calls.append(path)
+                if 'profile_visits' in path:
+                    raise HTTPError('',code,'',{},None)
+                return response(reel=False)
+            result=clean(insights(ig,'12',reel=query,read=read))
+            require(result['profile_visits'] is None and result['views']==0)
+            require(len(calls)==(1 if query else 2))
+        probe(True,400)
+        probe(False,400)
+        try:
+            probe(False,429)
+        except HTTPError as exc:
+            require(exc.code==429)
+        else:
+            raise ValueError('Unexpected retry')
+        db.execute("UPDATE instagram_queue SET asset='test.mp4',updated_at='2999-01-01' WHERE id='probe'")
+        db.execute("""INSERT INTO instagram_queue(id,record_id,source_key,publication_seq,payload,
+             status,media_id,created_at,updated_at) VALUES('photo','photo','photo',2,'{}','published','13',?,?)""",
+             (iso(),iso()))
+        def missing(ig,media,reel):
+            if media=='12':
+                require(reel)
+                raise HTTPError('',404,'',{},None)
+            return response(reel=reel)
+        part=collect(db,ig,'2099-01-02',current,missing)
+        require(part['error'] and [p['id'] for p in part['posts']]==['photo'])
         print('OK social profile fallback, daily reservation, unavailable metrics and unchanged queue')
 
 
