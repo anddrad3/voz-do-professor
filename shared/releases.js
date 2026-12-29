@@ -5,6 +5,19 @@ export const RELEASES = [
     version: PLATFORM_VERSION,
     date: '2026-12-29',
     status: 'Disponível',
+    commits: ['55b0019', '5dfb0ee', '92ccc7e'],
+    title: 'Perfil em crachá e mapa com a lista de escolas à vista',
+    changes: [
+      'Trabalhos divide o espaço entre o mapa e as escolas. No computador, a lista fica à esquerda. No celular, os cartões ficam abaixo do mapa.',
+      'O Bigode permanece na barra e explica as seções por balões. Dois toques abrem o espaço para brincar. A barra lateral recolhe durante a rolagem.',
+      'O perfil mostra a prévia da identificação e das preferências. Limpar itens preserva os dados do perfil.',
+      'Você pode enviar relatos para moderação sem sair da aba Voz do Professor após entrar na conta.',
+    ],
+  },
+  {
+    version: '6.6.0',
+    date: '2026-12-29',
+    status: 'Disponível',
     commits: ['cb601ec', '1fc10ad'],
     title: 'O Bigode apresenta as seções em balões de texto',
     changes: [

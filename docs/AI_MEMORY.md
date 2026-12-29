@@ -1,4 +1,4 @@
-6.6.0 em validação (docs/contexto/PORTAL6.md). HostGator app-v2 · 6.5.1 (145f0d6), anterior 6.5.0 (bfcb5e2). Interface em docs/contexto/PORTAL6.md. Leia o fim de docs/contexto/MIGRACAO-HOSTGATOR.md. Edição 29/12 às 8h inseriu 3 editais de Franca e nenhuma notícia. Implantada nova tentativa para notícias. Primeiro backup restaurado, login e MFA confirmados na migração. Após 21h de Brasília conferir edição, envio real, métricas e rotação com check-automation.mjs. Manter Alwaysdata preservado até validar e não tocar no Ameríndia.
+HostGator app-v2 · 6.6.0 (6425903), anterior 6.5.1 (145f0d6). 6.6.1 em validação. Leia o fim de docs/contexto/PORTAL6.md e MIGRACAO-HOSTGATOR.md. 29/12 08h Brasília entraram 3 editais, às 14h30 mais 4 notícias, 3 na lista editorial. Primeiro backup restaurado. Verificar mídia real, URL da legenda, métricas e rotação com check-automation.mjs após 21h antes de retirar o Voz antigo. Preservar Ameríndia.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 
