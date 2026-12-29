@@ -75,20 +75,29 @@ def reserve(db,rules,cfg,now):
         if not (flags['content'] or flags['contests']) or not health['enabled'] or health['ownerPaused']:
             return
         previous=db.execute('SELECT status,summary,coalesce(finished_at,started_at) FROM ai_daily_runs WHERE day=?',(day,)).fetchone()
+        baseline={}
         tries=0
         if previous:
-            tries=int(json.loads(previous[1]).get('attempts',1))
+            prior=json.loads(previous[1])
+            tries=int(prior.get('attempts',1))
+            # A notice or law should not close the news window for the day.
+            # Preserve counts through a crash, but never re-run the non-news sources.
+            if (prior.get('news')==0 and prior.get('updated',0)>0 and flags['content']
+                    and previous[0] in ('completed','partial','failed','running')):
+                baseline={key:prior.get(key,0) for key in ('updated','received','summaries','news')}
+                baseline.update(newsOnly=True,firstErrors=prior.get('firstErrors',prior.get('errors',[])),
+                                firstCheck=prior.get('firstCheck',previous[2]))
             pending=db.execute("SELECT 1 FROM metadata WHERE key='plan-m-request-daily'").fetchone()
-            wait=900 if pending and previous[0] in ('failed','waiting') else 10800
-            if (previous[0] not in ('failed','waiting','running') or tries>=3
+            wait=900 if pending and (baseline or previous[0] in ('failed','waiting')) else 10800
+            if ((not baseline and previous[0] not in ('failed','waiting','running')) or tries>=3
                     or (now-datetime.fromisoformat(previous[2].replace('Z','+00:00'))).total_seconds()<wait):
                 return
         elif now.hour<8:
             return
         db.execute("""INSERT INTO ai_daily_runs(day,started_at,status,summary) VALUES(?,?,'running',?)
           ON CONFLICT(day) DO UPDATE SET started_at=excluded.started_at,finished_at=NULL,status='running',summary=excluded.summary""",
-                   (day,iso(now),json.dumps(dict(attempts=tries+1))))
-        return day,tries+1,flags
+                   (day,iso(now),json.dumps(dict(baseline,attempts=tries+1))))
+        return day,tries+1,flags,baseline
 
 
 def select(rows,rules,day,flags,seen):
@@ -190,15 +199,21 @@ def edition(db,rules,cfg,clock,folder=None,fetch=get,transport=None):
     claim=reserve(db,rules,cfg,start)
     if not claim:
         return
-    day,attempts,flags=claim
+    day,attempts,flags,baseline=claim
     current=start.date().isoformat()
     phase='sources'
-    info=dict(attempts=attempts,errors=[],updated=0)
+    info=dict(baseline,attempts=attempts,errors=[])
+    info.setdefault('updated',0)
     try:
         sources=rules['daily']['sources']
+        if baseline:
+            sources=[s for s in sources if not s.get('board') and s['id'] not in
+                     ('ifsp','ifrs','legis-ac','senado-federal')]
         batches=collect(sources,current,rules,fetch)
         info['errors']=[src['name']+': fonte indisponível nesta consulta' for src,rows in batches if rows is None]
         items=select([item for _,rows in batches for item in (rows or [])],rules,current,flags,known(db))
+        if baseline:
+            items=[row for row in items if row[1]=='content' and row[2]['type']=='Notícia']
         phase='ai'
         results=summaries(db,cfg,items,transport)
         phase='validation'
@@ -223,10 +238,12 @@ def edition(db,rules,cfg,clock,folder=None,fetch=get,transport=None):
             active=features(db,rules)
             require(all(active['contests' if k=='opportunity' else 'content'] for _,k,_ in ready))
             count=store(db,ready,iso(clock()))
-            info.update(received=len(items),news=sum(r[2]['type']=='Notícia' for r in ready),
-                        sources=len(sources),summaries=len(results),updated=count,removed=0,rebuild=False,
+            info.update(received=baseline.get('received',0)+len(items),news=sum(r[2]['type']=='Notícia' for r in ready),
+                        sources=len(sources),summaries=baseline.get('summaries',0)+len(results),updated=info['updated']+count,removed=0,rebuild=False,
                         priority='Franca e região → São Paulo → Brasil → internacional')
             code=('partial' if info['errors'] else 'completed') if count else 'waiting'
+            if baseline and (not count or baseline['firstErrors']):
+                code='partial'
             if not count:
                 info['reason']='Sem novos itens elegíveis nesta consulta.'
             db.execute("UPDATE ai_daily_runs SET status=?,finished_at=?,summary=? WHERE day=?",

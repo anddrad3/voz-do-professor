@@ -98,6 +98,7 @@ def check(bundle):
         require(value and json.loads(value[0])['aiGenerated'])
         require(db.execute("SELECT count(*) FROM records WHERE kind='opportunity'").fetchone()[0]==1)
         require(edition(db,rules,cfg,clock,fetch=fetch,transport=answer) is None)
+        require(edition(db,rules,cfg,lambda:now+timedelta(hours=4),fetch=fetch,transport=answer) is None)
         db.execute("UPDATE records SET status='archived' WHERE id=?",(uid,))
         require(store(db,ebc,'')==0)
         require(edition(db,rules,cfg,lambda:now+timedelta(days=1),fetch=fetch,transport=answer)=='waiting')
@@ -112,6 +113,28 @@ def check(bundle):
         require(edition(db,rules,cfg,lambda:now+timedelta(minutes=14),fetch=fetch,transport=answer) is None)
         require(edition(db,rules,cfg,lambda:now+timedelta(minutes=15),fetch=fetch,transport=answer)=='partial')
         require(json.loads(db.execute('SELECT summary FROM ai_daily_runs').fetchone()[0])['attempts']==2)
+    # Editais às 8h. Noticiário ainda vazio às 11h e disponível às 14h.
+    with closing(scratch(bundle)) as db:
+        def late(address):
+            if address==sources['agencia-sp']['url']:
+                raise ValueError('indisponível')
+            return fetch(address)
+        def early(address):
+            if address in (sources['ebc']['url'],sources['agencia-sp']['url']):
+                raise ValueError('indisponível')
+            return fetch(address)
+        def run(minutes,reader):
+            return edition(db,rules,cfg,lambda:now+timedelta(minutes=minutes),fetch=reader,transport=answer)
+        require(run(0,early)=='partial')
+        base=json.loads(db.execute('SELECT summary FROM ai_daily_runs').fetchone()[0])
+        require(base['news']==0 and base['updated']>0)
+        require(run(179,fetch) is None and run(180,early)=='partial')
+        require(db.execute('SELECT count(*) FROM ai_usage').fetchone()[0]==0)
+        require(run(360,late)=='partial' and run(540,fetch) is None)
+        final=json.loads(db.execute('SELECT summary FROM ai_daily_runs').fetchone()[0])
+        require(final['attempts']==3 and final['updated']==base['updated']+1 and final['news']==1)
+        require(db.execute("SELECT count(*) FROM records WHERE kind='opportunity'").fetchone()[0]==1)
+        require(db.execute('SELECT count(*) FROM ai_usage').fetchone()[0]==1)
     from daily import insight
     from reports import statistics
     from runtime import features
