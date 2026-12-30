@@ -323,9 +323,9 @@ export function createApp(
     });
     if (!content) return res.sendStatus(404);
     readingTemplate ||= await readFile(resolve(staticDir, 'index.html'), 'utf8');
-    const html = readingTemplate.replace(
+    const html = readingTemplate.replace('</head>',()=>content.meta ? content.meta+'</head>' : '</head>').replace(
       /<main id="main"[^>]*>[\s\S]*?<\/main>/,
-      '<main id="main" tabindex="-1"' +
+      () => '<main id="main" tabindex="-1"' +
         (content.id ? ' data-initial-record="' + content.id + '"' : '') +
         '>' +
         content.html +

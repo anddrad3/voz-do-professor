@@ -71,7 +71,7 @@ export function relatoCard(r, { destaque = false, favoritos, novo = false } = {}
     <p class="vz-trecho">${esc(r.body.replace(/\s+/g, ' ').slice(0, 420))}</p>
     ${temas(r)}
     ${voz(r, destaque ? 116 : 46)}
-    <div class="vz-rodape"><span class="vz-ler" aria-hidden="true">Ler relato${traco(T.direita, 15)}</span>${salvar(r, favoritos, 'vz-salvar')}</div>
+    <div class="vz-rodape"><span class="vz-ler" aria-hidden="true">Ler relato${traco(T.direita, 15)}</span><button type="button" class="vz-botao" data-action="share" data-id="${esc(r.id)}">Compartilhar</button>${salvar(r, favoritos, 'vz-salvar')}</div>
     ${novo ? `<span class="vz-cursor" aria-hidden="true"><svg viewBox="0 0 23 29"><path d="M3 2l17 12-8 1.5L8 23z" fill="currentColor" stroke="#fff" stroke-width="1.3"/></svg><b>${esc(r.anonymous || !r.author ? 'Anônimo' : r.author)}</b></span>` : ''}
   </article>`;
 }
@@ -107,7 +107,7 @@ export function relatoLeitura(r, { outros = [], favoritos } = {}) {
     <aside class="vz-ficha">
       <div><strong>${r.anonymous || !r.author ? 'Relato publicado anonimamente' : esc(r.author)}</strong>${[lugar(r) && esc(lugar(r)), d && dia(d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })].filter(Boolean).join('<br>')}</div>
       ${temas(r)}
-      <div class="vz-acoes">${salvar(r, favoritos, 'vz-botao', 'Salvar')}<button type="button" class="vz-botao" data-action="citation" data-id="${esc(r.id)}">${traco(T.copiar)}Citar</button></div>
+      <div class="vz-acoes"><button type="button" class="vz-botao" data-action="share" data-id="${esc(r.id)}">Compartilhar</button>${salvar(r, favoritos, 'vz-botao', 'Salvar')}<button type="button" class="vz-botao" data-action="citation" data-id="${esc(r.id)}">${traco(T.copiar)}Citar</button></div>
       <small>Referência para remoção ou correção: ${esc(r.id)}. <a href="#/perfil/envios">Meus envios e retirada de autorização</a></small>
     </aside>
   </article>

@@ -53,6 +53,12 @@ test('Server reading HTML contains published content without JS, escapes markup 
     assert.match(page.html, /leitura\/public/);
     assert.equal(readingHtml(db, { id: 'private' }), null);
     assert.equal(readingHtml(db, { id: '../env' }), null);
+    const preview = readingHtml(db, { id:'public' }).meta;
+    assert.match(preview,/og:title.*&lt;script&gt;/);
+    assert.match(preview,/og:description.*Conteúdo público/);
+    assert.match(preview,/og:image.*logo.png/);
+    assert.match(preview,/vozdoprofessor.com.br\/leitura\/public/);
+    db.prepare("UPDATE records SET kind='story' WHERE id='public'").run();
     assert.match(readingHtml(db, { id: 'public' }).html, /Conteúdo público/);
   } finally {
     db.close();

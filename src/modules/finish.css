@@ -28,3 +28,7 @@ body > .menu-control #navigation a.nav-link span.nav-short {display:none}
 #main .card :is(h1,h2,h3)+:is(p,ul,ol) {margin-top:.7em}
 #main .card p+p {margin-top:.9em}
 #main .card p:not(.meta,.small-text,.muted), #main .vz-texto p {font-size:max(15px, 1rem); line-height:1.56}
+
+#dialog .share-link {width:100%; padding:12px; border:1px solid var(--line); color:var(--text); background:var(--soft); border-radius:12px}
+.vz-rodape, .vz-acoes, #main .news-actions { flex-wrap:wrap }
+#main [data-action='share'] { min-height:44px; min-width:44px;position:relative }

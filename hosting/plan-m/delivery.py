@@ -51,7 +51,14 @@ def reading(db,template,rules,flags,cfg,env,uid):
     footer=''
     if uid:
         row=get_record(db,uid,flags,rules['news'])
-        guard(row['kind']=='content',404)
+        guard(row['kind'] in ('content','story'),404)
+        base='https://vozdoprofessor.com.br/'
+        file=row.get('image') or ''
+        picture='media/'+file if re.fullmatch(r'[a-f0-9]{40}\.jpg',file) and row.get('imageCredit') else 'logo.png'
+        desc=' '.join((row.get('summary') or row.get('excerpt') or row.get('body') or row['title']).split())[:220]
+        props={'type':'article','title':row['title'],'description':desc,'image':base+picture,'url':base+'leitura/'+uid,'site_name':'Voz do Professor'}
+        meta=''.join(f'<meta property="og:{key}" content="{escape(value)}">' for key,value in props.items())
+        template=template.replace('</head>',meta+'</head>',1)
         cards=article(row,True)
     else:
         page=parse_qs(env.get('QUERY_STRING',''),max_num_fields=100).get('page',['1'])[0]

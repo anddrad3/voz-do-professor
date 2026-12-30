@@ -413,6 +413,26 @@ document.addEventListener('click', async (e) => {
       toast('Dados locais apagados.');
       return;
     }
+    if (action === 'share') {
+      if (!/^[a-zA-Z0-9_-]{1,100}$/.test(el.dataset.id)) return toast('Link indisponível.');
+      const url = new URL(import.meta.env.BASE_URL+'leitura/'+el.dataset.id, location.origin).href;
+      dialog('Compartilhar', `<div class="form-actions"><a class="button primary" href="https://wa.me/?text=${encodeURIComponent(url)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <button type="button" class="button" data-copy-link>Copiar link</button></div>
+        <input class="share-link" aria-label="Link da publicação" readonly value="${h(url)}">
+        <p role="status" data-copy-status></p>`);
+      const box = document.querySelector('#dialog');
+      box.querySelector('[data-copy-link]').onclick = async () => {
+        const status=box.querySelector('[data-copy-status]');
+        try {
+          await navigator.clipboard.writeText(url);
+          status.textContent='Link copiado.';
+        } catch {
+          box.querySelector('.share-link').select();
+          status.textContent='O navegador impediu a cópia. Copie o link selecionado.';
+        }
+      };
+      return;
+    }
     if (action === 'citation') {
       const r = state.records.get(el.dataset.id);
       const text = `${r.sourceName || 'Voz do Professor'}. ${r.title}. ${fmtDate(r.sourceDate)}. ${r.sourceUrl || location.href}. ${r.attribution || ''}`;

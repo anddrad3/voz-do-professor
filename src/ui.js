@@ -2,6 +2,7 @@ import {simpleLanguage} from '../shared/editorial-review.js';
 import { publicViewLabel } from './modules/public-views.js';
 import { icon as faIcon } from '@fortawesome/fontawesome-svg-core';
 import {
+  faShareNodes,
   faChalkboardUser,
   faTableCellsLarge,
   faList,
@@ -14,6 +15,7 @@ import {
   faImage,
 } from '@fortawesome/free-solid-svg-icons';
 const faIcons = {
+  share: faShareNodes,
   'chalkboard-user': faChalkboardUser,
   'layout-grid': faTableCellsLarge,
   list: faList,
@@ -320,6 +322,7 @@ function newsCard(r, ctx, mixed) {
       <div class="news-actions">
       ${features.audio !== false ? `<button data-action="audio" data-id="${item}" aria-label="Ouvir ${h(r.title)}">${icon('play')}Ouvir</button><button data-action="speed" aria-label="Alterar velocidade da leitura" title="Velocidade da leitura">1×</button>` : ''}
       ${features.favorites !== false ? `<button class="icon-button" data-action="favorite" data-id="${item}" aria-pressed="${saved}" aria-label="${saved ? 'Remover dos' : 'Adicionar aos'} favoritos">${icon(saved ? 'bookmark-check' : 'bookmark')}</button>` : ''}
+      <button data-action="share" data-id="${item}" aria-label="Compartilhar publicação" title="Compartilhar">${icon('share')}</button>
       <button data-action="citation" data-id="${item}" aria-label="Citar publicação">${icon('copy')}Citar</button>
       </div>
     </footer>
