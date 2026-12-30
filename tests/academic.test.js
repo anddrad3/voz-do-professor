@@ -59,7 +59,7 @@ test('hub aceita apenas dados autorizados, distingue conta e perfil e exige apro
       username,
       password: token() + '!aA2',
       ...(await verified(db, username)),
-      termsVersion: TERMS_VERSION,
+      registration: 'Franca · SP', termsAccepted: true, termsVersion: TERMS_VERSION,
     });
     assert.equal(r.code, 201);
     return { ...r.value, cookie: r.cookie };

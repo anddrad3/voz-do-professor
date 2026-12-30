@@ -157,6 +157,11 @@ def dispatch(db, rules, cfg, env, stream):
         return status,data,cookie(token) if token else None
     if not state['user'] and not trial:
         raise Failure(401,'Entre para continuar.')
+    if path=='member/registration' and method=='POST':
+        from mailer import registration
+        place=registration(body.get('place'))
+        db.execute('INSERT OR REPLACE INTO metadata(key,value) VALUES(?,?)',('registration-city:'+state['user']['id'],place))
+        return 200,dict(ok=True),None
     if path=='member/accept-terms' and method=='POST':
         if body!={'termsVersion':rules['terms']}:
             raise Failure(400,'Versão inválida.')

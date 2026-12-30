@@ -1,3 +1,4 @@
+import {regionFields,validateSignup} from './registration.js';
 import './community.css';
 import { credentials } from './member-password.js';
 import { toast } from '../ui.js';
@@ -27,7 +28,7 @@ async function content(privateProfile) {
   if (!auth.user) {
     const register = location.hash.split('?')[0] === '#/perfil/cadastro';
     const panel = register
-      ? `<article class="card"><h2>Criar conta</h2><p>Escolha um identificador público sem dados pessoais. O e-mail é usado para confirmar a conta e recuperar a senha. A identidade pública de um relato é definida separadamente.</p><form data-form="member-register" class="stack">${field('username', 'Novo identificador', '', 'text', 'required minlength="3" maxlength="40" autocomplete="username"')}${credentials('register')}${check('terms', 'Li e aceito os termos e a política de privacidade.')}<details class="signup-terms"><summary>Ler termos e condições</summary>${TERMS.map(([k, v]) => `<h3>${h(k)}</h3><p>${h(v)}</p>`).join('')}</details><button class="button primary">Criar minha conta</button></form><a class="access-switch" href="#/perfil">Já tem uma conta? Entre</a></article>`
+      ? `<article class="card"><h2>Criar conta</h2><p>Escolha um identificador público sem dados pessoais. O e-mail é usado para confirmar a conta e recuperar a senha. A identidade pública de um relato é definida separadamente.</p><form data-form="member-register" class="stack" novalidate>${field('username', 'Novo identificador', '', 'text', 'required minlength="3" maxlength="40" autocomplete="username"')}${credentials('register')} ${regionFields()}<div class="signup-agree"><label><input type="checkbox" name="terms" required>Li e aceito os</label><button type="button" data-show-terms aria-expanded="false" aria-controls="signup-doc">Termos e Condições</button></div><section id="signup-doc" class="signup-terms" hidden>${TERMS.map(([k,v])=>`<h3>${h(k)}</h3><p>${h(v)}</p>`).join('')}</section><button class="button primary">Criar minha conta</button></form><a class="access-switch" href="#/perfil">Já tem uma conta? Entre</a></article>`
       : `<article class="card"><h2>Entrar</h2><form data-form="member-login" class="stack">${field('username', 'Identificador de usuário', '', 'text', 'required autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="41" placeholder="Seu identificador, sem o e-mail"')}${field('password', 'Senha', '', 'password', 'required autocomplete="current-password" maxlength="128"')}${field('code', 'Código do autenticador, se ativado', '', 'text', 'inputmode="numeric" autocomplete="one-time-code" maxlength="8"')}<button class="button primary">Entrar</button></form><a class="access-switch" href="#/perfil/cadastro">Não tem uma conta? Crie a sua</a></article><details class="card"><summary>Esqueci minha senha</summary><p>Use o identificador e o e-mail do cadastro. O código troca a senha e encerra suas sessões. O segundo fator continua ativo se já estiver configurado.</p><form data-form="member-recover" class="stack">${field('username', 'Identificador', '', 'text', 'required autocomplete="username" minlength="3" maxlength="40"')}${credentials('reset')}<button class="button primary">Redefinir senha</button></form></details>`;
     return `<header class="page-heading"><p class="eyebrow">Sua conta, seu conhecimento</p><h1>Minha Sala de Aula</h1><p>Leia o portal livremente. Entre para continuar usando a IA, guardar conteúdos e enviar relatos.</p></header><div class="single-access">${panel}</div>`;
   }
@@ -40,6 +41,7 @@ async function content(privateProfile) {
   let out = `<section class="room-title"><div class="section-title"><h1>Minha Sala de Aula</h1><button class="button" data-member-action="logout">Sair</button></div><p>${h(auth.user.username)} · sessão de 15 minutos sem atividade.</p>
   ${state.owner ? `<details class="room-settings"><summary>Configurações de gestão</summary><label><input type="checkbox" data-owner-visibility ${localStorage.getItem('voz-management') !== 'hidden' ? 'checked' : ''}> Mostrar gestão privada nesta sala</label></details><details class="owner-panel" ${localStorage.getItem('voz-management') === 'hidden' ? 'hidden' : ''}><summary>Abrir gestão privada</summary></details>` : ''}
   ${state.legacy ? `<details><summary>Importar dados protegidos da versão anterior</summary><form data-form="member-unlock" class="stack">${field('phrase', 'Frase antiga para esta importação', '', 'password', 'required')}<p>Ao importar, os itens passam a usar a proteção da conta no servidor. Importe antes de salvar novos itens.</p><button class="button">Importar agora</button></form></details>` : ''}</section>`;
+  out += `<details class="room-panel" ${auth.user.registration?'':'open'}><summary>Localidade do cadastro${auth.user.registration?' · '+h(auth.user.registration):' · Complete quando puder'}</summary><form class="stack" data-form="member-registration" novalidate>${regionFields()}<button class="button">Atualizar localidade</button></form></details>`;
   if (auth.user.termsVersion !== TERMS_VERSION)
     out += '<aside class="room-panel"><p>Os <a href="#/termos">Termos e Condições</a> mudaram. A leitura continua livre.</p><button class="button" data-member-action="accept-terms">Li e aceito os termos atuais</button></aside>';
   const historyFirst = location.hash === '#/perfil/envios';
@@ -61,14 +63,21 @@ async function content(privateProfile) {
 export async function submitMember(type, form) {
   if (!type.startsWith('member-')) return false;
   const data = Object.fromEntries(new FormData(form));
-  if (type === 'member-register' && !data.terms)
-    throw Error('Leia e aceite os termos para criar a conta.');
+  let registration;
+  if(['member-register','member-registration'].includes(type)){
+    registration=validateSignup(form);
+    if(!registration)return false;
+    if(type==='member-registration'){
+      await memberRequest('/registration','POST',{place:registration});
+      return true;
+    }
+  }
   if (['member-login', 'member-register', 'member-recover'].includes(type)) {
     const body = {
       username: data.username.trim().replace(/^@/, '').toLowerCase(),
       password: data.password,
     };
-    if (type === 'member-register') body.termsVersion = TERMS_VERSION;
+    if (type === 'member-register') Object.assign(body,{termsVersion:TERMS_VERSION, termsAccepted:data.terms==='on', registration});
     if (type === 'member-login' && data.code) body.code = data.code.replace(/\s/g, '');
     if (type !== 'member-login')
       Object.assign(body, { email: data.email, mailCode: data.mailCode });

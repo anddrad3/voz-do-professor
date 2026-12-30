@@ -44,6 +44,17 @@ def deliver(mail, recipient, code, purpose):
         client.send_message(msg)
 
 
+def registration(value):
+    import sys, zipfile
+    if value=='Exterior':
+        return value
+    with zipfile.ZipFile(sys.path[0]) as bundle:
+        rows=json.loads(bundle.read('municipios.json'))
+    if not isinstance(value,str) or not any(value==name+' · '+uf for name,uf,*_ in rows):
+        raise Failure(400,'Selecione a cidade da lista.')
+    return value
+
+
 def account(db, action, data, ip, cfg, rules, send=deliver):
     mail=cfg.get('mail')
     if not mail or len(mail.get('key',''))<32:
@@ -85,9 +96,11 @@ def account(db, action, data, ip, cfg, rules, send=deliver):
                 raise Failure(503,'Envio de e-mail indisponível.')
         return 202,dict(message='Se os dados estiverem corretos, o código chegará por e-mail. Verifique o spam.'),None
     register=action=='register'
-    if set(data)!={'username','password','mailCode','email'}|({'termsVersion'} if register else set()):
+    if set(data)!={'username','password','mailCode','email'}|({'termsVersion','termsAccepted','registration'} if register else set()):
         raise Failure(400,'Dados inválidos.')
-    if register and data['termsVersion']!=rules['terms']:
+    if register:
+        place=registration(data['registration'])
+    if register and (data['termsVersion']!=rules['terms'] or data['termsAccepted'] is not True):
         raise Failure(400,'Confira os termos atuais.')
     password,code=data['password'],data['mailCode']
     if (not isinstance(password,str) or not 8<=len(password)<=128
@@ -120,6 +133,7 @@ def account(db, action, data, ip, cfg, rules, send=deliver):
             uid=str(uuid.uuid4())
             db.execute('INSERT INTO members(id,username,password,created_at,recovery_hash) VALUES(?,?,?,?,?)',
                        (uid,name,encoded,now(),recovery))
+            db.execute('INSERT INTO metadata(key,value) VALUES(?,?)',('registration-city:'+uid,place))
             db.execute('INSERT INTO member_terms VALUES(?,?,?)',(uid,rules['terms'],now()))
             db.execute('INSERT INTO member_addresses VALUES(?,?)',(uid,fingerprint))
         else:

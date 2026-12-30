@@ -102,6 +102,19 @@ def editorial_digest(report):
     return digest(json.dumps(editorial_counts(report),ensure_ascii=False,separators=(',',':')))
 
 
+def registrations(db):
+    result=[]
+    rest=0
+    for label,value in db.execute("SELECT x.value,count(*) FROM members m JOIN metadata x ON x.key='registration-city:'||m.id WHERE m.status='active' GROUP BY x.value ORDER BY count(*) DESC,x.value"):
+        if value<5:
+            rest+=value
+        else:
+            result.append(dict(label=label,value=value))
+    if rest:
+        result.append(dict(label='Outras',value=rest))
+    return result
+
+
 def statistics(db,rules,flags,query):
     if not flags['statistics']:
         raise Failure(404,'Estatísticas desativadas.')
@@ -154,7 +167,7 @@ def statistics(db,rules,flags,query):
     result={'from':period[0],'to':period[1],'state':state,'category':category,'total':sum(types.values()),
             'stories':stories,'surveys':surveys,'types':entries(types),'storyCategories':entries(categories),
             'places':entries(places),'timeline':entries(timeline,0,True),'queryTopics':entries(topics,5),
-            'queryPlaces':entries(areas,5),'queryTimeline':entries(months,5,True),'minimumQueryCount':5,'trafficSources':traffic}
+            'registrationPlaces':registrations(db) if flags['statistics'] else [],'queryPlaces':entries(areas,5),'queryTimeline':entries(months,5,True),'minimumQueryCount':5,'trafficSources':traffic}
     result['listing']=dict(total=sum(listing.values()),types=entries(listing),timeline=entries(listed_months,0,True))
     stored=meta(db,'statistics-ai') or {}
     signature=digest(json.dumps(result,ensure_ascii=False,separators=(',',':')))

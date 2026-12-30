@@ -91,6 +91,7 @@ export async function buildStatisticsPdf(report) {
     ['Assuntos mais consultados com IA', report.queryTopics],
     ['Estados informados nas consultas', report.queryPlaces],
     ['Consultas por mês', report.queryTimeline],
+    ['Contas por localidade (atual, grupos menores que 5 em Outras)', report.registrationPlaces || []],
     ['Origem das entradas (sem filtro de estado ou categoria)', report.trafficSources || []],
     ['Instagram: publicações por dia', report.instagram?.publications || []],
     ['Instagram: horários planejados (Brasília, desde 3.8)', report.instagram?.plannedHours || []],

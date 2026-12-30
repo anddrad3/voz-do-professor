@@ -565,7 +565,7 @@ document.addEventListener('submit', async (e) => {
         if (type === 'member-story') {
           await (await import('./modules/member-submissions.js')).submitStory(form);
           toast('Relato recebido para moderação.');
-        } else await (await import('./modules/member-profile.js')).submitMember(type, form);
+        } else if (!(await (await import('./modules/member-profile.js')).submitMember(type, form))) return;
         await render();
       } catch (error) {
         feedback.textContent = error.message;

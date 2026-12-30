@@ -1,3 +1,4 @@
+import {placeCounts} from './registration.js';
 import { reviewNews } from './news-relevance.js';
 import { viewReport } from './views.js';
 import { instagramMetrics } from './instagram-metrics.js';
@@ -159,6 +160,7 @@ export function statistics(db, period = defaultPeriod()) {
     places: sorted(places),
     timeline: Object.entries(timeline).map(([label, value]) => ({ label, value })),
     queryTopics: sorted(topics, 5),
+    registrationPlaces: features.statistics ? placeCounts(db) : [],
     queryPlaces: sorted(queryPlaces, 5),
     queryTimeline: Object.entries(queryMonths)
       .filter(([, n]) => n >= 5)

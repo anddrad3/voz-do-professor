@@ -40,16 +40,23 @@ document.addEventListener('click', async (e) => {
     b.disabled = true;
     status.textContent = 'Solicitando código…';
     try {
-      const result = await memberRequest('/email-code', 'POST', {
+      await memberRequest('/email-code', 'POST', {
         email: email.value,
         username: username.value,
         purpose: b.dataset.mail,
       });
-      status.textContent = result.message + ' Válido por 10 minutos.';
+      status.textContent = 'Enviamos o código para '+email.value.trim()+'. Não chegou em 2 minutos? Olhe a caixa de spam e a aba Promoções.';
+      const end=Date.now()+120000;
+      const countdown=()=>{
+        const seconds=Math.ceil((end-Date.now())/1000);
+        b.disabled=seconds>0;
+        b.textContent='Enviar de novo'+(seconds>0?' ('+seconds+' s)':'');
+        if(seconds>0&&b.isConnected)setTimeout(countdown,1000);
+      };
+      countdown();
       f.elements.mailCode.focus();
     } catch (err) {
       status.textContent = err.message;
-    } finally {
       b.disabled = false;
     }
     return;

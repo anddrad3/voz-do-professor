@@ -67,7 +67,7 @@ test('contas isolam cofre por sessão, rejeitam BOLA/CSRF/privilégios e expiram
     const r = await call('/register', 'POST', {
       username: name,
       password: 'Senha-de-teste-muito-longa1', ...await verified(db,name),
-      termsVersion: TERMS_VERSION,
+      registration: 'Franca · SP', termsAccepted: true, termsVersion: TERMS_VERSION,
     });
     assert.equal(r.status, 201);
     return { ...(await r.json()), cookie: r.headers.get('set-cookie').split(';')[0] };
@@ -78,7 +78,7 @@ test('contas isolam cofre por sessão, rejeitam BOLA/CSRF/privilégios e expiram
         await call('/register', 'POST', {
           username: 'ataque',
           password: 'Senha-muito-longa',
-          termsVersion: TERMS_VERSION,
+          registration: 'Franca · SP', termsAccepted: true, termsVersion: TERMS_VERSION,
           role: 'admin',
         })
       ).status,
@@ -223,7 +223,7 @@ test('fila privada, moderação, retirada, recuperação única, bloqueio e aces
     const r = await call(null, '/member/register', {
       username,
       password: token()+'!aA2', ...await verified(db,username),
-      termsVersion: TERMS_VERSION,
+      registration: 'Franca · SP', termsAccepted: true, termsVersion: TERMS_VERSION,
     });
     assert.equal(r.code, 201);
     return { ...r.value, cookie: r.cookie };

@@ -150,6 +150,7 @@ export function communityAdmin(db) {
       db.prepare('UPDATE academic_entries SET member_id=NULL WHERE member_id=?').run(id);
       db.prepare("DELETE FROM metadata WHERE key='owner-classroom-id' AND value=?").run(id);
       db.prepare('UPDATE member_security_events SET member_id=NULL WHERE member_id=?').run(id);
+      db.prepare("DELETE FROM metadata WHERE key=?").run('registration-city:'+id);
       db.prepare("DELETE FROM members WHERE id=? AND status='blocked'").run(id);
       db.prepare(
         "INSERT INTO member_security_events(member_id,event,created_at) VALUES(NULL,'owner:removed',?)",

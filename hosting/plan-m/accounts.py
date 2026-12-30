@@ -181,7 +181,8 @@ def session(db,owner,raw,rules,key):
         state.update(user=dict(id=row['id'],name=row['name'],role='admin'), absoluteDeadline=row['expires'])
     else:
         accepted=db.execute('SELECT version FROM member_terms WHERE member_id=? AND version=?',(row['id'],rules['terms'])).fetchone()
-        state.update(user=dict(id=row['id'],termsVersion=accepted[0] if accepted else None,username=row['username'],mfaEnabled=bool(row['mfa_secret'])),
+        place=db.execute('SELECT value FROM metadata WHERE key=?',('registration-city:'+row['id'],)).fetchone()
+        state.update(user=dict(id=row['id'],registration=place[0] if place else '',termsVersion=accepted[0] if accepted else None,username=row['username'],mfaEnabled=bool(row['mfa_secret'])),
                      expiresAt=row['expires'])
     state.update(csrf=row['csrf'],idleMinutes=minutes,idleDeadline=deadline)
     return state

@@ -1,0 +1,11 @@
+.signup-region{display:grid;gap:12px;border:1px solid var(--line);border-radius:18px;min-width:0;padding:16px;margin:0}
+.signup-region legend{font-weight:600;padding:0 6px}
+.signup-region p,.signup-terms p{margin:0 0 8px;font-size:15px;line-height:1.55;color:var(--muted)}
+.signup-region input,.signup-region select,.signup-agree button,.signup-agree label{min-height:44px}
+.signup-agree,.signup-agree label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.signup-agree button{color:var(--red);background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:underline}
+.signup-agree input[type=checkbox]{width:20px;height:20px}
+.signup-terms{padding:16px;background:var(--soft);border-radius:18px}
+.signup-terms h3{margin:16px 0 6px}
+.registration-error{color:var(--red);font-size:14px}
+.signup-region [hidden],.signup-terms[hidden]{display:none}

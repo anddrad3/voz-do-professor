@@ -1,3 +1,4 @@
+import { registration, savePlace, placeKey } from './registration.js';
 import { Router, json } from 'express';
 import { randomUUID, createPublicKey } from 'node:crypto';
 import { z } from 'zod';
@@ -27,6 +28,7 @@ const password = z
   .refine((v) => assessPassword(v).valid);
 const path = () => `${(process.env.BASE_PATH || '').replace(/\/$/, '')}/api`;
 const safeMember = (db,m) => ({
+  registration: db.prepare('SELECT value FROM metadata WHERE key=?').get(placeKey(m.id))?.value || '',
   termsVersion: db.prepare('SELECT version FROM member_terms WHERE member_id=? AND version=?').get(m.id, TERMS_VERSION)?.version || null,
   id: m.id, username: m.username, mfaEnabled: !!m.mfa_secret });
 const idSchema = z.string().uuid();
@@ -162,6 +164,11 @@ export function membersRouter(db, mailConfig = smtpSettings()) {
         ? json({ limit: '3500kb', inflate: false })(req, res, next)
         : json({ limit: '130kb' })(req, res, next),
   );
+  r.post('/registration', requireMember, memberCsrf, (req,res)=>{
+    const {place}=z.object({place:registration}).strict().parse(req.body);
+    savePlace(db,req.member.id,place);
+    res.json({ok:true});
+  });
   r.post('/accept-terms', requireMember, memberCsrf, (req,res)=>{
     z.object({termsVersion:z.literal(TERMS_VERSION)}).strict().parse(req.body);
     db.prepare('INSERT OR IGNORE INTO member_terms VALUES(?,?,?)').run(req.member.id, TERMS_VERSION, Date.now());
@@ -179,7 +186,7 @@ export function membersRouter(db, mailConfig = smtpSettings()) {
   );
   mail.install(r, username, budget);
   const auth = z
-    .object({ username, password, ...mailFields, termsVersion: z.literal(TERMS_VERSION) })
+    .object({ username, password, ...mailFields, registration, termsAccepted:z.literal(true), termsVersion: z.literal(TERMS_VERSION) })
     .strict();
   r.post('/register', async (req, res) => {
     const input = auth.parse(req.body);
@@ -203,6 +210,7 @@ export function membersRouter(db, mailConfig = smtpSettings()) {
       db.prepare(
         'INSERT INTO members(id,username,password,created_at,recovery_hash) VALUES(?,?,?,?,?)',
       ).run(id, input.username, digest, Date.now(), hash(recovery));
+      savePlace(db,id,input.registration);
       const m = db.prepare('SELECT * FROM members WHERE id=?').get(id);
       db.prepare('INSERT INTO member_terms(member_id,version,accepted_at) VALUES(?,?,?)').run(
         id,

@@ -113,6 +113,7 @@ def moderate(db,method,path,query,body,actor,rules):
         db.execute('UPDATE academic_entries SET member_id=NULL WHERE member_id=?',(uid,))
         db.execute("DELETE FROM metadata WHERE key='owner-classroom-id' AND value=?",(uid,))
         db.execute('UPDATE member_security_events SET member_id=NULL WHERE member_id=?',(uid,))
+        db.execute('DELETE FROM metadata WHERE key=?',('registration-city:'+uid,))
         guard(db.execute("DELETE FROM members WHERE id=? AND status='blocked'",(uid,)).rowcount==1,409)
         db.execute("INSERT INTO member_security_events(member_id,event,created_at) VALUES(NULL,'owner:removed',?)",(now(),))
         return dict(ok=True)

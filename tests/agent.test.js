@@ -156,7 +156,7 @@ test('agente aplica origem e flags, reutiliza resposta sem repetir IA e não per
         username: 'teste-agente',
         password: 'Senha-de-teste-longa1',
         ...(await verified(db, 'teste-agente')),
-        termsVersion: TERMS_VERSION,
+        registration: 'Franca · SP', termsAccepted: true, termsVersion: TERMS_VERSION,
       }),
     });
     assert.equal(signup.status, 201);

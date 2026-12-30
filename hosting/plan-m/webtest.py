@@ -79,7 +79,9 @@ def exercise(bundle):
                     account(db,'email-code',dict(fields,purpose=purpose),'local',cfg,rules,
                             lambda mail,email,code,p:codes.append(code))
                     return dict(fields,password=password,mailCode=codes.pop())
-                reg=dict(issue('register'),termsVersion=rules['terms'])
+                reg=dict(issue('register'),termsVersion=rules['terms'],termsAccepted=True,registration='Franca · SP')
+                call('member/register','POST',dict(reg,termsAccepted=False),expect=400)
+                call('member/register','POST',dict(reg,registration='Franca · MG'),expect=400)
                 call('member/register','POST',reg,expect=201)
                 call('member/register','POST',reg,expect=repeat_status)
                 data,client=call('member/login','POST',dict(username=name,password=password))

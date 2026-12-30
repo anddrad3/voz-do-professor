@@ -150,7 +150,7 @@ test('HTTPS isolado na subpasta com segundo fator, sessões separadas e expiraç
   const teacher = { username: 'docente', password: randomBytes(24).toString('hex')+'!aA1' };
   const first = await call(
     'member/register',
-    { ...teacher, ...await verified(db,teacher.username), termsVersion: TERMS_VERSION },
+    { ...teacher, ...await verified(db,teacher.username), registration: 'Franca · SP', termsAccepted: true, termsVersion: TERMS_VERSION },
     null,
     201,
   );
