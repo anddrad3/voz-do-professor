@@ -11,7 +11,9 @@ function stop() {
     job.finish();
   }
 }
+if(typeof window!=='undefined')window.addEventListener('voz-story-audio',stop);
 function read(parts, finish, button) {
+  window.dispatchEvent(new Event('voz-general-audio'));
   stop();
   const job = (current = { parts, index: 0, finish, button });
   function next() {

@@ -142,8 +142,10 @@ export function pararRelato() {
 }
 function tocar(id, i = 0) {
   if (!('speechSynthesis' in window)) return;
+  window.dispatchEvent(new Event('voz-story-audio'));
   pararRelato();
   const r = registros.get(id);
+  if (!r)return;
   const frases = frasesDe(r.body);
   const vez = { id, i };
   atual = vez;
@@ -191,5 +193,6 @@ document.addEventListener('click', (e) => {
     mural.querySelectorAll('.vz-card').forEach((c) => { c.hidden = g !== '' && !c.dataset.vzGrupos.split(' ').includes(g); });
   }
 });
+window.addEventListener('voz-general-audio', pararRelato);
 window.addEventListener('hashchange', pararRelato);
 window.addEventListener('pagehide', pararRelato);
