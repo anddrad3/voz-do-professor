@@ -126,7 +126,9 @@ export async function catalog(kind,more) {
     pages = result.pages;
     filtered.forEach((r) => state.records.set(r.id, r));
   } else {
-    const result = await loadRecords(kind, catalogFilters);
+    let result = await loadRecords(kind, catalogFilters);
+    if (kind === 'opportunity' && location.hash.startsWith('#/trabalhos/'))
+      result = result.filter(r => ['Seleção privada','Cadastro de reserva'].includes(r.type));
     total = result.length;
     pages = Math.ceil(total / 24);
     page = Math.min(more||1, Math.max(1, pages));

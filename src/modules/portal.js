@@ -1,6 +1,7 @@
 import { state, enabled } from '../api.js';
 import { h, icon, toast, refreshIcons } from '../ui.js';
 import { catalog, continueCatalog } from './catalog.js';
+import { openings } from './work-openings.js';
 import { radar } from './schools.js';
 import { refreshMember, syncClassroom, memberRequest } from './member-client.js';
 import { dock } from './dock.js';
@@ -92,17 +93,13 @@ export async function workPage(id) {
     )
     .join('');
   const radarTab = selected[0] === 'radar';
-  const map = radarTab ? await radar() : '';
+  const [map, jobs] = radarTab ? await Promise.all([radar(), openings()]) : ['', ''];
   if (radarTab && map.includes('school-map-stage')) {
     const choices = items
       .slice(1)
-      .map(([key, title]) =>
-        enabled('ai') && enabled('agent')
-          ? `<button type="button" class="chip" data-work-choice="${title}">${icon(key === 'concursos' ? 'calendar-days' : 'briefcase-business')}${title}</button>`
-          : `<a class="chip" href="#/trabalhos/${key}">${title}</a>`,
-      )
+       .map(([key,title]) => `<a class="chip" href="#/trabalhos/${key}">${icon(key === 'concursos' ? 'calendar-days' : 'briefcase-business')}${title}</a>`)
       .join('');
-    return `<div class="work atlas" data-cs="skip"><h1 class="sr-only">Trabalhos · Radar de Escolas</h1><div class="work-choices">${choices}<button class="chip" type="button" data-list-schools>${icon('list')}Escolas</button></div>${map}</div>`;
+    return `<div class="work atlas" data-cs="skip"><h1 class="sr-only">Trabalhos · Radar de Escolas</h1><div class="work-choices">${choices}<button class="chip" type="button" data-list-schools>${icon('list')}Escolas</button></div>${jobs}${map}</div>`;
   }
   const contests = selected[0] === 'concursos';
   const search =
@@ -116,7 +113,7 @@ export async function workPage(id) {
       A coleta pode ser parcial. <a href="https://concursopublico.ifsp.edu.br/" target="_blank" rel="noopener noreferrer">Concursos do IFSP ↗</a>
       · <a href="https://www.educacao.sp.gov.br/urefranca/editais%20ure/editais" target="_blank" rel="noopener noreferrer">Editais da região de Franca ↗</a></p>`
     : '';
-  const extra = radarTab ? '' : search + boards + (contests ? await catalog('contests') : '');
+  const extra = radarTab ? jobs : (await catalog(contests ? 'contests' : 'opportunity')) + search + boards;
   return `<div class="work"><h1>Trabalhos</h1><nav class="work-tabs" aria-label="Áreas de Trabalhos" data-cs="skip">${buttons}</nav>${extra}${map}</div>`;
 }
 
@@ -192,6 +189,8 @@ export function mountPortal(main, area, id, render, { resizing = false } = {}) {
     const list = document.createElement('div');
     list.className = 'atlas-list';
     atlas.append(list);
+    const openings = atlas.querySelector('.openings');
+    if (openings) list.append(openings);
     list.append(map.querySelector('.map-caption'), results);
     map.prepend(atlas.querySelector('.school-filters'), atlas.querySelector('.work-choices'));
   }

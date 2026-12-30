@@ -391,3 +391,10 @@ body:has(#main > .atlas) .shell {
   background: var(--nav-panel);
 }
 .atlas .work-choices { translate: 0 32px }
+
+.atlas .openings { margin: 20px 0; overflow-wrap: anywhere }
+.openings h2 { font-size: 20px; margin-bottom: 12px }
+.opening { padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); margin-bottom: 10px; font-size: 15px; line-height: 1.5 }
+.opening h3 { margin: 6px 0; font-size: 17px }
+.opening small { color: var(--muted); font-size: 13px }
+.openings summary { cursor: pointer; padding: 12px 0 }
