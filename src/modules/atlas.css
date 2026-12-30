@@ -17,7 +17,6 @@ body:has(#main > .atlas) .shell {
   --float: 0 4px 22px #08101e20;
 }
 #main .atlas > h2,
-.atlas .map-search h2,
 .atlas .map-search label,
 .atlas [data-school-expand] {
   display: none;
@@ -380,3 +379,15 @@ body:has(#main > .atlas) .shell {
     margin-top: 0;
   }
 }
+
+.atlas .map-search h2 {
+  width: fit-content;
+  padding: 5px 14px 10px;
+  border-radius: 14px 14px 0 0;
+  margin: 0 0 -6px 16px;
+  font-weight: 650; line-height: 1.25;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--nav-panel);
+}
+.atlas .work-choices { translate: 0 32px }

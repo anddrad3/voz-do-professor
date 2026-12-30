@@ -22,7 +22,7 @@ export function mapCoverage({total,geocoding} = {}) {
 }
 
 export const schoolMapShell = (metadata) => `<section class="card school-map-card" data-cs-ignore>
-  <div class="map-search"><h2>Explore por região</h2><label for="school-region-search">Pesquisar cidade ou UF</label>
+  <div class="map-search"><h2>Onde você quer trabalhar?</h2><label for="school-region-search">Pesquisar cidade ou UF</label>
   <input id="school-region-search" type="search" placeholder="Ex.: Franca, Campinas ou SP" autocomplete="off" maxlength="100" aria-controls="school-region-options" aria-describedby="school-map-note">
   <div id="school-region-options" class="school-region-options" aria-label="Regiões encontradas"></div></div>
   <div class="school-map-stage">
@@ -97,6 +97,7 @@ export async function mountSchoolMap(root, region, metadata) {
     };
     const input = root.querySelector('#school-region-search'),
       options = root.querySelector('#school-region-options');
+    input.value = [region.city,region.state].filter(Boolean).join(' · ');
     input.addEventListener('input', () => {
       const matches = regionMatches(rows, input.value);
       options.replaceChildren(

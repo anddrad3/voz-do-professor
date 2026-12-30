@@ -220,7 +220,6 @@ export function mountPortal(main, area, id, render, { resizing = false } = {}) {
     );
   main.querySelector('[data-country]')?.addEventListener('click', () => {
     state.filters.school = { scope: 'country', state: '', city: '', submitted: true, page: 1 };
-    localStorage.removeItem('voz-school-region');
     render();
   });
   for (const download of main.querySelectorAll('[data-stats-download]'))

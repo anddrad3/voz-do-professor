@@ -13,7 +13,6 @@ import {
   toast,
 } from '../ui.js';
 
-const KEY = 'voz-school-region';
 const UFS =
   'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
 const count = (n) => Number(n).toLocaleString('pt-BR');
@@ -23,23 +22,6 @@ import {observeTail,tail} from './continuation.js';
 
 function preferences() {
   if (state.filters.school?.scope) return state.filters.school;
-  let saved;
-  try {
-    saved = JSON.parse(localStorage.getItem(KEY));
-  } catch {}
-  if (
-    saved &&
-    ['city', 'state', 'country'].includes(saved.scope) &&
-    (!saved.state || UFS.includes(saved.state))
-  ) {
-    return (state.filters.school = {
-      scope: saved.scope,
-      state: saved.state || '',
-      city: String(saved.city || '').slice(0, 100),
-      page: 1,
-      submitted: true,
-    });
-  }
   return { scope: 'country', state: '', city: '', page: 1, submitted: true };
 }
 
@@ -126,12 +108,7 @@ export function submitSchoolSearch(form) {
     submitted: true,
   };
   state.filters.school = region;
-  try {
-    localStorage.setItem(
-      KEY,
-      JSON.stringify({ scope: region.scope, state: region.state, city: region.city }),
-    );
-  } catch {}
+
 }
 
 async function fillCities(form) {
@@ -211,9 +188,3 @@ export function hydrateRadar(root) {
     }
   });
 }
-
-window.addEventListener('voz-local-cleared', () => {
-  try {
-    localStorage.removeItem(KEY);
-  } catch {}
-});
