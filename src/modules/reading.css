@@ -628,7 +628,6 @@
     border: 0;
   }
   body:has(#companion[data-mode='menu']:not(.has-stage)) #bigode[data-phase='home']::after {
-    content: 'AI';
     display: block;
     bottom: -2px;
     right: -3px;
