@@ -10,9 +10,9 @@ body > .menu-control #navigation a.nav-link span {
 }
 body > .menu-control #navigation a.nav-link span.nav-short {display:none}
 @media(width>=1024px) {
-  body > .menu-control #navigation a.nav-link {width:96px; height:70px}
+  body > .menu-control #navigation a.nav-link {width:96px; height:70px; flex-shrink:0}
   body > .menu-control #navigation {gap:4px; overflow-y:auto; overflow-x:hidden; padding:4px}
-  body:has(.menu-control:not([hidden])) .shell {width:calc(100% - 170px); margin-left:142px}
+  body:has(.menu-control:not([hidden])) .shell {width:calc(100% - 170px); margin-left:max(142px, calc(50% - 735px))}
   body > .menu-control #navigation canvas {width:32px; height:32px; flex:none}
   body > .menu-control #navigation a.nav-link:hover {scale:1.04}
 }
@@ -34,3 +34,11 @@ body > .menu-control #navigation a.nav-link span.nav-short {display:none}
 #main [data-action='share'] { min-height:44px; min-width:44px;position:relative }
 
 #list-status:not(:empty) {position:fixed; top:var(--header-rest,76px); left:50%; transform:translateX(-50%);z-index:120; border:1px solid var(--line); border-radius:20px; padding:8px 14px; color:var(--text); background:var(--card);pointer-events:none}
+
+@media(width>=1024px) {
+  #main .news-card .news-actions button[data-action='citation'] {font-size:0;gap:0}
+}
+#main .news-card .news-actions button[data-action='citation'] svg {width:17px;height:17px}
+@media(width < 355px) {
+  body > .menu-control #navigation {overflow-x:auto;justify-content:flex-start}
+}

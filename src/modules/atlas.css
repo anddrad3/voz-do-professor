@@ -272,7 +272,7 @@ body:has(#main > .atlas) .shell {
 @media (width>=1024px) {
   #main .atlas {
     --map-h: calc(100dvh - var(--header-rest));
-    padding-left: clamp(90px, 7.5vw, 118px);
+    padding-left: clamp(132px, calc(120px + 1.25vw), 148px);
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   #main .atlas .school-map-card {
