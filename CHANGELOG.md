@@ -1,3 +1,7 @@
+## 30/12/2026 · 6.7.7 · Fase 8 · Acessibilidade e validação
+
+Os nomes acessíveis acompanham os rótulos. A navegação ganha foco e alvos de toque maiores. O teste de navegador cobre localidade, foto, primeiro toque e envio cifrado.
+
 ## 30/12/2026 · 6.7.6 · Fase 7 · Navegação, leitura e compartilhamento
 
 Os hologramas têm rótulos. A abertura ocorre uma vez, sem esconder o conteúdo. Notícias, legislação e relatos publicados têm links com prévia, WhatsApp e cópia. As listas sinalizam o carregamento e oferecem nova tentativa.

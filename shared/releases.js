@@ -1,8 +1,16 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '6.7.6';
+export const PLATFORM_VERSION = '6.7.7';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-30',
+    status: 'Em revisão',
+    commits: ["9ce4280","438d302","5fb1c0c","41dbc14"],
+    title: 'Acessibilidade e validação',
+    changes: ["Os nomes acessíveis acompanham os rótulos. A navegação ganha foco e alvos de toque maiores. O teste de navegador cobre localidade, foto, primeiro toque e envio cifrado."],
+  },
+  {
+    version: '6.7.6',
     date: '2026-12-30',
     status: 'Em revisão',
     commits: ["7632a3e","cdcc123","967111a","4c0e1f8","2881117","d064f8d","7411901"],
