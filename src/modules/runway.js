@@ -77,7 +77,22 @@ export function runway(node, model, onTap, reduced, signal) {
     node.style.setProperty('--size', size + 'px');
     node.style.setProperty('--scale', size / 256);
   }
+  let watchdog;
+  function resetGesture() {
+    const held = drag;
+    drag = null;
+    suppress = true;
+    if (held && button.hasPointerCapture(held.id)) button.releasePointerCapture(held.id);
+    if (held?.spin) model.send('release', { speed: 0 });
+    settle();
+  }
+  document.addEventListener('visibilitychange', resetGesture, { signal });
+  for (const event of ['blur', 'pagehide']) window.addEventListener(event, resetGesture, { signal });
   function setPhase(next) {
+    if (next === 'home' || next === 'held') {
+      clearTimeout(watchdog);
+      watchdog = null;
+    } else if (!watchdog) watchdog = setTimeout(resetGesture, 8000);
     phase = next;
     node.dataset.phase = next;
   }
@@ -370,6 +385,7 @@ export function runway(node, model, onTap, reduced, signal) {
     { signal },
   );
   signal.addEventListener('abort', () => {
+    clearTimeout(watchdog);
     cancel();
     cancelAnimationFrame(syncFrame);
     changed.disconnect();
