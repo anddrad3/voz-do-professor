@@ -1,3 +1,7 @@
+## 30/12/2026 · 6.7.5 · Fase 6 · Trabalhos e mapa de escolas
+
+A cidade vale só para a busca. Concursos e vagas cadastradas aparecem antes das escolas. O mapa agrupa pontos próximos e acompanha o tema. A separação de cursos livres é uma estimativa pelo nome.
+
 ## 30/12/2026 · 6.7.4 · Fase 5 · Revisão editorial
 
 Explicações que repetem títulos e ementas foram ocultadas. Os títulos e resumos propostos ficam separados da publicação para conferência das fontes.

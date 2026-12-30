@@ -36,7 +36,7 @@ export const schoolMapShell = (metadata) => `<section class="card school-map-car
   <p id="school-map-selection" class="school-map-selection" role="status" hidden></p>
   <div id="school-map" class="school-map" aria-label="Mapa dos endereços dos estabelecimentos de educação"><p>Carregando mapa…</p></div></div>
   <div class="map-caption">
-    <p id="school-map-note">Cada ponto é um endereço de escola. Aproxime para ver os detalhes.</p>
+    <p id="school-map-note">Os números agrupam estabelecimentos próximos. Toque para aproximar e ver os endereços.</p>
     <details class="map-about">
       <summary>Sobre os dados</summary>
       <p>${mapCoverage(metadata)} Os cadastros são da Receita Federal e incluem estabelecimentos ativos na base de origem com atividade principal de ensino. O cadastro não comprova o funcionamento atual da escola.</p>

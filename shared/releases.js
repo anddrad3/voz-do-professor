@@ -1,8 +1,16 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '6.7.4';
+export const PLATFORM_VERSION = '6.7.5';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-30',
+    status: 'Em revisão',
+    commits: ["4719334","2d5c3dc","956f3e9","530b1b1","e205395"],
+    title: 'Trabalhos e mapa de escolas',
+    changes: ["A cidade vale só para a busca. Concursos e vagas cadastradas aparecem antes das escolas. O mapa agrupa pontos próximos e acompanha o tema. A separação de cursos livres é uma estimativa pelo nome."],
+  },
+  {
+    version: '6.7.4',
     date: '2026-12-30',
     status: 'Em revisão',
     commits: ["46404d6","a0e835d","bfa0329"],
