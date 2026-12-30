@@ -1,3 +1,7 @@
+## 30/12/2026 · 6.7.4 · Fase 5 · Revisão editorial
+
+Explicações que repetem títulos e ementas foram ocultadas. Os títulos e resumos propostos ficam separados da publicação para conferência das fontes.
+
 ## 30/12/2026 · 6.7.3 · Fase 4 · Relatos da comunidade
 
 O formulário traz prévia e seleção de temas. O mural reúne relatos autorizados por assunto, com leitura em voz alta, favoritos e publicação relacionada.

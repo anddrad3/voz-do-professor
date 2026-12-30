@@ -2,7 +2,7 @@
 
 Produção separada. Revisão de termos por Matheus antes de implantar. Rascunhos editoriais sempre privados. Teste com contas sintéticas.
 
-Próxima etapa: revisão editorial. Fontes dos relatos em relato-form.js e relatos.js. Manter submitStory e os envelopes originais.
+Próxima etapa: Trabalhos, região temporária e vagas sem IA.
 
 - 1 · 6.7.0 · Primeiro toque, região e privacidade. Ver CHANGELOG.md e testes.
 - 2 · 6.7.1 · Cadastro, segurança e Minha Sala de Aula. Ver CHANGELOG.md e testes.
@@ -20,3 +20,4 @@ Testes de relatos em duas camadas. O navegador verifica 50 temas, criptografia a
 ## Revisão editorial
 
 Execute node scripts/revisao-editorial.mjs CATALOGO.json PROPOSTAS.json com os arquivos privados, fora de public. Guarde as saídas em tmp/revisao. Não há rota de publicação na ferramenta. Confira fonte, revisão, datas e ementa antes da aprovação individual. No recorte de 199 itens, foram preparados 105 resumos e 80 fichas de legislação. A BNCC e uma matéria da Agência Brasil cadastrada como legislação exigem classificação e fonte antes de redigir. Uma ementa isolada não atesta vigência.
+- 5 · 6.7.4 · Revisão editorial. Ver CHANGELOG.md e testes.
