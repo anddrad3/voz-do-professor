@@ -17,6 +17,33 @@ import {
 } from './member-client.js';
 import { submissionForm, submissionStatus } from './member-submissions.js';
 let pendingMfa = null;
+function discardMfa(){pendingMfa=null}
+window.addEventListener('voz-session-ended',discardMfa);
+window.addEventListener('pagehide',discardMfa);
+window.addEventListener('hashchange',discardMfa);
+async function enrollment(user){
+  if (!pendingMfa || pendingMfa.id!==user.id || Date.now()>=pendingMfa.until) {
+    pendingMfa=null;
+    return '';
+  }
+  const entry=pendingMfa;
+  const uri='otpauth://totp/Voz%20do%20Professor:'+encodeURIComponent(user.username)+'?secret='+encodeURIComponent(entry.secret)+'&issuer=Voz%20do%20Professor&algorithm=SHA1&digits=6&period=30';
+  let image='';
+  try{
+    const qr=(await import('qrcode')).default;
+    image=await qr.toDataURL(uri,{margin:4,scale:6,errorCorrectionLevel:'M'});
+  }catch{}
+  if (entry!==pendingMfa) return '';
+  return `<section class="enroll"><p>Escaneie no seu autenticador e confirme em até cinco minutos. Mantenha a chave em segredo.</p>
+  ${image?`<img src="${image}" alt="QR Code para ativar o autenticador">`:'<p>QR Code indisponível. Abra a chave manual abaixo.</p>'}
+  <a class="button" rel="noreferrer" href="${h(uri)}">Abrir no autenticador</a>
+  <details><summary>Usar chave manual</summary><code>${h(entry.secret)}</code> <button type="button" data-copy-mfa class="button">Copiar</button></details></section>`;
+}
+document.addEventListener('click',async e=>{
+  if(!e.target.closest('[data-copy-mfa]')||!pendingMfa)return;
+  try{await navigator.clipboard.writeText(pendingMfa.secret);toast('Chave copiada. Limpe a área de transferência após usá-la.')}
+  catch{toast('Selecione e copie a chave manualmente.')}
+});
 window.addEventListener('voz-local-cleared', () => {
   pendingMfa = null;
 });
@@ -38,6 +65,7 @@ async function content(privateProfile) {
     if (!state.memberUser || state.memberUser.id !== auth.user.id) throw error;
     return `<section class="card"><h1>Minha Sala de Aula</h1><p>Você está conectado. Não foi possível carregar seus itens agora.</p><p role="alert">${h(error.message)}</p><div class="form-actions"><button class="button primary" data-action="retry">Tentar novamente</button><button class="button" data-member-action="logout">Sair</button></div></section>`;
   }
+  const setup=await enrollment(auth.user);
   let out = `<section class="room-title"><div class="section-title"><h1>Minha Sala de Aula</h1><button class="button" data-member-action="logout">Sair</button></div><p>${h(auth.user.username)} · sessão de 15 minutos sem atividade. <a href="#/termos">Termos e Condições</a></p>
   ${state.owner ? `<details class="room-settings"><summary>Configurações de gestão</summary><label><input type="checkbox" data-owner-visibility ${localStorage.getItem('voz-management') !== 'hidden' ? 'checked' : ''}> Mostrar gestão privada nesta sala</label></details><details class="owner-panel" ${localStorage.getItem('voz-management') === 'hidden' ? 'hidden' : ''}><summary>Abrir gestão privada</summary></details>` : ''}
   ${state.legacy ? `<details><summary>Importar dados protegidos da versão anterior</summary><form data-form="member-unlock" class="stack">${field('phrase', 'Frase antiga para esta importação', '', 'password', 'required')}<p>Ao importar, os itens passam a usar a proteção da conta no servidor. Importe antes de salvar novos itens.</p><button class="button">Importar agora</button></form></details>` : ''}</section>`;
@@ -47,7 +75,7 @@ async function content(privateProfile) {
   const historyFirst = location.hash === '#/perfil/envios';
   const roomHeader = out;
   if (state.vaultReady) out += await privateProfile();
-  out += `<details class="room-panel" ${pendingMfa ? 'open' : ''}><summary>Segurança da conta</summary><p>MFA: ${auth.user.mfaEnabled ? 'ativado' : 'não ativado'}.</p>${!auth.user.mfaEnabled && auth.mfaAvailable ? `<form data-form="member-mfa-start" class="stack">${field('password', 'Confirme sua senha para ativar o autenticador', '', 'password', 'required')}<button class="button">Configurar MFA</button></form>` : ''}${pendingMfa ? `<p>Adicione esta chave manualmente no autenticador, sem compartilhá-la:</p><code>${h(pendingMfa.secret)}</code><form data-form="member-mfa-confirm" class="stack">${field('code', 'Código atual do autenticador', '', 'text', 'required pattern="[0-9]{6}" inputmode="numeric"')}<button class="button primary">Confirmar ativação</button></form>` : ''}</details>`;
+  out += `<details class="room-panel" ${pendingMfa ? 'open' : ''}><summary>Segurança da conta</summary><p>MFA: ${auth.user.mfaEnabled ? 'ativado' : 'não ativado'}.</p>${!auth.user.mfaEnabled && auth.mfaAvailable ? `<form data-form="member-mfa-start" class="stack">${field('password', 'Confirme sua senha para ativar o autenticador', '', 'password', 'required')}<button class="button">Configurar MFA</button></form>` : ''}${pendingMfa ? `${setup}<form data-form="member-mfa-confirm" class="stack">${field('code', 'Código atual do autenticador', '', 'text', 'required pattern="[0-9]{6}" inputmode="numeric"')}<button class="button primary">Confirmar ativação</button></form>` : ''}</details>`;
   const boxes = await Promise.allSettled([submissionForm(), submissionStatus()]);
   if (state.memberUser?.id !== auth.user.id)
     throw Error('Sua sessão mudou. Abra a sala novamente.');
@@ -91,7 +119,9 @@ export async function submitMember(type, form) {
     await unlockMember(data.phrase);
     form.reset();
   } else if (type === 'member-mfa-start') {
-    pendingMfa = await memberRequest('/mfa/start', 'POST', { password: data.password });
+    const id=state.memberUser.id;
+    const {secret}=await memberRequest('/mfa/start','POST',{password:data.password});
+    if(state.memberUser?.id===id)pendingMfa={id,secret,until:Date.now()+300000};
     form.reset();
   } else if (type === 'member-mfa-confirm') {
     acceptMemberSession(await memberRequest('/mfa/confirm', 'POST', { code: data.code }));

@@ -9,3 +9,7 @@
 .signup-terms h3{margin:16px 0 6px}
 .registration-error{color:var(--red);font-size:14px}
 .signup-region [hidden],.signup-terms[hidden]{display:none}
+.enroll{display:grid;gap:12px;justify-items:start;padding-block:16px}
+.enroll img{max-width:min(100%,330px);height:auto;border-radius:12px;background:white}
+.enroll code{overflow-wrap:anywhere}
+.enroll summary{min-height:44px;cursor:pointer}
