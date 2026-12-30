@@ -1,27 +1,38 @@
 import './visual-effects/effects.css';
 import './visual-effects/cursor-swarm.css';
 import { runGenie } from './visual-effects/genie.js';
-import {
-  startBuild,
-  stopBuild,
-  replayBuild,
-  configureBuild,
-} from './visual-effects/agentic-build.js';
+let effects, pending, stopTimer, opened = false;
+const loadEffects = () => import('./visual-effects/agentic-build.js').then(m => effects=m);
+function stopBuild(){
+  clearTimeout(stopTimer);
+  cancelAnimationFrame(pending);
+  pending=0;
+  effects?.stopBuild();
+}
 import { installLiquidReveal } from './visual-effects/liquid-reveal.js';
 export function leaveContent(root) {
   stopBuild();
   root.getAnimations().forEach((a) => a.cancel());
 }
 export function animateContent(root, direction = 1) {
-  // Rendering/data loading never await the decoration. Let the normal Genie
-  // finish before moving agents so their geometry matches the settled page.
-  const build = startBuild(root);
-  const animation = runGenie(root, true, direction);
-  if (build && animation) {
-    build.pause();
-    animation.finished.then(() => build.resume()).catch(() => {});
-  }
-  return animation;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) return null;
+  const seen = 'voz-introducao-67';
+  try { opened ||= localStorage.getItem(seen)==='1'; } catch {}
+  if (opened) return runGenie(root,true,direction);
+  const started = performance.now();
+  const frame = pending = requestAnimationFrame(async () => {
+    try {
+      const mod = await loadEffects();
+      const left = 2950 - (performance.now()-started);
+      if (frame!==pending || !root.isConnected || left < 300 || document.hidden) return;
+      opened=true;
+      try { localStorage.setItem(seen,'1'); } catch {}
+      mod.startBuild(root, true);
+      stopTimer=setTimeout(stopBuild,left);
+    } catch { /* conteúdo já disponível */ }
+  });
+  return null;
 }
 export function installMotion() {
   installLiquidReveal();
@@ -35,14 +46,14 @@ export function installMotion() {
     }
   });
   document.addEventListener('click', (event) => {
-    if (event.target.closest('[data-swarm-replay]')) replayBuild();
+    if (event.target.closest('[data-swarm-replay]')) {stopBuild(); void loadEffects().then(m=>m.replayBuild());}
   });
   document.addEventListener('change', (event) => {
     const key = event.target.dataset.swarmOption;
     if (key)
-      configureBuild({
+      void loadEffects().then(m=>m.configureBuild({
         [key]: event.target.type === 'checkbox' ? event.target.checked : event.target.value,
-      });
+      }));
   });
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (event) => {
     if (!event.matches) return;

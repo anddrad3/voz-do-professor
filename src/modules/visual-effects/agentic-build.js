@@ -15,7 +15,7 @@ export function stopBuild() {
   swarm?.destroy();
   swarm = null;
 }
-export function startBuild(root) {
+export function startBuild(root, opening=false) {
   stopBuild();
   document.documentElement.classList.remove('cs-cloak');
   const saved = preferences();
@@ -23,6 +23,7 @@ export function startBuild(root) {
   try {
     swarm = new CursorSwarm({
       ...saved,
+      ...(opening ? {mode:'first-screen', conceal:false, hud:false, respectReducedMotion:true} : {}),
       deconstruct: false,
       adaptiveSpeed: true,
       palette: document.documentElement.dataset.theme === 'light' ? 'portalLight' : 'portalDark',
