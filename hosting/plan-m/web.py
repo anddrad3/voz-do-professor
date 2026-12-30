@@ -94,7 +94,7 @@ def dispatch(db, rules, cfg, env, stream):
         if env.get('CONTENT_TYPE','').split(';')[0].strip().lower()!='application/json':
             raise Failure(415,'Tipo inválido.')
         length=int(env.get('CONTENT_LENGTH') or 0)
-        max_size=624640 if path=='member/space' else 133120 if path.startswith('member/') else 102400
+        max_size=460800 if path=='admin/profile' else 624640 if path=='member/space' else 133120 if path.startswith('member/') else 102400
         if path in ('views','traffic'):
             max_size=1024
         if not 0<=length<=max_size:

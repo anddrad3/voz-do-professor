@@ -150,7 +150,7 @@ async function packState(data) {
   if (bytes.length < 60000 || !globalThis.CompressionStream) return data;
   const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'));
   const packed = new Uint8Array(await new Response(stream).arrayBuffer());
-  if (packed.length > 67400)
+  if (packed.length > 419900)
     throw Error('Sem espaço na conta. Reduza o número de itens ou o tamanho da foto.');
   let text = '';
   for (let n = 0; n < packed.length; n += 8192)

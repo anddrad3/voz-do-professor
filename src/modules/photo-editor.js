@@ -1,6 +1,6 @@
 import './photo-editor.css';
 import { dialog, toast } from '../ui.js';
-import { avatar, validAvatar } from './personalization.js';
+import { avatar, validAvatar, cropAvatar } from './personalization.js';
 export function photoField(value = '') {
   return `<div class="photo-field"><div data-photo-preview>${avatar(value)}</div><input type="hidden" name="avatarData" value=""><button type="button" class="button" data-photo-editor>Escolher e ajustar foto</button><p class="muted small-text">Arraste uma imagem ou selecione um arquivo. Ajuste o recorte antes de salvar.</p></div>`;
 }
@@ -200,10 +200,7 @@ export function installPhotoEditor() {
     });
     editor.querySelector('[data-photo-apply]').addEventListener('click', () => {
       if (!bitmap) return;
-      const output = document.createElement('canvas');
-      output.width = output.height = 192;
-      output.getContext('2d').drawImage(canvas, 0, 0, 192, 192);
-      const value = output.toDataURL('image/jpeg', 0.8);
+      const value = cropAvatar(bitmap, Number(zoom.value), Number(x.value), Number(y.value));
       if (!validAvatar(value)) {
         status.textContent = 'Não foi possível reduzir a imagem. Escolha outra foto.';
         return;

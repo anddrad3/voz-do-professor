@@ -12,7 +12,7 @@ export const ownerProfileSchema = z
       .default(DEFAULT_IDLE_MINUTES),
     avatar: z
       .string()
-      .max(90000)
+      .max(440000)
       .refine((value) => {
         if (!value) return true;
         if (!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(value)) return false;
@@ -46,8 +46,8 @@ export async function sanitizeOwnerProfile(input) {
     if (info.format !== 'jpeg' || !info.width || !info.height) throw new Error();
     const clean = await image
       .rotate()
-      .resize({ width: 256, height: 256, fit: 'inside', withoutEnlargement: true })
-      .jpeg({ quality: 80 })
+      .resize({ width: 512, height: 512, fit: 'inside', withoutEnlargement: true })
+      .jpeg({ quality: 90 })
       .toBuffer();
     profile.avatar = 'data:image/jpeg;base64,' + clean.toString('base64');
     return ownerProfileSchema.parse(profile);

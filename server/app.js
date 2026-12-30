@@ -417,6 +417,7 @@ export function createAdminApp(db, { staticDir = resolve('dist'), automation, in
     }
     next();
   });
+  app.put('/api/admin/profile', express.json({limit:'450kb',inflate:false}));
   app.use(express.json({ limit: '100kb' }), sessionMiddleware(db), csrf);
   app.use('/api/admin/auth', adminAuth(db));
   app.use('/api/admin/academic', academicAdmin(db));
