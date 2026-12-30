@@ -64,7 +64,7 @@ const salvar = (r, favoritos, classe, rotulo = '') => {
 };
 
 export function relatoCard(r, { destaque = false, favoritos, novo = false } = {}) {
-  registros.set(String(r.id), r);
+  registros.set(String(r.id), {...r});
   return `<article class="vz-card${destaque ? ' vz-destaque' : ''}" data-record="${esc(r.id)}" data-vz-relato="${esc(r.id)}" data-vz-grupos="${gruposDe(r).join(' ')}"${novo ? ' data-novo' : ''}>
     ${origem(r)}
     <h3><a href="#/detalhe/${encodeURIComponent(r.id)}">${esc(r.title)}</a></h3>
@@ -91,7 +91,8 @@ function frasesDe(texto) {
 }
 
 export function relatoLeitura(r, { outros = [], favoritos } = {}) {
-  registros.set(String(r.id), r);
+  registros.clear();
+  registros.set(String(r.id), {...r});
   let n = 0;
   const texto = r.body.split(/\n+/).filter((p) => p.trim())
     .map((p) => `<p>${frasesDe(p).map((f) => `<span data-vz-frase="${n++}">${esc(f.texto)}</span>`).join('')}</p>`).join('');
@@ -107,7 +108,7 @@ export function relatoLeitura(r, { outros = [], favoritos } = {}) {
       <div><strong>${r.anonymous || !r.author ? 'Relato publicado anonimamente' : esc(r.author)}</strong>${[lugar(r) && esc(lugar(r)), d && dia(d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })].filter(Boolean).join('<br>')}</div>
       ${temas(r)}
       <div class="vz-acoes">${salvar(r, favoritos, 'vz-botao', 'Salvar')}<button type="button" class="vz-botao" data-action="citation" data-id="${esc(r.id)}">${traco(T.copiar)}Citar</button></div>
-      <small>Referência para remoção ou correção: ${esc(r.id)}. <a href="#/voz">Formulário de remoção ou correção</a></small>
+      <small>Referência para remoção ou correção: ${esc(r.id)}. <a href="#/perfil/envios">Meus envios e retirada de autorização</a></small>
     </aside>
   </article>
   <div class="vz-convite"><div><h2>Viveu algo parecido?</h2><p>Seu relato também pode ajudar outros professores.</p></div><a class="vz-botao" href="#/voz/novo">${traco(T.mais)}Adicionar relato</a></div>
