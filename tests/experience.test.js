@@ -18,7 +18,7 @@ import { openDatabase, records } from '../server/db.js';
 import { reserveRequest, questionPrompt } from '../server/modules/gemini.js';
 import { createDailyAI } from '../server/modules/daily-ai.js';
 
-test('piso e concursos usam região herdada sem duplicar formulários da barra', async () => {
+test('piso e concursos ignoram região do perfil sem duplicar formulários da barra', async () => {
   const oldFetch = globalThis.fetch;
   globalThis.fetch = async (url) => ({
     ok: true,
@@ -35,11 +35,11 @@ test('piso e concursos usam região herdada sem duplicar formulários da barra',
     for (const kind of ['content', 'contests']) {
       const html = await catalog(kind);
       assert.doesNotMatch(html, /<form |name="state"|data-action="content-category"/);
-      assert.equal(locationFilters(kind).city,'Franca');
+      assert.equal(locationFilters(kind).city, '');
     }
     state.filters.content = { state: 'MG', city: 'Uberaba' };
     assert.equal(locationFilters('content').city, 'Uberaba');
-    assert.equal(locationFilters('contests').city, 'Franca');
+    assert.equal(locationFilters('contests').city, '');
     assert.match(assistantPanel('jobs'), /value="Privada" selected/);
   } finally {
     globalThis.fetch = oldFetch;

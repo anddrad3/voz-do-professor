@@ -44,7 +44,7 @@ O pacote anterior e o ambiente estão preservados na hospedagem. A pasta privada
 
 ### Interação e interface · 6.1.0
 
-- `model3d.js` mantém o modelo do arquivo enviado, com giro inercial e retorno frontal. `stage.js` associa dois toques aos bastidores e `runway.js` limita o lançamento à barra, guarda a fração horizontal até o próximo salto e trata cancelamento e redução de movimento. A expressão Encantado também aparece ao favoritar.
+- `model3d.js` mantém o modelo do arquivo enviado, com giro inercial e retorno frontal. `stage.js` associa toque longo aos bastidores e `runway.js` limita o lançamento à barra, guarda a fração horizontal até o próximo salto e trata cancelamento e redução de movimento. A expressão Encantado também aparece ao favoritar.
 - Menu e notícias em `portal.css`, `app.js` e `ui.js`. As abas abrem a legenda por animação em telas compactas. A lista usa a foto licenciada com crédito. A grade e a visualização completa continuam independentes.
 - `photo-editor.js` e `photo-editor.css` compartilham o recorte circular entre portal e gestão. Validar seleção, centralização, arraste, prévia e aplicação. A gravação final acontece no formulário do perfil.
 - `dock.css` usa área visível do teclado e reserva medida da barra. Foco em formulário externo no celular recolhe a barra. Botão IA restaura. Erros de gravação não invalidam o login. Consulte também `tests/portal61.test.js` para a corrida de sessão e a lista.
@@ -168,3 +168,5 @@ Abaixo de 1024 px, `mobile-rail.css` oculta o texto de todos os links, inclusive
 - `profile-editor.js` e seu CSS cuidam da prévia de nome, foto, disciplina, localização, interesses e aviso sobre edições. O estado da sala continua no mecanismo de gravação existente. `clearedClassroom` conserva perfil, aparência da lista e preferências e exclui itens salvos, conversas e alertas lidos. Teste em `tests/vault-snapshot.test.js`.
 - `voice.js` abre o formulário de `member-submissions.js` na própria página, mediante confirmação de sessão. Visitantes recebem opções para entrar ou se cadastrar. A rota #/perfil/envios prioriza o histórico. Não existe outro canal de escrita nem alteração de esquema.
 - Ensaio local com sessão e chave efêmeras, envio interceptado e verificação do envelope sem texto em claro. Sem publicação real de relato. Perfil, gesto duplo, dicas, mapa e ausência de transbordamento verificados no Chrome com larguras entre 320 e 1400 px.
+
+Em 6.7, runway.js abre ao soltar sem arraste, cancela em blur/pagehide/visibilitychange e limita saída a 8 s. Novas fotos usam cropAvatar a partir do original. Veja docs/NOTA-10.md.

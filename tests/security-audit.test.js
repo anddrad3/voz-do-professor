@@ -98,7 +98,7 @@ test('avatar é decodificado e recodificado; assinatura JPEG falsa e SVG são re
   });
   const image = await sharp(Buffer.from(result.avatar.split(',')[1], 'base64')).metadata();
   assert.equal(image.format, 'jpeg');
-  assert.equal(image.width, 256);
+  assert.equal(image.width, 512);
   assert.equal(image.exif, undefined);
 });
 test('BOLA, SQLi, arquivos privados e funções administrativas ficam bloqueados sem sessão', async () => {

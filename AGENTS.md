@@ -12,3 +12,6 @@ Durante a Atualização Japonesa, leia também `docs/AI_MEMORY.md`. Plano modula
 - Não reenvie operações Meta ambíguas; preserve o marco histórico, a fila e o SQLite. Não use SSH para abrir o banco ativo: o host HTTP é seu proprietário.
 - Não prometa disponibilidade/segurança absoluta, ações não suportadas pela Meta, métricas retroativas ou números indisponíveis como zero.
 - Não delegue tarefas sem autorização explícita do usuário.
+
+## Nota 10
+Consulte docs/NOTA-10.md. Localidade do cadastro ou perfil nunca determina conteúdo nem preenche filtros. Selo I.A e toque longo para brincar. Sem modal de termos. Contadores exigem aceite da versão na conta. Exemplos de relatos são exclusivos de teste. Não publique os termos antes da revisão de Matheus.

@@ -55,7 +55,7 @@ Node.js 24+. `npm ci`, `npm run build`, `npm run dev`. Abra http://127.0.0.1:517
 
 ## O que fica no navegador
 
-Nome e foto opcionais, preferências, região, favoritos e alertas lidos ficam no localStorage, com fallback em memória se estiver bloqueado. Nome, foto e favoritos não são enviados ao servidor. O catálogo paginado envia assunto e região selecionados para buscar os resultados; a aplicação não grava esse histórico. Ao solicitar uma consulta de IA, os filtros informados e o assunto são enviados ao servidor e ao Google mediante consentimento. Comparação de alertas permanece local. Geolocalização só é solicitada depois de um clique e suas coordenadas ficam no aparelho. Não há envio de e-mail, SMS ou push. Limpar o navegador perde essas preferências. Usuários do mesmo perfil de navegador podem vê-las.
+O perfil e os favoritos são privados da conta. O recorte de foto é local em 512 px. O aceite fica em member_terms. Visitas exigem sessão com aceite vigente.
 
 ## Participação por PDF
 
@@ -116,7 +116,7 @@ Relatos publicados e credenciais administrativas continuam sendo dados do servid
 
 ### Experiência 3.1
 
-Minha Sala de Aula reúne favoritos, consultas salvas e alertas locais. A região definida ali preenche os demais filtros, sem impedir alterações na consulta. Os formulários de catálogo e IA foram unificados. Oportunidades começa na rede privada; concursos continuam em sua própria área. Uso padrão: 60 chamadas globais e 30 por conexão em 24 horas, com orçamento acumulado inalterado de US$ 4,50.
+Minha Sala de Aula reúne favoritos e consultas salvas. Nenhuma localidade da conta é aplicada a pesquisas, formulários de relato ou sugestões.
 
 Autoria e desenvolvimento: Matheus da Silva Andrade, mestrando em Planejamento e Análise de Políticas Públicas, FCHS/Unesp/Franca, sob orientação do Prof. Dr. Genaro Alvarenga Fonseca. O projeto visa informação, autonomia e valorização docente.
 
