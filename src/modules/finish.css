@@ -1,0 +1,26 @@
+/* O nome completo continua acessível mesmo quando o espaço pede um rótulo curto. */
+body > .menu-control #navigation a.nav-link {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  min-height: 54px; gap: 2px; border-radius: 18px; text-align:center;
+}
+body > .menu-control #navigation a.nav-link span {
+  display:block; position:static; inset:auto; opacity:1; visibility:visible;
+  width:auto; height:auto; clip-path:none; overflow:visible; transform:none;
+  color:inherit; padding:0; background:none; font: 550 12px/1.12 system-ui; white-space:normal;
+}
+body > .menu-control #navigation a.nav-link span.nav-short {display:none}
+@media(width>=1024px) {
+  body > .menu-control #navigation a.nav-link {width:96px; height:70px}
+  body > .menu-control #navigation {gap:4px; overflow-y:auto; overflow-x:hidden; padding:4px}
+  body:has(.menu-control:not([hidden])) .shell {width:calc(100% - 170px); margin-left:142px}
+  body > .menu-control #navigation canvas {width:32px; height:32px; flex:none}
+  body > .menu-control #navigation a.nav-link:hover {scale:1.04}
+}
+@media(width<1024px) {
+  body > .menu-control:not([hidden]) {width:min(calc(100% - 8px), 460px);padding-inline:4px}
+  body > .menu-control #navigation {gap:0; justify-content:space-around}
+  body > .menu-control #navigation a.nav-link {min-width:53px; max-width:74px; padding:0}
+  body > .menu-control #navigation a.nav-link canvas {width:29px; height:29px;flex:none}
+  body > .menu-control #navigation a.nav-link span:not(.nav-short) {display:none}
+  body > .menu-control #navigation a.nav-link span.nav-short {display:block;letter-spacing:-.35px}
+}
