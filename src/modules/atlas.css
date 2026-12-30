@@ -398,3 +398,9 @@ body:has(#main > .atlas) .shell {
 .opening h3 { margin: 6px 0; font-size: 17px }
 .opening small { color: var(--muted); font-size: 13px }
 .openings summary { cursor: pointer; padding: 12px 0 }
+
+[data-theme='dark'] #school-map .leaflet-tile-pane {filter: invert(.92) hue-rotate(180deg) saturate(.62) brightness(.85)}
+#school-map .schools-cluster {
+  background: var(--card); color:var(--text); border: 3px solid var(--red);
+  display:grid; place-items:center; border-radius:50%; font: 700 14px/1 system-ui;
+}

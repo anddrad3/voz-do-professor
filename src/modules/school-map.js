@@ -1,4 +1,4 @@
-import { schoolName } from './school-format.js';
+import { schoolName, pointGroups } from './school-format.js';
 import { api, state } from '../api.js';
 import { schoolPopupHTML } from './school-map-popup.js';
 import { normalize } from '../../shared/filter.js';
@@ -286,20 +286,27 @@ export async function mountSchoolMap(root, region, metadata) {
       try {
         const result = await api('/schools/map?' + q);
         if (!live || serial !== request) return;
-        const groups = new Map();
-        for (const point of result.items) {
-          const key = point.lat.toFixed(6) + ',' + point.lng.toFixed(6);
-          if (!groups.has(key)) groups.set(key, { point, ids: [] });
-          groups.get(key).ids.push(point.id);
-        }
+        const groups = pointGroups(result.items,map.getZoom(),(p,z)=>map.project(p,z));
         for (const [key, marker] of markers) {
           if (!groups.has(key) && !marker.isPopupOpen()) {
             layer.removeLayer(marker);
             markers.delete(key);
           }
         }
-        for (const [key, { point, ids }] of groups)
-          if (!markers.has(key)) markers.set(key, makeMarker(point, layer, ids));
+        for (const [key, { point, ids, cluster }] of groups) {
+          if (markers.has(key)) continue;
+          if (!cluster) {
+            markers.set(key, makeMarker(point, layer, ids));
+            continue;
+          }
+          const center=[point.lat,point.lng];
+          const marker = L.marker(center, {
+            title: `Aproximar ${ids.length} estabelecimentos`,
+            icon:L.divIcon({className:'schools-cluster',html:String(ids.length),iconSize:[44,44]})
+          }).addTo(layer);
+          marker.on('click',()=>map.setView(center,Math.min(15,map.getZoom()+2),{animate:!reduced()}));
+          markers.set(key,marker);
+        }
         const n = (v) => v.toLocaleString('pt-BR');
         status.textContent =
           `Nesta seleção, ${n(result.located)} de ${n(result.total)} estabelecimentos têm coordenadas. Escolas na área exibida: ${n(result.items.length)}.` +
