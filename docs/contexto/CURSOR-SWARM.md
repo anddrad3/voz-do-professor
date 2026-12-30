@@ -1,3 +1,7 @@
+## Portal 6.7
+
+O fluxo padrão usa motion.js e agentic-build.js. A abertura só roda uma vez no navegador, em paralelo à primeira tela já visível. Sem ocultar conteúdo ou reconstruir ao subir. O limite é de 2,95 s incluindo a importação. Movimento reduzido evita a execução. A chave voz-introducao-67 guarda somente a exibição. A repetição manual continua disponível. As demais opções abaixo descrevem o motor.
+
 # Cursor Swarm — construção visual
 
 Ponto de entrada: `src/modules/visual-effects/agentic-build.js`. Motor independente: `cursor-swarm.js`; defaults, detecção e paletas: `swarm-options.js`; aparência: `cursor-swarm.css`. `motion.js` coordena Genie + Swarm + Liquid. Não reler o frontend inteiro.

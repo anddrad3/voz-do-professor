@@ -1,4 +1,6 @@
-Nota 10 em desenvolvimento, ver docs/NOTA-10.md e CHANGELOG.md. A main não implanta o portal. Manter produção até revisão de termos.
+# Voz do Professor · passagem de contexto
+
+Código em revisão 6.7.8, codex/portal-6 e main. A implantação é manual. Última instalação confirmada 6.6.2. Verifique /api/versions. Não publicar antes da revisão de shared/terms.js pelo Matheus. Rascunhos editoriais em tmp/revisao ficam privados, sem importação automática. Consulte [Nota 10](NOTA-10.md), [mudanças](../CHANGELOG.md) e [retorno](contexto/MIGRACAO-HOSTGATOR.md). Os registros a seguir são históricos.
 
 HostGator app-v2 · 6.6.2 (2c58fb4), anterior 6.6.1 (4fad6e4). 30/12 07h15 Brasília, a rotina real gerou três imagens e uma capa sozinha. Verificar entrega no Instagram a partir de 10h. Rotação e restauração de 29/12 às 21h confirmadas, coleta oficial de métricas completa. Notícias chegaram. Nenhuma postagem nova na cópia. Ver docs/contexto/INSTAGRAM.md e fim de MIGRACAO-HOSTGATOR.md. Verificar mídia, URL, Reel e recuperação de conta antes de retirar o Voz antigo. Preservar Ameríndia.
 <!-- plano-m -->

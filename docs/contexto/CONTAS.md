@@ -1,6 +1,10 @@
 # Contas e moderação na Atualização Japonesa
 
-Implementação publicada na .17. A flag `members` está ligada no portal e começa desligada em instalações novas. Leitura aberta. As rotas de IA exigem também sessão válida e token CSRF.
+No Portal 6.7 o cadastro exige código de e-mail, senha, município e UF válidos ou Exterior e aceite explícito da versão de shared/terms.js. O menu da conta abre por toque, foco ou mouse. O autenticador recebe QR local, link para o aplicativo ou chave manual. O navegador recorta a foto a 512 px e o usuário pode desfazer a remoção até salvar. Não invalidar imagens existentes.
+
+As tabelas anteriores são preservadas. A chave registration-city no conjunto de metadados é mantida por conta, separada do cofre. Nunca usar a cidade para escolher conteúdos. A primeira consulta visitante à IA é uma exceção controlada. Depois é necessário entrar. Ver [validação](../NOTA-10.md).
+
+## Referência Node e histórico da versão 5
 
 - `member-store.js` acrescenta tabelas sem reescrever o legado. A identidade de sessão restringe SQL por proprietário. SQLite não oferece RLS nativo. Para reverter, desligar módulos, preservar separadamente o SQLite atual com os dados novos e seguir [ROLLBACK](../ROLLBACK.md). Não apagar tabelas.
 - `member-auth.js` mantém contas separadas da gestão. Identificador, scrypt, sessão HttpOnly de até oito horas com expiração por inatividade em 15 min, limites persistentes, novas contas exigem confirmação por e-mail. A recuperação revoga sessões e preserva o segundo fator. Códigos antigos ficam restritos às contas legadas sem e-mail.

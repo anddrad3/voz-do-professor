@@ -1,8 +1,8 @@
 # Agente contextual — Atualização Japonesa
 
-O agente foi introduzido na .1 e habilitado no Alwaysdata pela .17. A flag `agent` começa desligada em instalações novas. O agente exige uma sessão válida e a flag members. Veja [contas](CONTAS.md).
+Portal 6.7 permite a primeira pergunta visitante quando habilitada. As próximas exigem login. A região é solicitada na conversa se for necessária. Não usar o município do cadastro, nem inferir o filtro a partir do perfil. dock.js e dock-layout.js controlam sugestões e recolhimento. O balão automático aparece no máximo uma vez por visita. A barra cresce e a conversa extensa ganha tela própria. HostGator usa hosting/plan-m/conversation.py.
 
-## Arquivos e contratos
+## Arquivos e contratos da referência Node
 
 - `server/modules/agent-context.js`: Zod estrito; pergunta com até 1000 caracteres, 6 turnos de até 1000, região sem GPS, confirmações/versão dos termos. Rejeita formatos comuns de contatos/CPF, sem alegar identificar todo dado pessoal.
 - Recuperação lexical em SQLite parametrizada: somente conteúdos e concursos públicos publicados, excluindo relatos e piso salarial, sem demos, respeitando ferramentas habilitadas, até 40 candidatos e 6 trechos de 700 caracteres. O modo acadêmico recebe contexto separado do grafo. Salário/datas ausentes permanecem ausentes.

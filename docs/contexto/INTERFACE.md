@@ -1,5 +1,9 @@
 # Interface e navegação
 
+## Portal 6.7
+
+Veja [rotas](PORTAL6.md) e [validação](../NOTA-10.md). Menu lateral no desktop e inferior no celular, com rótulos visíveis sob os hologramas e nomes abreviados quando o espaço é curto. Controle de conta por foco, mouse e toque. Leitura em lista no mobile. CSS final em finish.css. Testar a lateral do radar, o teclado, o último botão após a barra de conversa e o menu com zoom antes de publicar. As notas abaixo preservam a evolução das versões anteriores.
+
 ## 4.3.0 — interações e navegação
 
 - Radar: substitui o limite de altura da 4.2.3. Popup sem `maxHeight`, contatos com menos recuos, altura mínima do mapa via `--school-popup-space` medida por ResizeObserver/rAF. Fecha/desmonta removendo observers, frame e variável. Zoom de roda ativado, passo suave; não há rolagem dentro da ficha nem recorte do contato.

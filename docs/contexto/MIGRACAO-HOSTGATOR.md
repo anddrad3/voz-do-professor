@@ -335,3 +335,7 @@ check-automation.mjs confirmou a coleta oficial de 29/12 e quatro notícias com 
 Acompanhar o ciclo natural. Só considerar publicado após conferir a mídia na Meta e o link da legenda no novo domínio. A geração das capas no teste não comprova que o Render ou a Meta concluíram uma nova entrega. Não reativar o banco antigo, não apagar a origem, não reprocessar itens incertos.
 
 Às 07h15min01s de Brasília em 30/12, o agendador registrou publish-next e social-refresh com sucesso. O diretório de produção recebeu três fotos de origem e uma capa no mesmo minuto, sem execução manual do publicador. O ensaio de planejamento em memória com a cópia de 29/12 selecionou a matéria sobre os gabaritos da reaplicação do Enem, formato Reel, com link canônico e primeiro horário às 10h. Isso ainda não confirma processamento de vídeo, aceite ou permalink da Meta. As verificações de main e codex/portal-6 do registro 64a313b passaram.
+
+### 6.7.8 · candidata local sem implantação
+
+O cadastro armazena o município nos metadados e o aceite na tabela existente. Não há troca de banco, chaves ou agendamentos. Após a revisão de Matheus, preparar o pacote completo com --site pelo [README](../../README.md). Comparar a versão instalada e o esquema com a base ativa em modo check do atualizador. Confirmar que o guia em pages foi atualizado e que /leitura/ID emite a prévia de uma publicação aprovada. O acesso ao código no GitHub não autoriza marcar a versão instalada.

@@ -1,10 +1,10 @@
-# Segurança e limites da versão 3.3
+# Segurança e limites do Portal 6.7
 
 Nenhum sistema conectado é invulnerável. Conteúdo público pode ser lido ou copiado por visitantes. Estas medidas protegem a administração, os segredos e a integridade da aplicação; não prometem impedir toda invasão ou coleta externa.
 
-- Visitantes não criam conta nem enviam relatos, formulários, fotos originais ou respostas de pesquisa ao servidor. O aceite dos termos e a personalização são locais ao navegador. Limpar os dados locais remove o aceite.
-- Fotos de perfil são decodificadas e recortadas no aparelho. O original e seus metadados não são enviados. O proprietário salva somente o JPEG reduzido, com validação de formato e tamanho, em rota autenticada.
-- Relatos e fotos anexadas são recebidos pelo provedor de e-mail. O remetente é conhecido pelo responsável; anonimato na publicação não equivale a anonimato no e-mail.
+- Leitura pública. A criação de conta exige verificação por e-mail, localidade e aceite gravado pelo servidor. A contagem de visitas depende do aceite vigente. Os relatos pelo site são cifrados e moderados. Os limites de acesso e os testes estão em [Nota 10](NOTA-10.md).
+- Fotos de perfil são decodificadas e recortadas no aparelho. O original e seus metadados não são enviados. A conta recebe somente o JPEG recortado, com validação de formato e tamanho, em rota autenticada.
+- Na alternativa por e-mail, relatos e anexos são recebidos pelo provedor. O remetente é conhecido pelo responsável; anonimato na publicação não equivale a anonimato no e-mail.
 - Administração exige senha com scrypt, TOTP com proteção contra repetição, sessão com prazo, cookie HttpOnly/Secure/SameSite Strict, CSRF e controle de origem. O nome de exibição não altera a senha ou o segundo fator.
 - Credenciais, banco, backups e configuração ficam fora da pasta pública. Uma lista explícita de arquivos publicados também impede servir esses arquivos caso sejam copiados por engano ao build. Mapas de código e caminhos desconhecidos retornam 404 sem revelar caminhos internos.
 - CSP restringe scripts e conexões à própria origem, impede enquadramento externo e objetos embutidos. Câmera, microfone, pagamentos e USB ficam bloqueados; localização é permitida somente ao próprio site e depende de autorização do navegador.

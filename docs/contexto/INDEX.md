@@ -1,3 +1,5 @@
+**Nota 10 · 6.7** · [Andamento, revisão e evidências](../NOTA-10.md). Para a versão ativa use /api/versions.
+
 **Produção no Plano M** · [HostGator, Render, troca e retorno](MIGRACAO-HOSTGATOR.md). Veja a troca de 28/12 e as verificações posteriores ao final do guia. Confirme a versão em `/api/versions`. Os guias anteriores descrevem também a versão Node.
 
 **Portal 6** · [Sala, gestão, assistente, navegação e Instagram](PORTAL6.md). Consulte antes dos guias históricos para essas áreas.

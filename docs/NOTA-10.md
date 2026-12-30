@@ -4,26 +4,29 @@ Produção separada. Revisão de termos por Matheus antes de implantar. Rascunho
 
 Próxima etapa: Guia, documentação e revisão de Matheus antes da produção.
 
+
+## Fases
+
 - 1 · 6.7.0 · Primeiro toque, região e privacidade. Ver CHANGELOG.md e testes.
 - 2 · 6.7.1 · Cadastro, segurança e Minha Sala de Aula. Ver CHANGELOG.md e testes.
+- 3 · 6.7.2 · Leitura e conversa com o Bigode. Ver CHANGELOG.md e testes.
+- 4 · 6.7.3 · Relatos da comunidade. Ver CHANGELOG.md e testes.
+- 5 · 6.7.4 · Revisão editorial. Ver CHANGELOG.md e testes.
+- 6 · 6.7.5 · Trabalhos e mapa de escolas. Ver CHANGELOG.md e testes.
+- 7 · 6.7.6 · Navegação, leitura e compartilhamento. Ver CHANGELOG.md e testes.
+- 8 · 6.7.7 · Acessibilidade e validação. Ver CHANGELOG.md e testes.
 
 ## Cadastro e sessão
 
 O valor registration validado contra public/data/municipios.json é guardado separadamente em metadata, por registro de conta. Não faz parte do perfil privado cifrado. Somente a sessão da própria conta recebe a localidade. Relatórios retornam totais atuais, sem cruzar com filtros, e juntam grupos menores que cinco em Outras. A exclusão regular da conta também retira a chave. Contas anteriores podem preencher depois. Versão de termos 2026-12-30 aguarda revisão do Matheus. QR gerado no navegador com qrcode, sem chamadas externas. Não capture a tela de ativação.
 
 Verificação de gestos em Chromium com toque emulado a 360 e 390 px. Falta conferir Safari e Android físicos. O código de e-mail é testado por transporte simulado.
-- 3 · 6.7.2 · Leitura e conversa com o Bigode. Ver CHANGELOG.md e testes.
-- 4 · 6.7.3 · Relatos da comunidade. Ver CHANGELOG.md e testes.
 
 Testes de relatos em duas camadas. O navegador verifica 50 temas, criptografia antes do POST, mural, leitura, áudio simulado, favorito e citação com dados sintéticos. Os contratos HTTP testam aprovação e retirada em banco isolado. Nunca copiar a demonstração HTML para public ou dist.
 
 ## Revisão editorial
 
 Execute node scripts/revisao-editorial.mjs CATALOGO.json PROPOSTAS.json com os arquivos privados, fora de public. Guarde as saídas em tmp/revisao. Não há rota de publicação na ferramenta. Confira fonte, revisão, datas e ementa antes da aprovação individual. No recorte de 199 itens, foram preparados 105 resumos e 80 fichas de legislação. A BNCC e uma matéria da Agência Brasil cadastrada como legislação exigem classificação e fonte antes de redigir. Uma ementa isolada não atesta vigência.
-- 5 · 6.7.4 · Revisão editorial. Ver CHANGELOG.md e testes.
-- 6 · 6.7.5 · Trabalhos e mapa de escolas. Ver CHANGELOG.md e testes.
-- 7 · 6.7.6 · Navegação, leitura e compartilhamento. Ver CHANGELOG.md e testes.
-- 8 · 6.7.7 · Acessibilidade e validação. Ver CHANGELOG.md e testes.
 
 ## Evidências de qualidade · 30/12/2026
 
@@ -31,3 +34,7 @@ Execute node scripts/revisao-editorial.mjs CATALOGO.json PROPOSTAS.json com os a
 - axe-core em oito rotas a 390 e 1093 px, claro e escuro. Após corrigir os rótulos dos atalhos e o grupo de regiões não houve violações automáticas nas regras A e AA executadas. Sem certificação WCAG, teste físico, leitura por tecnologia assistiva ou validação nos aplicativos autenticadores.
 - VITE_BASE_PATH=/ npm run build e TOUCH_RUNS=20 node scripts/test-nota-10.mjs. Defina CHROME_PATH se o navegador estiver fora do caminho padrão. API sintética, movimento reduzido, sem envio real. Em 390/360 px, 40 primeiros toques bem-sucedidos. LCP 464/56 ms, CLS 0/0,046, intervalo do toque ao segundo quadro 65,9/32,3 ms. Medidas locais, com cache aquecido nas repetições. Não são INP nem resultados de rede móvel. Teste estreito em 320 px e foco por Tab.
 - O cadastro exige aceite e localidade no servidor. Login limita 15 tentativas por origem e 10 por identificador em 15 minutos. Códigos de e-mail têm limites por origem, endereço, usuário e dia. Não imprimir mensagens de provedores.
+
+## Entrega
+
+Candidata da série 6.7 separada da instalação 6.6.2. Leia shared/terms.js para validar o texto do cadastro e o tratamento de dados. O guia é gerado por scripts/build-guide.py. As capturas privadas de referência e da candidata ficam em tmp/hostgator, com prefixos antes- e depois-. O envio de códigos foi exercitado com transporte simulado. Conferir no destino a entrega real de e-mail, o segundo fator nos aplicativos, leitores de tela e celulares reais. O compartilhamento só prepara os links e metadados. O cache e a imagem efetiva dependem da plataforma externa. Sem envio de mensagem de teste a terceiros.

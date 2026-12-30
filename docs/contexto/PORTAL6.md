@@ -170,3 +170,11 @@ Abaixo de 1024 px, `mobile-rail.css` oculta o texto de todos os links, inclusive
 - Ensaio local com sessão e chave efêmeras, envio interceptado e verificação do envelope sem texto em claro. Sem publicação real de relato. Perfil, gesto duplo, dicas, mapa e ausência de transbordamento verificados no Chrome com larguras entre 320 e 1400 px.
 
 Em 6.7, runway.js abre ao soltar sem arraste, cancela em blur/pagehide/visibilitychange e limita saída a 8 s. Novas fotos usam cropAvatar a partir do original. Veja docs/NOTA-10.md.
+
+## Guia de código 6.7
+
+- Cadastro e termos em registration.js, shared/terms.js, member-auth.js e hosting/plan-m/accounts.py e mailer.py. Sessão e cartão de perfil em member-client.js e portal.js. Galeria de teste e contratos no [guia de validação](../NOTA-10.md).
+- Dock e Bigode em dock-layout.js, dock.js e runway.js. Animação inicial adiada em motion.js, sem esconder os títulos, duração total inferior a três segundos, repetição manual opcional.
+- Relatos em voice.js, relato-form.js e relatos.js. Manter o transporte em member-submissions.js e a coordenação do áudio em narrator.js. Dados de exemplo não entram no build.
+- Trabalhos em work-openings.js, schools.js, school-format.js e school-map.js. A separação de cursos pelo nome é aproximada. As vagas exigem publicação no catálogo. Não apresentar dado ausente como zero.
+- Compartilhamento em app.js e links de leitura sem JS em hosting/plan-m/delivery.py e server/modules/reading-html.js. Preferir o endereço público do domínio. Desativar a ferramenta ou retirar o item deve impedir uma nova consulta da prévia.

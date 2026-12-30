@@ -19,7 +19,7 @@ export const TERMS = [
   ],
   [
     'Visualizações e categorias dos relatos',
-    'Com as estatísticas habilitadas e após este aceite, registramos apenas contagens por dia, área pública e código da publicação, sem nome, IP, localização ou identificador do visitante no contador. Cada página conta no máximo uma vez por aba a cada 30 minutos. Respeitamos Do Not Track e Global Privacy Control. Esses totais agregados não identificáveis permanecem no histórico do projeto, não representam pessoas únicas e podem conter acessos automatizados. Categorias dos relatos são editoriais, escolhidas pelo responsável sobre o texto autorizado, não diagnósticos nem inferências sobre autores.',
+    'Com as estatísticas habilitadas e após este aceite, registramos apenas contagens por dia, área pública e código da publicação, sem nome, IP, localização ou identificador do visitante no contador. Cada página conta no máximo uma vez por aba a cada 30 minutos. Respeitamos Do Not Track e Global Privacy Control. Esses totais agregados não identificáveis permanecem no histórico do projeto, não representam pessoas únicas e podem conter acessos automatizados. Quem envia um relato escolhe os temas. A moderação confere a classificação antes da publicação. Essas categorias não são diagnósticos sobre os autores.',
   ],
   [
     'Origem dos acessos',
@@ -47,10 +47,10 @@ export const TERMS = [
   ],
   [
     'Relatos e responsabilidade',
-    'Relatos exigem conta e são enviados e acompanhados pela Minha Sala de Aula. O ditado opcional da IA usa o serviço de reconhecimento do navegador, que pode transmitir áudio ao seu provedor. Revise o texto antes de enviar.',
+    'Para enviar pelo site, entre na conta e escolha Adicionar relato em Voz do Professor. Acompanhe ou retire a autorização em Meus envios. Ao optar pelo formulário em PDF e pelo e-mail, o destinatário e o provedor veem o endereço remetente. O ditado opcional da IA usa o serviço de reconhecimento do navegador, que pode transmitir áudio ao seu provedor. Revise o texto antes de enviar.',
   ],
   [
     'Uso responsável e atualizações',
-    'Não tente contornar limites, explorar falhas, obter dados de terceiros ou usar o serviço para fins ilegais. Preserve créditos e direitos das fontes ao reutilizar conteúdo. Mudanças nas condições são identificadas pela data desta versão e apresentadas nas próximas consultas. Dúvidas e solicitações: vozdoprofessoroficial@gmail.com.',
+    'Não tente contornar limites, explorar falhas, obter dados de terceiros ou usar o serviço para fins ilegais. Preserve créditos e direitos das fontes ao reutilizar conteúdo. Mudanças nas condições são identificadas pela data desta versão e apresentadas no perfil. Dúvidas e solicitações: vozdoprofessoroficial@gmail.com.',
   ],
 ];
