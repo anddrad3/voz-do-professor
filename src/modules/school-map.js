@@ -25,7 +25,7 @@ export function mapCoverage({total,geocoding} = {}) {
 export const schoolMapShell = (metadata) => `<section class="card school-map-card" data-cs-ignore>
   <div class="map-search"><h2>Onde você quer trabalhar?</h2><label for="school-region-search">Pesquisar cidade ou UF</label>
   <input id="school-region-search" type="search" placeholder="Ex.: Franca, Campinas ou SP" autocomplete="off" maxlength="100" aria-controls="school-region-options" aria-describedby="school-map-note">
-  <div id="school-region-options" class="school-region-options" aria-label="Regiões encontradas"></div></div>
+  <div id="school-region-options" class="school-region-options" role="group" aria-label="Regiões encontradas"></div></div>
   <div class="school-map-stage">
   <div class="school-map-tools" role="group" aria-label="Controles do mapa">
     <button type="button" class="button small" data-school-zoom="in" aria-label="Aproximar mapa">+</button>

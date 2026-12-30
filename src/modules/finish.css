@@ -42,3 +42,32 @@ body > .menu-control #navigation a.nav-link span.nav-short {display:none}
 @media(width < 355px) {
   body > .menu-control #navigation {overflow-x:auto;justify-content:flex-start}
 }
+
+:where(button, a, summary, input, textarea, select, [tabindex]):focus-visible {
+  outline: 3px solid var(--text); outline-offset: 3px; scroll-margin-block: 100px 166px;
+}
+#main :is(.feed-row, .news-card) footer .news-actions button,
+.header .header-actions #account-link:not([hidden]), .header .header-actions button:not([hidden]),
+#main .atlas .school-map-tools button, #main .atlas .school-filters .button,
+#main .atlas .work-choices .chip, #main .atlas #school-region-search {
+  min-width:44px; min-height:44px; font-size: max(12px, .8125rem);
+}
+#main .atlas #school-region-search {font-size:16px}
+#main .atlas :is(.work-choices, .school-filters) {gap:4px}
+#main .atlas .work-choices {translate:0 36px}
+#main .atlas .school-map-tools {top: max(146px,35%);gap:4px}
+#main .atlas .school-filters {bottom: 18px}
+@media(width<1024px){
+  #main .atlas .school-map-card {min-height:322px}
+  #main .atlas {--map-h:clamp(322px, calc((100svh - var(--header-rest) - 76px) / 2), 530px)}
+  #main .atlas .work-choices .chip {font-size:12px; padding-inline:7px}
+  #main .atlas .work-choices .chip svg {display:none}
+  #main .feed-row footer .news-actions button[data-action='audio'] {font-size:0;gap:0}
+  #main .feed-row footer .news-actions button[data-action='audio'] svg {width:17px; height:17px}
+}
+@media(width>=1024px){
+  #main .atlas .school-filters {bottom:128px}
+}
+@media(prefers-reduced-motion:reduce){
+  body > .menu-control #navigation a.nav-link:hover {scale:1}
+}

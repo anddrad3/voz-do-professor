@@ -157,7 +157,7 @@ async function render({ direction = 1, resetScroll = false, scrollTarget, resizi
     .filter(([k]) => k !== 'trabalhos' || ['school', 'opportunity', 'contests'].some(enabled))
     .map(
       ([k, label]) =>
-        `<a class="nav-link" aria-label="${label}" title="${label}" href="#/${k}"><canvas width="100" height="100" data-orbit="${k}" aria-hidden="true"></canvas><span>${label}</span><span class="nav-short" aria-hidden="true">${({direitos:'Notícias',trabalhos:'Trabalho',voz:'Relatos',estatisticas:'Dados',transparencia:'Sobre'})[k] || label}</span></a>`,
+        `<a class="nav-link" title="${label}" href="#/${k}"><canvas width="100" height="100" data-orbit="${k}" aria-hidden="true"></canvas><span>${label}</span><span class="nav-short">${({direitos:'Notícias',trabalhos:'Trabalho',voz:'Relatos',estatisticas:'Dados',transparencia:'Sobre'})[k] || label}</span></a>`,
     )
     .join('');
   if (navigation.dataset.key !== markup) {
