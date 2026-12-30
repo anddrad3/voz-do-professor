@@ -1,3 +1,4 @@
+import {simpleLanguage} from '../../shared/editorial-review.js';
 import { canReadSnapshot } from './vault-snapshot.js';
 import { api, loadRecords, state, enabled, locationFilters } from '../api.js';
 import { assistantPanel } from './assistant.js';
@@ -218,7 +219,7 @@ export async function detail(id) {
     `<dl class="detail-list">${pairs.map(([k, v]) => `<div><dt>${h(k)}</dt><dd>${h(v)}</dd></div>`).join('')}</dl>`;
   if (r.kind === 'content') {
     details +=
-      r.summary && !r.aiGenerated
+      simpleLanguage(r)
         ? `<div class="card accent-block"><h3>Em linguagem simples</h3><p>${h(r.summary)}</p></div>`
         : '';
     if (r.type === 'Piso salarial')

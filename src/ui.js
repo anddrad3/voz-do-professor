@@ -1,3 +1,4 @@
+import {simpleLanguage} from '../shared/editorial-review.js';
 import { publicViewLabel } from './modules/public-views.js';
 import { icon as faIcon } from '@fortawesome/fontawesome-svg-core';
 import {
@@ -280,7 +281,7 @@ function newsCard(r, ctx, mixed) {
     (date === r.sourceDate ? 'Data da fonte' : 'Publicação no portal') + ' · ' + fmtDate(date);
   const summary = r.sourceOnly
     ? ''
-    : (r.aiGenerated ? r.body || r.summary : r.summary || r.excerpt || r.body) || '';
+    : (r.aiGenerated ? r.body || r.summary : simpleLanguage(r) || r.excerpt || (r.title?.includes(r.body) ? '' : r.body)) || '';
   const direct = !summary && safeUrl(r.sourceUrl);
   const scope = r.scope ? [r.scope, r.state].filter(Boolean).join(' · ') : '';
   const level = r.level && r.level !== 'Todos' ? r.level : '';
