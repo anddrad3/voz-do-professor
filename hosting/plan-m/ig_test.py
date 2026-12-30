@@ -91,6 +91,40 @@ def check(bundle):
     art_test(bundle)
 
 
+def cache_test(folder,photo):
+    from unittest.mock import patch
+    from urllib.parse import parse_qs,urlsplit
+    import ig_art
+    root=folder/'instagram'/'sources'
+    root.mkdir(parents=True)
+    path=root/'library-shelves.json'
+    pic=dict(author='Teste',license='CC0 1.0',licenseUrl='https://creativecommons.org/publicdomain/zero/1.0/',
+             sourceUrl='https://commons.wikimedia.org/wiki/File:Library_shelves.jpg')
+    path.write_text(json.dumps(dict(candidates=[pic],expires=1)))
+    def fetch(url,bound,jpeg=False):
+        if jpeg:
+            require(url=='https://upload.wikimedia.org/thumb/test.jpg')
+            return photo
+        if 'generator=search' in url:
+            raise ValueError()
+        query=parse_qs(urlsplit(url).query)
+        require(query['titles']==['File:Library_shelves.jpg'] and query['iiurlwidth']==['960'])
+        info=dict(width=2000,height=1800,mime='image/jpeg',descriptionurl=pic['sourceUrl'],
+                  thumburl='https://upload.wikimedia.org/thumb/test.jpg',
+                  extmetadata=dict(Artist=dict(value='Teste'),LicenseShortName=dict(value='CC0'),
+                  LicenseUrl=dict(value=pic['licenseUrl'])))
+        return json.dumps(dict(query=dict(pages={'1':dict(title='File:Library shelves.jpg',imageinfo=[info])})))
+    with patch('ig_art.get',side_effect=ValueError()):
+        require(not list(ig_art.photos(folder,dict(title='Enem'),set(),1000)))
+        require(json.loads(path.read_text())['candidates']==[pic])
+    with patch('ig_art.get',side_effect=fetch):
+        used=set()
+        found=list(ig_art.photos(folder,dict(title='Enem'),used,1000000))
+        require(len(found)==1 and found[0]['sourceUrl']==pic['sourceUrl'])
+        require(not list(ig_art.photos(folder,dict(title='Enem'),used,1000001)))
+    print('OK Commons unavailable, title lookup beyond third theme, thumbnail and duplicate guard')
+
+
 def art_test(bundle,real=False,renderer=None):
     from ig_worker import cycle
     from ig_art import cover
@@ -152,6 +186,19 @@ def art_test(bundle,real=False,renderer=None):
         add('reserved',{})
         run()
         require(current('reserved')['status']=='review')
+        from ig_worker import photo_retry
+        from ig_queue import settings,event
+        from daily import iso
+        db.execute("UPDATE instagram_queue SET created_at=? WHERE record_id='reserved'",(iso(now),))
+        require(not photo_retry(db,now,settings(db)))
+        require(not photo_retry(db,now+timedelta(hours=25),settings(db)))
+        later=now+timedelta(hours=1)
+        require(photo_retry(db,later,settings(db))['record_id']=='reserved')
+        event(db,current('reserved')['id'],'publishing')
+        require(not photo_retry(db,later,settings(db)))
+        db.execute("DELETE FROM instagram_events WHERE action='publishing' AND queue_id=?",(current('reserved')['id'],))
+        event(db,current('reserved')['id'],'photo-recheck')
+        require(not photo_retry(db,later,settings(db)))
         name='c'*40+'.jpg'
         (folder/'media'/name).write_bytes(photo)
         add('photo',dict(image=name,imageCredit='Foto de teste'))
@@ -189,4 +236,38 @@ def art_test(bundle,real=False,renderer=None):
         db.execute("UPDATE instagram_queue SET status='publishing' WHERE record_id='photo'")
         run()
         require(current('photo')['status']=='uncertain' and len(api.calls)==4)
+        more=folder/'cache-test'
+        more.mkdir()
+        cache_test(more,photo)
     print('OK Reel, photo, credits, spacing, restricted delivery and interrupted publisher. GD:',real)
+
+
+def photo_test(folder):
+    """Read only catalogue metadata. No live SQLite, publisher or production writes."""
+    from pathlib import Path
+    from tempfile import TemporaryDirectory
+    from itertools import islice
+    import time
+    from ig_art import photos,valid,identities,cover,THEMES
+    directory=folder/'instagram'/'sources'
+    require(directory.is_dir() and not directory.is_symlink())
+    with TemporaryDirectory() as temp:
+        work=Path(temp)
+        sources=work/'instagram'/'sources'
+        sources.mkdir(parents=True)
+        used=set()
+        for theme in THEMES:
+            path=directory/(theme.replace(' ','-')+'.json')
+            if path.is_file() and not path.is_symlink():
+                cache=json.loads(path.read_text('utf8'))
+                for pic in cache.get('images',[]):
+                    used.update(identities(pic))
+                (sources/path.name).write_text(json.dumps(cache))
+        sample=dict(title='Provas e educação',type='Notícia',sourceName='Ensaio local')
+        pics=list(islice(photos(work,sample,used,int(time.time()*1000)),3))
+        print('New CC0 images:',len(pics),flush=True)
+        require(pics and len({pic['file'] for pic in pics})==len(pics))
+        for pic in pics:
+            require(valid(pic))
+            cover(work,dict(sample,illustration=pic),pic['file'])
+        print('OK temporary JPEG covers. No queue access.')

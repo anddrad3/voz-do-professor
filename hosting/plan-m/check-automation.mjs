@@ -52,6 +52,12 @@ for uid,status,caption,media,stamp,asset in db.execute(
             reels+=int((asset or '').endswith('.mp4'))
 print('active queue',pending,'link issues',invalid,'unresolved incl. historical',ambiguous)
 print('published after cutoff',published,'matched official posts with new links',confirmed,'including reels',reels)
+for state,reason,total in db.execute("""SELECT status,CASE
+        WHEN error='Sem foto autorizada disponível. Publicação suspensa.' THEN 'photo'
+        WHEN error='Confira a fonte, o resumo e a versão publicada.' THEN 'editorial'
+        ELSE 'other' END AS reason,count(*) FROM instagram_queue
+        WHERE julianday(created_at)>=julianday(?) GROUP BY status,reason""",(sys.argv[1],)):
+    print('since cutoff',state,reason,total)
 editions=0
 for begin,end,status in db.execute("SELECT started_at,finished_at,status FROM ai_daily_runs ORDER BY started_at"):
     if not later(begin):

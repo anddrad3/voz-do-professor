@@ -135,6 +135,9 @@ if __name__=='__main__':
             art_test(bundle,True,directory)
         except Exception as err:
             sys.exit('Integrated test failed: '+type(err).__name__)
+    elif sys.argv[1:]==['photo-test']:
+        from ig_test import photo_test
+        photo_test(Path.cwd())
     elif sys.argv[1:]==['art-test']:
         from ig_test import art_test
         art_test(bundle,True)

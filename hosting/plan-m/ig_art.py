@@ -8,7 +8,7 @@ import subprocess
 import sys
 import tempfile
 import zipfile
-from urllib.parse import urlencode
+from urllib.parse import urlencode,unquote
 from catalog import plain
 from credentials import require,restricted
 from feeds import get,allowed,clean
@@ -62,10 +62,15 @@ def persist(path,content,replace=False):
         Path(out.name).unlink(missing_ok=True)
 
 
-def lookup(theme):
-    url='https://commons.wikimedia.org/w/api.php?'+urlencode(dict(action='query',generator='search',
-        gsrsearch=theme+' filetype:bitmap incategory:CC-Zero',gsrnamespace=6,gsrlimit=40,
-        prop='imageinfo',iiprop='url|extmetadata|mime|size',iiurlwidth=1080,format='json'))
+def lookup(theme,titles=()):
+    params=dict(action='query',prop='imageinfo',iiprop='url|extmetadata|mime|size',
+                iiurlwidth=960,format='json')
+    if titles:
+        params.update(titles='|'.join(titles))
+    else:
+        params.update(generator='search',gsrsearch=theme+' filetype:bitmap incategory:CC-Zero',
+                      gsrnamespace=6,gsrlimit=40)
+    url='https://commons.wikimedia.org/w/api.php?'+urlencode(params)
     pages=json.loads(get(url,1500000))['query'].get('pages',{})
     result=[]
     for page in list(pages.values())[:40]:
@@ -79,11 +84,62 @@ def lookup(theme):
                 or not re.match(r'^https?://creativecommons\.org/publicdomain/zero/1\.0/',meta.get('LicenseUrl',{}).get('value',''))
                 or info.get('width',0)<700 or info.get('height',0)<500 or info.get('mime')!='image/jpeg'):
             continue
-        result.append(dict(author=clean(meta.get('Artist',{}).get('value'))[:160] or 'Autor identificado na fonte',
+        author=clean(meta.get('Artist',{}).get('value'))[:160]
+        if not author or (not info.get('thumburl') and info.get('size',0)>2250000):
+            continue
+        result.append(dict(author=author,
                            sourceUrl=info.get('descriptionurl',''),url=info.get('thumburl') or info.get('url',''),
                            title=clean(title)[:160],license='CC0 1.0',illustrative=True,
                            licenseUrl='https://creativecommons.org/publicdomain/zero/1.0/'))
     return result
+
+
+def pending_titles(cache,used):
+    # Old imports can point to multi-megabyte originals. Ask for a bounded
+    # thumbnail and fresh licence metadata by title, independently of search.
+    known={p.get('sourceUrl') for p in cache.get('images',[])}
+    titles=[]
+    for pic in cache.get('candidates',[]):
+        source=pic.get('sourceUrl','')
+        if source in known or source in used or not valid(dict(pic,file='0'*64+'.jpg')):
+            continue
+        title=unquote(source.split('/wiki/',1)[1])
+        if len(title)<=220 and '|' not in title and title not in titles:
+            titles.append(title)
+    return titles
+
+
+def options(caches,used,at):
+    # Prefer topics with unused candidates. Bound the total Commons queries,
+    # and rotate past failed files instead of always downloading the first.
+    pool=[(name,path,cache,pending_titles(cache,used)) for name,path,cache in caches]
+    pool.sort(key=lambda x:(not x[3],x[2].get('tried',0)))
+    calls=0
+    for name,path,cache,titles in pool:
+        if calls>=3:
+            break
+        if cache.get('retryAfter',0)>at or (not titles and cache.get('expires',0)>at):
+            continue
+        calls+=1
+        cache['tried']=at
+        start=cache.get('cursor',0)%max(1,len(titles))
+        batch=(titles[start:]+titles[:start])[:8]
+        try:
+            picks=lookup(name,batch)
+        except Exception:
+            cache['retryAfter']=at+900000
+            persist(path,json.dumps(cache).encode(),True)
+            continue
+        if not titles:
+            cache.update(candidates=picks,expires=at+7*86400000)
+        else:
+            cache['cursor']=start+3
+        cache['retryAfter']=at+900000
+        persist(path,json.dumps(cache).encode(),True)
+        for pic in picks:
+            if (valid(dict(pic,file='0'*64+'.jpg')) and not identities(pic)&used and
+                allowed(pic.get('url',''),{'upload.wikimedia.org','thumb.wikimedia.org'})):
+                yield path,cache,pic
 
 
 def photos(folder,data,used,at,network=True):
@@ -112,34 +168,22 @@ def photos(folder,data,used,at,network=True):
                 yield pic
     if not network:
         return
-    downloads=0
-    for name,path,cache in caches[:3]:
-        if cache.get('expires',0)<=at:
-            try:
-                cache.update(candidates=lookup(name),expires=at+7*86400000)
-            except Exception:
-                cache.update(candidates=[],expires=at+900000)
-            persist(path,json.dumps(cache).encode(),True)
-        for pic in cache.get('candidates',[]):
-            if downloads>=3:
-                return
-            if not valid(dict(pic,file='0'*64+'.jpg')) or identities(pic)&used or not allowed(
-                    pic.get('url',''),{'upload.wikimedia.org','thumb.wikimedia.org'}):
-                continue
-            downloads+=1
-            try:
-                raw=get(pic['url'],2250000,True)
-            except Exception:
-                continue
-            name=hashlib.sha256(raw).hexdigest()+'.jpg'
-            if not raw.startswith(b'\xff\xd8\xff') or not raw.endswith(b'\xff\xd9') or name in used:
-                continue
-            persist(sources/name,raw)
-            pic=dict(pic,file=name)
-            cache['images']=[v for v in cache.get('images',[]) if v['file']!=name]+[pic]
-            persist(path,json.dumps(cache).encode(),True)
-            used.update(identities(pic))
-            yield pic
+    for index,(path,cache,pic) in enumerate(options(caches,used,at)):
+        if index>=5:
+            return
+        try:
+            raw=get(pic['url'],2250000,True)
+        except Exception:
+            continue
+        name=hashlib.sha256(raw).hexdigest()+'.jpg'
+        if not raw.startswith(b'\xff\xd8\xff') or not raw.endswith(b'\xff\xd9') or name in used:
+            continue
+        persist(sources/name,raw)
+        pic=dict(pic,file=name)
+        cache['images']=[v for v in cache.get('images',[]) if v['file']!=name]+[pic]
+        persist(path,json.dumps(cache).encode(),True)
+        used.update(identities(pic))
+        yield pic
 
 
 def choose(db,item,folder,day,at,network=True):
