@@ -142,7 +142,7 @@ export async function memberAction(action) {
   else if (action === 'erase-vault') {
     if (
       !confirm(
-        'Apagar os itens salvos, conversas e alertas? Seu perfil e seus interesses serão mantidos.',
+        'Apagar os itens e as conversas salvas? Seu perfil será mantido.',
       )
     )
       return;

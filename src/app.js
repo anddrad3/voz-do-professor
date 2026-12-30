@@ -25,7 +25,6 @@ import {
   savePrivate,
   invalidateRecords,
   clearLocal,
-  localAlerts,
   locationFilters,
   toggleFavorite,
 } from './api.js';
@@ -334,7 +333,7 @@ document.addEventListener('click', async (e) => {
       return;
     }
     if (
-      ['favorite', 'save-chat', 'delete-chat', 'read-all', 'read-notification'].includes(action) &&
+      ['favorite', 'save-chat', 'delete-chat'].includes(action) &&
       !state.vaultReady
     ) {
       toast('Entre na Minha Sala de Aula para salvar.');
@@ -411,19 +410,6 @@ document.addEventListener('click', async (e) => {
       theme('dark');
       await render();
       toast('Dados locais apagados.');
-      return;
-    }
-    if (action === 'read-all' || action === 'read-notification') {
-      state.readAlerts = [
-        ...new Set([
-          ...state.readAlerts,
-          ...(action === 'read-all'
-            ? (state.currentAlerts || []).map((a) => a.alertKey)
-            : [el.dataset.id]),
-        ]),
-      ];
-      await savePrivate();
-      await render();
       return;
     }
     if (action === 'citation') {

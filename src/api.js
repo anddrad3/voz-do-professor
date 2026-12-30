@@ -1,5 +1,5 @@
 import { createPublicCache } from './modules/public-cache.js';
-import { filterRecords, normalize } from '../shared/filter.js';
+import { filterRecords } from '../shared/filter.js';
 import { recordRequest } from './modules/performance.js';
 const recordCache = new Map();
 export const state = {
@@ -52,7 +52,6 @@ export function clearLocal() {
   try {
     localStorage.removeItem(KEY);
     localStorage.removeItem('voz-theme');
-    localStorage.removeItem('voz-terms-accepted');
     localStorage.removeItem('voz-mobile-nav-order');
   } catch {}
   if (typeof window !== 'undefined') window.dispatchEvent(new Event('voz-local-cleared'));
@@ -105,35 +104,6 @@ export async function loadRecords(kind, query = {}) {
     );
   return filtered;
 }
-export function localAlerts(items) {
-  const p = state.profile,
-    prefs = state.preferences;
-  return items
-    .filter((r) => {
-      if (
-        r.kind === 'opportunity'
-          ? !prefs.opportunities
-          : r.type === 'Notícia'
-            ? !prefs.news
-            : !prefs.legislation
-      )
-        return false;
-      if (
-        r.kind === 'opportunity' &&
-        p.discipline &&
-        r.discipline !== 'Todas' &&
-        !normalize(r.discipline + ' ' + r.title).includes(normalize(p.discipline))
-      )
-        return false;
-      return true;
-    })
-    .map((r) => ({
-      ...r,
-      alertKey: `${r.id}:${r.revision}`,
-      read: state.readAlerts.includes(`${r.id}:${r.revision}`),
-    }));
-}
-
 export function locationFilters(kind) {
   return {
     country: '', state: '', city: '',

@@ -62,7 +62,6 @@ export function lockMember() {
   state.readAlerts = [];
   state.preferences = { news: true, legislation: true, opportunities: true };
   state.filters = {};
-  state.currentAlerts = [];
   if (active) {
     window.dispatchEvent(new CustomEvent('voz-local-cleared', { detail: { sessionOnly: true } }));
     window.dispatchEvent(new Event('voz-session-ended'));

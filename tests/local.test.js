@@ -5,12 +5,11 @@ import {
   savePrivate,
   setPrivateSaver,
   clearLocal,
-  localAlerts,
   locationFilters,
   loadRecords,
 } from '../src/api.js';
 
-test('preferências e alertas dependem da conta; consulta não envia localização', async () => {
+test('preferências dependem da conta; consulta não envia localização', async () => {
   const values = new Map();
   globalThis.localStorage = {
     setItem: (k, v) => values.set(k, v),
@@ -40,10 +39,6 @@ test('preferências e alertas dependem da conta; consulta não envia localizaç�
       { id: 'x', revision: 1, kind: 'content', type: 'Notícia', country: 'BR', city: 'Recife' },
       { id: 'y', revision: 1, kind: 'content', type: 'Notícia', country: 'BR', city: 'Salvador' },
     ];
-    assert.deepEqual(
-      localAlerts(items).map((r) => [r.id, r.read]),
-      [['x', true], ['y', false]],
-    );
     for (const city of ['Recife', 'Salvador', '']) {
       state.profile.city = city;
       assert.deepEqual(locationFilters('content'), { country: '', state: '', city: '' });

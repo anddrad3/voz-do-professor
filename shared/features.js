@@ -6,7 +6,7 @@ export const FEATURES = {
   statistics: 'Estatísticas públicas',
   voice: 'Relatos e formulários',
   survey: 'Pesquisas em PDF',
-  alerts: 'Alertas da conta',
+  alerts: 'Consultas salvas',
   favorites: 'Favoritos da conta',
   preferences: 'Preferências da conta',
   search: 'Busca',
@@ -72,7 +72,7 @@ export const FEATURE_HELP = {
   ],
   preferences: [
     'Minha Sala de Aula',
-    'Oculta edição do nome, foto local, região e interesses, e as saudações personalizadas. Favoritos e consultas têm controles separados.',
+    'Oculta edição do nome, foto e disciplina, e as saudações personalizadas. Favoritos e consultas têm controles separados.',
   ],
   favorites: [
     'Minha Sala de Aula',
@@ -80,7 +80,7 @@ export const FEATURE_HELP = {
   ],
   alerts: [
     'Minha Sala de Aula',
-    'Oculta novidades regionais e consultas salvas, incluindo os botões para salvar e apagar chats.',
+    'Oculta consultas salvas, incluindo os botões para salvar e apagar chats.',
   ],
   search: [
     'Navegação e leitura',
