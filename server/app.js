@@ -180,7 +180,7 @@ export function createApp(
     (!r.demo || process.env.DEMO_MODE === 'true') &&
     r.kind !== 'school' &&
     !(
-      r.kind === 'opportunity' && !['Concurso público', 'Processo simplificado'].includes(r.type)
+      r.kind === 'opportunity' && !['Concurso público', 'Processo simplificado', 'Seleção privada', 'Cadastro de reserva'].includes(r.type)
     ) &&
     !(r.kind === 'content' && r.type === 'Piso salarial');
   app.get('/api/versions', (req, res) =>

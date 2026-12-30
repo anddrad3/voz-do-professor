@@ -57,7 +57,8 @@ def public(db, rules, flags, path, query, cfg):
         rows=db.execute("""SELECT * FROM records WHERE kind=? AND status='published' AND demo=0
          ORDER BY coalesce(first_published_at,updated_at) DESC,id""",
          ('opportunity' if uid=='contests' else uid,))
-        return [entry for row in rows if (entry:=item(row,flags,rules['news']))]
+        return [entry for row in rows if (entry:=item(row,flags,rules['news']))
+                and (uid!='contests' or entry.get('type') in ('Concurso público','Processo simplificado'))]
     if method in ('record','views','history') and 1<=len(uid)<=160:
         entry=get_record(db,uid,flags,rules['news'])
         if method=='history':

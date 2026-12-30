@@ -49,10 +49,12 @@ def item(row,flags,news,listing=False):
     data = json.loads(row['data'])
     kind, category = row['kind'], data.get('type')
     feature = {'story':'voice','opportunity':'contests','content':'content','survey':'survey'}.get(kind)
+    if kind=='opportunity' and category in ('Seleção privada','Cadastro de reserva'):
+        feature='opportunity'
     if not flags.get(feature) or category=='Piso salarial':
         return None
     if kind=='opportunity':
-        if category not in ('Concurso público','Processo simplificado'):
+        if category not in ('Concurso público','Processo simplificado','Seleção privada','Cadastro de reserva'):
             return None
         status = data.get('stage')
         if not status or status=='Automático':
