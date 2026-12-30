@@ -47,39 +47,39 @@ def page(n,title,intro,body):
 page(1,'Informação para quem ensina','Guia do Voz do Professor • vozdoprofessor.com.br',[
  *section('O projeto','O Voz do Professor reúne notícias, direitos, oportunidades e experiências docentes. É um produto de pesquisa de mestrado com atenção à educação básica e à região de Franca (SP).'),
  box('Por onde começar?','Para ler uma notícia, abra '+link('#/direitos','Direitos e Notícias')+'. Para descobrir escolas ou procurar uma vaga, escolha '+link('#/trabalhos','Trabalhos')+'. Para compartilhar uma experiência, visite '+link('#/voz','Voz do Professor')+'.'),
- *section('O que posso fazer sem conta?','Leia o catálogo, consulte o mapa e acompanhe as estatísticas. Para salvar, comentar, enviar relatos pelo site ou conversar com o assistente, entre na '+link('#/perfil','Minha Sala de Aula')+'.'),
- *section('No celular e no computador','Use os hologramas na barra inferior para mudar de seção. No celular os ícones aparecem sem os nomes. A lupa no cabeçalho procura conteúdo. Ao voltar ao início pelo logotipo, você retorna às notícias.'),
+ *section('O que posso fazer sem conta?','Leia o catálogo, consulte o mapa e veja as estatísticas. Você pode testar uma pergunta ao assistente. Para continuar a conversa, salvar itens ou enviar relatos, entre na '+link('#/perfil','Minha Sala de Aula')+'.'),
+ *section('No celular e no computador','Use o menu na parte de baixo do celular ou à esquerda no computador. Cada holograma tem uma legenda. A lupa abre a busca. O logotipo leva de volta às notícias.'),
  *section('Autoria e pesquisa','Idealização e desenvolvimento de <b>Matheus da Silva Andrade</b>, mestrando em Planejamento e Análise de Políticas Públicas na Faculdade de Ciências Humanas e Sociais da Unesp, câmpus de Franca. Orientação do Prof. Dr. Genaro Alvarenga Fonseca.'),
  P(link('#/transparencia','Conheça as fontes, o projeto e as regras de uso'),'small'),
 ])
 page(2,'Minha Sala de Aula','Guarde o que encontrou e retome a leitura em outro dispositivo.',[
- *section('Primeiro acesso','Abra o ícone de conta no cabeçalho e escolha criar conta. Use um e-mail ao qual você tenha acesso. Siga os critérios de senha e confirme o cadastro com o código enviado por e-mail.'),
- *section('Já usava o endereço antigo?','Acesse '+link('#/perfil','Minha Sala de Aula')+' com a mesma conta. O navegador pode solicitar novo login. Preferências locais do navegador e itens antigos que só existiam no dispositivo podem não aparecer no novo domínio. Preserve o navegador anterior se precisar deles.'),
- box('Esqueci minha senha','Na tela de entrada, use a opção de recuperação. Confira a caixa de entrada e o spam. Digite o código apenas no site e escolha uma senha exclusiva. Se já usa autenticador, preserve o aplicativo e sua configuração.'),
- *section('Perfil e favoritos','Ajuste a localização para facilitar as pesquisas. Ao escolher uma foto, arraste para enquadrar, ajuste o zoom e salve. Para guardar um conteúdo, toque no marcador do cartão e consulte seus favoritos na Sala.'),
- *section('Privacidade no dia a dia','Em computador compartilhado, encerre a sessão ao terminar. Guarde sua senha e seus códigos em local seguro. Não compartilhe dados de estudantes em comentários ou perguntas.'),
+ *section('Primeiro acesso','Em Criar conta, escolha um identificador. Peça o código por e-mail e confira o spam e a aba Promoções. Digite o código, crie sua senha e informe estado e cidade ou Exterior. Leia os '+link('#/termos','Termos e Condições')+' e marque o aceite para concluir.'),
+ *section('Por que informar a cidade?','A cidade serve para estatísticas agregadas. Cidades com menos de cinco contas aparecem juntas em Outras. Seu cadastro não escolhe o que aparece para você. Se já tem conta, pode completar esse campo no perfil.'),
+ box('Esqueci minha senha','Na tela de entrada, peça o código de recuperação. Digite-o apenas no portal e escolha outra senha. Se já usa um autenticador, mantenha o aplicativo e a configuração atual.'),
+ *section('Perfil e favoritos','Na Sala, arraste a foto e ajuste o zoom. Se tocar em Remover foto, pode desfazer até salvar. Toque no marcador de uma publicação para guardá-la. Abra o menu da foto para sair da conta.'),
+ *section('Proteja sua conta','No perfil, ative a verificação em duas etapas. Leia o QR Code no aplicativo autenticador ou toque em Abrir no autenticador. Confirme o código no portal. Nunca compartilhe a chave, o QR ou o código.'),
  P(link('#/perfil','Acessar minha conta'),'small'),
 ])
 page(3,'Direitos, notícias e IA','Confira a origem de cada informação antes de tomar uma decisão.',[
- *section('Leia a publicação','Em '+link('#/direitos','Direitos e Notícias')+', abra o título do cartão. Confira a data, o local e a fonte. Para ler o texto integral, siga o link da instituição responsável. A página original pode mudar depois da coleta.'),
- *section('Procure um tema','A lupa busca no portal. Para uma pergunta, toque no Bigode, o mascote da barra inferior. Entre na sua conta, escolha uma sugestão ou escreva a dúvida. Informe município, estado e rede de ensino quando forem relevantes.'),
+ *section('Leia a publicação','Em '+link('#/direitos','Direitos e Notícias')+', abra o título e confira data e fonte. Use Compartilhar para copiar o link ou abrir o WhatsApp. Citar copia a referência. Para consultar a íntegra de uma lei, siga o link da fonte oficial.'),
+ *section('Procure um tema','A lupa busca no portal. Toque no Bigode com o selo I.A e escolha uma sugestão ou escreva sua pergunta. Ao rolar a página, toque no mascote para reabrir a conversa. Informe cidade, estado e rede se forem relevantes para a pergunta.'),
  box('Exemplo de consulta','“Qual é o piso salarial docente em Franca, SP, para a rede municipal? Indique a norma e a jornada de referência.” Confira o ano e a carga horária no documento indicado.'),
  *section('Como verificar uma resposta','O Bigode usa inteligência artificial. Compare o resumo com a fonte original. Uma proposta ainda em tramitação pode mudar. Em questões funcionais, confirme a norma vigente com a instituição responsável.'),
  *section('Quando a resposta não chega','Se faltar contexto, detalhe a pergunta. Se houver limite de uso ou indisponibilidade do serviço, consulte os cartões existentes e tente mais tarde. Evite envios repetidos.'),
  P(link('#/direitos','Abrir o catálogo'),'small'),
 ])
 page(4,'Escolas, vagas e concursos','Escolha a opção de Trabalhos que corresponde ao seu objetivo.',[
- *section('Localize uma escola','Em '+link('#/radar','Escolas')+', pesquise pela região ou autorize a localização quando preferir. Escolha o município sugerido e confira os resultados. O mapa acompanha a região selecionada.'),
- *section('Explore o mapa','Use os controles ou a roda do mouse para ajustar a escala. Toque em um marcador para consultar o cadastro. Na lista, use <b>Onde fica?</b> para destacar o ponto no mapa. A posição pode ser aproximada.'),
- box('Antes de fazer uma visita','Confirme telefone, e-mail e endereço com a instituição. A presença de um estabelecimento no cadastro não indica vaga aberta.'),
- *section('Vagas privadas','Abra '+link('#/oportunidades','Vagas privadas')+' e indique disciplina, cidade e distância desejada. Procure o anúncio da instituição para confirmar requisitos, prazo e canal de candidatura.'),
+ *section('Localize uma escola','Em '+link('#/trabalhos','Trabalhos')+', responda a “Onde você quer trabalhar?”. Selecione uma cidade ou UF ou autorize a localização. A região vale só nesta busca. Confira concursos e vagas antes da lista de escolas.'),
+ *section('Explore o mapa','Os círculos numerados reúnem estabelecimentos próximos. Toque para aproximar. Selecione um ponto para abrir os dados ou use <b>Onde fica?</b> na lista para destacar o endereço no mapa.'),
+ box('Antes de fazer uma visita','Telefones e endereços podem estar desatualizados. A separação de cursos e academias é estimada pelo nome. Estar no cadastro não significa ter vaga aberta.'),
+ *section('Vagas privadas','Em '+link('#/trabalhos/oportunidades','Vagas privadas')+', consulte os anúncios cadastrados sem precisar usar a IA. Confira disciplina, prazo, salário e o canal de candidatura diretamente com a instituição.'),
  *section('Concursos públicos','Em '+link('#/concursos','Concursos públicos')+', procure oportunidades compatíveis com sua formação. Confira edital, retificações, período de inscrição, jornada e remuneração na página oficial da banca.'),
  P(link('#/trabalhos','Ir para Trabalhos'),'small'),
 ])
 page(5,'A voz dos professores','Compartilhe experiências sem expor alunos ou terceiros.',[
- *section('Prepare seu relato','Em '+link('#/voz','Voz do Professor')+', leia as experiências publicadas. Para contribuir, entre em sua conta, escolha um tema e escreva o que aconteceu. Revise o pedido de anonimato e o consentimento antes de enviar.'),
+ *section('Prepare seu relato','No mural '+link('#/voz','Voz do Professor')+', escolha Adicionar relato. Entre na conta, indique o tema, escreva e revise a opção de anonimato. Confira o consentimento antes de enviar para moderação.'),
  box('Proteja as pessoas envolvidas','Retire nomes de alunos, documentos, contatos particulares e detalhes que identifiquem terceiros. Mesmo sem assinatura, uma combinação de escola, turma e data pode identificar pessoas.'),
- *section('Após o envio','O texto segue para análise. A publicação depende da moderação. Guarde a referência do relato para solicitar correção ou retirada. Um comentário também pode passar por revisão.'),
+ *section('Após o envio','Seu texto segue cifrado para análise. Em '+link('#/perfil/envios','Meus envios')+', acompanhe o pedido ou retire a autorização. No mural, abra um relato aprovado para ouvir, salvar, citar ou compartilhar o link.'),
  *section('Alternativa por e-mail','Baixe o '+link('formularios/voz-do-professor.pdf','formulário editável')+', abra em um leitor compatível, escolha a finalidade e preencha os campos. Salve uma cópia e confira se as respostas ficaram gravadas. Envie ao endereço indicado no próprio PDF.'),
  *section('O que significa anonimato?','O nome pode ser omitido na publicação. Se enviar por e-mail, o destinatário e o provedor poderão ver o endereço remetente.'),
  P(link('#/voz','Abrir a área de relatos'),'small'),
@@ -89,7 +89,7 @@ page(6,'Estatísticas e transparência','Leia os resultados do portal consideran
  *section('Leve os gráficos com você','Na análise avançada, use a opção de baixar o relatório em PDF. Confira o período e os filtros antes de compartilhar. Guarde também a data da consulta, pois o portal recebe atualizações.'),
  box('O que os números mostram?','Uma mesma pessoa pode abrir várias páginas. Visualizações do portal, alcance no Instagram e número de publicações medem fenômenos diferentes. Não some esses indicadores para estimar pessoas únicas.'),
  *section('Compare com cuidado','Um mês ainda em andamento cobre menos dias. Alguns dados podem ficar indisponíveis ou agrupados para proteger a privacidade. A ausência de um número não significa zero.'),
- *section('Fontes e atualizações','Veja a metodologia e o histórico em '+link('#/transparencia','Transparência')+'. A coleta diária começa às 8h de Brasília e depende da disponibilidade das fontes. Consulte o documento original para confirmar mudanças recentes.'),
+ *section('Fontes e atualizações','Consulte as fontes, os termos, o histórico e este guia em '+link('#/transparencia','Transparência')+'. As atualizações dependem da disponibilidade das fontes. Confira o documento original antes de usar uma informação.'),
  P(link('','Voltar ao Voz do Professor'),'small'),
 ])
 def decorate(c,doc):
@@ -98,7 +98,7 @@ def decorate(c,doc):
  c.setFont('GuideBold',9);c.setFillColor(RED);c.drawString(46,h-35,'VOZ DO PROFESSOR')
  c.setFont('Guide',8);c.setFillColor(MUTED);c.drawRightString(w-46,h-35,'GUIA DA PLATAFORMA')
  c.setStrokeColor(HexColor('#ded9d2'));c.line(46,43,w-46,43)
- c.setFont('Guide',8);c.drawString(46,29,'Portal 6.4  |  28/12/2026');c.drawRightString(w-46,29,f'{doc.page} / 6')
+ c.setFont('Guide',8);c.drawString(46,29,'Portal 6.7  |  30/12/2026');c.drawRightString(w-46,29,f'{doc.page} / 6')
  c.linkURL(BASE,(46,20,290,42),relative=0,thickness=0)
 doc=SimpleDocTemplate(str(OUT),pagesize=(595.28,841.89),rightMargin=46,leftMargin=46,topMargin=61,bottomMargin=57,title='Voz do Professor - Guia de uso',author='Matheus da Silva Andrade',subject='Funcionalidades e instruções para usuários da plataforma')
 doc.build(pages,onFirstPage=decorate,onLaterPages=decorate)
