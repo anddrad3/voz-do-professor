@@ -152,7 +152,8 @@ const nextHint = new Map();
 
 function invite(root, page, requested = false) {
   const lines = hints[page];
-  if (requested && !lines) return;
+  if (lastInvite || (requested && !lines)) return;
+  try { if(sessionStorage.getItem('voz-tip-once')){lastInvite=1;return} } catch {}
   if (requested) dismissTip?.();
   if (
     !actor ||
@@ -188,7 +189,13 @@ function invite(root, page, requested = false) {
     tip.textContent = tips[invitation++ % tips.length];
   }
   actor.node.append(tip);
-  lastInvite = Date.now();
+  const rect=tip.getBoundingClientRect();
+  if(rect.left<0||rect.right>innerWidth||rect.top<0||[...document.querySelectorAll('main :is(a,p,button,input,h1,h2,h3),.dock-hints button,.ask-line button')].some(el=>{
+    const r=el.getBoundingClientRect();
+    return r.width&&r.height&&r.top<rect.bottom&&r.bottom>rect.top&&r.left<rect.right&&r.right>rect.left;
+  })){tip.remove();return}
+  lastInvite=Date.now();
+  try{sessionStorage.setItem('voz-tip-once','1')}catch{}
   react(Math.random() < 0.5 ? 'five' : 'smile');
   const abort = new AbortController();
   const dismiss = () => {
@@ -245,7 +252,7 @@ export function stage(root, main, page) {
   else if (page !== 'perfil') {
     if (!root.classList.contains('open')) invite(root, page, !!hints[page]);
     timer = setInterval(() => {
-      if (!root.isConnected) clearInterval(timer);
+      if (!root.isConnected || lastInvite) clearInterval(timer);
       else invite(root, page);
     }, 6000);
   }

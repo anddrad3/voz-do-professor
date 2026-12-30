@@ -304,7 +304,7 @@ export function dock(main, page, id, render) {
           next.requestSubmit();
         } else {
           next.elements.consent.focus({ preventScroll: true });
-          const body = next.querySelector('.dock-body');
+          const body = next.querySelector('.dock-form');
           body.scrollTop = body.scrollHeight;
           next.querySelector('.agent-status').textContent =
             'Confira a pergunta e autorize a consulta para enviar.';
@@ -318,7 +318,7 @@ export function dock(main, page, id, render) {
       if(!state.memberUser && trialUsed()){
         endTrial(form);
         form.querySelector('[data-trial] a')?.focus({preventScroll:true});
-        const panel=form.querySelector('.dock-body');panel.scrollTop=panel.scrollHeight;
+        const panel=form;panel.scrollTop=panel.scrollHeight;
         status.textContent='Sua primeira pergunta já foi usada. Entre para continuar.';
         return;
       }
@@ -436,7 +436,7 @@ export function dock(main, page, id, render) {
         if (!form.elements.consent.checked) {
           status.textContent = 'Autorize o envio da pergunta ao Google antes de consultar a IA.';
           form.elements.consent.focus({ preventScroll: true });
-          const panel = form.querySelector('.dock-body');
+          const panel = form;
           panel.scrollTop = panel.scrollHeight;
           return;
         }
@@ -456,7 +456,7 @@ export function dock(main, page, id, render) {
         const last =
           list.querySelector('[data-agent-answer]:last-of-type') || list.lastElementChild;
         if (last)
-          form.querySelector('.dock-body').scrollTop =
+          form.scrollTop =
             last.getBoundingClientRect().top - list.getBoundingClientRect().top;
       } catch (err) {
         status.textContent = err.message;

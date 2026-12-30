@@ -260,6 +260,7 @@ export function runway(node, model, onTap, reduced, signal) {
   function activate(e) {
     settle();
     if (inMenu()) home().click();
+    else if (!lab && dock.classList.contains('reading')) dock.dispatchEvent(new Event('bigode-open'));
     else onTap(e);
   }
   function longPress() {

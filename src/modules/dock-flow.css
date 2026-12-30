@@ -1,0 +1,31 @@
+/* Campo e pílulas flutuam de forma independente. */
+body #companion:not([data-mode=blocked]) .dock-shell {
+  border:0;background:transparent;box-shadow:none;padding:0;pointer-events:none;overflow:visible;
+}
+body #companion .dock-shell .dock-form {
+  background:var(--dock-surface);border:1px solid var(--dock-edge);
+  border-radius:20px;padding:6px;box-shadow:0 4px 16px color-mix(in srgb,var(--text) 10%,transparent);
+  pointer-events:auto;
+}
+body #companion[data-mode=expanded] .dock-shell .dock-hints {
+  display:flex;max-height:none;height:auto;gap:7px;padding:6px 2px 10px;background:transparent;pointer-events:auto;
+}
+body #companion .dock-shell .dock-hints button {
+  height:44px;min-height:44px;padding:0 13px;font-size:13px;background:var(--card);
+  color:var(--text);border:1px solid var(--line);border-radius:20px;
+  box-shadow:0 2px 6px color-mix(in srgb,var(--text) 12%,transparent);
+}
+body #companion .dock-shell .dock-hints button[aria-pressed=true]{background:var(--dock-color);color:var(--bg)}
+body #companion .dock-shell .dock-body{overflow:visible;max-height:none}
+body #companion .dock-shell .ask-line textarea{max-height:none;overflow:hidden;field-sizing:fixed;scrollbar-width:none}
+body #companion.reading .dock-shell{visibility:hidden;opacity:0;pointer-events:none}
+body #companion.open.conversation-page{width:100%;inset-inline:0;transform:none;bottom:var(--keyboard,0px);z-index:1120}
+body #companion.open.conversation-page .dock-shell{height:var(--available,100dvh);max-height:none;background:var(--bg);border-radius:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+body #companion.open.conversation-page .dock-hints{display:none}
+body #companion.open.conversation-page .dock-form{width:min(100%,820px);margin-inline:auto;flex:1;border-radius:0;border:none;overflow:auto;scrollbar-width:none;overscroll-behavior:contain}
+body #companion.open.conversation-page .dock-body{flex:1 0 auto}
+body #companion.open.conversation-page .ask-line{flex:none;background:var(--soft)}
+body #companion.open.conversation-page .dock-title{position:sticky;top:0;z-index:2;background:var(--dock-surface)}
+body #companion.open.conversation-page .dock-form::-webkit-scrollbar{display:none}
+html:has(#companion.open.conversation-page){overflow:hidden}
+@media (prefers-reduced-motion:no-preference){body #companion .dock-shell{transition:opacity .18s ease,visibility .18s}}

@@ -1,4 +1,4 @@
-// O gesto de rolagem pertence ao cabeçalho. Só ações explícitas trocam a barra.
+import './dock-flow.css';
 export function dockMode({ hasRail, profile, menu, hints }) {
   if (profile) return 'blocked';
   if (hasRail && menu) return 'menu';
@@ -25,7 +25,47 @@ export function installDockLayout(root, abortVoice, profile = false, keepChat = 
   let showHints = true;
   const actor = () => document.querySelector('#tap-bigode');
 
+  const body=root.querySelector('.dock-body');
+  let scrollTimer, sizing=0;
+  function collapse(value) {
+    root.classList.toggle('reading',value);
+    if(!shell.inert || !value) shell.inert=value || ['menu','blocked'].includes(root.dataset.mode);
+  }
+  function resizeChat(){
+    if(!root.isConnected || shell.inert)return;
+    input.style.height='auto';
+    const height=Math.max(44,input.scrollHeight+2);
+    input.style.height=height+'px';
+    const total=height+body.scrollHeight+122;
+    root.classList.toggle('conversation-page',root.classList.contains('open') && total>(viewport?.height||innerHeight)*.8);
+    measure();
+    root.dispatchEvent(new Event('dock-settled'));
+  }
+  function scheduleSize(){
+    cancelAnimationFrame(sizing);
+    sizing=requestAnimationFrame(resizeChat);
+  }
+  root.addEventListener('bigode-open',()=>{
+    clearTimeout(scrollTimer);
+    collapse(false);
+    if(!profile) {menu=false;showHints=true;update()}
+  },{signal});
+  function reading(){
+    if(profile||root.dataset.mode==='menu'||root.classList.contains('has-stage')||root.matches(':focus-within')&&document.activeElement?.matches('textarea,input,select'))return;
+    clearTimeout(scrollTimer);
+    if(root.classList.contains('open'))fold();
+    collapse(true);
+    scrollTimer=setTimeout(()=>{
+      if(scrollY<=4||scrollY+innerHeight>=document.documentElement.scrollHeight-8){
+        collapse(false);
+        update();
+      }
+    },190);
+  }
+  window.addEventListener('scroll',reading,{signal,passive:true});
   function update() {
+    root.classList.remove('reading');
+    scheduleSize();
     const mode = dockMode({ hasRail, profile, menu: mobile.matches && menu, hints: showHints });
     const hidden = mode === 'menu' || mode === 'blocked';
     root.dataset.mode = mode;
@@ -113,13 +153,20 @@ export function installDockLayout(root, abortVoice, profile = false, keepChat = 
   }
   function measure() {
     if (!root.isConnected) return;
-    const h = shell.inert ? (hasRail ? 76 : 0) : shell.offsetHeight;
+    const h = ['blocked','menu'].includes(root.dataset.mode) ? (hasRail ? 76 : 0)
+      : root.classList.contains('conversation-page') ? 120 : shell.offsetHeight;
     vars.setProperty('--ai-bar-h', Math.ceil(h) + 'px');
   }
   update();
   viewportSize();
   const observer = new ResizeObserver(measure);
   observer.observe(shell);
+  shell.querySelector('form').addEventListener('scroll',()=>root.dispatchEvent(new Event('dock-settled')),{signal,passive:true});
+  const contentObserver=new MutationObserver(scheduleSize);
+  contentObserver.observe(body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','open']});
+  input.addEventListener('input',scheduleSize,{signal});
+  window.addEventListener('resize',scheduleSize,{signal});
+  viewport?.addEventListener('resize',scheduleSize,{signal});
   for (const name of ['resize', 'scroll'])
     viewport?.addEventListener(name, viewportSize, { signal, passive: true });
   window.addEventListener('resize', viewportSize, { signal, passive: true });
@@ -133,8 +180,12 @@ export function installDockLayout(root, abortVoice, profile = false, keepChat = 
   );
   narrow.addEventListener('change', update, { signal, passive: true });
   function dispose() {
+    root.classList.remove('reading','conversation-page');
     controller.abort();
     observer.disconnect();
+    contentObserver.disconnect();
+    clearTimeout(scrollTimer);
+    cancelAnimationFrame(sizing);
     seat.onclick = null;
     seat.hidden = true;
     vars.removeProperty('--ai-bar-h');
