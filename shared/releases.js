@@ -1,8 +1,16 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '6.7.0';
+export const PLATFORM_VERSION = '6.7.1';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-30',
+    status: 'Em revisão',
+    commits: ["f9f7dd6","bdc2eb5","627651e","0e4775d","e9f320c","7fbe23d"],
+    title: 'Cadastro, segurança e Minha Sala de Aula',
+    changes: ["O cadastro pede localidade e aceite. As estatísticas agrupam cidades com menos de cinco contas.","A conta ganhou QR local para ativar o autenticador, menu com saída e opção de desfazer a remoção da foto. Os avisos regionais foram retirados."],
+  },
+  {
+    version: '6.7.0',
     date: '2026-12-30',
     status: 'Em revisão',
     commits: ["dff4cf6","6a46d74","c3a1e8f","cddf503","f06d16f","c834ed2"],

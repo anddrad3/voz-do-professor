@@ -668,3 +668,7 @@
     width: 32px;
   }
 }
+
+#account-menu .account-bio ~ a{background:transparent;color:var(--text);margin:0;min-height:44px}
+#account-menu .account-bio + a{background:var(--red);color:white;margin-top:8px}
+#account-menu .account-bio ~ :is(a,button):is(:focus-visible,:hover){outline:2px solid var(--text);outline-offset:-3px}

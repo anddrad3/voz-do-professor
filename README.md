@@ -125,3 +125,7 @@ Geolocalização aproximada: base aberta [Municípios Brasileiros, Kelvin S. do 
 ### Guia público
 
 O guia de seis páginas está em `public/guias/guia-voz-do-professor.pdf`, com downloads na Minha Sala de Aula, em Transparência e no rodapé. O gerador `scripts/build-guide.py` usa ReportLab e cria também a cópia em `output/pdf/`. A edição 3.1.1 foi renderizada e revisada página a página.
+
+## Conta em 6.7
+
+Leia [andamento e contratos](docs/NOTA-10.md). Use Node 24 e npm ci, npm run dev para desenvolvimento, npm run check, npm test e npm run build para validar. Na HostGator o caminho base é / e o pacote CGI é montado com node hosting/plan-m/package.mjs. Siga [implantação e retorno](docs/contexto/MIGRACAO-HOSTGATOR.md) antes de trocar a versão. Não envie o banco de desenvolvimento. Novos cadastros exigem a cidade do arquivo público ou Exterior e aceite dos termos vigentes. Contas antigas mantêm acesso. O QR é calculado localmente. Ações da conta ficam no menu do perfil.

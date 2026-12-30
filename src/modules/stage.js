@@ -174,7 +174,7 @@ function invite(root, page, requested = false) {
       ? matchMedia('(pointer: fine)').matches
         ? 'Clique para conversar ou me arraste e solte!'
         : 'Toque para conversar ou me arraste e solte!'
-      : 'Arraste e solte para me lançar. Dois cliques para brincar!';
+      : 'Arraste e solte para me lançar. Segure para brincar!';
   const tips = [
     greeting,
     'Me jogue para o alto e tente me pegar no ar!',

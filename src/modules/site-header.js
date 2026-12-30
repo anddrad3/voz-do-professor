@@ -30,10 +30,10 @@ export function installHeader(theme) {
   const room = popover.querySelector('.menu-room');
   const root = document.documentElement;
   const guest = room.innerHTML;
-  let timer, restoring = false;
+  let menuTimer, restoring = false;
   const items = () => [...room.querySelectorAll('a,button')];
   function close(restore = false) {
-    clearTimeout(timer);
+    clearTimeout(menuTimer);
     if (!popover.open) return;
     popover.close();
     account.setAttribute('aria-expanded','false');
@@ -56,7 +56,7 @@ export function installHeader(theme) {
     if(account.firstElementChild)room.querySelector('.account-bio span').append(account.firstElementChild.cloneNode(true));
   }
   function open(el,focus=false) {
-    clearTimeout(timer);
+    clearTimeout(menuTimer);
     if(restoring)return;
     opener=el;
     if(!popover.open){
@@ -69,7 +69,7 @@ export function installHeader(theme) {
     }
     if(focus)items()[0]?.focus({preventScroll:true});
   }
-  const later=()=>{clearTimeout(timer);timer=setTimeout(()=>{
+  const later=()=>{clearTimeout(menuTimer);menuTimer=setTimeout(()=>{
     if(!popover.matches(':hover,:focus-within')&&!opener.matches(':hover,:focus'))close();
   },260)};
   for(const el of [account,button]){
@@ -85,7 +85,7 @@ export function installHeader(theme) {
   account.addEventListener('focus',()=>{if(state.memberUser&&account.matches(':focus-visible'))open(account)});
   for(const el of [account,popover]){
     el.addEventListener('pointerleave',later);
-    el.addEventListener('pointerenter',()=>clearTimeout(timer));
+    el.addEventListener('pointerenter',()=>clearTimeout(menuTimer));
   }
   document.addEventListener('pointerdown',e=>{if(!e.target.closest('#account-popover,#account-link,#account-menu-button'))close()});
   document.addEventListener('focusin',e=>{if(!e.target.closest('#account-popover,#account-link,#account-menu-button'))close()});
