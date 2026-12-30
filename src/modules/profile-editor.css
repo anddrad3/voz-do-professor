@@ -383,3 +383,7 @@ section.room-actions {
     transition: none !important;
   }
 }
+
+#main .room-editor .room-photo .button{justify-self:center;width:100%;min-height:44px;border-radius:12px;gap:6px}
+.room-photo [data-remove-photo]{color:var(--muted);background:transparent}
+.room-photo [hidden]{display:none!important}

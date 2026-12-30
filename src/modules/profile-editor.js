@@ -35,8 +35,9 @@ export function profileEditor(p, prefs) {
  <div class="room-printed"><strong data-print="name"></strong><span data-print="discipline"></span><span data-print="place"></span></div>
  <div class="room-photo">
  <input type="hidden" name="avatarData" value="">
- <button type="button" class="button" data-photo-editor>${icon('camera')}Escolher foto</button>
- ${p.avatar ? '<label class="check"><input type="checkbox" name="removeAvatar"><span>Remover foto</span></label>' : ''}
+ <button type="button" class="button" data-photo-editor>${icon('camera')}<span>${p.avatar?'Trocar foto':'Escolher foto'}</span></button>
+ <input type="checkbox" hidden name="removeAvatar">
+ <button type="button" class="button" data-remove-photo ${p.avatar?'':'hidden'}>${icon('trash-2')}<span>Remover foto</span></button>
  </div></div>
  <p class="room-private">${icon('lock-keyhole')}Nome e foto são opcionais, ficam na conta e não são enviados à IA.</p></aside>
  <div class="room-data">
@@ -55,8 +56,21 @@ export function bindEditor(main) {
   const form = main.querySelector('.room-editor');
   if (!form) return;
   const input = (k) => form.elements.namedItem(k);
+  const remove=form.querySelector('[data-remove-photo]');
+  const preview=form.querySelector('[data-photo-preview]');
+  let previous='';
+  remove.addEventListener('click',()=>{
+    const marked=input('removeAvatar');
+    marked.checked=!marked.checked;
+    if(marked.checked){previous=preview.innerHTML;preview.replaceChildren()}
+    else preview.innerHTML=previous;
+    marked.dispatchEvent(new Event('input',{bubbles:true}));
+  });
   const print = (k, text) => (form.querySelector('[data-print="' + k + '"]').textContent = text);
   const update = () => {
+    remove.hidden=!previous&&!preview.querySelector('img');
+    remove.querySelector('span').textContent=input('removeAvatar').checked?'Desfazer':'Remover foto';
+    form.querySelector('[data-photo-editor] span').textContent=preview.querySelector('img')?'Trocar foto':'Escolher foto';
     input('state').disabled = input('country').value !== 'BR';
     const city = input('city').value.trim(),
       uf = input('state').value,
