@@ -1,3 +1,7 @@
+## 30/12/2026 · 6.7.6 · Fase 7 · Navegação, leitura e compartilhamento
+
+Os hologramas têm rótulos. A abertura ocorre uma vez, sem esconder o conteúdo. Notícias, legislação e relatos publicados têm links com prévia, WhatsApp e cópia. As listas sinalizam o carregamento e oferecem nova tentativa.
+
 ## 30/12/2026 · 6.7.5 · Fase 6 · Trabalhos e mapa de escolas
 
 A cidade vale só para a busca. Concursos e vagas cadastradas aparecem antes das escolas. O mapa agrupa pontos próximos e acompanha o tema. A separação de cursos livres é uma estimativa pelo nome.
