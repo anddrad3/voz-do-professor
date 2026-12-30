@@ -1,3 +1,7 @@
+## 30/12/2026 · 6.7.8 · Fase 9 · Guia do portal e histórico
+
+O guia de uso explica conta, termos, segurança, compartilhamento, relatos e busca em Trabalhos. A documentação registra como verificar e preparar cada versão antes de instalar. O toque que abre o Bigode não aciona o envio da pergunta vazia. A dica considera o espaço da tela após a montagem.
+
 ## 30/12/2026 · 6.7.7 · Fase 8 · Acessibilidade e validação
 
 Os nomes acessíveis acompanham os rótulos. A navegação ganha foco e alvos de toque maiores. O teste de navegador cobre localidade, foto, primeiro toque e envio cifrado.

@@ -1,8 +1,16 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '6.7.7';
+export const PLATFORM_VERSION = '6.7.8';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-30',
+    status: 'Em revisão',
+    commits: ["fa40305","9db6b10","f29aa5f"],
+    title: 'Guia do portal e histórico',
+    changes: ["O guia de uso explica conta, termos, segurança, compartilhamento, relatos e busca em Trabalhos. A documentação registra como verificar e preparar cada versão antes de instalar. O primeiro toque também evita envios acidentais."],
+  },
+  {
+    version: '6.7.7',
     date: '2026-12-30',
     status: 'Em revisão',
     commits: ["9ce4280","438d302","5fb1c0c","41dbc14"],

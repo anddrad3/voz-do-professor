@@ -2,7 +2,7 @@
 
 Produção separada. Revisão de termos por Matheus antes de implantar. Rascunhos editoriais sempre privados. Teste com contas sintéticas.
 
-Próxima etapa: Guia, documentação e revisão de Matheus antes da produção.
+Próxima etapa: Revisar os termos com Matheus antes da implantação. Conferir os rascunhos em separado.
 
 
 ## Fases
@@ -15,6 +15,7 @@ Próxima etapa: Guia, documentação e revisão de Matheus antes da produção.
 - 6 · 6.7.5 · Trabalhos e mapa de escolas. Ver CHANGELOG.md e testes.
 - 7 · 6.7.6 · Navegação, leitura e compartilhamento. Ver CHANGELOG.md e testes.
 - 8 · 6.7.7 · Acessibilidade e validação. Ver CHANGELOG.md e testes.
+- 9 · 6.7.8 · Guia do portal e histórico. Ver CHANGELOG.md e testes.
 
 ## Cadastro e sessão
 
@@ -32,7 +33,7 @@ Execute node scripts/revisao-editorial.mjs CATALOGO.json PROPOSTAS.json com os a
 
 - Chrome local. Nove rotas públicas, ambos os temas, 360, 390, 768, 1093 e 1440 px. A inspeção visual encontrou sobreposição no radar em 1093 px, corrigida na fase 7. Dados de API públicos em cache e simulados. As imagens dos servidores externos não integram a matriz.
 - axe-core em oito rotas a 390 e 1093 px, claro e escuro. Após corrigir os rótulos dos atalhos e o grupo de regiões não houve violações automáticas nas regras A e AA executadas. Sem certificação WCAG, teste físico, leitura por tecnologia assistiva ou validação nos aplicativos autenticadores.
-- VITE_BASE_PATH=/ npm run build e TOUCH_RUNS=20 node scripts/test-nota-10.mjs. Defina CHROME_PATH se o navegador estiver fora do caminho padrão. API sintética, movimento reduzido, sem envio real. Em 390/360 px, 40 primeiros toques bem-sucedidos. LCP 464/56 ms, CLS 0/0,046, intervalo do toque ao segundo quadro 65,9/32,3 ms. Medidas locais, com cache aquecido nas repetições. Não são INP nem resultados de rede móvel. Teste estreito em 320 px e foco por Tab.
+- VITE_BASE_PATH=/ npm run build e TOUCH_RUNS=20 node scripts/test-nota-10.mjs. Defina CHROME_PATH se o navegador estiver fora do caminho padrão. API sintética, movimento reduzido, sem envio real. Em 390/360 px, 40 primeiros toques bem-sucedidos. LCP 604/56 ms, CLS 0/0,046, intervalo do toque ao segundo quadro 55,6/31,9 ms. Medidas locais, com cache aquecido nas repetições. Não são INP nem resultados de rede móvel. Teste estreito em 320 px e foco por Tab.
 - O cadastro exige aceite e localidade no servidor. Login limita 15 tentativas por origem e 10 por identificador em 15 minutos. Códigos de e-mail têm limites por origem, endereço, usuário e dia. Não imprimir mensagens de provedores.
 
 ## Entrega
