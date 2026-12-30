@@ -185,6 +185,10 @@ async function render({ direction = 1, resetScroll = false, scrollTarget, resizi
       : '';
   const main = document.querySelector('#main');
   main.setAttribute('aria-busy', 'true');
+  const loadStatus = document.querySelector('#list-status');
+  const pending = setTimeout(()=>{
+    if (revision===version) loadStatus.textContent='Carregando…';
+  },250);
   try {
     let output = '';
     const feature = nav.find((n) => n[0] === area)?.[3] || (area === 'busca' ? 'search' : null);
@@ -291,7 +295,9 @@ async function render({ direction = 1, resetScroll = false, scrollTarget, resizi
         empty('Não foi possível abrir esta área', e.message) +
         `<button class="button" data-action="retry">Tentar novamente</button>`;
   } finally {
+    clearTimeout(pending);
     if (revision === version) {
+      loadStatus.textContent='';
       main.removeAttribute('aria-busy');
       performance.clearMeasures('voz-route');
       performance.measure('voz-route', { start: renderStarted, end: performance.now() });
@@ -673,5 +679,5 @@ collectTraffic();
 installPhotoEditor();
 installMotion();
 void render().catch((e) => {
-  document.querySelector('#main').innerHTML = empty('Servidor indisponível', e.message);
+  document.querySelector('#main').innerHTML = empty('Servidor indisponível', e.message)+'<button class="button" data-action="retry">Tentar de novo</button>';
 });

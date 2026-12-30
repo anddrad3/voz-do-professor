@@ -16,7 +16,7 @@ export async function openings() {
       <div>Salário: ${money(r.salary)} · Disciplina: ${h(r.discipline || 'não informada')}</div>
     </article>`);
   const failed = records.some(r=>r.status==='rejected');
-  const error = failed ? '<p>Não foi possível carregar todas as vagas. <button class="button" data-retry-list>Tentar de novo</button></p>' : '';
+  const error = failed ? '<p>Não foi possível carregar todas as vagas. <button class="button" data-action="retry">Tentar de novo</button></p>' : '';
   return `<section class="openings"><h2>Concursos e vagas${region?' · '+h(region):''}</h2>${error}
     ${cards.slice(0,3).join('') || (failed?'':'<p>Nenhuma oportunidade cadastrada nesta região. Tente ampliar a busca.</p>')}
     ${cards.length>3?`<details><summary>Mais ${cards.length-3} oportunidades</summary>${cards.slice(3).join('')}</details>`:''}

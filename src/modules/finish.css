@@ -32,3 +32,5 @@ body > .menu-control #navigation a.nav-link span.nav-short {display:none}
 #dialog .share-link {width:100%; padding:12px; border:1px solid var(--line); color:var(--text); background:var(--soft); border-radius:12px}
 .vz-rodape, .vz-acoes, #main .news-actions { flex-wrap:wrap }
 #main [data-action='share'] { min-height:44px; min-width:44px;position:relative }
+
+#list-status:not(:empty) {position:fixed; top:var(--header-rest,76px); left:50%; transform:translateX(-50%);z-index:120; border:1px solid var(--line); border-radius:20px; padding:8px 14px; color:var(--text); background:var(--card);pointer-events:none}

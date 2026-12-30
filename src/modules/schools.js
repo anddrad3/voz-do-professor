@@ -68,7 +68,7 @@ export async function radar() {
     metadata = await api('/schools/metadata');
     mapMetadata = metadata;
   } catch (error) {
-    return intro + empty('Base temporariamente indisponível', error.message);
+    return intro + empty('Base temporariamente indisponível', error.message) + '<button class="button" data-action="retry">Tentar de novo</button>';
   }
   let body = empty(
     'Escolha onde buscar',
@@ -78,7 +78,7 @@ export async function radar() {
     try {
       body = resultsHTML(await api('/schools?' + queryFor(region)));
     } catch (error) {
-      body = empty('Não foi possível consultar', error.message);
+      body = empty('Não foi possível consultar', error.message) + '<button class="button" data-action="retry">Tentar de novo</button>';
     }
   }
   return (
