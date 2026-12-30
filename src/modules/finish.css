@@ -71,3 +71,9 @@ body > .menu-control #navigation a.nav-link span.nav-short {display:none}
 @media(prefers-reduced-motion:reduce){
   body > .menu-control #navigation a.nav-link:hover {scale:1}
 }
+
+@media(width<350px){
+  .header .header-actions {gap:0}
+  .header .header-actions button:not([hidden]) {padding-inline:0}
+  #main .atlas .work-choices .chip {padding-inline:5px}
+}

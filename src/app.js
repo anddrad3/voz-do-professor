@@ -163,7 +163,7 @@ async function render({ direction = 1, resetScroll = false, scrollTarget, resizi
   if (navigation.dataset.key !== markup) {
     navigation.dataset.key = markup;
     navigation.innerHTML = markup;
-    import('./modules/orbits.js').then((m) => m.orbits(navigation));
+    requestAnimationFrame(() => import('./modules/orbits.js').then((m) => m.orbits(navigation)));
   }
   // Conservar os canvases durante a mudança de rota para o toque terminar de animar.
   for (const link of navigation.querySelectorAll('a.nav-link')) {
