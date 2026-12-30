@@ -1,5 +1,13 @@
-export const TERMS_VERSION = '2026-12-29';
+export const TERMS_VERSION = '2026-12-30';
 export const TERMS = [
+  [
+    'Localidade do cadastro',
+    'No cadastro, escolha seu estado e sua cidade ou indique que mora fora do Brasil. A localidade fica vinculada à conta, separada dos filtros. Usamos esse dado somente para conhecer a distribuição geográfica das contas ativas. As estatísticas mostram totais. Localidades com menos de cinco contas aparecem juntas em Outras. Você pode atualizar o dado no perfil. Contas anteriores podem continuar usando o portal sem preencher esse campo.',
+  ],
+  [
+    'Conteúdo e privacidade',
+    'A localidade cadastrada não altera notícias, leis, vagas, escolas, sugestões ou resultados. Ela não é enviada automaticamente à IA. Para pesquisar por região, informe um lugar naquela consulta. A leitura é aberta. A contagem de visitas exige uma sessão com o aceite da versão atual destes termos.',
+  ],
   ['E-mail de recuperação','O e-mail informado no cadastro e na recuperação é enviado ao provedor de entrega da hospedagem para receber um código temporário. No banco da conta fica uma assinatura criptográfica vinculada ao identificador. O endereço não é exibido no seu perfil. Recuperar a senha não recupera a frase do cofre nem remove o autenticador.'],
   [
     'Comentários e participação',
@@ -15,7 +23,7 @@ export const TERMS = [
   ],
   [
     'Origem dos acessos',
-    'Após aceitar estes termos, com estatísticas habilitadas, o site conta entradas por mês e categoria de origem (Instagram, busca, referência ou direto/não identificado). Envia apenas essa categoria e a versão dos termos, nunca a URL completa, fbclid, nome, GPS ou identificador do visitante. Evita repetir a contagem na mesma aba por 30 minutos; não mede pessoas únicas. Guarda totais por até 24 meses e respeita os sinais Do Not Track e Global Privacy Control. Bloqueios de rastreamento e links sem referência limitam a atribuição. A hospedagem mantém registros técnicos próprios.',
+    'Após aceitar estes termos, com estatísticas habilitadas, o site conta entradas por mês e categoria de origem (Instagram, busca, referência ou direto/não identificado). O servidor verifica a sessão e o aceite. O contador recebe a categoria e a versão dos termos e não armazena a URL completa, fbclid, nome, GPS ou identificador do visitante. Evita repetir a contagem na mesma aba por 30 minutos; não mede pessoas únicas. Guarda totais por até 24 meses e respeita os sinais Do Not Track e Global Privacy Control. Bloqueios de rastreamento e links sem referência limitam a atribuição. A hospedagem mantém registros técnicos próprios.',
   ],
   [
     'Finalidade e acesso',
@@ -35,7 +43,7 @@ export const TERMS = [
   ],
   [
     'Armazenamento e limites',
-    'Perfil, foto, região e consultas salvas são protegidos por criptografia no servidor. O serviço pode ler esses dados para sincronizá-los. Salvamentos vinculados à conta geram totais públicos por notícia. A importação de conteúdo da versão anterior requer a antiga frase pessoal.',
+    'Perfil privado, foto e consultas salvas são protegidos por criptografia no servidor. O serviço pode ler esses dados para sincronizá-los. Salvamentos vinculados à conta geram totais públicos por notícia. A importação de conteúdo da versão anterior requer a antiga frase pessoal.',
   ],
   [
     'Relatos e responsabilidade',
