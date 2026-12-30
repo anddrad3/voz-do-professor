@@ -1,4 +1,4 @@
-HostGator app-v2 · 6.6.1 (4fad6e4), 6.6.2 em validação. Rotação e restauração de 29/12 às 21h confirmadas, coleta oficial de métricas completa. Notícias chegaram. Nenhuma postagem nova na cópia. Ver docs/contexto/INSTAGRAM.md e fim de MIGRACAO-HOSTGATOR.md. Verificar mídia, URL, Reel e recuperação de conta antes de retirar o Voz antigo. Preservar Ameríndia.
+HostGator app-v2 · 6.6.2 (2c58fb4), anterior 6.6.1 (4fad6e4). Imagens CC0 testadas na HostGator, três capas reais de ensaio. Rotação e restauração de 29/12 às 21h confirmadas, coleta oficial de métricas completa. Notícias chegaram. Nenhuma postagem nova na cópia. Ver docs/contexto/INSTAGRAM.md e fim de MIGRACAO-HOSTGATOR.md. Verificar mídia, URL, Reel e recuperação de conta antes de retirar o Voz antigo. Preservar Ameríndia.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 
