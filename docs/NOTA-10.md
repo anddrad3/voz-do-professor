@@ -2,7 +2,7 @@
 
 Produção separada. Revisão de termos por Matheus antes de implantar. Rascunhos editoriais sempre privados. Teste com contas sintéticas.
 
-Próxima etapa: barra e pílulas. Testes locais sem entrega externa de e-mail.
+Próxima etapa: relatos. A barra é controlada por dock-layout.js e dock-flow.css, sem rolagem da dock-body. Testes locais sem entrega externa de e-mail.
 
 - 1 · 6.7.0 · Primeiro toque, região e privacidade. Ver CHANGELOG.md e testes.
 - 2 · 6.7.1 · Cadastro, segurança e Minha Sala de Aula. Ver CHANGELOG.md e testes.
@@ -12,3 +12,4 @@ Próxima etapa: barra e pílulas. Testes locais sem entrega externa de e-mail.
 O valor registration validado contra public/data/municipios.json é guardado separadamente em metadata, por registro de conta. Não faz parte do perfil privado cifrado. Somente a sessão da própria conta recebe a localidade. Relatórios retornam totais atuais, sem cruzar com filtros, e juntam grupos menores que cinco em Outras. A exclusão regular da conta também retira a chave. Contas anteriores podem preencher depois. Versão de termos 2026-12-30 aguarda revisão do Matheus. QR gerado no navegador com qrcode, sem chamadas externas. Não capture a tela de ativação.
 
 Verificação de gestos em Chromium com toque emulado a 360 e 390 px. Falta conferir Safari e Android físicos. O código de e-mail é testado por transporte simulado.
+- 3 · 6.7.2 · Leitura e conversa com o Bigode. Ver CHANGELOG.md e testes.

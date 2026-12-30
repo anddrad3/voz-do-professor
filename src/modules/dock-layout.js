@@ -1,4 +1,3 @@
-import './dock-flow.css';
 export function dockMode({ hasRail, profile, menu, hints }) {
   if (profile) return 'blocked';
   if (hasRail && menu) return 'menu';
@@ -36,7 +35,7 @@ export function installDockLayout(root, abortVoice, profile = false, keepChat = 
     input.style.height='auto';
     const height=Math.max(44,input.scrollHeight+2);
     input.style.height=height+'px';
-    const total=height+body.scrollHeight+122;
+    const total=height+Math.max(0,...[...body.children].map(el=>el.offsetTop+el.offsetHeight-body.offsetTop))+122;
     root.classList.toggle('conversation-page',root.classList.contains('open') && total>(viewport?.height||innerHeight)*.8);
     measure();
     root.dispatchEvent(new Event('dock-settled'));
@@ -94,7 +93,7 @@ export function installDockLayout(root, abortVoice, profile = false, keepChat = 
   }
   function fold() {
     abortVoice();
-    root.classList.remove('open');
+    root.classList.remove('open','conversation-page');
     update();
   }
   function showSections() {

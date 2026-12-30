@@ -1,4 +1,5 @@
 import './dock.css';
+import './dock-flow.css';
 import { pillQuestions } from '../../shared/agent-policy.js';
 import { installDockLayout } from './dock-layout.js';
 import { h, icon, toast, refreshIcons } from '../ui.js';

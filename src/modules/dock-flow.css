@@ -29,3 +29,7 @@ body #companion.open.conversation-page .dock-title{position:sticky;top:0;z-index
 body #companion.open.conversation-page .dock-form::-webkit-scrollbar{display:none}
 html:has(#companion.open.conversation-page){overflow:hidden}
 @media (prefers-reduced-motion:no-preference){body #companion .dock-shell{transition:opacity .18s ease,visibility .18s}}
+body:has(#companion.open.conversation-page) #bigode:not(.lab-mode){visibility:hidden}
+body #companion .dock-shell .dock-body{position:relative}
+body #companion .dock-shell .dock-body .dock-title{min-height:44px}
+body #companion .dock-shell .ask-line button:not([hidden]){min-width:44px;min-height:44px}

@@ -1,3 +1,7 @@
+## 30/12/2026 · 6.7.2 · Fase 3 · Leitura e conversa com o Bigode
+
+Sugestões independentes, recolhimento durante a leitura, campo de pergunta ajustável e tela ampliada para conversas longas.
+
 ## 30/12/2026 · 6.7.1 · Fase 2 · Cadastro, segurança e Minha Sala de Aula
 
 O cadastro pede localidade e aceite. As estatísticas agrupam cidades com menos de cinco contas. A conta ganhou QR local para ativar o autenticador, menu com saída e opção de desfazer a remoção da foto. Os avisos regionais foram retirados.
