@@ -158,8 +158,8 @@ export function scheduleImports(db) {
     busy = true;
     try {
       await runManifest(db, path);
-    } catch (e) {
-      console.error('Falha de importação:', e.message);
+    } catch {
+      console.error('Falha de importação. Confira o manifesto e a disponibilidade da fonte.');
     } finally {
       busy = false;
     }
