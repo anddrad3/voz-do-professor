@@ -16,3 +16,7 @@ Verificação de gestos em Chromium com toque emulado a 360 e 390 px. Falta conf
 - 4 · 6.7.3 · Relatos da comunidade. Ver CHANGELOG.md e testes.
 
 Testes de relatos em duas camadas. O navegador verifica 50 temas, criptografia antes do POST, mural, leitura, áudio simulado, favorito e citação com dados sintéticos. Os contratos HTTP testam aprovação e retirada em banco isolado. Nunca copiar a demonstração HTML para public ou dist.
+
+## Revisão editorial
+
+Execute node scripts/revisao-editorial.mjs CATALOGO.json PROPOSTAS.json com os arquivos privados, fora de public. Guarde as saídas em tmp/revisao. Não há rota de publicação na ferramenta. Confira fonte, revisão, datas e ementa antes da aprovação individual. No recorte de 199 itens, foram preparados 105 resumos e 80 fichas de legislação. A BNCC e uma matéria da Agência Brasil cadastrada como legislação exigem classificação e fonte antes de redigir. Uma ementa isolada não atesta vigência.
