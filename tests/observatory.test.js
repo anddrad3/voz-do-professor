@@ -1,3 +1,4 @@
+import { accepted } from './accepted.js';
 import { educationFeed } from './summary-feed.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -51,13 +52,17 @@ test('visualizações: origem, consentimento, rascunhos e dados extras são recu
   await once(server, 'listening');
   const base = `http://127.0.0.1:${server.address().port}`;
   const body = { page: 'detalhe', recordId: r.id, consentVersion: TERMS_VERSION };
+  const Cookie = accepted(db);
   const post = (b, origin = 'http://127.0.0.1:3000') =>
     fetch(base + '/api/views', {
       method: 'POST',
-      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      headers: { Cookie, Origin: origin, 'Content-Type': 'application/json' },
       body: JSON.stringify(b),
     });
   try {
+    db.prepare('DELETE FROM member_terms WHERE member_id=?').run('fixture');
+    assert.equal((await post(body)).status, 403);
+    db.prepare('INSERT INTO member_terms VALUES(?,?,?)').run('fixture',TERMS_VERSION,Date.now());
     assert.equal((await post(body)).status, 404);
     publishRecord(db, r.id, 'owner');
     assert.equal((await post(body, 'https://evil.example')).status, 403);

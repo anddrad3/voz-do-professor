@@ -1,3 +1,4 @@
+import { state } from '../api.js';
 import { publicViewLabel } from './public-views.js';
 import { TERMS_VERSION } from '../../shared/terms.js';
 import { VIEW_PAGES } from '../../shared/views.js';
@@ -27,13 +28,13 @@ export function hydrateViews(page, id) {
   async function count() {
     if (document.hidden || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
     try {
-      if (localStorage.getItem('voz-terms-accepted') !== TERMS_VERSION) return;
+      if (state.memberUser?.termsVersion !== TERMS_VERSION) return;
       // No query, location, visitor identifier or raw URL leaves the browser.
       const key = 'voz-view:' + page + (page === 'detalhe' ? ':' + id : '');
       if (Date.now() - Number(sessionStorage.getItem(key) || 0) < 1800000) return;
       const r = await fetch(base, {
         method: 'POST',
-        credentials: 'omit',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           page,
@@ -52,6 +53,6 @@ export function hydrateViews(page, id) {
   void poll();
   if (page === 'detalhe') timer = setInterval(poll, 15000);
 }
-window.addEventListener('voz-terms-accepted', () => {
+window.addEventListener('voz-member-ready', () => {
   if (current) hydrateViews(current.page, current.id);
 });

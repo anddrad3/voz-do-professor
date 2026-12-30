@@ -103,6 +103,11 @@ def dispatch(db, rules, cfg, env, stream):
         if type(body)!=dict:
             raise Failure(400,'Dados inválidos.')
     if method=='POST' and path in ('traffic','views'):
+        cookies=SimpleCookie(env.get('HTTP_COOKIE',''))
+        raw=cookies['voz_member'].value if 'voz_member' in cookies else ''
+        member=session(db,False,raw,rules,cfg.get('mfaKey'))['user']
+        if not member or member.get('termsVersion')!=rules['terms']:
+            raise Failure(403,'Aceite da conta necessário.')
         value=count(db,flags,rules,path,body,ip)
         return (204 if value is None else 200),value,None
     owner=path.startswith('admin/')
@@ -152,6 +157,11 @@ def dispatch(db, rules, cfg, env, stream):
         return status,data,cookie(token) if token else None
     if not state['user'] and not trial:
         raise Failure(401,'Entre para continuar.')
+    if path=='member/accept-terms' and method=='POST':
+        if body!={'termsVersion':rules['terms']}:
+            raise Failure(400,'Versão inválida.')
+        db.execute('INSERT OR IGNORE INTO member_terms VALUES(?,?,?)',(state['user']['id'],rules['terms'],now()))
+        return 200,dict(ok=True),None
     if trial and state['user']:
         raise Failure(409,'Reabra a conversa na sua conta.')
     if agent:

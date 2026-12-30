@@ -25,6 +25,8 @@ export function trafficRouter(db) {
         .object({ source: z.enum(TRAFFIC_SOURCES), consentVersion: z.literal(TERMS_VERSION) })
         .strict()
         .parse(req.body);
+      if (!req.member || !db.prepare('SELECT 1 FROM member_terms WHERE member_id=? AND version=?').get(req.member.id, TERMS_VERSION))
+        return res.sendStatus(403);
       if (!settings(db).features.statistics) return res.sendStatus(204);
       const month = currentMonth();
       db.prepare(

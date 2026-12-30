@@ -66,6 +66,8 @@ export function viewsRouter(db) {
         })
         .strict()
         .parse(req.body);
+      if (!req.member || !db.prepare('SELECT 1 FROM member_terms WHERE member_id=? AND version=?').get(req.member.id, TERMS_VERSION))
+        return res.sendStatus(403);
       if (!settings(db).features.statistics) return res.sendStatus(204);
       if (
         (data.page === 'detalhe') !== !!data.recordId ||

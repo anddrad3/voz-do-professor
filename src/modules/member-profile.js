@@ -40,6 +40,8 @@ async function content(privateProfile) {
   let out = `<section class="room-title"><div class="section-title"><h1>Minha Sala de Aula</h1><button class="button" data-member-action="logout">Sair</button></div><p>${h(auth.user.username)} · sessão de 15 minutos sem atividade.</p>
   ${state.owner ? `<details class="room-settings"><summary>Configurações de gestão</summary><label><input type="checkbox" data-owner-visibility ${localStorage.getItem('voz-management') !== 'hidden' ? 'checked' : ''}> Mostrar gestão privada nesta sala</label></details><details class="owner-panel" ${localStorage.getItem('voz-management') === 'hidden' ? 'hidden' : ''}><summary>Abrir gestão privada</summary></details>` : ''}
   ${state.legacy ? `<details><summary>Importar dados protegidos da versão anterior</summary><form data-form="member-unlock" class="stack">${field('phrase', 'Frase antiga para esta importação', '', 'password', 'required')}<p>Ao importar, os itens passam a usar a proteção da conta no servidor. Importe antes de salvar novos itens.</p><button class="button">Importar agora</button></form></details>` : ''}</section>`;
+  if (auth.user.termsVersion !== TERMS_VERSION)
+    out += '<aside class="room-panel"><p>Os <a href="#/termos">Termos e Condições</a> mudaram. A leitura continua livre.</p><button class="button" data-member-action="accept-terms">Li e aceito os termos atuais</button></aside>';
   const historyFirst = location.hash === '#/perfil/envios';
   const roomHeader = out;
   if (state.vaultReady) out += await privateProfile();
@@ -74,12 +76,6 @@ export async function submitMember(type, form) {
     if (type === 'member-recover') toast('Senha atualizada. Entre com a nova senha.');
     else {
       acceptMemberSession(result);
-      if (type === 'member-register') {
-        try {
-          localStorage.setItem('voz-terms-accepted', TERMS_VERSION);
-          window.dispatchEvent(new Event('voz-terms-accepted'));
-        } catch {}
-      }
     }
     form.reset();
   } else if (type === 'member-unlock') {
@@ -95,7 +91,11 @@ export async function submitMember(type, form) {
   return true;
 }
 export async function memberAction(action) {
-  if (action === 'logout') {
+  if (action === 'accept-terms') {
+    await memberRequest('/accept-terms','POST',{termsVersion:TERMS_VERSION});
+    state.memberUser.termsVersion = TERMS_VERSION;
+    window.dispatchEvent(new Event('voz-member-ready'));
+  } else if (action === 'logout') {
     await memberRequest('/logout', 'POST', {});
     lockMember();
     pendingMfa = null;

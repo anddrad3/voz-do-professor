@@ -180,7 +180,8 @@ def session(db,owner,raw,rules,key):
     if owner:
         state.update(user=dict(id=row['id'],name=row['name'],role='admin'), absoluteDeadline=row['expires'])
     else:
-        state.update(user=dict(id=row['id'],username=row['username'],mfaEnabled=bool(row['mfa_secret'])),
+        accepted=db.execute('SELECT version FROM member_terms WHERE member_id=? AND version=?',(row['id'],rules['terms'])).fetchone()
+        state.update(user=dict(id=row['id'],termsVersion=accepted[0] if accepted else None,username=row['username'],mfaEnabled=bool(row['mfa_secret'])),
                      expiresAt=row['expires'])
     state.update(csrf=row['csrf'],idleMinutes=minutes,idleDeadline=deadline)
     return state

@@ -15,7 +15,6 @@ import './modules/news-card.css';
 import './modules/site-header.css';
 import './modules/mobile-rail.css';
 import './modules/reading.css';
-import { installTermsGate } from './modules/terms-gate.js';
 import { installHeader, routeTitle } from './modules/site-header.js';
 import { mountPortal, workPage, refreshDiscussion, bootRoom, notFound } from './modules/portal.js';
 import {
@@ -662,7 +661,6 @@ window.addEventListener('storage', (e) => {
   if (e.key === 'voz-local-v2') location.reload();
 });
 installHeader(theme);
-installTermsGate();
 bootRoom(render);
 collectTraffic();
 installPhotoEditor();

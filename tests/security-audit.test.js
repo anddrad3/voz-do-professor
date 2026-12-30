@@ -1,3 +1,4 @@
+import { accepted } from './accepted.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
@@ -201,10 +202,11 @@ test('origem guarda apenas categoria; recusa campos extras, origem cruzada e abu
     server = createApp(db).listen(0, '127.0.0.1');
   await once(server, 'listening');
   const url = 'http://127.0.0.1:' + server.address().port + '/api/traffic';
+  const Cookie = accepted(db);
   const send = (body, origin = 'http://127.0.0.1:3000') =>
     fetch(url, {
       method: 'POST',
-      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      headers: { Cookie, Origin: origin, 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
   try {

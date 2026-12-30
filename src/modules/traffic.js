@@ -1,3 +1,4 @@
+import { state } from '../api.js';
 import { trafficSource } from '../../shared/traffic.js';
 import { TERMS_VERSION } from '../../shared/terms.js';
 const source = trafficSource(location.href, document.referrer);
@@ -10,14 +11,14 @@ let sent = false;
 export function collectTraffic() {
   if (sent || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
   try {
-    if (localStorage.getItem('voz-terms-accepted') !== TERMS_VERSION) return;
+    if (state.memberUser?.termsVersion !== TERMS_VERSION) return;
     const key = 'voz-traffic-at',
       previous = Number(sessionStorage.getItem(key) || 0);
     if (Date.now() - previous < 30 * 60000) return;
     sent = true;
     fetch(`${import.meta.env.BASE_URL}api/traffic`, {
       method: 'POST',
-      credentials: 'omit',
+      credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ source, consentVersion: TERMS_VERSION }),
       keepalive: true,
@@ -28,4 +29,4 @@ export function collectTraffic() {
       .catch(() => {});
   } catch {}
 }
-window.addEventListener('voz-terms-accepted', collectTraffic);
+window.addEventListener('voz-member-ready', collectTraffic);

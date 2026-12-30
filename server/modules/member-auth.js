@@ -26,7 +26,9 @@ const password = z
   .max(128)
   .refine((v) => assessPassword(v).valid);
 const path = () => `${(process.env.BASE_PATH || '').replace(/\/$/, '')}/api`;
-const safeMember = (m) => ({ id: m.id, username: m.username, mfaEnabled: !!m.mfa_secret });
+const safeMember = (db,m) => ({
+  termsVersion: db.prepare('SELECT version FROM member_terms WHERE member_id=? AND version=?').get(m.id, TERMS_VERSION)?.version || null,
+  id: m.id, username: m.username, mfaEnabled: !!m.mfa_secret });
 const idSchema = z.string().uuid();
 function event(db, id, type) {
   db.prepare('INSERT INTO member_security_events(member_id,event,created_at) VALUES(?,?,?)').run(
@@ -124,7 +126,7 @@ function signIn(db, res, m) {
     path: path(),
     maxAge: 8 * 3600000,
   });
-  return { user: safeMember(m), csrf, expiresAt: at + 8 * 3600000, idleMinutes: 15 };
+  return { user: safeMember(db,m), csrf, expiresAt: at + 8 * 3600000, idleMinutes: 15 };
 }
 export function membersRouter(db, mailConfig = smtpSettings()) {
   const mail = memberMail(db, mailConfig);
@@ -160,9 +162,14 @@ export function membersRouter(db, mailConfig = smtpSettings()) {
         ? json({ limit: '3500kb', inflate: false })(req, res, next)
         : json({ limit: '130kb' })(req, res, next),
   );
+  r.post('/accept-terms', requireMember, memberCsrf, (req,res)=>{
+    z.object({termsVersion:z.literal(TERMS_VERSION)}).strict().parse(req.body);
+    db.prepare('INSERT OR IGNORE INTO member_terms VALUES(?,?,?)').run(req.member.id, TERMS_VERSION, Date.now());
+    res.json({ok:true});
+  });
   r.get('/session', (req, res) =>
     res.json({
-      user: req.member ? safeMember(req.member) : null,
+      user: req.member ? safeMember(db,req.member) : null,
       csrf: req.memberSession?.csrf || null,
       idleMinutes: 15,
       expiresAt: req.memberSession?.expires,
