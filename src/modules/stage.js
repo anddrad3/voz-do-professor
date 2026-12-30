@@ -190,7 +190,7 @@ function invite(root, page, requested = false) {
   }
   actor.node.append(tip);
   const rect=tip.getBoundingClientRect();
-  if(rect.left<0||rect.right>innerWidth||rect.top<0||[...document.querySelectorAll('main :is(a,p,button,input,h1,h2,h3),.dock-hints button,.ask-line button')].some(el=>{
+  if(rect.left<0||rect.right>innerWidth||rect.top<0||[...document.querySelectorAll('main :is(a,p,button,input,h1,h2,h3,h4,span,small,summary,li,label,img,video,textarea,canvas),.dock-hints button,.ask-line button')].some(el=>{
     const r=el.getBoundingClientRect();
     return r.width&&r.height&&r.top<rect.bottom&&r.bottom>rect.top&&r.left<rect.right&&r.right>rect.left;
   })){tip.remove();return}
@@ -206,6 +206,12 @@ function invite(root, page, requested = false) {
   dismissTip = dismiss;
   for (const name of ['pointerdown', 'keydown', 'scroll', 'hashchange', 'resize'])
     window.addEventListener(name, dismiss, { once: true, passive: true, signal: abort.signal });
+  const resize = new ResizeObserver(()=>{
+    const pos=tip.getBoundingClientRect();
+    if (Math.abs(pos.x-rect.x)>8 || Math.abs(pos.y-rect.y)>8) dismiss();
+  });
+  resize.observe(document.querySelector('main'));
+  abort.signal.addEventListener('abort',()=>resize.disconnect(),{once:true});
   setTimeout(dismiss, 6800);
 }
 
@@ -250,7 +256,12 @@ export function stage(root, main, page) {
     }, 8500);
   } else if (main.querySelector('.lost')) react('e404');
   else if (page !== 'perfil') {
-    if (!root.classList.contains('open')) invite(root, page, !!hints[page]);
+    // A posição da barra só estabiliza após o cálculo do layout e da fonte.
+    const activeActor=actor.node;
+    setTimeout(()=>{
+      if (root.isConnected && actor?.node===activeActor && !root.classList.contains('open'))
+        invite(root,page,!!hints[page]);
+    },550);
     timer = setInterval(() => {
       if (!root.isConnected || lastInvite) clearInterval(timer);
       else invite(root, page);

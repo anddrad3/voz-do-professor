@@ -257,6 +257,22 @@ export function runway(node, model, onTap, reduced, signal) {
     if (!reduced.matches) model.send('motion', { phase });
   }
   let suppress = false;
+  // O botão de enviar pode ocupar o ponto do toque antes do clique sintetizado.
+  function guardTouch(e) {
+    if (e.pointerType!=='touch') return;
+    const {clientX,clientY}=e;
+    const controller=new AbortController();
+    const release=()=>controller.abort();
+    const options={capture:true,signal:controller.signal};
+    window.addEventListener('pointerdown',release,options);
+    window.addEventListener('click',event=>{
+      if (!event.detail || Math.hypot(event.clientX-clientX,event.clientY-clientY)>12) return;
+      release();
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    },options);
+    setTimeout(release,450);
+  }
   function activate(e) {
     settle();
     if (inMenu()) home().click();
@@ -337,6 +353,7 @@ export function runway(node, model, onTap, reduced, signal) {
     const speed = throwVelocity(e.type === 'pointerup' ? hist : [], now, unit);
     suppress = true;
     if (e.type !== 'pointerup') return settle();
+    guardTouch(e);
     if (!d.moved && Math.hypot(e.clientX - d.px, e.clientY - d.py) < 8) return activate(e);
     if (d.spin) model.send('release', { speed: cl(speed.vx * unit * 0.012, -24, 24) });
     if (phase !== 'held') {

@@ -164,6 +164,7 @@ try {
           perf.lcp > 0 && perf.lcp <= 2500 && perf.cls < 0.1 && perf.tap > 0 && perf.tap <= 200,
         );
       }
+      assert.equal(await l('.agent-status').textContent(),'');
       assert.ok((await mode()) && (await mode()) !== 'menu');
     }
     console.log('Toque confirmado', width);
