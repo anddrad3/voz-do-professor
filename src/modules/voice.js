@@ -9,6 +9,7 @@ export function formLinks() {
 }
 export async function voice() {
   const stories = await loadRecords('story');
+  const mural=stories.length?(await import('./relatos.js')).relatosMural(stories,{favoritos:state.favorites}):empty('Nenhum relato publicado','Somente relatos autorizados e aprovados aparecem aqui.');
   const surveys = await loadRecords('survey');
   return (
     heading(
@@ -19,7 +20,7 @@ export async function voice() {
     (enabled('members')
       ? `<div class="form-actions">${formLinks()}<a href="#/perfil/envios" class="button">Meus envios</a></div><div class="member-panel" data-story-editor data-cs="skip"></div>`
       : '') +
-    `<div class="section-title"><h2>Relatos publicados</h2></div>${viewControls(state)}<div class="masonry">${stories.map((r) => card(r, state)).join('') || empty('Nenhum relato publicado', 'Somente relatos autorizados e adicionados pelo responsável aparecem aqui.')}</div>` +
+    `<div class="section-title"><h2>Relatos publicados</h2></div>${mural}` +
     (enabled('survey')
       ? `<div class="section-title"><h2>Temas de escuta</h2></div>${viewControls(state)}<div class="masonry">${surveys.map((r) => card(r, state)).join('')}</div>`
       : '')

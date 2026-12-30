@@ -1,0 +1,132 @@
+/* Relatos publicados do Voz do Professor: mural e página de leitura.
+   Usa as variáveis do site, então acompanha o tema claro e o escuro. Tudo fica dentro de .vz. */
+.vz{width:100%;--vz-acento:#ff5964;--vz-onda:#6b6b70;container:vz/inline-size;color:var(--text);font-size:15px;line-height:1.6}
+:root[data-theme=light] .vz{--vz-acento:var(--red);--vz-onda:#a3aebd}
+.vz *,.vz *::before,.vz *::after{box-sizing:border-box;min-width:0}
+.vz :is(h1,h2,h3,p,ul,dl,dd){margin:0;padding:0}
+.vz ul{list-style:none}
+.vz [hidden]{display:none!important}
+.vz svg{flex:none}
+.vz button{font:inherit;cursor:pointer}
+.vz .vz-i15{width:15px;height:15px}
+.vz .vz-i18{width:18px;height:18px}
+
+/* Filtro por grupo de tema */
+.vz-filtros{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.vz-filtros button{min-height:40px;padding:0 14px;border:0;border-radius:20px;background:var(--soft);color:var(--muted);font-size:13px;font-weight:600}
+.vz-filtros button:hover{color:var(--text)}
+.vz-filtros button[aria-pressed=true]{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--vz-acento)}
+
+/* Mural */
+.vz-mural{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.vz-card{position:relative;display:flex;flex-direction:column;padding:24px;border:1px solid var(--line);border-radius:20px;background:var(--card);overflow-wrap:anywhere;transition:border-color .18s}
+.vz-card:hover{border-color:color-mix(in srgb,var(--red) 45%,var(--line))}
+.vz-origem{display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px;font-size:13px;font-weight:500;line-height:1.45;color:var(--muted)}
+.vz-origem > :not(svg):not(:last-child)::after{content:"·";margin-left:7px}
+.vz-card h3{margin-top:12px;font-size:20px;font-weight:700;line-height:1.28;letter-spacing:-.5px;text-wrap:balance}
+.vz-card h3 a{color:inherit;text-decoration:none}
+.vz-card h3 a::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.vz-card h3 a:focus-visible{outline:0}
+.vz-card:has(h3 a:focus-visible){outline:2px solid var(--red);outline-offset:4px}
+.vz-trecho{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;margin-top:10px!important;font-size:15px;line-height:1.6;color:color-mix(in srgb,var(--text) 80%,var(--card))}
+.vz-temas{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.vz-temas span{padding:4px 9px;border-radius:7px;background:var(--soft);font-size:12px;font-weight:500;line-height:1.4;color:var(--muted)}
+
+/* A voz: botão, onda desenhada a partir do texto e tempo */
+.vz-voz{position:relative;z-index:1;display:flex;align-items:center;gap:14px;margin-top:auto;padding-top:18px}
+.vz-play{flex:none;display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--soft);color:var(--text);transition:background-color .16s,color .16s}
+.vz-play:hover,:is([data-tocando] > .vz-voz,[data-tocando] .vz-topo) .vz-play{border-color:var(--red);background:var(--red);color:#fff}
+.vz .vz-play svg{width:16px;height:16px;fill:currentColor;stroke:none}
+.vz-play svg + svg,:is([data-tocando] > .vz-voz,[data-tocando] .vz-topo) .vz-play svg:first-child{display:none}
+:is([data-tocando] > .vz-voz,[data-tocando] .vz-topo) .vz-play svg + svg{display:block}
+.vz .vz-onda{flex:1;width:100%;height:34px;color:var(--vz-onda);cursor:pointer;overflow:visible}
+.vz-onda path{fill:none;stroke:currentColor;stroke-width:3px;stroke-linecap:round;vector-effect:non-scaling-stroke;transition:stroke .2s}
+.vz-onda path.dito{stroke:var(--red)}
+.vz-tempo{flex:none;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.vz-rodape{position:relative;display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding-top:10px;border-top:1px solid var(--line)}
+.vz-ler{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:620;color:var(--vz-acento)}
+.vz-ler svg{transition:transform .18s}
+.vz-card:hover .vz-ler svg{transform:translateX(3px)}
+.vz-salvar{position:relative;z-index:1;display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;border:0;border-radius:12px;background:none;color:var(--muted)}
+.vz-salvar:hover,.vz-salvar[aria-pressed=true]{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--vz-acento)}
+.vz-salvar[aria-pressed=true] svg{fill:currentColor}
+
+/* Destaque: a onda vira a imagem do card */
+.vz-destaque{grid-column:1/-1;padding:36px 36px 28px;border-radius:24px;background:color-mix(in srgb,var(--red) 9%,var(--card))}
+.vz-destaque h3{margin-top:16px;max-width:20ch;font-size:clamp(28px,4.4cqi,40px);line-height:1.12;letter-spacing:-1.1px}
+.vz-destaque .vz-trecho{max-width:62ch;-webkit-line-clamp:3;margin-top:14px!important;font-size:17px;line-height:1.65}
+.vz-destaque .vz-voz{gap:22px;padding-top:26px}
+.vz-destaque .vz-play{width:60px;height:60px;border-color:var(--red);background:var(--red);color:#fff}
+.vz .vz-destaque .vz-play svg{width:21px;height:21px}
+.vz .vz-destaque .vz-onda{height:112px;color:var(--red)}
+.vz-destaque[data-tocando] .vz-onda{color:color-mix(in srgb,var(--red) 32%,var(--card))}
+.vz-destaque .vz-rodape{border-color:color-mix(in srgb,var(--red) 22%,var(--line))}
+
+/* Sem filtro, um último card sozinho ocupa a linha toda */
+.vz-mural:not([data-filtrado]):has(.vz-destaque) .vz-card:nth-child(2n):last-child{grid-column:1/-1}
+
+/* Relato recém-chegado: o cursor de quem escreveu solta o card no mural */
+.vz-card[data-novo]{animation:vz-chega .7s cubic-bezier(.16,1,.3,1)}
+.vz-card[data-novo]::before{content:"";position:absolute;inset:-9px;border:1.5px dashed #e6a5ac;border-radius:12px;pointer-events:none;animation:vz-some .4s 4s forwards}
+.vz-cursor{position:absolute;z-index:2;right:22px;bottom:-40px;display:flex;align-items:flex-start;color:#e6a5ac;pointer-events:none;animation:vz-some .4s 4s forwards}
+.vz .vz-cursor svg{width:20px;height:25px}
+.vz-cursor b{margin:13px 0 0 -4px;padding:4px 9px;border-radius:4px 9px 9px;background:#e6a5ac;color:#2b1013;font-size:13px;font-weight:650;line-height:1.2;white-space:nowrap}
+@keyframes vz-chega{from{transform:translate(28px,-22px) rotate(-1.2deg);opacity:0}}
+@keyframes vz-some{to{opacity:0;visibility:hidden}}
+.vz-nenhum{grid-column:1/-1;padding:32px;border:1px dashed var(--line);border-radius:20px;text-align:center;color:var(--muted)}
+
+/* Leitura */
+.vz-volta{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-bottom:18px;color:var(--muted);font-size:14px;font-weight:600;text-decoration:none}
+.vz-volta:hover{color:var(--vz-acento)}
+.vz-leitura{display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:0 48px;align-items:start}
+.vz-topo{grid-column:1/-1}
+.vz-topo h1{margin-top:14px;max-width:22ch;font-size:clamp(32px,5.4cqi,52px);font-weight:700;line-height:1.08;letter-spacing:-1.5px;text-wrap:balance}
+.vz-topo .vz-voz{gap:24px;margin:26px 0 38px;padding:22px 26px;border:1px solid color-mix(in srgb,var(--red) 22%,var(--line));border-radius:22px;background:color-mix(in srgb,var(--red) 9%,var(--card))}
+.vz-topo .vz-play{width:60px;height:60px;border-color:var(--red);background:var(--red);color:#fff}
+.vz .vz-topo .vz-play svg{width:21px;height:21px}
+.vz .vz-topo .vz-onda{height:76px;color:var(--red)}
+[data-tocando] .vz-topo .vz-onda{color:color-mix(in srgb,var(--red) 32%,var(--card))}
+.vz-texto{max-width:66ch}
+.vz-texto p{font-size:19px;font-weight:400;line-height:1.75;color:var(--text);text-wrap:pretty}
+.vz-texto p + p{margin-top:1.15em}
+.vz-texto span{transition:color .25s}
+[data-tocando] .vz-texto span{color:color-mix(in srgb,var(--text) 60%,var(--bg))}
+[data-tocando] .vz-texto span.agora{color:var(--text)}
+.vz-ficha{position:sticky;top:112px;display:grid;gap:18px;font-size:14px;line-height:1.55;color:var(--muted)}
+.vz-ficha strong{display:block;font-size:15px;font-weight:600;color:var(--text)}
+.vz-ficha .vz-temas{margin:0}
+.vz-acoes{display:grid;gap:8px}
+.vz-botao{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--text);font-size:14px;font-weight:600;text-decoration:none}
+.vz-botao:hover{border-color:var(--red);color:var(--vz-acento)}
+.vz-botao[aria-pressed=true]{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--vz-acento)}
+.vz-botao[aria-pressed=true] svg{fill:currentColor}
+.vz-ficha small{font-size:13px;line-height:1.5}
+.vz-ficha small a{color:var(--vz-acento);font-weight:600;text-decoration:underline 1px;text-underline-offset:3px}
+.vz-convite{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;margin-top:52px;padding:26px 28px;border:1px dashed var(--line);border-radius:20px}
+.vz-convite h2,.vz-mais h2{font-size:22px;font-weight:600;line-height:1.3;letter-spacing:-.5px}
+.vz-convite p{margin-top:2px;color:var(--muted)}
+.vz-convite .vz-botao{border-color:#dc0012;background:#cf0010;color:#fff}
+.vz-convite .vz-botao:hover{background:#b8000e;color:#fff}
+:root[data-theme=light] .vz-convite .vz-botao{border-color:var(--red);background:var(--red)}
+.vz-mais{margin-top:44px}
+.vz-mais h2{margin-bottom:18px}
+
+@container vz (max-width:760px){
+  .vz-leitura{grid-template-columns:minmax(0,1fr);gap:36px}
+  .vz-topo .vz-voz{margin-bottom:0}
+  .vz-ficha{position:static;padding:22px;border:1px solid var(--line);border-radius:20px;background:var(--card)}
+}
+@container vz (max-width:640px){
+  .vz-mural{grid-template-columns:minmax(0,1fr);gap:16px}
+  .vz-card{padding:20px}
+  .vz-destaque{padding:24px 20px 20px}
+  .vz-destaque .vz-trecho{-webkit-line-clamp:4;font-size:16px}
+  .vz-destaque .vz-voz,.vz-topo .vz-voz{gap:16px}
+  .vz .vz-destaque .vz-onda{height:80px}
+  .vz-destaque .vz-onda path:nth-child(2n),.vz-topo .vz-onda path:nth-child(2n){display:none}
+  .vz-topo .vz-voz{padding:16px 18px}
+  .vz .vz-topo .vz-onda{height:60px}
+  .vz-destaque .vz-play,.vz-topo .vz-play{width:52px;height:52px}
+  .vz-texto p{font-size:18px;line-height:1.7}
+}
+@media (prefers-reduced-motion:reduce){.vz *,.vz *::before{animation:none!important;transition:none!important}.vz-card[data-novo]::before,.vz-cursor{display:none}}
