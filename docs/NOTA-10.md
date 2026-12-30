@@ -2,7 +2,7 @@
 
 Produção separada. Revisão de termos por Matheus antes de implantar. Rascunhos editoriais sempre privados. Teste com contas sintéticas.
 
-Próxima etapa: relatos. A barra é controlada por dock-layout.js e dock-flow.css, sem rolagem da dock-body. Testes locais sem entrega externa de e-mail.
+Próxima etapa: revisão editorial. Fontes dos relatos em relato-form.js e relatos.js. Manter submitStory e os envelopes originais.
 
 - 1 · 6.7.0 · Primeiro toque, região e privacidade. Ver CHANGELOG.md e testes.
 - 2 · 6.7.1 · Cadastro, segurança e Minha Sala de Aula. Ver CHANGELOG.md e testes.
@@ -13,3 +13,6 @@ O valor registration validado contra public/data/municipios.json é guardado sep
 
 Verificação de gestos em Chromium com toque emulado a 360 e 390 px. Falta conferir Safari e Android físicos. O código de e-mail é testado por transporte simulado.
 - 3 · 6.7.2 · Leitura e conversa com o Bigode. Ver CHANGELOG.md e testes.
+- 4 · 6.7.3 · Relatos da comunidade. Ver CHANGELOG.md e testes.
+
+Testes de relatos em duas camadas. O navegador verifica 50 temas, criptografia antes do POST, mural, leitura, áudio simulado, favorito e citação com dados sintéticos. Os contratos HTTP testam aprovação e retirada em banco isolado. Nunca copiar a demonstração HTML para public ou dist.

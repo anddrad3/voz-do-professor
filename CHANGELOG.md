@@ -1,3 +1,7 @@
+## 30/12/2026 · 6.7.3 · Fase 4 · Relatos da comunidade
+
+O formulário traz prévia e seleção de temas. O mural reúne relatos autorizados por assunto, com leitura em voz alta, favoritos e publicação relacionada.
+
 ## 30/12/2026 · 6.7.2 · Fase 3 · Leitura e conversa com o Bigode
 
 Sugestões independentes, recolhimento durante a leitura, campo de pergunta ajustável e tela ampliada para conversas longas.

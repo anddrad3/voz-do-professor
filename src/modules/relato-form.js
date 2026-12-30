@@ -35,7 +35,7 @@ export function relatoForm({ categorias = GRUPOS.flatMap((g) => g[1]), estado = 
   return `<section class="rf">
   <div class="rf-topo">
     <h2>Sua experiência pode ajudar outros professores</h2>
-    <p>Envie pela sua conta. Para fotos próprias ou autorizadas, siga as orientações de envio por <span class="rf-junto">e-mail</span> <a href="/formularios/voz-do-professor.pdf" target="_blank" rel="noopener">no PDF</a>.</p>
+    <p>Envie pela sua conta. Para fotos próprias ou autorizadas, siga as orientações de envio por <span class="rf-junto">e-mail</span> <a href="${import.meta.env.BASE_URL}formularios/voz-do-professor.pdf" target="_blank" rel="noopener">no PDF</a>.</p>
   </div>
   <form data-form="member-story">
     <div class="rf-bloco">
