@@ -1,3 +1,4 @@
+import { schoolName, otherCourse } from './school-format.js';
 import { schoolMapShell, mountSchoolMap } from './school-map.js';
 import { api, state, locationFilters, enabled } from '../api.js';
 import {
@@ -46,7 +47,7 @@ function schoolCard(item) {
   const email = /^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(item.email)
     ? `<a href="mailto:${h(encodeURIComponent(item.email))}">${h(item.email)}</a>`
     : h(item.email || 'Não informado');
-  return `<article class="card school-card" data-record="school-${h(item.id)}"><h2>${h(item.name)}</h2><dl><dt>${icon('phone')}Telefone</dt><dd>${phones}</dd><dt>${icon('mail')}E-mail</dt><dd>${email}</dd><dt>${icon('map-pin')}Endereço</dt><dd>${h(item.address || 'Não informado')}<div class="school-map-actions">${item.location ? `<button type="button" class="button small" data-school-map-id="${item.id}">${icon('map-pin')}Onde fica?</button>` : `<span class="small-text">Localização ainda indisponível neste mapa: endereço sem coordenada verificada.</span>`}</div></dd></dl></article>`;
+  return `<article class="card school-card" data-course="${otherCourse(item.name)}" data-record="school-${h(item.id)}"><h2>${h(schoolName(item.name))}</h2><dl><dt>${icon('phone')}Telefone</dt><dd>${phones}</dd><dt>${icon('mail')}E-mail</dt><dd>${email}</dd><dt>${icon('map-pin')}Endereço</dt><dd>${h(item.address || 'Não informado')}<div class="school-map-actions">${item.location ? `<button type="button" class="button small" data-school-map-id="${item.id}">${icon('map-pin')}Onde fica?</button>` : `<span class="small-text">Localização ainda indisponível neste mapa: endereço sem coordenada verificada.</span>`}</div></dd></dl></article>`;
 }
 
 function resultsHTML(result) {
@@ -56,7 +57,7 @@ function resultsHTML(result) {
       'Confira a cidade e a UF, ou amplie a busca para o estado. A cobertura depende do arquivo cadastral importado.',
     );
   const start = (result.page - 1) * result.pageSize + 1;
-  return `<div class="school-result-heading">${enabled('viewModes') ? viewControls(state) : ''}</div><div class="masonry">${result.items.map(schoolCard).join('')}</div><p class="catalog-count small-text muted" role="status">${count(result.total)} estabelecimentos · exibindo ${count(start)}–${count(start + result.items.length - 1)}</p>${tail(result.page,result.pages)}`;
+  return `<div class="school-result-heading">${enabled('viewModes') ? viewControls(state) : ''}</div><h2>Escolas e estabelecimentos de ensino</h2><p class="small-text muted">A separação é estimada pelo nome. Telefones e e-mails do cadastro da Receita podem estar desatualizados. Confirme antes de enviar documentos.</p><div class="masonry">${result.items.filter(i=>!otherCourse(i.name)).map(schoolCard).join('')}</div><section data-courses ${result.items.some(i=>otherCourse(i.name))?'':'hidden'}><h3>Cursos livres, academias e outros</h3><div class="masonry">${result.items.filter(i=>otherCourse(i.name)).map(schoolCard).join('')}</div></section><p class="catalog-count small-text muted" role="status">${count(result.total)} estabelecimentos · exibindo ${count(start)}–${count(start + result.items.length - 1)}</p>${tail(result.page,result.pages)}`;
 }
 
 export async function radar() {
@@ -153,7 +154,15 @@ export function hydrateRadar(root) {
   const active=preferences();
   observeTail(root.querySelector('#school-results'),async page=>{
     const r=await api('/schools?'+queryFor({...active,page}));
-    return {html:r.items.map(schoolCard).join(''),total:r.total,pages:r.pages};
+    return {html:r.items.map(schoolCard).join(''),total:r.total,pages:r.pages,onAdd(nodes){
+      const courses=root.querySelector('[data-courses]');
+      for(const node of nodes)if(node.dataset.course==='true'){
+        courses.hidden=false;
+        courses.querySelector('.masonry').append(node);
+      }
+      root.querySelector('#school-results .catalog-count').textContent=count(root.querySelectorAll('#school-results .school-card').length)+' de '+count(r.total)+' estabelecimentos';
+      arrangeCards();
+    }};
   });
   fieldState(form);
   void fillCities(form);

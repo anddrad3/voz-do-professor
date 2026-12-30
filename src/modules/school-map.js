@@ -1,3 +1,4 @@
+import { schoolName } from './school-format.js';
 import { api, state } from '../api.js';
 import { schoolPopupHTML } from './school-map-popup.js';
 import { normalize } from '../../shared/filter.js';
@@ -97,7 +98,6 @@ export async function mountSchoolMap(root, region, metadata) {
     };
     const input = root.querySelector('#school-region-search'),
       options = root.querySelector('#school-region-options');
-    input.value = [region.city,region.state].filter(Boolean).join(' · ');
     input.addEventListener('input', () => {
       const matches = regionMatches(rows, input.value);
       options.replaceChildren(
@@ -230,7 +230,7 @@ export async function mountSchoolMap(root, region, metadata) {
         const item = await detail(ids[index]);
         if (!live || !marker.isPopupOpen()) return;
         const box = document.createElement('div');
-        box.innerHTML = schoolPopupHTML(item);
+        box.innerHTML = schoolPopupHTML({...item,name:schoolName(item.name)});
         if (ids.length > 1) {
           const controls = document.createElement('div');
           controls.className = 'school-map-sharing';
@@ -341,7 +341,7 @@ export async function mountSchoolMap(root, region, metadata) {
           map.stop();
           map.closePopup();
           selected.clearLayers();
-          selection.textContent = 'Escola selecionada: ' + item.name;
+          selection.textContent = 'Escola selecionada: ' + schoolName(item.name);
           selection.hidden = false;
           const point = L.latLng(item.location.lat, item.location.lng);
           L.marker(point, {
