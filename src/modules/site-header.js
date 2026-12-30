@@ -1,3 +1,4 @@
+import { h } from '../ui.js';
 import { state } from '../api.js';
 
 const otherTitles = {
@@ -26,93 +27,79 @@ export function installHeader(theme) {
   const account = header.querySelector('#account-link');
   const mobile = matchMedia('(width < 1024px)');
   let opener = button;
-  account.addEventListener('click', (e) => {
-    if (state.memberUser || e.ctrlKey || e.metaKey) return;
-    e.preventDefault();
-    open(e);
-  });
   const room = popover.querySelector('.menu-room');
   const root = document.documentElement;
-  function close() {
+  const guest = room.innerHTML;
+  let timer, restoring = false;
+  const items = () => [...room.querySelectorAll('a,button')];
+  function close(restore = false) {
+    clearTimeout(timer);
     if (!popover.open) return;
     popover.close();
-    account.setAttribute('aria-expanded', 'false');
-    button.setAttribute('aria-expanded', 'false');
-    opener.focus({ preventScroll: true });
+    account.setAttribute('aria-expanded','false');
+    button.setAttribute('aria-expanded','false');
+    if (restore) {
+      restoring=true;
+      opener.focus({preventScroll:true});
+      restoring=false;
+    }
+    room.innerHTML=guest;
   }
   function sync() {
-    const user = state.memberUser;
-    room.querySelector('[data-register]').hidden = !!user;
-    room.hidden = account.hidden;
-    room.querySelector('a').textContent = user ? 'Minha conta' : 'Entrar';
+    const user=state.memberUser;
+    room.hidden=account.hidden;
+    if(!user){room.innerHTML=guest;return}
+    room.innerHTML=`<div class="account-bio"><span></span><strong>${h(state.profile?.name||user.username)}</strong></div>
+      <a role="menuitem" href="#/perfil">Minha Sala de Aula</a>
+      <a role="menuitem" href="#/termos">Termos e Condições</a>
+      <button type="button" role="menuitem" data-member-action="logout">Sair da conta</button>`;
+    if(account.firstElementChild)room.querySelector('.account-bio span').append(account.firstElementChild.cloneNode(true));
   }
-  const items = () =>
-    Array.from(popover.querySelectorAll('a, button')).filter((el) => el.getClientRects().length);
-  function open(event) {
-    opener = event?.currentTarget === account ? account : button;
-    sync();
-    button.setAttribute('aria-expanded', 'true');
-    popover.style.setProperty(
-      '--menu-left',
-      Math.max(10, Math.min(innerWidth - 238, opener.getBoundingClientRect().right - 224)) + 'px',
-    );
-    if (opener === account) account.setAttribute('aria-expanded', 'true');
-    popover.style.top = header.getBoundingClientRect().bottom + 6 + 'px';
-    popover.showModal();
-    items()[0]?.focus({ preventScroll: true });
+  function open(el,focus=false) {
+    clearTimeout(timer);
+    if(restoring)return;
+    opener=el;
+    if(!popover.open){
+      sync();
+      opener.setAttribute('aria-expanded','true');
+      popover.style.setProperty('--menu-left',Math.max(10,Math.min(innerWidth-238,opener.getBoundingClientRect().right-224))+'px');
+      popover.style.top=header.getBoundingClientRect().bottom+6+'px';
+      // Non-modal hover must not take keyboard focus from the current page.
+      popover.setAttribute('open','');
+    }
+    if(focus)items()[0]?.focus({preventScroll:true});
   }
-  button.addEventListener('click', open);
-  button.addEventListener('keydown', (event) => {
-    if (event.key === 'ArrowDown') {
-      event.preventDefault();
-      open();
-    }
+  const later=()=>{clearTimeout(timer);timer=setTimeout(()=>{
+    if(!popover.matches(':hover,:focus-within')&&!opener.matches(':hover,:focus'))close();
+  },260)};
+  for(const el of [account,button]){
+    el.addEventListener('click',e=>{
+      if(e.ctrlKey||e.metaKey)return;
+      e.preventDefault();
+      if(popover.open&&e.detail&&e.pointerType==='touch')close();
+      else open(el,!e.detail);
+    });
+    el.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key===' '||(popover.open&&e.key==='Tab'&&!e.shiftKey)){e.preventDefault();open(el,true)}});
+  }
+  account.addEventListener('pointerenter',e=>{if(state.memberUser&&e.pointerType==='mouse') open(account)});
+  account.addEventListener('focus',()=>{if(state.memberUser&&account.matches(':focus-visible'))open(account)});
+  for(const el of [account,popover]){
+    el.addEventListener('pointerleave',later);
+    el.addEventListener('pointerenter',()=>clearTimeout(timer));
+  }
+  document.addEventListener('pointerdown',e=>{if(!e.target.closest('#account-popover,#account-link,#account-menu-button'))close()});
+  document.addEventListener('focusin',e=>{if(!e.target.closest('#account-popover,#account-link,#account-menu-button'))close()});
+  document.addEventListener('keydown',e=>{if(popover.open&&e.key==='Escape'){e.preventDefault();close(true)}});
+  popover.addEventListener('click',e=>{if(e.target.closest('a,button'))setTimeout(()=>close(),0)});
+  popover.addEventListener('keydown',event=>{
+    const options=items(),i=options.indexOf(document.activeElement);
+    const next={ArrowDown:i+1,ArrowUp:i-1,Home:0,End:options.length-1}[event.key];
+    if(typeof next==='number'){event.preventDefault();options[(next+options.length)%options.length]?.focus()}
+    if(event.key===' '&&event.target.matches('a')){event.preventDefault();event.target.click()}
   });
-  popover.addEventListener('cancel', (event) => {
-    event.preventDefault();
-    close();
-  });
-  popover.addEventListener('click', (event) => {
-    const target = event.target.closest('a,button');
-    if (target) {
-      close();
-    } else if (event.target === popover) {
-      const box = popover.getBoundingClientRect();
-      if (
-        event.clientX < box.left ||
-        event.clientX >= box.right ||
-        event.clientY < box.top ||
-        event.clientY >= box.bottom
-      )
-        close();
-    }
-  });
-  popover.addEventListener('keydown', (event) => {
-    const options = items(),
-      i = options.indexOf(document.activeElement);
-    const next = {
-      Tab: event.shiftKey ? i - 1 : i + 1,
-      ArrowLeft: i - 1,
-      ArrowUp: i - 1,
-      ArrowDown: i + 1,
-      ArrowRight: i + 1,
-      Home: 0,
-      End: options.length - 1,
-    }[event.key];
-    if (typeof next === 'number') {
-      event.preventDefault();
-      options[(next + options.length) % options.length]?.focus();
-    }
-    if (event.key === ' ' && event.target.matches('a')) {
-      event.preventDefault();
-      event.target.click();
-    }
-  });
-  window.addEventListener('hashchange', close);
-  window.addEventListener('voz-session-ended', close);
-  window.addEventListener('classroom-loaded', () => {
-    if (popover.open) sync();
-  });
+  window.addEventListener('hashchange',()=>close());
+  window.addEventListener('voz-session-ended',()=>close());
+  window.addEventListener('classroom-loaded',()=>{if(popover.open)sync()});
   const rail = document.querySelector('#navigation');
   function resetRail() {
     for (const a of rail.children) a.style.removeProperty('--magnify');

@@ -13,7 +13,7 @@ function account() {
     : icon('user-round');
   el.classList.toggle('signed', !!state.memberUser);
   el.title = state.memberUser
-    ? 'Minha Sala de Aula'
+    ? 'Abrir menu da conta'
     : 'Entrar ou criar conta na Minha Sala de Aula';
   el.setAttribute('aria-label', el.title);
   refreshIcons();

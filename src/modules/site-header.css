@@ -374,9 +374,11 @@ html:has(.work .work-tabs) {
     padding-inline: 5px;
   }
 }
-html:has(#account-popover[open]) {
-  overflow: hidden;
-}
+#account-popover[open]{position:fixed;z-index:10050;display:block}
+#account-menu .menu-room :is(a,button){min-height:44px;width:100%;border-radius:12px}
+#account-menu .menu-room button{background:var(--soft);color:var(--text);border:none;cursor:pointer;font:inherit}
+.account-bio{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere;padding:10px;border-bottom:1px solid var(--line)}
+.account-bio img{width:42px;height:42px;object-fit:cover;border-radius:50%}
 #account-popover {
   inset: 72px auto auto var(--menu-left, 12px);
   margin: 0;
