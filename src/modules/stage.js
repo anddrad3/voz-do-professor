@@ -27,7 +27,7 @@ function createActor() {
   const node = document.createElement('div');
   node.id = 'bigode';
   node.dataset.cs = 'skip';
-  node.innerHTML = `<button id="tap-bigode" type="button" title="Segure e arraste para lançar. Deslize de lado para girar." aria-label="Bigode · Abrir bastidores com dois toques ou Enter" aria-describedby="bigode-help">${agentMascot()}</button><span id="bigode-help" class="sr">Segure e solte para lançar. Deslize de lado para girar. F ou Home vira o Bigode de frente.</span>`;
+  node.innerHTML = `<button id="tap-bigode" type="button" title="Segure e arraste para lançar. Deslize de lado para girar." aria-label="Bigode · Mantenha pressionado ou use Enter para abrir bastidores" aria-describedby="bigode-help">${agentMascot()}</button><span id="bigode-help" class="sr">Segure e solte para lançar. Deslize de lado para girar. F ou Home vira o Bigode de frente.</span>`;
   const iframe = document.createElement('iframe');
   iframe.title = 'Mascote Voz do Professor';
   iframe.tabIndex = -1;
@@ -44,7 +44,6 @@ function createActor() {
     },
   };
   let pending = null,
-    lastTap = -Infinity,
     lookFrame = 0;
   function play(anim) {
     if (!model.ready) pending = anim;
@@ -54,12 +53,8 @@ function createActor() {
     node,
     model,
     (e) => {
-      const now = performance.now();
-      if (!e.detail || now - lastTap < 450) {
-        lastTap = -Infinity;
-        location.hash = '#/bastidores';
-      } else {
-        lastTap = now;
+      if (e.type === 'click' && !e.detail) location.hash = '#/bastidores';
+      else {
         react('smile');
         node.onbigodetap?.();
       }
