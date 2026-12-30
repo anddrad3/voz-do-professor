@@ -32,3 +32,9 @@ instagram-image-policy.js reserva imagens por arquivo e URL Commons nas últimas
 Renderer aceita somente foto de fundo inteira ou texto centralizado, inclusive quando um payload antigo pede editorial-frame. Apenas prévias locais identified/scheduled sem nenhuma tentativa, container ou media_id são invalidadas para nova geração (policy2). Itens publicados/ambíguos não são apagados nem reenviados. Histórico/fila/limites e rotina mantidos. Testes: scroll-and-image-policy, instagram-design, redesign.
 
 Reels e teste único: [REELS.md](REELS.md). Na versão4.1.0, o acervo ilustrativo admite até200 arquivos e40MB, em vez do antigo limite40. Downloads continuam limitados por tentativa, com licença e hash.
+
+## Plano M · 6.6.2
+
+Em ig_art.py, primeiro usar foto da matéria com crédito ou ilustração local disponível. Se faltarem fotos, priorizar temas com candidatos inéditos, reconsultar títulos diretamente no Commons com miniatura de 960 px, conferir CC0, autoria, tamanho e origem. Até três consultas e cinco tentativas de download por seleção. Preservar o catálogo se o serviço estiver ocupado. O comando privado python3 -I PACOTE.zip photo-test, executado na pasta do aplicativo, lê somente os metadados das imagens, testa imagens novas e capas em pasta temporária, sem acessar contas, SQLite, Render ou Meta.
+
+Em ig_worker.py, somente com fila habitual ociosa e modo API, uma falha por falta de foto pode ter uma nova seleção 45 minutos depois, até 24 horas da identificação. O evento photo-recheck evita repetir a recuperação. Exigir origem automática, registro ativo posterior ao marco, zero tentativas e ausência de legenda, arte, contêiner, mídia e qualquer histórico de envio ou intervenção manual. Aguardar a janela e os limites usuais para enviar. Revisão por outros motivos e incertezas não entram nessa recuperação. Testes sintéticos em ig_test.py. A ferramenta check-automation.mjs separa motivos agregados desde o corte sem ler o banco ativo.

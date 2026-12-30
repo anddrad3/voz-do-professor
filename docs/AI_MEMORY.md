@@ -1,4 +1,4 @@
-HostGator app-v2 · 6.6.1 (4fad6e4), anterior 6.6.0 (6425903). Leia o fim de docs/contexto/PORTAL6.md e MIGRACAO-HOSTGATOR.md. 29/12 08h Brasília entraram 3 editais, às 14h30 mais 4 notícias, 3 na lista editorial. Primeiro backup restaurado. Verificar mídia real, URL da legenda, métricas e rotação com check-automation.mjs após 21h antes de retirar o Voz antigo. Preservar Ameríndia.
+HostGator app-v2 · 6.6.1 (4fad6e4), 6.6.2 em validação. Rotação e restauração de 29/12 às 21h confirmadas, coleta oficial de métricas completa. Notícias chegaram. Nenhuma postagem nova na cópia. Ver docs/contexto/INSTAGRAM.md e fim de MIGRACAO-HOSTGATOR.md. Verificar mídia, URL, Reel e recuperação de conta antes de retirar o Voz antigo. Preservar Ameríndia.
 <!-- plano-m -->
 ## Portal 6 · 27/12/2026
 

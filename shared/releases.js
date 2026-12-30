@@ -1,8 +1,19 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '6.6.1';
+export const PLATFORM_VERSION = '6.6.2';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2026-12-30',
+    status: 'Disponível',
+    commits: ['00f9cfb'],
+    title: 'Mais opções de imagem para a edição do Instagram',
+    changes: [
+      'A seleção busca fotos inéditas em mais temas e confere a licença e o crédito ao solicitar uma imagem menor.',
+      'Uma notícia automática recente que ficou sem foto pode passar por nova seleção se nunca houve tentativa de envio.',
+    ],
+  },
+  {
+    version: '6.6.1',
     date: '2026-12-29',
     status: 'Disponível',
     commits: ['55b0019', '5dfb0ee', '92ccc7e'],
