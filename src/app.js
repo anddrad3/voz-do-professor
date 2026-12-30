@@ -647,6 +647,7 @@ window.addEventListener('hashchange', async (event) => {
     history.replaceState(history.state, '', event.newURL);
   }
   state.catalogPage = 1;
+  if (new URL(event.oldURL).hash.split('/')[1] !== location.hash.split('/')[1]) state.filters = {};
   const current = location.hash || '#/direitos';
   const backwards = routeTrail.at(-2) === current;
   if (backwards) routeTrail.pop();

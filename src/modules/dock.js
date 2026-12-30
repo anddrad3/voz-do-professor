@@ -203,7 +203,7 @@ export function dock(main, page, id, render) {
       layout.expand();
       if (!logged) react('think');
     };
-    const resolvePlace = askPlace(form, area, state.profile, cities);
+    const resolvePlace = askPlace(form, area, {}, cities);
     if(!logged && trialUsed())endTrial(form);
     input.onfocus = expand;
     form.addEventListener('invalid', expand, true);

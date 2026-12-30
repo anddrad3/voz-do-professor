@@ -6,6 +6,7 @@ import {
   setPrivateSaver,
   clearLocal,
   localAlerts,
+  locationFilters,
   loadRecords,
 } from '../src/api.js';
 
@@ -41,8 +42,12 @@ test('preferências e alertas dependem da conta; consulta não envia localizaç�
     ];
     assert.deepEqual(
       localAlerts(items).map((r) => [r.id, r.read]),
-      [['x', true]],
+      [['x', true], ['y', false]],
     );
+    for (const city of ['Recife', 'Salvador', '']) {
+      state.profile.city = city;
+      assert.deepEqual(locationFilters('content'), { country: '', state: '', city: '' });
+    }
     state.config.features.content = true;
     globalThis.fetch = async (url, options) => {
       assert.equal(url, '/api/records/content');

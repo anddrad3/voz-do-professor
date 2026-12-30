@@ -118,20 +118,11 @@ export function localAlerts(items) {
             : !prefs.legislation
       )
         return false;
-      if (p.country && r.country && normalize(p.country) !== normalize(r.country)) return false;
-      if (p.state && r.state && normalize(p.state) !== normalize(r.state)) return false;
-      if (p.city && r.city && normalize(p.city) !== normalize(r.city)) return false;
       if (
         r.kind === 'opportunity' &&
         p.discipline &&
         r.discipline !== 'Todas' &&
         !normalize(r.discipline + ' ' + r.title).includes(normalize(p.discipline))
-      )
-        return false;
-      if (
-        r.kind === 'opportunity' &&
-        Number(p.radius) > 0 &&
-        !filterRecords([r], { radius: p.radius, lat: p.lat, lng: p.lng }).length
       )
         return false;
       return true;
@@ -145,9 +136,7 @@ export function localAlerts(items) {
 
 export function locationFilters(kind) {
   return {
-    country: state.profile.country || '',
-    state: state.profile.state || '',
-    city: state.profile.city || '',
+    country: '', state: '', city: '',
     ...(state.filters[kind] || {}),
   };
 }
