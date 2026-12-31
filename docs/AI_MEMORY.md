@@ -1,5 +1,7 @@
 # Voz do Professor · passagem de contexto
 
+Conta e IA · [base verificada e ordem de execução](contexto/CONTA-E-IA.md). Fase 0 restaurada em 31/12. Após a separação do painel, aguardar o proprietário confirmar o acesso. Preservar o único envio cifrado.
+
 Produção · HostGator app-v2 · 6.7.8 (a6ae1d66c54a), 30/12/2026 às 21h42 de Brasília. Termos aprovados e versão conferida em /api/versions. A tag v6.7.8 identifica o código instalado. Commits posteriores só de documentação não mudam o pacote. A implantação é manual. Versão anterior 6.6.2 (2c58fb41cae6), cópia verificada. Veja o fim de [implantação e retorno](contexto/MIGRACAO-HOSTGATOR.md).
 
 [Nota 10](NOTA-10.md) · 185 rascunhos privados em tmp/revisao aguardam revisão individual. Não importar por lote. IFSP indisponível na consulta. Falta validar entrega real de e-mail, autenticador em aparelho físico e leitura assistiva. Cópia de 30/12 às 21h validada. Três publicações confirmadas pela Meta após o corte, incluindo um Reel com link novo. Veja [Instagram](contexto/INSTAGRAM.md). Preserve a fila e o Ameríndia. [Histórico](../CHANGELOG.md).

@@ -1,5 +1,14 @@
 # Arquitetura e fronteiras
 
+## Conta e IA · diagnóstico da 6.7.8
+
+Em produção o CGI Python do Plano M usa SQLite. O painel HTTPS independente em /painel existe desde 87c9b47. O vínculo posterior (221908f) exibia uma moldura na Sala. Havia exatamente um perfil associado, aquele cujo members.id correspondia a metadata com key owner-classroom-id na [cópia da fase 0](CONTA-E-IA.md). Identificadores pessoais ficam apenas nessa cópia privada. O vínculo só exibia a tela. A autorização administrativa exige admin_users, admin_factors e sessão voz_session, separada de voz_member.
+
+A chave privada da caixa está dentro do envelope protegido em metadata, key owner-inbox-key. O navegador da gestão precisa da frase para abri-lo. A frase não é a senha da gestão. O remetente de cadastro e recuperação é configurado por hosting/plan-m/credentials.py e mailer.py usa o sendmail local da HostGator. A confirmação de entrega do fluxo de recuperação segue pendente.
+
+## Referência Node e componentes
+
+
 - `server/index.js`: carrega ambiente privado; abre SQLite; cria Gemini, rotina diária, Instagram, backup cifrado, HTTP e ponte administrativa local. Timers são encerrados no shutdown.
 - `server/app.js`: prefixo BASE_PATH, CSP/Helmet, arquivos estáticos permitidos, rotas públicas e admin. API não tem cache HTTP. Painel público exige HTTPS + TOTP provisionado.
 - `server/db.js`: migrações idempotentes, WAL, timeout, índices e triggers de primeira publicação. `records.data` é JSON validado; revisions mantém curadoria.
