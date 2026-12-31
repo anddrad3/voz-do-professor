@@ -1,9 +1,8 @@
 # Nota 10 · desenvolvimento em codex/portal-6
 
-Produção separada. Revisão de termos por Matheus antes de implantar. Rascunhos editoriais sempre privados. Teste com contas sintéticas.
+Matheus aprovou os termos de 30/12/2026 e a implantação da versão 6.7.8. Publicada na HostGator no mesmo dia, às 21h42 de Brasília. Consulte o [registro da instalação e retorno](contexto/MIGRACAO-HOSTGATOR.md).
 
-Próxima etapa: Revisar os termos com Matheus antes da implantação. Conferir os rascunhos em separado.
-
+Próxima etapa editorial · revisar a linguagem simples, os títulos e os resumos da fila privada. A aprovação dos termos não autoriza publicar os 185 rascunhos.
 
 ## Fases
 
@@ -19,7 +18,7 @@ Próxima etapa: Revisar os termos com Matheus antes da implantação. Conferir o
 
 ## Cadastro e sessão
 
-O valor registration validado contra public/data/municipios.json é guardado separadamente em metadata, por registro de conta. Não faz parte do perfil privado cifrado. Somente a sessão da própria conta recebe a localidade. Relatórios retornam totais atuais, sem cruzar com filtros, e juntam grupos menores que cinco em Outras. A exclusão regular da conta também retira a chave. Contas anteriores podem preencher depois. Versão de termos 2026-12-30 aguarda revisão do Matheus. QR gerado no navegador com qrcode, sem chamadas externas. Não capture a tela de ativação.
+O valor registration validado contra public/data/municipios.json é guardado separadamente em metadata, por registro de conta. Não faz parte do perfil privado cifrado. Somente a sessão da própria conta recebe a localidade. Relatórios retornam totais atuais, sem cruzar com filtros, e juntam grupos menores que cinco em Outras. A exclusão regular da conta também retira a chave. Contas anteriores podem preencher depois. Termos 2026-12-30 aprovados e acessíveis em [Transparência](https://vozdoprofessor.com.br/#/termos) e no cadastro. QR gerado no navegador com qrcode, sem chamadas externas. Não capture a tela de ativação.
 
 Verificação de gestos em Chromium com toque emulado a 360 e 390 px. Falta conferir Safari e Android físicos. O código de e-mail é testado por transporte simulado.
 
@@ -38,4 +37,6 @@ Execute node scripts/revisao-editorial.mjs CATALOGO.json PROPOSTAS.json com os a
 
 ## Entrega
 
-Candidata da série 6.7 separada da instalação 6.6.2. Leia shared/terms.js para validar o texto do cadastro e o tratamento de dados. O guia é gerado por scripts/build-guide.py. As capturas privadas de referência e da candidata ficam em tmp/hostgator, com prefixos antes- e depois-. O envio de códigos foi exercitado com transporte simulado. Conferir no destino a entrega real de e-mail, o segundo fator nos aplicativos, leitores de tela e celulares reais. O compartilhamento só prepara os links e metadados. O cache e a imagem efetiva dependem da plataforma externa. Sem envio de mensagem de teste a terceiros.
+O pacote de a6ae1d66c54a substituiu 2c58fb41cae6. No domínio oficial, conferimos os termos sem login, o menu da conta e, a 390 px, a expansão do texto no cadastro, o convite de login em Relatos, o mapa com vagas e os links de Transparência. Console sem erros nessa passagem. O formulário não foi enviado. Os ensaios locais de primeiro toque também passaram em 20 repetições por motor no WebKit e Firefox a 390 px. Um erro de página no Firefox em rodada anterior não voltou a ocorrer na repetição.
+
+O texto vigente está em shared/terms.js. O guia é gerado por scripts/build-guide.py. As capturas privadas de referência e da candidata ficam em tmp/hostgator, com prefixos antes- e depois-. O envio de códigos foi exercitado com transporte simulado. Conferir no destino a entrega real de e-mail, o segundo fator nos aplicativos, leitores de tela e celulares reais. O compartilhamento só prepara os links e metadados. O cache e a imagem efetiva dependem da plataforma externa. Sem envio de mensagem de teste a terceiros.

@@ -14,6 +14,6 @@ Durante a Atualização Japonesa, leia também `docs/AI_MEMORY.md`. Plano modula
 - Não delegue tarefas sem autorização explícita do usuário.
 
 ## Nota 10
-Consulte docs/NOTA-10.md. Localidade do cadastro ou perfil nunca determina conteúdo nem preenche filtros. Selo I.A e toque longo para brincar. Sem modal de termos. Contadores exigem aceite da versão na conta. Exemplos de relatos são exclusivos de teste. Não publique os termos antes da revisão de Matheus.
+Consulte docs/NOTA-10.md. Localidade do cadastro ou perfil nunca determina conteúdo nem preenche filtros. Selo I.A e toque longo para brincar. Sem modal de termos. Contadores exigem aceite da versão na conta. Exemplos de relatos são exclusivos de teste. Matheus aprovou os termos de 30/12/2026 e a implantação 6.7.8. Novos textos exigem nova revisão. A aprovação não inclui os rascunhos editoriais.
 
 Para validar o frontend da raiz, use VITE_BASE_PATH=/ antes do build. Rode scripts/test-nota-10.mjs com Chrome e usuários sintéticos. O pacote com páginas usa --site e tmp/hostgator/root-portal. Não confunda o selftest sem --site com uma instalação. A fila em tmp/revisao não pertence ao pacote.

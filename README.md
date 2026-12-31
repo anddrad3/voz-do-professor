@@ -2,7 +2,7 @@
 
 Portal educacional de Matheus da Silva Andrade. Reúne notícias, legislação, escolas, oportunidades, relatos moderados e indicadores. [Site](https://vozdoprofessor.com.br/) · [Versão instalada](https://vozdoprofessor.com.br/api/versions) · [Histórico](CHANGELOG.md) · [Guia em PDF](public/guias/guia-voz-do-professor.pdf).
 
-## Portal 6.7 · em revisão
+## Portal 6.7.8 · publicado na HostGator
 
 A leitura é aberta. Visitantes têm uma consulta inicial à IA quando habilitada. Para continuar, salvar ou enviar relatos, entre na Minha Sala de Aula. O filtro geográfico só atua por escolha explícita e temporária. O município do cadastro é separado das buscas. [Estado das fases e testes](docs/NOTA-10.md) · [Arquitetura](docs/contexto/PORTAL6.md) · [Mapa dos módulos](docs/contexto/INDEX.md).
 

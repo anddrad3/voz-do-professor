@@ -1,5 +1,7 @@
 ## 30/12/2026 · 6.7.8 · Fase 9 · Guia do portal e histórico
 
+Publicada em 30/12/2026 às 21h42 de Brasília na HostGator. A versão [v6.7.8](https://github.com/anddrad3/voz-do-professor/tree/v6.7.8) reúne as nove fases da série 6.7 e os termos aprovados. Os rascunhos editoriais continuam privados.
+
 O guia de uso explica conta, termos, segurança, compartilhamento, relatos e busca em Trabalhos. A documentação registra como verificar e preparar cada versão antes de instalar. O toque que abre o Bigode não aciona o envio da pergunta vazia. A dica considera o espaço da tela após a montagem.
 
 ## 30/12/2026 · 6.7.7 · Fase 8 · Acessibilidade e validação
