@@ -348,3 +348,19 @@ Matheus aprovou os termos e o pacote. Implantação de código em app-v2, de 2c5
 - Às 22h15, heartbeat registrou daily-refresh, publish-next e social-refresh com sucesso. Isso não comprova publicação individual nem fornece permalink da Meta. Não repetir o envio.
 
 **Retorno de código** · cópia privada em runtime/before-2c58fb41cae6-to-a6ae1d66c54a/portal.zip, SHA-256 verificado 279f93f17c8997a810137615d941e254c74832cb57648127bbf3b1341f0880ff. Antes de retornar, preserve os dados novos e o pacote ativo, confira a versão implantada, a compatibilidade de dados e os efeitos dos termos no tratamento de consentimento. Use uma cópia do pacote anterior na pasta privada de recebimento com nome aceito pelo atualizador. Valide selftest, feed-check e check contra a versão ativa de 12 caracteres. Instale apenas após conferir o resultado e repita as verificações públicas e do agendador. Não substitua o SQLite por uma cópia antiga. Se a pasta de preservação de uma troca já existir, interrompa e preserve ambas as gerações separadamente antes de prosseguir.
+
+### 30/12/2026 · revisão do destino antes da retirada
+
+A cópia externa cifrada das 21h, conjunto privado hostgator-live-20261230, passou pela restauração em memória, integridade e chaves estrangeiras. Há 39 tabelas. Nenhum registro publicado continha a URL antiga do Voz no campo de dados. A edição das 08h atualizou quatro registros, incluindo uma notícia, sem gerar resumo novo. A fonte IFSP ficou indisponível e a execução foi parcial. [Três entregas oficiais confirmadas após o corte](INSTAGRAM.md), incluindo um Reel. O proprietário autorizou a retirada antes da validação real de recuperação de senha. O teste de recebimento e a eventual correção continuam pendentes.
+
+A tarefa antiga de consulta ao endpoint de saúde a cada 15 minutos foi removida pelo painel. A lista de tarefas ficou vazia. Não havia serviços adicionais na seção Services. A fila, os agendamentos do cPanel e o Render permanecem independentes.
+
+A configuração do antigo site e da tarefa foi guardada em uma reserva privada cifrada. O site Node 1091094 foi retirado, restando o PHP 1088593 do Ameríndia. Não há bancos MySQL ou PostgreSQL nessa conta. O caminho antigo do Voz, painel e API passam a retornar HTTP 404. Não há encaminhamento. Corrija links externos sob seu controle para usar https://vozdoprofessor.com.br/. Não altere o Ameríndia para recriar a rota.
+
+A reserva privada alwaysdata-voz-retirada-20261230 fica fora do Git e da pasta do projeto. São 26 partes cifradas, com manifesto, guia de recuperação e verificador offline. A conferência reconstruiu em memória o fluxo compactado de 432.718.907 bytes, percorreu 425.148 entradas e validou o conteúdo cifrado das configurações. Conferidos os hashes da cópia congelada, do banco antigo e do código de redirecionamento contra a origem antes da remoção. Não extraia no servidor ativo. O arquivo contém dados históricos exclusivos da origem. Para voltar uma versão do portal atual, siga o procedimento de retorno da HostGator e preserve os dados mais recentes.
+
+### Retirada concluída · 30/12/2026
+
+Após a confirmação do escopo, foi removida somente a pasta exclusiva do Voz, incluindo versões, arquivos de configuração, mídia, bases SQLite e backups antigos da aplicação. Nova conexão confirmou a ausência do diretório e do link. Sem alteração na conta, nos acessos compartilhados ou nas políticas de retenção do provedor.
+
+Conferência após a exclusão às 22h45 de Brasília. Ameríndia retornou HTTP 200 na página inicial, Territórios, Acervo e Sobre. O Voz na HostGator retornou HTTP 200 na página inicial, painel e API de versões, com diagnóstico operacional, 199 itens de catálogo e três publicações no dia. A recuperação de senha por e-mail permanece como teste posterior. Não usar o fluxo antigo de retorno entre provedores.

@@ -17,7 +17,7 @@ Use Node.js 24, npm e Git. Em uma cópia limpa, instale com `npm ci`, compile co
 
 ## Publicar com segurança
 
-O GitHub verifica o código. A implantação é separada. A HostGator executa Python CGI e SQLite. O Render Free gera os Reels. O Node local é referência para os contratos. O antigo endereço no Alwaysdata redireciona o Voz. Preserve o Ameríndia.
+O GitHub verifica o código. A implantação é separada. A HostGator executa Python CGI e SQLite. O Render Free gera os Reels. O Node local é referência para os contratos. O endereço antigo do Voz no Alwaysdata foi desativado. Use os links do domínio oficial. O Ameríndia permanece independente.
 
 1. Exija a revisão dos termos pelo Matheus e aprovação dos testes. Com Git limpo, VITE_BASE_PATH=/ e Python com cryptography e SQLite, rode `node scripts/version.mjs`, depois `npx --no-install vite build --outDir tmp/hostgator/root-portal`. Reserve o diretório anterior fora dessa saída antes da compilação.
 2. Execute `node hosting/plan-m/package.mjs --site`, `python tmp/hostgator/portal-check.zip selftest` e `node hosting/plan-m/check-backup.mjs`. Confira fontes com feed-check no ambiente autorizado. O ZIP não contém o banco. Verifique SHA-256 local e remoto.

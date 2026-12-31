@@ -1,3 +1,7 @@
+## 30/12/2026 · Infraestrutura · Encerramento do Voz no Alwaysdata
+
+Após conferir a cópia cifrada e a entrega de três publicações pelo ambiente novo, removemos a tarefa, o site e a pasta antiga do Voz. O endereço anterior deixou de redirecionar. [O portal](https://vozdoprofessor.com.br/) continua na versão 6.7.8 da HostGator. O Ameríndia permanece no Alwaysdata.
+
 ## 30/12/2026 · 6.7.8 · Fase 9 · Guia do portal e histórico
 
 Publicada em 30/12/2026 às 21h42 de Brasília na HostGator. A versão [v6.7.8](https://github.com/anddrad3/voz-do-professor/tree/v6.7.8) reúne as nove fases da série 6.7 e os termos aprovados. Os rascunhos editoriais continuam privados.
