@@ -75,7 +75,7 @@ try {
       });
     if (u.pathname === '/api/member/space') {
       if (r.request().method() === 'PUT') saved = r.request().postDataJSON().payload;
-      return r.fulfill({ json: { revision: 1, payload: saved } });
+      return r.fulfill({ json: { revision: 1, payload: saved, owner: true } });
     }
     if (u.pathname === '/api/member/inbox-key')
       return r.fulfill({ json: { keyId: 'fixture', publicKey } });
@@ -206,6 +206,8 @@ try {
   await go('perfil');
   await p.reload();
   await l('.room-editor').waitFor();
+  // Uma resposta antiga da sala não pode reativar a gestão.
+  assert.equal(await p.locator('.owner-panel, [data-owner-visibility], iframe[src*="gestao"]').count(), 0);
   assert.equal(await p.locator('.terms-gate').count(), 0);
   await settle();
   await l('[data-photo-editor]').click();

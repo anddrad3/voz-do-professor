@@ -23,11 +23,11 @@ def exercise(bundle):
         with closing(connect(file)) as db:
             db.executescript(bundle['schema'])
             db.execute("INSERT INTO metadata VALUES('site-settings-v2',?)",(json.dumps(dict(features=dict(members=True))),))
-            def call(path,method='GET',data=None,client=('', ''),expect=200,origin=cfg['origin']):
+            def call(path,method='GET',data=None,client=('', ''),expect=200,origin=cfg['origin'],ip='127.0.0.1'):
                 body=json.dumps(data or {}).encode()
                 env=dict(REQUEST_METHOD=method,REQUEST_URI='/api/'+path,HTTPS='on',
                     HTTP_HOST='isolated.invalid',HTTP_ORIGIN=origin,HTTP_COOKIE=client[0],HTTP_X_CSRF_TOKEN=client[1],
-                    REMOTE_ADDR='127.0.0.1',CONTENT_TYPE='application/json',CONTENT_LENGTH=str(len(body)))
+                    REMOTE_ADDR=ip,CONTENT_TYPE='application/json',CONTENT_LENGTH=str(len(body)))
                 try:
                     status,result,header=dispatch(db,rules,cfg,env,BytesIO(body))
                 except Failure as e:
@@ -136,9 +136,43 @@ def exercise(bundle):
             db.execute("INSERT INTO admin_factors VALUES('owner',?,-1)",(owner_secret,))
             _,owner=call('admin/auth/login','POST',dict(password=pw,code=otp(owner_secret,now()//30000)))
             c,person,_=create('caller3',429)
-            call('admin/dashboard',client=c,expect=401)
-            call('admin/community/inbox-key',client=c,expect=401)
-            call('admin/classroom-link','PUT',dict(username='caller3'),(owner[0],'wrong'),403)
+            # A legacy link must not alter the member response or authorization.
+            db.execute("INSERT INTO metadata VALUES('owner-classroom-id',?)",(person,))
+            assert 'owner' not in call('member/space',client=c)[0]
+            call('sala/gestao',client=c,expect=404)
+            assert not call('admin/auth/session',client=c)[0]['user']
+            ref=str(uuid.uuid4())
+            routes={
+                'GET':['dashboard','profile','settings','changelog','quality','views','automation',
+                       'costs','instagram','instagram/profile','discussion','community/inbox-key',
+                       'community/members','community/submissions','community/submissions/'+ref],
+                'POST':['auth/activity','auth/logout','automation/run','automation/pause',
+                        'instagram/profile/refresh','community/members/'+ref+'/remove',
+                        'community/submissions/'+ref+'/review'],
+                'PUT':['settings','profile','discussion/'+ref,'community/members/'+ref+'/status',
+                       'community/inbox-key'],
+                'DELETE':['stories/'+ref],
+            }
+            for kind in rules['schemas']:
+                routes['GET'].append('records/'+kind)
+                routes['POST'].append('records/'+kind)
+                routes['PUT'].append('records/'+kind+'/'+ref)
+            for method,paths in routes.items():
+                for path in paths:
+                    call('admin/'+path,method,{},c,401,ip='192.0.2.10')
+            from delivery import serve
+            for path in ('media/'+('a'*40)+'.jpg','instagram/sample/image',
+                         'instagram/media/avatar/image','instagram/media/123/image'):
+                env=dict(REQUEST_METHOD='GET',REQUEST_URI='/api/admin/'+path,HTTPS='on',
+                         HTTP_HOST='isolated.invalid',HTTP_COOKIE=c[0])
+                try:
+                    serve(db,rules,cfg,env,Path(folder))
+                except Failure as exc:
+                    if exc.status!=401:
+                        raise
+                else:
+                    raise AssertionError('private media')
+            call('admin/settings','PUT',{},(owner[0],'wrong'),403)
             def admin(route,method='GET',body=None,expect=200):
                 return call('admin/'+route,method,body,owner,expect)
             if admin('dashboard')[0]['views']['total']!=7 or admin('community/members')[0]['protected']!=1:
@@ -159,9 +193,8 @@ def exercise(bundle):
             settings=admin('settings')[0]
             admin('settings','PUT',dict(features=dict(settings['features'],ai=1)),400)
             admin('settings','PUT',dict(features=settings['features']))
-            admin('classroom-link','PUT',dict(username='caller3'))
-            if not call('member/space',client=c)[0]['owner']:
-                raise AssertionError('owner link')
+            admin('classroom-link',expect=404)
+            admin('classroom-link','PUT',dict(username='caller3'),404)
             for invalid in ['<script>', 'contato@example.invalid','www.example.invalid']:
                 call('member/comment','POST',dict(body=invalid,record='pub'),c,400)
             msg=dict(body='Participação na sala de aula',record='pub')
@@ -246,7 +279,6 @@ def exercise(bundle):
             for table in ('member_sessions','classroom_space','article_comments','member_vault','member_submissions'):
                 assert not db.execute('SELECT 1 FROM '+table+' WHERE member_id=?',(person,)).fetchone()
             assert db.execute("SELECT 1 FROM members WHERE username='caller1'").fetchone()
-            assert not admin('classroom-link')[0]['username']
             admin('auth/logout','POST')
             admin('dashboard',expect=401)
             print('OK management, isolation, settings, comments, review, anonymity, withdrawal and blocking')

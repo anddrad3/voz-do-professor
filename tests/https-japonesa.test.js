@@ -154,7 +154,10 @@ test('HTTPS isolado na subpasta com segundo fator, sessões separadas e expiraç
     null,
     201,
   );
-  assert.equal((await call('member/space',null,first)).data.owner,false);
+  assert.equal('owner' in (await call('member/space',null,first)).data,false);
+  await call('sala/gestao', null, first, 404);
+  await call('admin/dashboard', null, first, 403);
+  await call('admin/community/members', null, first, 403);
   const personal={payload:'{"favorites":[]}',revision:0,favorites:[]};
   assert.equal((await call('member/space',personal,first,200,'PUT')).data.revision,1);
   assert.equal((await call('member/space',null,first)).data.payload,personal.payload);

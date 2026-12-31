@@ -69,9 +69,12 @@ test('sala separada por conta, salvos, moderação e retirada', async (t) => {
     return res.json();
   };
   const pub = () => call('/api/discussion?id=n&read=1');
-  assert.equal((await call('/member/space')).owner, false);
-  await call('/owner/classroom-link', 'PUT', { username: 'a' });
-  assert.equal((await call('/member/space')).owner, true);
+  db.prepare("INSERT INTO metadata VALUES('owner-classroom-id','a')").run();
+  assert.equal('owner' in (await call('/member/space')), false);
+  for (const method of ['GET', 'PUT']) {
+    const removed = await fetch('http://127.0.0.1:' + server.address().port + '/owner/classroom-link', { method });
+    assert.equal(removed.status, 404);
+  }
   await call('/member/comment', 'POST', { record: 'n', body: 'Como faço para participar?' });
   assert.deepEqual((await pub()).rows, [{ id: 'n', comments: 0, saves: 1 }]);
   assert.equal((await pub()).items.length, 0);
