@@ -25,7 +25,6 @@ export function bootRoom(render) {
     account();
     document.querySelector('[data-story-editor]')?.replaceChildren();
     document.querySelector('#companion')?.remove();
-    document.querySelector('.owner-panel')?.remove();
   });
   if (location.hash !== '#/perfil')
     refreshMember()
@@ -44,7 +43,7 @@ export function bootRoom(render) {
     (e) => {
       start =
         e.touches.length === 1 &&
-        !e.target.closest('input,textarea,.leaflet-container,#companion,dialog,.owner-panel')
+        !e.target.closest('input,textarea,.leaflet-container,#companion,dialog')
           ? e.touches[0].clientY
           : null;
     },
@@ -196,22 +195,6 @@ export function mountPortal(main, area, id, render, { resizing = false } = {}) {
   }
   continueCatalog(main);
   void refreshDiscussion(main, area === 'detalhe' ? id : null);
-  const panel = main.querySelector('.owner-panel');
-  if (panel && state.owner) {
-    main.querySelector('[data-owner-visibility]').onchange = (e) => {
-      panel.hidden = !e.target.checked;
-      panel.open = false;
-      panel.querySelector('iframe')?.remove();
-      localStorage.setItem('voz-management', panel.hidden ? 'hidden' : 'show');
-    };
-    panel.ontoggle = () => {
-      if (panel.open && !panel.hidden && !panel.querySelector('iframe'))
-        panel.insertAdjacentHTML(
-          'beforeend',
-          `<iframe src="${import.meta.env.BASE_URL}api/sala/gestao" title="Gestão privada"></iframe>`,
-        );
-    };
-  }
   main
     .querySelector('[data-list-schools]')
     ?.addEventListener('click', () =>

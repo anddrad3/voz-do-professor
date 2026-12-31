@@ -278,13 +278,6 @@ async function render({ scrollTarget } = {}) {
         if (target) target.textContent = d.total.toLocaleString('pt-BR');
       } catch {}
     }, 15000);
-  if (tab === 'profile') {
-    const link = await request('/classroom-link');
-    main.insertAdjacentHTML(
-      'beforeend',
-      `<article class="card"><h2>Minha Sala de Aula</h2><p>Vincule o identificador exato da sua conta do portal. Só ela verá a gestão na sala. O login de proprietário e o autenticador continuam obrigatórios. Deixe em branco para desvincular.</p><form data-form="owner-link" class="stack">${field('username', 'Identificador da minha conta', link.username)}<button class="button">Salvar vínculo</button></form></article>`,
-    );
-  }
   if (tab === 'community') mountCommunity(request, render);
   if (tab === 'instagram') void mountInstagramPhone(request);
   enhanceNavigation(main);
@@ -453,20 +446,6 @@ document.addEventListener('submit', async (e) => {
   e.preventDefault();
   const v = Object.fromEntries(new FormData(form));
   try {
-    if (form.dataset.form === 'owner-link') {
-      const username = form.elements.username.value.trim();
-      if (
-        !confirm(
-          username
-            ? 'Vincular a gestão à conta ' + username + '?'
-            : 'Desvincular a gestão da sala?',
-        )
-      )
-        return;
-      await request('/classroom-link', { username }, 'PUT');
-      toast('Vínculo atualizado. Reabra a sala.');
-      return;
-    }
     if (form.dataset.form === 'ig-settings') {
       await request(
         '/instagram/settings',

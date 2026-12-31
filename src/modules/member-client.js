@@ -50,7 +50,6 @@ export function lockMember() {
   privateKey = null;
   publicKey = null;
   revision = 0;
-  state.owner = false;
   state.legacy = false;
   state.memberUser = null;
   state.vaultReady = false;
@@ -114,7 +113,6 @@ export async function syncClassroom() {
     if (epoch !== generation || owner !== session?.user?.id) return;
     applyPrivate(data);
     revision = result.revision;
-    state.owner = !!result.owner;
     state.legacy = !!result.legacy && !revision;
     state.vaultReady = true;
     window.dispatchEvent(new Event('classroom-loaded'));

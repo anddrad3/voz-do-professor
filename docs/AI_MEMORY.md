@@ -1,6 +1,6 @@
 # Voz do Professor · passagem de contexto
 
-Conta e IA · [base verificada e ordem de execução](contexto/CONTA-E-IA.md). Fase 0 restaurada em 31/12. Após a separação do painel, aguardar o proprietário confirmar o acesso. Preservar o único envio cifrado.
+Conta e IA · [base verificada e ordem de execução](contexto/CONTA-E-IA.md). Fase 0 restaurada em 31/12. Após a separação do painel, aguardar o proprietário confirmar o acesso. Preservar o histórico do único envio aprovado. Na cópia já não havia envelope de relato a abrir.
 
 Produção · HostGator app-v2 · 6.7.8 (a6ae1d66c54a), 30/12/2026 às 21h42 de Brasília. Termos aprovados e versão conferida em /api/versions. A tag v6.7.8 identifica o código instalado. Commits posteriores só de documentação não mudam o pacote. A implantação é manual. Versão anterior 6.6.2 (2c58fb41cae6), cópia verificada. Veja o fim de [implantação e retorno](contexto/MIGRACAO-HOSTGATOR.md).
 

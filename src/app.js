@@ -652,12 +652,19 @@ document.addEventListener('change', (e) => {
   }
   if (e.target.name === 'state') form.elements.city.value = '';
 });
+// A gestão possui página e sessão próprias. O hash é só um atalho.
+function openManagement() {
+  if (location.hash !== '#/gestao') return false;
+  location.replace(import.meta.env.BASE_URL + 'painel');
+  return true;
+}
 window.addEventListener('hashchange', async (event) => {
   if (hasEdits()) {
     history.replaceState(history.state, '', event.oldURL);
     if (!(await canLeave())) return;
     history.replaceState(history.state, '', event.newURL);
   }
+  if (openManagement()) return;
   state.catalogPage = 1;
   if (new URL(event.oldURL).hash.split('/')[1] !== location.hash.split('/')[1]) state.filters = {};
   const current = location.hash || '#/direitos';
@@ -673,11 +680,13 @@ window.addEventListener('pagehide', () => window.speechSynthesis?.cancel());
 window.addEventListener('storage', (e) => {
   if (e.key === 'voz-local-v2') location.reload();
 });
-installHeader(theme);
-bootRoom(render);
-collectTraffic();
-installPhotoEditor();
-installMotion();
-void render().catch((e) => {
-  document.querySelector('#main').innerHTML = empty('Servidor indisponível', e.message)+'<button class="button" data-action="retry">Tentar de novo</button>';
-});
+if (!openManagement()) {
+  installHeader(theme);
+  bootRoom(render);
+  collectTraffic();
+  installPhotoEditor();
+  installMotion();
+  void render().catch((e) => {
+    document.querySelector('#main').innerHTML = empty('Servidor indisponível', e.message)+'<button class="button" data-action="retry">Tentar de novo</button>';
+  });
+}

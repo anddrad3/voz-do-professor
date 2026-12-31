@@ -25,7 +25,7 @@ Repetir as contagens no fim. Agrupar records por kind e status, member_submissio
 ## Sequência
 
 1. Separar a gestão e aguardar confirmação de acesso do proprietário.
-2. Migrar a caixa cifrada antes de retirar o desbloqueio antigo. Há um envio para conferir.
+2. Migrar a caixa cifrada antes de retirar o desbloqueio antigo. O único envio foi aprovado, sem envelope remanescente. Recontar envelopes antes da migração.
 3. Verificar recuperação por e-mail. Depois implementar o cadastro com autenticador.
 4. Somente após essas verificações, recontar e solicitar confirmação específica antes de qualquer limpeza.
 5. Depois vêm a IA por pílulas, a navegação, o acabamento e a validação final.
