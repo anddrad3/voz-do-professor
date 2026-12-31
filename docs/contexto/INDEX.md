@@ -1,3 +1,5 @@
+**Conta e IA · 6.8** · [Base restaurada e etapas com confirmação](CONTA-E-IA.md). A gestão é separada da sala. Consulte também [Arquitetura](ARQUITETURA.md).
+
 **Nota 10 · 6.7** · [Andamento, revisão e evidências](../NOTA-10.md). Para a versão ativa use /api/versions.
 
 **Produção no Plano M** · [HostGator, Render, troca e retorno](MIGRACAO-HOSTGATOR.md). Veja a troca de 28/12 e as verificações posteriores ao final do guia. Confirme a versão em `/api/versions`. Os guias anteriores descrevem também a versão Node.

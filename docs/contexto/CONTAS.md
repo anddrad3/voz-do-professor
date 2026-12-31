@@ -1,5 +1,7 @@
 # Contas e moderação na Atualização Japonesa
 
+Na 6.8.0 a Sala não inclui painel nem vínculo de proprietário. A gestão mantém endereço e segundo fator próprios. [Separação e referência de dados](CONTA-E-IA.md). A entrega em produção usa sendmail na HostGator. Os trechos sobre SMTP da hospedagem antiga são históricos.
+
 No Portal 6.7 o cadastro exige código de e-mail, senha, município e UF válidos ou Exterior e aceite explícito da versão de shared/terms.js. O menu da conta abre por toque, foco ou mouse. O autenticador recebe QR local, link para o aplicativo ou chave manual. O navegador recorta a foto a 512 px e o usuário pode desfazer a remoção até salvar. Não invalidar imagens existentes.
 
 As tabelas anteriores são preservadas. A chave registration-city no conjunto de metadados é mantida por conta, separada do cofre. Nunca usar a cidade para escolher conteúdos. A primeira consulta visitante à IA é uma exceção controlada. Depois é necessário entrar. Ver [validação](../NOTA-10.md).

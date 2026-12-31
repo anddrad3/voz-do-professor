@@ -1,3 +1,7 @@
+## 31/12/2026 · 6.8.0 · Gestão independente
+
+O painel volta a ter acesso exclusivamente pela entrada administrativa. Foram removidos o vínculo, a moldura e o indicador administrativo da sala. Permanecem as credenciais e o autenticador próprios da gestão. [Diagnóstico e validação](docs/contexto/CONTA-E-IA.md).
+
 ## 30/12/2026 · Infraestrutura · Encerramento do Voz no Alwaysdata
 
 Após conferir a cópia cifrada e a entrega de três publicações pelo ambiente novo, removemos a tarefa, o site e a pasta antiga do Voz. O endereço anterior deixou de redirecionar. [O portal](https://vozdoprofessor.com.br/) continua na versão 6.7.8 da HostGator. O Ameríndia permanece no Alwaysdata.
