@@ -148,7 +148,6 @@ export function communityAdmin(db) {
         "DELETE FROM academic_entries WHERE member_id=? AND (status!='approved' OR kind IN ('profile','Perfil acadêmico'))",
       ).run(id);
       db.prepare('UPDATE academic_entries SET member_id=NULL WHERE member_id=?').run(id);
-      db.prepare("DELETE FROM metadata WHERE key='owner-classroom-id' AND value=?").run(id);
       db.prepare('UPDATE member_security_events SET member_id=NULL WHERE member_id=?').run(id);
       db.prepare("DELETE FROM metadata WHERE key=?").run('registration-city:'+id);
       db.prepare("DELETE FROM members WHERE id=? AND status='blocked'").run(id);

@@ -6,6 +6,12 @@ Em produção o CGI Python do Plano M usa SQLite. O painel HTTPS independente em
 
 A chave privada da caixa está dentro do envelope protegido em metadata, key owner-inbox-key. O navegador da gestão precisa da frase para abri-lo. A frase não é a senha da gestão. O remetente de cadastro e recuperação é configurado por hosting/plan-m/credentials.py e mailer.py usa o sendmail local da HostGator. A confirmação de entrega do fluxo de recuperação segue pendente.
 
+## Separação na 6.8.0
+
+O perfil deixa de consultar o vínculo e a API da sala não sinaliza propriedade. O metadado histórico permanece inerte para permitir retorno sem migração do banco. O caminho /painel e o atalho #/gestao usam a mesma página externa à sala. O CGI recusa a antiga moldura e as operações de vínculo. A política de enquadramento da gestão é DENY, com frame-ancestors 'none'. Somente o documento isolado da mascote mantém a própria permissão de moldura.
+
+A entrada e o estado de autenticação precisam responder antes do login. A consulta de sessão sem cookie administrativo retorna usuário nulo. Operações privadas passam pelo controle de sessão em web.py ou delivery.py para mídia. A referência Node usa requireAdmin e cookies separados. Não vincular autorização ao nome da conta.
+
 ## Referência Node e componentes
 
 

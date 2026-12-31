@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { readingHtml } from './modules/reading-html.js';
 import express from 'express';
-import { commentPublic, ownerId } from './modules/participation.js';
+import { commentPublic } from './modules/participation.js';
 import helmet from 'helmet';
 import compression from 'compression';
 import { resolve } from 'node:path';
@@ -130,23 +130,6 @@ export function createApp(
       next();
     });
   }
-  app.get('/api/sala/gestao', memberSession(db), (req, res) => {
-    if (
-      process.env.ADMIN_WEB_ENABLED !== 'true' ||
-      !settings(db).features.members ||
-      !req.member ||
-      req.member.id !== ownerId(db)
-    )
-      return res.sendStatus(404);
-    res.set({
-      'Content-Security-Policy': res
-        .get('Content-Security-Policy')
-        .replace("frame-ancestors 'none'", "frame-ancestors 'self'"),
-      'X-Frame-Options': 'SAMEORIGIN',
-      'Cache-Control': 'no-store',
-    });
-    res.sendFile(resolve(staticDir, 'admin.html'));
-  });
   app.use('/api', memberSession(db));
   commentPublic(app, db);
   app.use('/api/academic', academicPublic(db));

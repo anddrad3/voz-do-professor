@@ -34,9 +34,6 @@ const space = z
 const getArticle = (db, k) =>
   settings(db).features.content &&
   db.prepare("SELECT id FROM records WHERE kind='content' AND status='published' AND id=?").get(k);
-export function ownerId(db) {
-  return db.prepare("SELECT value FROM metadata WHERE key='owner-classroom-id'").get()?.value;
-}
 function keyFor(user) {
   const secret = loadMemberMfaKey();
   if (!secret) failure('Sincronização temporariamente indisponível.', 503);
@@ -127,7 +124,6 @@ export function participationMember(r, db, budget) {
   r.get('/space', (req, res) =>
     res.json({
       ...loadSpace(db, req.member.id),
-      owner: ownerId(db) === req.member.id,
       legacy: !!req.member.public_key,
     }),
   );
@@ -181,26 +177,6 @@ export function participationAdmin(r, db) {
             )
             .run(key);
     if (!result.changes) return res.sendStatus(404);
-    res.json({ ok: true });
-  });
-  r.get('/classroom-link', (req, res) =>
-    res.json({
-      username:
-        db.prepare('SELECT username FROM members WHERE id=?').get(ownerId(db) || '')?.username ||
-        '',
-    }),
-  );
-  r.put('/classroom-link', (req, res) => {
-    const name = z.string().trim().max(40).parse(req.body.username).toLowerCase();
-    const member = db
-      .prepare("SELECT id FROM members WHERE username=? AND status='active'")
-      .get(name);
-    if (name && !member) failure('Conta não encontrada.');
-    if (member)
-      db.prepare("INSERT OR REPLACE INTO metadata(key,value) VALUES('owner-classroom-id',?)").run(
-        member.id,
-      );
-    else db.prepare("DELETE FROM metadata WHERE key='owner-classroom-id'").run();
     res.json({ ok: true });
   });
 }

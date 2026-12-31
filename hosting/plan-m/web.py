@@ -240,7 +240,7 @@ def main(rules,folder,*,domain_probe=False):
             raise Failure(503,'Configuração indisponível.') from None
         with closing(connect(folder/'portal.sqlite')) as db:
             path=os.environ['REQUEST_URI'].partition('?')[0]
-            if (not path.startswith('/api/') or path=='/api/sala/gestao' or path.startswith('/api/admin/media/')
+            if (not path.startswith('/api/') or path.startswith('/api/admin/media/')
                     or path.startswith('/api/admin/instagram/') and path.endswith('/image')):
                 from delivery import serve
                 sys.stdout.buffer.write(serve(db,rules,cfg,os.environ,folder))

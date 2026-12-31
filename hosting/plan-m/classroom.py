@@ -48,8 +48,7 @@ def space(db,method,user,body,master):
     if method=='GET':
         blob=current['payload'] if current else None
         payload=cipher.decrypt(blob[:12],blob[28:]+blob[12:28],None).decode() if current else None
-        owner=bool(db.execute("SELECT 1 FROM metadata WHERE key='owner-classroom-id' AND value=?",(uid,)).fetchone())
-        return 200,dict(revision=revision,payload=payload,owner=owner,legacy=bool(user['public_key']))
+        return 200,dict(revision=revision,payload=payload,legacy=bool(user['public_key']))
     guard(method=='PUT' and set(body)=={'payload','revision','favorites'})
     guard(type(body['revision'])==int and body['revision']==revision,409)
     text,ids=body['payload'],body['favorites']

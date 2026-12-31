@@ -75,8 +75,8 @@ export function adminAuth(db) {
     );
     res.json(sessionTiming(db, req.session));
   });
-  r.post('/logout', (req, res) => {
-    if (req.session) db.prepare('DELETE FROM admin_sessions WHERE token=?').run(req.session.token);
+  r.post('/logout', requireAdmin, (req, res) => {
+    db.prepare('DELETE FROM admin_sessions WHERE token=?').run(req.session.token);
     res.clearCookie('voz_session', { path: cookiePath });
     res.json({ ok: true });
   });

@@ -78,21 +78,6 @@ def moderate(db,method,path,query,body,actor,rules):
              "UPDATE article_comments SET status='approved' WHERE id=? AND status='pending'")
         guard(db.execute(sql,(path.split('/')[1],)).rowcount,404)
         return dict(ok=True)
-    if path=='classroom-link':
-        if method=='GET':
-            row=db.execute("""SELECT username FROM members WHERE id=(
-               SELECT value FROM metadata WHERE key='owner-classroom-id')""").fetchone()
-            return dict(username=row[0] if row else '')
-        guard(method=='PUT' and set(body)=={'username'} and isinstance(body['username'],str))
-        name=body['username'].strip().lower()
-        guard(len(name)<=40)
-        if name:
-            user=db.execute("SELECT id FROM members WHERE username=? AND status='active'",(name,)).fetchone()
-            guard(user)
-            db.execute("INSERT OR REPLACE INTO metadata VALUES('owner-classroom-id',?)",(user[0],))
-        else:
-            db.execute("DELETE FROM metadata WHERE key='owner-classroom-id'")
-        return dict(ok=True)
     if path=='community/members' and method=='GET':
         page=page_number(query)
         return dict(page=page,total=count('members'),blocked=count("members WHERE status='blocked'"),
@@ -111,7 +96,6 @@ def moderate(db,method,path,query,body,actor,rules):
         # Owner transaction in web.py. Member foreign keys cascade, published works stay.
         db.execute("DELETE FROM academic_entries WHERE member_id=? AND (status!='approved' OR kind IN ('profile','Perfil acadêmico'))",(uid,))
         db.execute('UPDATE academic_entries SET member_id=NULL WHERE member_id=?',(uid,))
-        db.execute("DELETE FROM metadata WHERE key='owner-classroom-id' AND value=?",(uid,))
         db.execute('UPDATE member_security_events SET member_id=NULL WHERE member_id=?',(uid,))
         db.execute('DELETE FROM metadata WHERE key=?',('registration-city:'+uid,))
         guard(db.execute("DELETE FROM members WHERE id=? AND status='blocked'",(uid,)).rowcount==1,409)

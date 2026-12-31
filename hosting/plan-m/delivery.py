@@ -133,11 +133,10 @@ def serve(db,rules,cfg,env,folder):
     guard(env.get('HTTPS','').lower() in ('on','1') and 'https://'+env.get('HTTP_HOST','')==cfg['origin'],403)
     path=env['REQUEST_URI'].split('?',1)[0]
     cookies=SimpleCookie(env.get('HTTP_COOKIE',''))
-    def identity(owner):
-        name='voz_session' if owner else 'voz_member'
-        return session(db,owner,cookies[name].value if name in cookies else '',rules,cfg['mfaKey'])['user']
+    def authenticated_admin():
+        token=cookies['voz_session'].value if 'voz_session' in cookies else ''
+        return session(db,True,token,rules,cfg['mfaKey'])['user']
     flags=features(db,rules)
-    frame=False
     private=folder/'pages'
     content='text/html; charset=utf-8'
     media=re.fullmatch(r'/(media|api/admin/media)/([0-9a-f]{40}\.jpg)',path)
@@ -155,7 +154,7 @@ def serve(db,rules,cfg,env,folder):
         guard(body.startswith(b'\xff\xd8') and body.endswith(b'\xff\xd9'),404)
         content='image/jpeg'
     elif path.startswith('/api/admin/instagram/'):
-        guard(cfg.get('admin') and identity(True),401)
+        guard(cfg.get('admin') and authenticated_admin(),401)
         limit(db,'preview:'+env['REMOTE_ADDR'],240)
         body=preview(db,folder,path)
         content='image/jpeg'
@@ -166,7 +165,7 @@ def serve(db,rules,cfg,env,folder):
             guard(flags['content'],404)
             extra=" AND status='published' AND demo=0"
         else:
-            guard(cfg.get('admin') and identity(True),401)
+            guard(cfg.get('admin') and authenticated_admin(),401)
             extra=''
         file=folder/'media'/filename
         guard(db.execute("SELECT 1 FROM records WHERE kind='content' AND json_extract(data,'$.image')=?"+extra,
@@ -179,13 +178,8 @@ def serve(db,rules,cfg,env,folder):
         guard(flags[PDF[path]] or (PDF[path]=='voice' and flags['survey']),404)
         body=(private/path[1:]).read_bytes()
         content='application/pdf'
-    elif path in ('/painel','/painel/','/api/sala/gestao'):
+    elif path in ('/painel','/painel/'):
         guard(cfg.get('admin') and db.execute('SELECT 1 FROM admin_factors LIMIT 1').fetchone(),404)
-        frame=path=='/api/sala/gestao'
-        if frame:
-            user=identity(False)
-            guard(flags['members'] and user and db.execute(
-                "SELECT 1 FROM metadata WHERE key='owner-classroom-id' AND value=?",(user['id'],)).fetchone(),404)
         body=(private/'admin.html').read_bytes()
     else:
         guard(path=='/' or re.fullmatch(r'/leitura(?:/[a-zA-Z0-9_-]{1,100})?',path),404)
@@ -195,8 +189,8 @@ def serve(db,rules,cfg,env,folder):
              'X-Content-Type-Options: nosniff','Referrer-Policy: no-referrer',
              'Permissions-Policy: camera=(), microphone=(self), geolocation=(self), payment=(), usb=()',
              'Cache-Control: '+('public, max-age=3600' if path.startswith('/media/') else 'no-store'),
-             'X-Frame-Options: '+('SAMEORIGIN' if frame else 'DENY'),
-             'Content-Security-Policy: '+CSP+("'self'" if frame else "'none'")]
+             'X-Frame-Options: DENY',
+             'Content-Security-Policy: '+CSP+"'none'"]
     if download:
         headers.append('Content-Disposition: attachment; filename="voz-do-professor.jpg"')
     return ('\r\n'.join(headers)+'\r\n\r\n').encode()+(body if env['REQUEST_METHOD']=='GET' else b'')
