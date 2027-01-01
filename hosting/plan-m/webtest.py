@@ -111,16 +111,35 @@ def exercise(bundle):
             if call('member/space',client=b)[0]['payload'] is not None or call('member/space',client=a)[0]['payload']!=value['payload']:
                 raise AssertionError('cross-user space')
             ref=str(uuid.uuid4())
-            key=secrets.token_hex(32)
-            db.execute("INSERT INTO metadata VALUES('owner-inbox-key',?)",
-                       (json.dumps(dict(keyId=key,publicKey='X'*121,backup='private')),))
-            if 'backup' in call('member/inbox-key',client=a)[0]:
-                raise AssertionError('private field')
-            payload=dict(keyId=key,envelope=dict(version=1,algorithm='ECDH-P256-HKDF-SHA256-A256GCM',
-                         ephemeral='X'*121,salt='X'*43,iv='X'*16,ciphertext='X'*30,context=f'submission:{uid}:{ref}:{key}'))
+            from moderation import ec,ser,encode,hashes,HKDF,AESGCM
+            private=ec.generate_private_key(ec.SECP256R1())
+            cfg['inboxPath']=Path(folder).resolve()/'secret.env'
+            der=private.private_bytes(ser.Encoding.DER,ser.PrivateFormat.PKCS8,ser.NoEncryption())
+            cfg['inboxPath'].write_text('VDP_MODERATION_KEY='+encode(der),encoding='ascii')
+            cfg['inboxPath'].chmod(0o600)
+            db.execute("INSERT INTO metadata VALUES('owner-inbox-key','{}')")
+            info=call('member/inbox-key',client=a)[0]
+            assert set(info)=={'keyId','publicKey'}
+            story=dict(title='Formação docente',body='Relato sintético para homologação.',author='Remover',
+                       anonymous=True,consent=True,city='',state='',categories=['Saúde mental'])
+            def sealed(person,ref):
+                ctx='submission:'+person+':'+ref+':'+info['keyId']
+                sender=ec.generate_private_key(ec.SECP256R1())
+                salt,iv=os.urandom(32),os.urandom(12)
+                shared=sender.exchange(ec.ECDH(),private.public_key())
+                secret=HKDF(hashes.SHA256(),32,salt,('VDP-vault-v1|'+ctx).encode()).derive(shared)
+                encrypted=AESGCM(secret).encrypt(iv,json.dumps(story).encode(),ctx.encode())
+                return dict(keyId=info['keyId'],envelope=dict(version=1,algorithm='ECDH-P256-HKDF-SHA256-A256GCM',
+                    ephemeral=encode(sender.public_key().public_bytes(ser.Encoding.DER,ser.PublicFormat.SubjectPublicKeyInfo)),
+                    salt=encode(salt),iv=encode(iv),ciphertext=encode(encrypted),context=ctx))
+            payload=sealed(uid,ref)
             route='member/submissions/'+ref
             call(route,'POST',payload,b,400)
+            call(route,'POST',dict(payload,envelope=dict(payload['envelope'],iv='Z'*16)),a,400)
             call(route,'POST',payload,a,201)
+            db.execute("DELETE FROM metadata WHERE key='moderation-v2-id'")
+            call('member/inbox-key',client=a,expect=409)
+            db.execute("INSERT INTO metadata VALUES('moderation-v2-id',?)",(info['keyId'],))
             call(route+'/withdraw','POST',{},b,404)
             call(route+'/withdraw','POST',{},a)
             call('member/recover','POST',reg)
@@ -206,14 +225,22 @@ def exercise(bundle):
             story=dict(title='Formação docente',body='Relato sintético para homologação.',author='Remover',
                         anonymous=True,consent=True,city='',state='',categories=['Saúde mental'])
             new=str(uuid.uuid4())
-            payload['envelope']['context']=f'submission:{person}:{new}:{key}'
-            call('member/submissions/'+new,'POST',payload,c,201)
+            call('member/submissions/'+new,'POST',sealed(person,new),c,201)
             review='community/submissions/'+new
-            admin(review)
-            admin(review+'/review','POST',dict(action='approve',story=dict(story,consent=False)),400)
-            admin(review+'/review','POST',dict(action='approve',story=dict(story,categories=['invalid'])),400)
-            ref=admin(review+'/review','POST',dict(action='approve',story=story))[0]['recordId']
-            admin(review+'/review','POST',dict(action='approve',story=story),409)
+            admin('community/inbox-key',expect=404)
+            assert admin(review)[0]==dict(story=dict(story,author=''))
+            decision=dict(action='approve',privacyChecked=True,topicsChecked=True)
+            for bad in [dict(action='approve'),dict(decision,story=story),dict(decision,topicsChecked=1),
+                        dict(decision,privacyChecked=False),dict(decision,topicsChecked=False)]:
+                admin(review+'/review','POST',bad,400)
+            ref=admin(review+'/review','POST',decision)[0]['recordId']
+            admin(review+'/review','POST',decision,409)
+            denied=str(uuid.uuid4())
+            call('member/submissions/'+denied,'POST',sealed(person,denied),c,201)
+            admin('community/submissions/'+denied+'/review','POST',dict(action='reject',note='Teste'))
+            events=[json.loads(row[0]) for row in db.execute("SELECT event FROM member_security_events WHERE event LIKE '%moderation-v2%' ORDER BY id")]
+            assert events==[['moderation-v2','owner',new,'open'],['moderation-v2','owner',new,'approve'],
+                            ['moderation-v2','owner',denied,'reject']]
             if call('record/'+ref)[0]['author'] or admin('records/story')[0][0]['status']!='published':
                 raise AssertionError('anonymous story')
             call('member/submissions/'+new+'/withdraw','POST',{},c)

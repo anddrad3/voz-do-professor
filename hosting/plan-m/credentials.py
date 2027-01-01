@@ -78,6 +78,7 @@ def web_config(folder,root):
     private=read_vault(directory,require_meta=False)
     result=dict(origin=ORIGIN,contact='vozdoprofessoroficial@gmail.com',admin=settings['admin'],
                 schools=folder/'schools.sqlite',mfaKey=base64.b64decode(private['mfa'],validate=True))
+    result['inboxPath']=root/'moderation-v2'/'secret.env'
     for key in ('publisher','daily','social'):
         marker=root/(key+'-active')
         if settings['admin'] and marker.exists():

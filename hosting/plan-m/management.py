@@ -128,4 +128,4 @@ def handle_admin(db,method,path,query,body,state,rules,cfg):
         db.execute('DELETE FROM revisions WHERE record_id=?',(ref,))
         db.execute("DELETE FROM records WHERE id=? AND kind='story'",(ref,))
         return dict(ok=True)
-    return moderate(db,method,path,query,body,user['id'],rules)
+    return moderate(db,method,path,query,body,user['id'],rules,cfg.get('inboxPath'))

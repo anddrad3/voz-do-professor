@@ -207,7 +207,7 @@ def dispatch(db, rules, cfg, env, stream):
         current=session(db,False,raw,rules,key)
         if not current['user'] or current['user']['id']!=state['user']['id']:
             raise Failure(401,'Sessão encerrada.')
-        status,data=handle(db,method,action,body,current['user'],flags,key)
+        status,data=handle(db,method,action,body,current['user'],flags,key,rules,cfg.get('inboxPath'))
     return status,data,None
 
 

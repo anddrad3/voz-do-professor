@@ -63,7 +63,7 @@ def space(db,method,user,body,master):
     return 200,dict(revision=revision+1)
 
 
-def handle(db,method,action,body,identity,flags,master):
+def handle(db,method,action,body,identity,flags,master,rules,inbox_path):
     uid=identity['id']
     user=db.execute("SELECT * FROM members WHERE id=? AND status='active'",(uid,)).fetchone()
     guard(user,401)
@@ -91,10 +91,9 @@ def handle(db,method,action,body,identity,flags,master):
     if action=='submissions' and method=='GET':
         return 200,[dict(r) for r in db.execute("""SELECT id,status,created_at,reviewed_at,record_id,note
           FROM member_submissions WHERE member_id=? ORDER BY created_at DESC LIMIT 50""",(uid,))]
-    row=db.execute("SELECT value FROM metadata WHERE key='owner-inbox-key'").fetchone()
-    inbox=json.loads(row[0]) if row else None
     if action=='inbox-key' and method=='GET':
-        return 200,({k:inbox[k] for k in ('keyId','publicKey')} if inbox else None)
+        from moderation import identity as inbox_identity
+        return 200,inbox_identity(db,inbox_path)[1]
     match=re.fullmatch(r'(vault|submissions)/([a-fA-F0-9]{8}-(?:[a-fA-F0-9]{4}-){3}[a-fA-F0-9]{12})(/withdraw)?',action)
     guard(match,404)
     kind,item,withdraw=match.groups()
@@ -129,9 +128,13 @@ def handle(db,method,action,body,identity,flags,master):
                        (entry['record_id'],'member:'+uid,at))
         return 200,dict(ok=True)
     guard(flags['voice'],403)
+    from moderation import identity as inbox_identity, open_story
+    from community import checked_story
+    key,inbox=inbox_identity(db,inbox_path)
     guard(set(body)=={'keyId','envelope'} and inbox and body['keyId']==inbox['keyId'],409)
     value=envelope(body['envelope'],f"submission:{uid}:{item}:{body['keyId']}")
     guard(db.execute('SELECT count(*) FROM member_submissions WHERE member_id=? AND created_at>?',(uid,now()-86400000)).fetchone()[0]<3,429)
     guard(not db.execute('SELECT 1 FROM member_submissions WHERE id=?',(item,)).fetchone(),409)
+    checked_story(open_story(key,body['envelope'],uid,item),rules)
     db.execute('INSERT INTO member_submissions(id,member_id,envelope,created_at) VALUES(?,?,?,?)',(item,uid,value,now()))
     return 201,dict(id=item,status='pending')

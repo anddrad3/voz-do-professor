@@ -38,7 +38,7 @@ def page_number(query):
     return int(raw[0])
 
 
-def publish(db,data,actor,rules):
+def checked_story(data,rules):
     guard(type(data)==dict and set(data)=={'title','body','author','anonymous','categories','city','state','consent'})
     guard(type(data['anonymous'])==bool and data['consent'] is True)
     for field,lo,hi in [('title',3,240),('body',20,12000),('city',0,80),('author',0,100),('state',0,2)]:
@@ -51,7 +51,11 @@ def publish(db,data,actor,rules):
     guard(data['anonymous'] or data['author'])
     if data['anonymous']:
         data['author']=''
-    record={**rules['storyDefaults'],**data}
+    return data
+
+
+def publish(db,data,actor,rules):
+    record={**rules['storyDefaults'],**checked_story(data,rules)}
     ref=str(uuid.uuid4())
     at=datetime.now(timezone.utc).isoformat(timespec='milliseconds').replace('+00:00','Z')
     db.execute("""INSERT INTO records(id,kind,data,status,reviewer,reviewed_at,updated_at,demo)
@@ -63,7 +67,7 @@ def publish(db,data,actor,rules):
     return ref
 
 
-def moderate(db,method,path,query,body,actor,rules):
+def moderate(db,method,path,query,body,actor,rules,inbox_path):
     def rows(sql,*args):
         return [dict(r) for r in db.execute(sql,args)]
     def count(sql,*args):
@@ -112,30 +116,35 @@ def moderate(db,method,path,query,body,actor,rules):
         db.execute('INSERT INTO member_security_events(member_id,event,created_at) VALUES(?,?,?)',
                    (uid,'owner:'+status,now()))
         return dict(ok=True)
-    if path=='community/inbox-key':
-        row=db.execute("SELECT value FROM metadata WHERE key='owner-inbox-key'").fetchone()
-        if method=='GET':
-            return json.loads(row[0]) if row else None
-        # Migrating an existing installation. Never create a new key over the existing identity.
-        raise Failure(409,'Preserve a chave de moderação da origem.')
     if method=='GET' and path=='community/submissions':
         status=query.get('status',['pending'])
         guard(len(status)==1 and status[0] in ('pending','approved','rejected','withdrawn'))
-        return rows("""SELECT id,member_id,status,created_at,record_id,note FROM member_submissions
+        return rows("""SELECT id,status,created_at,record_id,note FROM member_submissions
            WHERE status=? ORDER BY created_at DESC,id LIMIT 51 OFFSET ?""",status[0],(page_number(query)-1)*50)
-    if method=='GET' and re.fullmatch('community/submissions/'+UUID,path):
-        row=db.execute("SELECT * FROM member_submissions WHERE id=? AND status='pending'",(path.split('/')[2],)).fetchone()
-        guard(row,404)
-        return dict(row,envelope=json.loads(row['envelope']))
-    if method=='POST' and re.fullmatch('community/submissions/'+UUID+'/review',path):
+    reading=method=='GET' and re.fullmatch('community/submissions/'+UUID,path)
+    deciding=method=='POST' and re.fullmatch('community/submissions/'+UUID+'/review',path)
+    if reading or deciding:
+        from moderation import identity,open_story,log_event
         uid=path.split('/')[2]
+        row=db.execute("SELECT * FROM member_submissions WHERE id=? AND status='pending'",(uid,)).fetchone()
+        guard(row,404 if reading else 409)
+        key,_=identity(db,inbox_path)
+        story=checked_story(open_story(key,json.loads(row['envelope']),row['member_id'],uid),rules)
+        if reading:
+            log_event(db,actor,uid,'open')
+            return dict(story=story)
+        action=body.get('action')
         note=body.get('note','')
-        guard(set(body)<={'action','note','story'} and body.get('action') in ('approve','reject')
-              and isinstance(note,str) and len(note)<=500)
-        guard(count("member_submissions WHERE id=? AND status='pending'",uid),409)
-        approved=body['action']=='approve'
-        ref=publish(db,body.get('story'),actor,rules) if approved else None
-        db.execute("""UPDATE member_submissions SET status=?,envelope='null',reviewed_at=?,record_id=?,note=?
-            WHERE id=? AND status='pending'""",('approved' if approved else 'rejected',now(),ref,note,uid))
+        guard(action in ('approve','reject') and isinstance(note,str) and len(note)<=500)
+        if action=='approve':
+            guard(set(body)=={'action','privacyChecked','topicsChecked'} and
+                  body['privacyChecked'] is True and body['topicsChecked'] is True)
+            ref=publish(db,story,actor,rules)
+        else:
+            guard(set(body)<={'action','note'})
+            ref=None
+        guard(db.execute("""UPDATE member_submissions SET status=?,envelope='null',reviewed_at=?,record_id=?,note=?
+            WHERE id=? AND status='pending'""",('approved' if ref else 'rejected',now(),ref,note,uid)).rowcount,409)
+        log_event(db,actor,uid,action)
         return dict(ok=True,recordId=ref)
     raise Failure(404,'Área indisponível.')
