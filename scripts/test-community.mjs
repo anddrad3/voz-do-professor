@@ -6,7 +6,7 @@ const { chromium } = await import(
     .href
 );
 import { once } from 'node:events';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, generateKeyPairSync } from 'node:crypto';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
 const executablePath = process.env.CHROME_PATH;
@@ -19,6 +19,7 @@ process.env = {
   ADMIN_WEB_ENABLED: 'false',
   DEMO_MODE: 'false',
   AI_ENABLED: 'false',
+  VDP_MODERATION_KEY: generateKeyPairSync('ec', {namedCurve:'prime256v1'}).privateKey.export({type:'pkcs8',format:'der'}).toString('base64url'),
 };
 const { openDatabase } = await import('../server/db.js');
 const { createApp, createAdminApp } = await import('../server/app.js');
@@ -35,7 +36,6 @@ setFeatures(db, {
 });
 const secret = () => randomBytes(24).toString('hex');
 const password = secret() + 'aA1!',
-  phrase = secret(),
   phrase2 = secret();
 db.prepare('INSERT INTO admin_users VALUES(?,?,?)').run(
   'owner',
@@ -125,9 +125,8 @@ try {
   await fill(o, '[data-form=login]', { password });
   await click(o, '[data-form=login] button');
   await click(o, '[data-tab=community]:visible');
-  await fill(o, '[data-inbox]', { phrase, confirm: phrase });
-  await click(o, '[data-inbox] button');
-  await o.waitForSelector('[data-op=lock]');
+  await o.waitForSelector('.review-filter');
+  assert.equal(await o.locator('[data-inbox]').count(), 0);
   await o.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await shot(o, 'community-empty');
   console.log('owner inbox ok');
@@ -226,11 +225,12 @@ try {
   await p.waitForSelector('[data-member-withdraw]');
   console.log('submitted');
   await click(o, '[data-tab=community]:visible');
-  await click(o, '[data-op=read]');
-  await click(o, '[data-preview] input');
+  await click(o, '[data-read]');
+  await click(o, '[name=privacyChecked]');
+  await click(o, '[name=topicsChecked]');
   await shot(o, 'preview');
-  await click(o, '[data-op=approve]');
-  await o.waitForSelector('[data-op=read]', { state: 'detached' });
+  await click(o, '[data-decision=approve]');
+  await o.waitForSelector('[data-read]', { state: 'detached', timeout: 12000 });
   console.log('approved');
   await p.reload();
   await p.waitForSelector('[data-member-withdraw]');
