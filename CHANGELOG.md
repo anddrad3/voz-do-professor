@@ -1,3 +1,7 @@
+## 01/01/2027 · 6.8.3 · Recuperação em etapas no Plano M
+
+Tela Conta, E-mail, Autenticador e Nova senha. Contas sem segundo fator passam do e-mail à senha. A solicitação oferece reenvio após 60 segundos. A senha alterada encerra as sessões e dispara uma tentativa de aviso. A segunda revisão dos Termos do dia exige novo aceite. [Diagnóstico e limitações](docs/contexto/CONTA-E-IA.md).
+
 ## 01/01/2027 · 6.8.2 · Histórico de relatos
 
 Em Comunidade, a etapa Aprovados registra a decisão. Na sala e na gestão o link para ler o relato aparece somente quando existe um registro público correspondente. Nenhuma alteração de dados nem de termos.

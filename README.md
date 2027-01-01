@@ -2,9 +2,9 @@
 
 Portal educacional de Matheus da Silva Andrade. Reúne notícias, legislação, escolas, oportunidades, relatos moderados e indicadores. [Site](https://vozdoprofessor.com.br/) · [Versão instalada](https://vozdoprofessor.com.br/api/versions) · [Histórico](CHANGELOG.md) · [Guia em PDF](public/guias/guia-voz-do-professor.pdf).
 
-## Portal 6.8.2 · moderação de relatos
+## Portal 6.8.3 · moderação e recuperação de acesso
 
-Minha Sala de Aula é o espaço dos professores. O proprietário acessa a gestão separadamente com autenticador. Consulte [Conta e IA](docs/contexto/CONTA-E-IA.md) para acompanhar as etapas.
+Minha Sala de Aula é o espaço dos professores. Na [recuperação de senha](https://vozdoprofessor.com.br/#/perfil/senha), contas antigas começam pelo e-mail cadastrado. O código do e-mail vale por 15 minutos. A troca mantém o autenticador e encerra as sessões. O proprietário acessa a gestão separadamente com autenticador. Consulte [Conta e IA](docs/contexto/CONTA-E-IA.md) para acompanhar as etapas.
 
 A leitura é aberta. Visitantes têm uma consulta inicial à IA quando habilitada. Para continuar, salvar ou enviar relatos, entre na Minha Sala de Aula. O filtro geográfico só atua por escolha explícita e temporária. O município do cadastro é separado das buscas. [Estado das fases e testes](docs/NOTA-10.md) · [Arquitetura](docs/contexto/PORTAL6.md) · [Mapa dos módulos](docs/contexto/INDEX.md).
 

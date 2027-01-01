@@ -26,7 +26,15 @@ Validar a implantação também com `node --test tests/https-japonesa.test.js` a
 
 Para preservar os relatos em análise, siga o guia de moderação. Sem a chave privada eles ficam irrecuperáveis.
 
-## E-mail e senhas · .13
+## Recuperação de acesso · 6.8.3 na HostGator
+
+A API em hosting/plan-m/recovery.py aceita apenas POST com origem do portal. O cliente member-recovery.js mantém o protocolo temporário em memória. O servidor gira o comprovante de cada etapa e guarda a impressão do comprovante, HMAC do código e endereço cifrado. Uma nova emissão invalida o código anterior e o prazo total é de 15 minutos. Há cinco tentativas por etapa, além de limites por rede, conta e entrada. Resposta inicial uniforme com tempo mínimo de 1,25 s. O sendmail da hospedagem é síncrono e pode ultrapassar esse tempo. Não assumir igualdade exata de latências. Se o envio inicial falhar, a autorização expira sem revelar se existe conta.
+
+O cadastro verificado e a troca de senha guardam o endereço em metadata sob mail-v2 por membro, com AES-GCM, nonce aleatório, chave derivada com separação de finalidade e contexto por conta. Manter o segredo do serviço de e-mail junto às cópias privadas de recuperação. Não substituí-lo sem migrar as assinaturas e os endereços cifrados primeiro. Para as contas antigas, a busca por e-mail testa a assinatura conjunta já existente, sem recuperar o endereço anterior a partir dela. Se mais de uma conta antiga compartilha o endereço, não há seleção automática. Não registrar novos endereços duplicados. A rotina custa uma comparação por conta na pesquisa por e-mail. Avaliar índice privado antes de aumentar o volume.
+
+Ao alterar a senha, as sessões são revogadas, o segundo fator previamente configurado permanece e o portal tenta enviar um alerta. Se o aviso falhar, a interface informa que a troca foi concluída. A gestão usa outro fluxo. Em reversão anterior à 6.8.3 suspender a recuperação até garantir uma versão compatível com a exigência do segundo fator.
+
+## E-mail e senhas · .13 · histórico Node
 - Cadastro e recuperação exigem identificador e endereço. O servidor guarda HMAC do par com chave privada independente. O código numérico de 8 dígitos dura 10 minutos, aceita cinco tentativas e é consumido uma vez. Limites por endereço, identificador, rede e serviço. Sem SMTP, cadastro e recuperação falham de forma explícita, login continua disponível. O administrador usa fluxo separado.
 - Configuração privada no servidor: MEMBER_MAIL_FROM (Gmail), MEMBER_MAIL_APP_PASSWORD (senha de app exclusiva com verificação em duas etapas), MEMBER_MAIL_KEY (chave independente de alta entropia com ao menos 32 caracteres, guardar junto ao backup protegido). Não trocar a chave sem plano de recadastramento. SMTP TLS 465. Sem cobrança contratada pelo portal. Confirmar elegibilidade e testar entrega antes de ativar. https://support.google.com/accounts/answer/185833
 - Senha nova de 8 a 128 caracteres com maiúscula, minúscula, algarismo e símbolo. Sugestão aleatória local de 18 caracteres. A frase privada do cofre não é recuperável pelo e-mail.

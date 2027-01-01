@@ -45,6 +45,14 @@ Em 01/01/2027 a cópia final também confirmou zero pendências e nenhum envelop
 
 Passaram 190 testes de Node, três de Python, verificação de sintaxe, build na raiz, os testes de navegador de Nota 10 e do leitor em Chrome com dimensões simuladas. O primeiro ensaio no Linux detectou que o teste de configuração não previa inboxPath. A correção exigiu o caminho privado exato. O segundo ensaio passou na HostGator e nas duas branches no GitHub Actions. [Instalação](MIGRACAO-HOSTGATOR.md). Não houve teste em aparelho físico.
 
+## Fase 3 · 6.8.3
+
+Ensaio inicial em 01/01/2027, pacote exato d50f47c58477 com SQLite em memória e entrega simulada. Os dois pedidos isolados por nome ou e-mail retornaram 400. A causa era a exigência simultânea dos dois campos e a existência de somente uma assinatura conjunta no banco. Com ambos o código valia 10 minutos, a senha foi trocada, as duas sessões caíram, a repetição foi recusada e a senha antiga deixou de funcionar. Não havia aviso de alteração nem conferência do segundo fator durante a troca. Não foi diagnosticada falha de entrega real com esse teste.
+
+Matheus aprovou a redação sobre e-mail e a publicação após testes. A versão 2027-01-01.2 exige novo aceite. A rota #/perfil/senha usa [recuperação do Plano M](CONTAS.md) e os quatro passos do protótipo. Sem fator ativo, não se exige um código que a pessoa nunca configurou. Não fazer limpeza por causa dessa exceção. A emissão dos oito códigos faz parte da fase 4. A versão local Express permanece referência e usa o formulário anterior, sem anunciar recoverySteps. Testar a versão de produção com o pacote CGI.
+
+Validações locais em dados sintéticos com selftest do pacote e node scripts/test-recovery.mjs após o build para /. A interface usa respostas simuladas e Chrome em 390, 768, 1366 e 1920 px. O CGI testa expiração, reenvio, reuso, limites, sessão, cofre pessoal separado, autenticação e aviso simulado. Pendente entrega cronometrada em caixas de teste autorizadas Gmail, Outlook e institucional e percurso completo em celular físico. Não declarar a etapa homologada nem iniciar a limpeza de contas.
+
 ## Sequência
 
 1. Separar a gestão e aguardar confirmação de acesso do proprietário.
