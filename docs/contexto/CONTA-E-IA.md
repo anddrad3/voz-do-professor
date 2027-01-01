@@ -29,7 +29,11 @@ Código 65d0b446adac. O atalho #/gestao aponta para /painel. A Sala não oferece
 - 190 testes Node e 3 testes Python aprovados. O teste de timeout do Instagram falhou na virada do ano ao comparar a fila de hoje com uma publicação simulada no passado. O teste passou a usar uma só linha do tempo. Nenhuma publicação real foi tentada.
 - Verificação do GitHub aprovada em main e codex/portal-6 para 65d0b44. O selftest do pacote com páginas passou em ambiente isolado, incluindo a recusa de sessão docente na gestão. Chrome local com toques simulados em 360 e 390 px validou o perfil e o envio cifrado com dados de teste.
 - Pacote privado tmp/hostgator/vdp-680-65d0b44.zip, SHA-256 d861ab292deb5462a4de295f0bf0a5ea6de57945550ec4dca0831dd405b92b67. Compilação limpa na raiz. Esquema e arquivos fixos do instalador idênticos à 6.7.8. Descartar a candidatura de 6c6d3d6.
-- Implantação confirmada às 12h47 de Brasília. Ver [testes e retorno](MIGRACAO-HOSTGATOR.md#versão-680). Falta Matheus confirmar o login com seu segundo fator. Manter a fase 2 em espera.
+- Implantação confirmada às 12h47 de Brasília. Ver [testes e retorno](MIGRACAO-HOSTGATOR.md#versão-680). Matheus confirmou a entrada pelo painel em 01/01/2027.
+
+## Fase 2 · preparação em 01/01/2027
+
+O proprietário confirmou o login independente e aprovou a mudança de texto sobre cifragem, a nova coleta de aceite e a publicação após testes. A cópia cifrada conta-ia-f2-20270101 de 12h50 foi conferida por SHA-256, restaurada em memória e passou em integrity_check e foreign_key_check. Confirmado um envio aprovado, nenhum pendente e zero envelopes de moderação em todos os estados. O conteúdo aprovado não deve ser convertido nem recriado. Não há texto privado antigo para abrir com frase neste marco. Se essa condição mudar, parar e preservar os novos envios.
 
 ## Sequência
 
