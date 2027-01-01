@@ -5,7 +5,7 @@ const time = (value) =>
   h(new Date(value).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }));
 const labels = {
   pending: 'Em análise',
-  approved: 'Publicados',
+  approved: 'Aprovados',
   rejected: 'Recusados',
   withdrawn: 'Retirados',
 };
@@ -90,7 +90,7 @@ export function mountReader(root, rows, request, render, alive) {
           active = row.id;
         } else {
           reader.innerHTML = `<small>${time(row.created_at)}</small><h3>${labels[row.status]}</h3>
-          <p>${h(row.note || 'O texto privado foi descartado ao concluir esta etapa.')}</p>
+          <p>${h(row.note || (row.status === 'approved' && !row.record_id ? 'A aprovação ficou registrada, mas o relato não está disponível no portal.' : 'O texto privado foi descartado ao concluir esta etapa.'))}</p>
           ${row.status === 'approved' && row.record_id ? '<a class="button" href="' + new URL(import.meta.env.BASE_URL, location.origin).pathname + '#/detalhe/' + encodeURIComponent(row.record_id) + '" target="_blank" rel="noopener">Ver publicação</a>' : ''}`;
         }
         reader.focus({ preventScroll: true });

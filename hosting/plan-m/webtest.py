@@ -243,6 +243,15 @@ def exercise(bundle):
                             ['moderation-v2','owner',denied,'reject']]
             if call('record/'+ref)[0]['author'] or admin('records/story')[0][0]['status']!='published':
                 raise AssertionError('anonymous story')
+            from community import moderate
+            def check_visible(expected):
+                result=moderate(db,'GET','community/submissions',dict(status=['approved']),{},'owner',rules,cfg['inboxPath'])
+                assert next(r for r in result if r['id']==new)['record_id']==expected
+                assert next(r for r in call('member/submissions',client=c)[0] if r['id']==new)['record_id']==expected
+            check_visible(ref)
+            db.execute('UPDATE member_submissions SET record_id=? WHERE id=?',(str(uuid.uuid4()),new))
+            check_visible(None)
+            db.execute('UPDATE member_submissions SET record_id=? WHERE id=?',(ref,new))
             call('member/submissions/'+new+'/withdraw','POST',{},c)
             call('record/'+ref,expect=404)
             admin('records/'+ref+'/publish','POST',dict(attestation=True),409)

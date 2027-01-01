@@ -119,7 +119,9 @@ def moderate(db,method,path,query,body,actor,rules,inbox_path):
     if method=='GET' and path=='community/submissions':
         status=query.get('status',['pending'])
         guard(len(status)==1 and status[0] in ('pending','approved','rejected','withdrawn'))
-        return rows("""SELECT id,status,created_at,record_id,note FROM member_submissions
+        return rows("""SELECT id,status,created_at,
+          (SELECT r.id FROM records r WHERE r.id=member_submissions.record_id
+           AND r.kind='story' AND r.status='published' AND r.demo=0) AS record_id,note FROM member_submissions
            WHERE status=? ORDER BY created_at DESC,id LIMIT 51 OFFSET ?""",status[0],(page_number(query)-1)*50)
     reading=method=='GET' and re.fullmatch('community/submissions/'+UUID,path)
     deciding=method=='POST' and re.fullmatch('community/submissions/'+UUID+'/review',path)

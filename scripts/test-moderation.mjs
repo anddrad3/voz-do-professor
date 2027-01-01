@@ -31,6 +31,8 @@ try {
     const request = async (path, data) => {
       if (path.includes('members?'))
         return { total: 0, active: 0, protected: 0, blocked: 0, pending: 1, items: [] };
+      if (path.includes('?status=approved'))
+        return [{ id: 'previous', created_at: Date.now(), status: 'approved', record_id: null }];
       if (path.includes('?status='))
         return [{ id: 'test-only', created_at: Date.now(), status: 'pending' }];
       if (path.endsWith('/review')) {
@@ -97,6 +99,10 @@ try {
     action: 'reject',
     note: 'Revisar o texto',
   });
+  await p.click('[data-value=approved]');
+  await p.click('[data-read=previous]');
+  assert.equal(await p.locator('[data-reader] a').count(), 0);
+  assert.match(await p.locator('[data-reader]').innerText(), /não está disponível/);
   console.log(
     'Caixa aprovada em 390, 768, 1366 e 1920 px. Conferências, destaques, cancelamento, troca de tela, aprovação e recusa OK.',
   );

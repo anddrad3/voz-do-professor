@@ -89,7 +89,9 @@ def handle(db,method,action,body,identity,flags,master,rules,inbox_path):
         return 200,[dict(r) for r in db.execute("""SELECT id,revision,updated_at FROM member_vault
           WHERE member_id=? ORDER BY updated_at DESC LIMIT 200""",(uid,))]
     if action=='submissions' and method=='GET':
-        return 200,[dict(r) for r in db.execute("""SELECT id,status,created_at,reviewed_at,record_id,note
+        return 200,[dict(r) for r in db.execute("""SELECT id,status,created_at,reviewed_at,
+          (SELECT r.id FROM records r WHERE r.id=member_submissions.record_id
+           AND r.kind='story' AND r.status='published' AND r.demo=0) AS record_id,note
           FROM member_submissions WHERE member_id=? ORDER BY created_at DESC LIMIT 50""",(uid,))]
     if action=='inbox-key' and method=='GET':
         from moderation import identity as inbox_identity

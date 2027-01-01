@@ -7,7 +7,7 @@ import { sealPrivate } from '../../shared/private-vault.js';
 import { memberRequest } from './member-client.js';
 const labels = {
   pending: 'Em moderação',
-  approved: 'Publicado',
+  approved: 'Aprovado',
   rejected: 'Não aprovado',
   withdrawn: 'Retirado a seu pedido',
 };
@@ -20,7 +20,7 @@ export async function submissionForm() {
 }
 export async function submissionStatus() {
   const rows = await memberRequest('/submissions');
-  return `<section class="card"><h2>Meus envios</h2>${rows.length ? rows.map((r) => `<article><strong>${h(labels[r.status])}</strong><p>${h(new Date(r.created_at).toLocaleString('pt-BR'))}</p>${r.note ? `<p>${h(r.note)}</p>` : ''}${r.record_id && r.status === 'approved' ? `<a href="#/detalhe/${encodeURIComponent(r.record_id)}">Ver publicação</a>` : ''}${['pending', 'approved'].includes(r.status) ? `<button class="button small" data-member-withdraw="${h(r.id)}">Retirar autorização</button>` : ''}</article>`).join('') : '<p>Nenhum relato enviado.</p>'}</section>`;
+  return `<section class="card"><h2>Meus envios</h2>${rows.length ? rows.map((r) => `<article><strong>${h(labels[r.status])}</strong>${r.status==='approved' && !r.record_id ? '<p>Este relato não está disponível no portal.</p>' : ''}<p>${h(new Date(r.created_at).toLocaleString('pt-BR'))}</p>${r.note ? `<p>${h(r.note)}</p>` : ''}${r.record_id && r.status === 'approved' ? `<a href="#/detalhe/${encodeURIComponent(r.record_id)}">Ver publicação</a>` : ''}${['pending', 'approved'].includes(r.status) ? `<button class="button small" data-member-withdraw="${h(r.id)}">Retirar autorização</button>` : ''}</article>`).join('') : '<p>Nenhum relato enviado.</p>'}</section>`;
 }
 export async function submitStory(form) {
   const raw = new FormData(form),

@@ -288,6 +288,12 @@ test('fila privada, moderação, retirada, recuperação única, bloqueio e aces
   assert.equal(approval.code, 200);
   assert.equal((await call(owner, item + '/review', { action: 'approve', story })).code, 409);
   assert.equal((await call(null, '/records/story')).value.length, 1);
+  const visible = async () => (await call(a, '/member/submissions')).value[0].record_id;
+  assert.equal(await visible(), approval.value.recordId);
+  db.exec('SAVEPOINT check_hidden');
+  db.prepare('DELETE FROM records WHERE id=?').run(approval.value.recordId);
+  assert.equal(await visible(), null);
+  db.exec('ROLLBACK TO check_hidden; RELEASE check_hidden');
   assert.equal((await call(a, submit + id + '/withdraw', {})).code, 200);
   assert.equal((await call(null, '/records/story')).value.length, 0);
   assert.throws(() => publishRecord(db, approval.value.recordId, 'owner'), /retirada/);

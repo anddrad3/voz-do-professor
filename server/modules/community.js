@@ -39,7 +39,9 @@ export function memberSubmissions(db) {
     res.json(
       db
         .prepare(
-          'SELECT id,status,created_at,reviewed_at,record_id,note FROM member_submissions WHERE member_id=? ORDER BY created_at DESC LIMIT 50',
+          `SELECT id,status,created_at,reviewed_at,
+          (SELECT r.id FROM records r WHERE r.id=member_submissions.record_id
+           AND r.kind='story' AND r.status='published' AND r.demo=0) AS record_id,note FROM member_submissions WHERE member_id=? ORDER BY created_at DESC LIMIT 50`,
         )
         .all(req.member.id),
     ),
@@ -184,7 +186,9 @@ export function communityAdmin(db) {
     res.json(
       db
         .prepare(
-          'SELECT id,status,created_at,record_id,note FROM member_submissions WHERE status=? ORDER BY created_at DESC,id LIMIT 51 OFFSET ?',
+          `SELECT id,status,created_at,
+          (SELECT r.id FROM records r WHERE r.id=member_submissions.record_id
+           AND r.kind='story' AND r.status='published' AND r.demo=0) AS record_id,note FROM member_submissions WHERE status=? ORDER BY created_at DESC,id LIMIT 51 OFFSET ?`,
         )
         .all(status, (page - 1) * 50),
     );
