@@ -364,3 +364,11 @@ A reserva privada alwaysdata-voz-retirada-20261230 fica fora do Git e da pasta d
 Após a confirmação do escopo, foi removida somente a pasta exclusiva do Voz, incluindo versões, arquivos de configuração, mídia, bases SQLite e backups antigos da aplicação. Nova conexão confirmou a ausência do diretório e do link. Sem alteração na conta, nos acessos compartilhados ou nas políticas de retenção do provedor.
 
 Conferência após a exclusão às 22h45 de Brasília. Ameríndia retornou HTTP 200 na página inicial, Territórios, Acervo e Sobre. O Voz na HostGator retornou HTTP 200 na página inicial, painel e API de versões, com diagnóstico operacional, 199 itens de catálogo e três publicações no dia. A recuperação de senha por e-mail permanece como teste posterior. Não usar o fluxo antigo de retorno entre provedores.
+
+### Versão 6.8.0
+
+01/01/2027, 12h47 de Brasília. Instalado 65d0b446adac, tag v6.8.0. O SHA-256 do [pacote](CONTA-E-IA.md) conferiu antes e depois no cPanel. O selftest passou na HostGator. A consulta de fontes retornou itens de Franca, Câmara, Acre, EBC e Senado de 2026. IFSP e a consulta do Senado de 2027 ficaram indisponíveis naquele teste. A rotina editorial não mudou.
+
+O ensaio do upgrade.py validou 34 arquivos de recursos entre área pública e privada e duas páginas. A instalação preservou o SQLite, as credenciais e as tarefas. O pacote 6.7.8 está em runtime/before-a6ae1d66c54a-to-65d0b446adac/portal.zip com SHA-256 idêntico ao da versão anterior. Retorno de código requer ensaio com a versão ativa como origem e o pacote anterior conferido como destino. Não substituir o banco.
+
+Após sincronizar a data do marcador vazio went-live, /api/versions confirmou 6.8.0. Início, /painel e /api/health responderam 200. Conferência de SHA-256 dos recursos JS e CSS diretamente referenciados nas páginas (6 e 9 respectivamente). Painel sem enquadramento, sessão anônima sem usuário, dashboard privado 401 e antiga moldura 404. O teste com as credenciais do proprietário cabe ao próprio Matheus.

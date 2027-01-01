@@ -22,14 +22,14 @@ Conferência de SHA-256 idêntico na origem e no destino (784508 bytes). Restaur
 
 Repetir as contagens no fim. Agrupar records por kind e status, member_submissions por status, academic_entries por status. Contar MFA confirmado por mfa_secret não nulo. Em statistics_queries, traffic_monthly e page_views registrar COUNT(*) e SUM(total) separadamente. O histórico não é o catálogo atual. Novas publicações e tráfego podem mudar os totais.
 
-## Fase 1 · candidata 6.8.0, 01/01/2027
+## Fase 1 · publicada 6.8.0, 01/01/2027
 
 Código 65d0b446adac. O atalho #/gestao aponta para /painel. A Sala não oferece acesso administrativo mesmo recebendo o sinalizador antigo. A política das mídias privadas e os controles de sessão são verificados no servidor. Sem alteração de esquema, de contas ou de chaves.
 
 - 190 testes Node e 3 testes Python aprovados. O teste de timeout do Instagram falhou na virada do ano ao comparar a fila de hoje com uma publicação simulada no passado. O teste passou a usar uma só linha do tempo. Nenhuma publicação real foi tentada.
 - Verificação do GitHub aprovada em main e codex/portal-6 para 65d0b44. O selftest do pacote com páginas passou em ambiente isolado, incluindo a recusa de sessão docente na gestão. Chrome local com toques simulados em 360 e 390 px validou o perfil e o envio cifrado com dados de teste.
-- Candidato privado tmp/hostgator/vdp-680-65d0b44.zip, SHA-256 d861ab292deb5462a4de295f0bf0a5ea6de57945550ec4dca0831dd405b92b67. Compilação limpa na raiz. Esquema e arquivos fixos do instalador idênticos à 6.7.8. Descartar a candidatura de 6c6d3d6.
-- Sessão do cPanel expirada. Antes de instalar, conferir /api/versions, o hash do pacote, o selftest no servidor e upgrade.py check. Depois conferir a versão pública, a entrada anônima, a recusa da moldura antiga e aguardar Matheus confirmar o login com autenticador. Não criar tag de produção antes da instalação.
+- Pacote privado tmp/hostgator/vdp-680-65d0b44.zip, SHA-256 d861ab292deb5462a4de295f0bf0a5ea6de57945550ec4dca0831dd405b92b67. Compilação limpa na raiz. Esquema e arquivos fixos do instalador idênticos à 6.7.8. Descartar a candidatura de 6c6d3d6.
+- Implantação confirmada às 12h47 de Brasília. Ver [testes e retorno](MIGRACAO-HOSTGATOR.md#versão-680). Falta Matheus confirmar o login com seu segundo fator. Manter a fase 2 em espera.
 
 ## Sequência
 
