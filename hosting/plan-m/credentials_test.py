@@ -11,10 +11,43 @@ from cryptography.exceptions import InvalidTag
 from credentials import ORIGIN,import_config,read_vault,web_config
 
 
-def check_cgi(folder):
+def check_delivery(mail):
     from email import message_from_bytes,policy
     from unittest.mock import patch
     from mailer import deliver
+    with patch('mailer.subprocess.run') as send:
+        deliver(mail,'reader@example.invalid','12345678','reset')
+        args,kwargs=send.call_args
+        assert args==(['/sbin/sendmail','-oi','-f','acesso@vozdoprofessor.com.br','-t'],) and kwargs['check'] is True
+        msg=message_from_bytes(kwargs['input'],policy=policy.default)
+        assert msg['From'].addresses[0].addr_spec==args[0][3]
+        assert msg['From'].addresses[0].display_name=='Voz do Professor'
+        assert msg['Return-Path'] is None and 'recuperar sua senha' in msg.get_content()
+        try:
+            deliver(dict(mail,sender='other@example.invalid'),'reader@example.invalid','12345678','reset')
+        except ValueError:
+            pass
+        else:
+            raise AssertionError('unexpected envelope sender')
+        assert str(msg['To'])=='reader@example.invalid' and '12345678' in msg.get_content()
+        try:
+            deliver(mail,'a@example.invalid\nCc: b@example.invalid','12345678','reset')
+        except ValueError:
+            pass
+        else:
+            raise AssertionError('invalid address')
+        send.assert_called_once()
+        assert '15 minutos' in msg.get_content()
+        deliver(mail,'reader@example.invalid','98765432','register')
+        signup=message_from_bytes(send.call_args[1]['input'],policy=policy.default)
+        assert 'confirmar seu cadastro' in signup.get_content() and '10 minutos' in signup.get_content()
+        assert '98765432' in signup.get_content() and '98765432' not in signup['Subject']
+        deliver(mail,'reader@example.invalid',None,'changed')
+        changed=message_from_bytes(send.call_args[1]['input'],policy=policy.default)
+        assert 'Senha alterada' in str(changed['Subject']) and '12345678' not in changed.get_content()
+
+
+def check_cgi(folder):
     root=folder/'runtime'
     app=root/'app-v1'
     vault=folder/'cred-v1'
@@ -39,23 +72,7 @@ def check_cgi(folder):
     assert set(cfg)=={'origin','contact','admin','schools','mfaKey','mail','inboxPath'}
     assert cfg['inboxPath']==root/'moderation-v2'/'secret.env'
     assert len(cfg['mfaKey'])==32 and 'mail' not in load(mail=False) and 'ai' in load(ai=True)
-    with patch('mailer.subprocess.run') as send:
-        deliver(cfg['mail'],'reader@example.invalid','12345678','reset')
-        args,kwargs=send.call_args
-        assert args==(['/sbin/sendmail','-oi','-t'],) and kwargs['check'] is True
-        msg=message_from_bytes(kwargs['input'],policy=policy.default)
-        assert str(msg['To'])=='reader@example.invalid' and '12345678' in msg.get_content()
-        try:
-            deliver(cfg['mail'],'a@example.invalid\nCc: b@example.invalid','12345678','reset')
-        except ValueError:
-            pass
-        else:
-            raise AssertionError('invalid address')
-        send.assert_called_once()
-        assert '15 minutos' in msg.get_content()
-        deliver(cfg['mail'],'reader@example.invalid',None,'changed')
-        changed=message_from_bytes(send.call_args[1]['input'],policy=policy.default)
-        assert 'Senha alterada' in str(changed['Subject']) and '12345678' not in changed.get_content()
+    check_delivery(cfg['mail'])
     from switch_test import exercise as switch_test
     switch_test(app,folder)
     (vault/'vault').rename(folder/'vault')

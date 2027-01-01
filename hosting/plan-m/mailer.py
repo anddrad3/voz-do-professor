@@ -24,7 +24,7 @@ def deliver(mail, recipient, code, purpose):
             or len(recipient)>254 or not ADDRESS.fullmatch(recipient)):
         raise ValueError('Mensagem inválida')
     msg=EmailMessage()
-    msg['From']=mail['sender']
+    msg['From']='Voz do Professor <'+mail['sender']+'>'
     msg['To']=recipient
     msg['Date']=formatdate(localtime=False)
     msg['Message-ID']=make_msgid(domain='vozdoprofessor.com.br')
@@ -35,12 +35,16 @@ def deliver(mail, recipient, code, purpose):
                         'Nunca informe códigos por e-mail.')
     else:
         ttl=15 if purpose=='reset' else 10
-        msg.set_content(f'Seu código é {code}. Válido por {ttl} minutos para um único uso. '
-                        'Não compartilhe. Se você não fez este pedido, ignore a mensagem.')
+        action='recuperar sua senha' if purpose=='reset' else 'confirmar seu cadastro'
+        msg.set_content(f'Você solicitou um código para {action} no Voz do Professor.\n\n'
+                        f'Seu código é {code}. Ele vale por {ttl} minutos e só pode ser usado uma vez.\n\n'
+                        'Digite o código apenas em vozdoprofessor.com.br. Não o compartilhe com ninguém. '
+                        'Se você não fez esse pedido, ignore esta mensagem.\n')
     if mail.get('transport')=='local':
         if mail['sender']!='acesso@vozdoprofessor.com.br':
             raise ValueError('Remetente inválido')
-        subprocess.run(['/sbin/sendmail','-oi','-t'],input=msg.as_bytes(policy=SMTP),
+        # Envelope fixo e alinhado ao From. Nunca derive -f de dados do formulário.
+        subprocess.run(['/sbin/sendmail','-oi','-f',mail['sender'],'-t'],input=msg.as_bytes(policy=SMTP),
                        env={'PATH':'/usr/bin:/bin'},stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
                        check=True,timeout=12)
         return
