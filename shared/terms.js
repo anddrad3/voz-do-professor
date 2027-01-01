@@ -1,4 +1,4 @@
-export const TERMS_VERSION = '2027-01-01';
+export const TERMS_VERSION = '2027-01-01.2';
 export const MODERATION_NOTICE =
   'O relato é cifrado no seu dispositivo e permanece cifrado no banco durante a análise. Depois de entrar com o autenticador, a gestão autorizada pode ler o texto com uma chave protegida no servidor. Registramos quem abriu, aprovou ou recusou o envio e quando, sem copiar o texto no registro de acesso. A gestão pode associar o envio à conta. O anonimato vale para a publicação. Após a aprovação, o texto fica público.';
 export const TERMS = [
@@ -10,7 +10,7 @@ export const TERMS = [
     'Conteúdo e privacidade',
     'A localidade cadastrada não altera notícias, leis, vagas, escolas, sugestões ou resultados. Ela não é enviada automaticamente à IA. Para pesquisar por região, informe um lugar naquela consulta. A leitura é aberta. A contagem de visitas exige uma sessão com o aceite da versão atual destes termos.',
   ],
-  ['E-mail de recuperação','O e-mail informado no cadastro e na recuperação é enviado ao provedor de entrega da hospedagem para receber um código temporário. No banco da conta fica uma assinatura criptográfica vinculada ao identificador. O endereço não é exibido no seu perfil. Recuperar a senha não recupera a frase do cofre nem remove o autenticador.'],
+  ['E-mail de recuperação','Para recuperar o acesso, guardamos o e-mail verificado de forma cifrada e uma assinatura para localizar a conta. O servidor pode ler o endereço para enviar códigos e avisos de segurança pelo provedor de e-mail da hospedagem. O endereço não aparece no perfil. Contas antigas precisam confirmar o e-mail uma vez antes de usar apenas o identificador. Trocar a senha encerra as sessões, preserva o autenticador e não recupera a frase do cofre.'],
   [
     'Comentários e participação',
     'Os comentários passam por filtros e moderação antes de se tornarem públicos. A gestão pode vinculá-los à conta. Não publique informações pessoais, ofensas, ameaças ou conteúdo ilícito.',
