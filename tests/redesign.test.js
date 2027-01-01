@@ -92,7 +92,10 @@ test('Instagram não gera publicação sem foto autorizada', async () => {
     process.env = saved;
   }
 });
-test('Instagram: timeout após envio não provoca segundo POST', async () => {
+test('Instagram: timeout após envio não provoca segundo POST', async (t) => {
+  // A fila, o publicador e a resposta simulada da Meta usam a mesma linha do tempo.
+  const sentAt = '2027-01-01T14:00:00Z';
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse(sentAt) });
   const db = openDatabase(':memory:');
   activateInstagram(db, { mode: 'api' });
   put(db, 'new', 'published', {
@@ -122,23 +125,22 @@ test('Instagram: timeout após envio não provoca segundo POST', async () => {
           caption: postCaption(
             fixture('new', { image: 'a'.repeat(40) + '.jpg', imageCredit: 'Equipe editorial' }),
           ),
-          timestamp: '2027-01-01T14:00:00Z',
+          timestamp: sentAt,
           permalink: 'https://www.instagram.com/p/example/',
         },
       ],
     }),
   };
-  let at = Date.parse('2027-01-01T14:00:00Z');
   const runner = createInstagram(db, {
     meta,
-    clock: () => at,
+    clock: () => Date.now(),
     renderImage: (r, path) => renderPost(r, path, { photoPath: 'public/instagram-profile.jpg' }),
   });
   try {
     await runner.tick();
     assert.equal(calls, 1);
     assert.equal(db.prepare('SELECT status FROM instagram_queue').get().status, 'uncertain');
-    at += 600000;
+    t.mock.timers.tick(600000);
     await runner.tick();
     assert.equal(calls, 1);
     assert.equal(db.prepare('SELECT status FROM instagram_queue').get().status, 'published');
