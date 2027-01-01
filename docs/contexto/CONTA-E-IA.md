@@ -53,6 +53,12 @@ Matheus aprovou a redação sobre e-mail e a publicação após testes. A versã
 
 Validações locais em dados sintéticos com selftest do pacote e node scripts/test-recovery.mjs após o build para /. A interface usa respostas simuladas e Chrome em 390, 768, 1366 e 1920 px. O CGI testa expiração, reenvio, reuso, limites, sessão, cofre pessoal separado, autenticação e aviso simulado. Pendente entrega cronometrada em caixas de teste autorizadas Gmail, Outlook e institucional e percurso completo em celular físico. Não declarar a etapa homologada nem iniciar a limpeza de contas.
 
+### Protocolo para encerrar a fase 3
+
+1. Reservar contas de teste do responsável em Gmail, Outlook e provedor institucional, sem usar credenciais pessoais de terceiros. Cronometrar da solicitação até a chegada. Verificar spam e Promoções, cabeçalhos de autenticação e aviso de troca. Não colocar endereços, senhas ou códigos em logs. No celular físico e no computador testar os passos da matriz original. Não usar o painel administrativo para redefinir credenciais de teste.
+2. Em 01/01 o DNS público tinha MX, SPF e DKIM no seletor default. A consulta a _dmarc retornou NXDOMAIN. Isso não identifica por si só a causa de uma falha de entrega. Nenhuma zona foi alterada. Para diagnosticar, no cPanel abrir Entregabilidade de e-mail, selecionar vozdoprofessor.com.br e conferir os registros sugeridos. Comparar com uma mensagem real recebida. Consultar a [orientação de entrega da HostGator](https://suporte.hostgator.com.br/hc/pt-br/articles/30819749206547).
+3. Se for necessário corrigir um TXT após a verificação, salvar o valor anterior, abrir Editor de Zona DNS → Gerenciar no domínio, filtrar TXT e editar apenas a entrada confirmada. Se ausente, usar Adicionar Registro, selecionar TXT, informar nome e conteúdo validados, salvar e conferir em DNS público. Não duplicar SPF, não mexer em MX e não impor bloqueio DMARC sem verificar remetentes. [Instruções da HostGator](https://suporte.hostgator.com.br/hc/pt-br/articles/30813120385427).
+
 ## Sequência
 
 1. Separar a gestão e aguardar confirmação de acesso do proprietário.

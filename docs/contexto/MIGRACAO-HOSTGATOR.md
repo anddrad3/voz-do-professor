@@ -384,3 +384,9 @@ Ensaio de 34 recursos e duas páginas, esquema SQLite sem mudanças. SHA-256 dos
 Em 01/01/2027 às 17h47 de Brasília, d50f47c58477, tag v6.8.2. Ensaio de 32 recursos e duas páginas. A versão pública conferiu, início, painel e saúde 200, fila e dashboard anônimos 401. Pacote anterior em runtime/before-6f495b9e69df-to-d50f47c58477/portal.zip. Ambos os SHA-256 conferidos após a troca. Retorno apenas de código pelo mesmo processo de ensaio, sem restaurar banco ou trocar a chave.
 
 A contagem após a instalação confirmou três contas, um envio aprovado, nenhum pendente e nenhum registro público vinculado. Esse resultado também aparece nas cópias prévias de 31/12 e 01/01. A sessão real da gestão expirou após a conferência da 6.8.1. O tratamento de link ausente da 6.8.2 passou em testes automatizados de interface e servidor com dados sintéticos.
+
+### Versão 6.8.3
+
+Em 01/01/2027 às 17h58 de Brasília, 7248747c0505, tag v6.8.3. Cópia cifrada snapshots/conta-ia-f3-20270101 antes da troca, três contas. O backup da fase 3 passou pela verificação de gravação do snapshot no servidor. A restauração em ambiente isolado foi testada na base das fases anteriores. O pacote anterior está em runtime/before-d50f47c58477-to-7248747c0505/portal.zip. Ensaio de 34 recursos e duas páginas, SHA-256 de ambos os pacotes conferido. Antes de reverter, suspender a recuperação, manter banco atualizado e preservar os novos metadados e a chave do serviço de e-mail.
+
+As duas branches passaram no GitHub Actions no commit instalado. No portal, início, painel e saúde 200, dashboard privado 401. Versão e revisão de termos confirmadas. Conferidos o novo link e a primeira etapa no navegador. Duas solicitações de teste sem destinatário real retornaram a mesma mensagem 202, uma por endereço reservado e outra por identificador fictício. Essas respostas não comprovam entrega nem igualdade de tempo para contas existentes. Ver [protocolo de testes](CONTA-E-IA.md).
