@@ -1,5 +1,6 @@
 import {regionFields,validateSignup} from './registration.js';
 import './community.css';
+import { recoveryCard, submitRecovery } from './member-recovery.js';
 import { credentials } from './member-password.js';
 import { toast } from '../ui.js';
 import { h, field, check, notice } from '../ui.js';
@@ -53,10 +54,12 @@ export async function memberProfile(privateProfile) {
 async function content(privateProfile) {
   const auth = await refreshMember();
   if (!auth.user) {
+    if (auth.recoverySteps && location.hash.split('?')[0] === '#/perfil/senha')
+      return recoveryCard();
     const register = location.hash.split('?')[0] === '#/perfil/cadastro';
     const panel = register
       ? `<article class="card"><h2>Criar conta</h2><p>Escolha um identificador público sem dados pessoais. O e-mail é usado para confirmar a conta e recuperar a senha. A identidade pública de um relato é definida separadamente.</p><form data-form="member-register" class="stack" novalidate>${field('username', 'Novo identificador', '', 'text', 'required minlength="3" maxlength="40" autocomplete="username"')}${credentials('register')} ${regionFields()}<div class="signup-agree"><label><input type="checkbox" name="terms" required>Li e aceito os</label><button type="button" data-show-terms aria-expanded="false" aria-controls="signup-doc">Termos e Condições</button></div><section id="signup-doc" class="signup-terms" hidden>${TERMS.map(([k,v])=>`<h3>${h(k)}</h3><p>${h(v)}</p>`).join('')}</section><button class="button primary">Criar minha conta</button></form><a class="access-switch" href="#/perfil">Já tem uma conta? Entre</a></article>`
-      : `<article class="card"><h2>Entrar</h2><form data-form="member-login" class="stack">${field('username', 'Identificador de usuário', '', 'text', 'required autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="41" placeholder="Seu identificador, sem o e-mail"')}${field('password', 'Senha', '', 'password', 'required autocomplete="current-password" maxlength="128"')}${field('code', 'Código do autenticador, se ativado', '', 'text', 'inputmode="numeric" autocomplete="one-time-code" maxlength="8"')}<button class="button primary">Entrar</button></form><a class="access-switch" href="#/perfil/cadastro">Não tem uma conta? Crie a sua</a></article><details class="card"><summary>Esqueci minha senha</summary><p>Use o identificador e o e-mail do cadastro. O código troca a senha e encerra suas sessões. O segundo fator continua ativo se já estiver configurado.</p><form data-form="member-recover" class="stack">${field('username', 'Identificador', '', 'text', 'required autocomplete="username" minlength="3" maxlength="40"')}${credentials('reset')}<button class="button primary">Redefinir senha</button></form></details>`;
+      : `<article class="card"><h2>Entrar</h2><form data-form="member-login" class="stack">${field('username', 'Identificador de usuário', '', 'text', 'required autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="41" placeholder="Seu identificador, sem o e-mail"')}${field('password', 'Senha', '', 'password', 'required autocomplete="current-password" maxlength="128"')}${field('code', 'Código do autenticador, se ativado', '', 'text', 'inputmode="numeric" autocomplete="one-time-code" maxlength="8"')}<button class="button primary">Entrar</button></form><a class="access-switch" href="#/perfil/cadastro">Não tem uma conta? Crie a sua</a></article>${auth.recoverySteps ? '<a class="access-switch" href="#/perfil/senha">Esqueci minha senha</a>' : `<details class="card"><summary>Esqueci minha senha</summary><p>Use o identificador e o e-mail do cadastro. O código troca a senha e encerra suas sessões. O segundo fator continua ativo se já estiver configurado.</p><form data-form="member-recover" class="stack">${field('username', 'Identificador', '', 'text', 'required autocomplete="username" minlength="3" maxlength="40"')}${credentials('reset')}<button class="button primary">Redefinir senha</button></form></details>`}`;
     return `<header class="page-heading"><p class="eyebrow">Sua conta, seu conhecimento</p><h1>Minha Sala de Aula</h1><p>Leia o portal livremente. Entre para continuar usando a IA, guardar conteúdos e enviar relatos.</p></header><div class="single-access">${panel}</div>`;
   }
   try {
@@ -90,6 +93,10 @@ async function content(privateProfile) {
 }
 export async function submitMember(type, form) {
   if (!type.startsWith('member-')) return false;
+  if (type==='member-recovery') {
+    await submitRecovery(form);
+    return false;
+  }
   const data = Object.fromEntries(new FormData(form));
   let registration;
   if(['member-register','member-registration'].includes(type)){

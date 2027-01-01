@@ -6,7 +6,10 @@ export function credentials(purpose) {
  <button type="button" class="button small" data-mail="${purpose}">Enviar código por e-mail</button>
  <small role="status" data-mail-status>Informe seu identificador e e-mail para receber o código.</small>
  ${field('mailCode', 'Código recebido por e-mail', '', 'text', 'required inputmode="numeric" pattern="[0-9]{8}" maxlength="8" autocomplete="one-time-code"')}</div>
- <div class="pass-guide">${field('password', 'Nova senha', '', 'password', 'required minlength="8" maxlength="128" autocomplete="new-password" data-new-password aria-describedby="rules-' + purpose + '"')}
+${passwordFields(purpose)}`;
+}
+export function passwordFields(purpose) {
+  return `<div class="pass-guide">${field('password', 'Nova senha', '', 'password', 'required minlength="8" maxlength="128" autocomplete="new-password" data-new-password aria-describedby="rules-' + purpose + '"')}
  <div class="pass-meter" aria-hidden="true"></div><small id="rules-${purpose}" aria-live="polite">Use 8 ou mais caracteres, maiúscula, minúscula, número e símbolo.</small>
  <div class="form-actions"><button type="button" class="button small" data-suggest>Sugerir senha</button><button type="button" class="button small" data-reveal>Mostrar</button></div></div>`;
 }
