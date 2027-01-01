@@ -378,3 +378,9 @@ Após sincronizar a data do marcador vazio went-live, /api/versions confirmou 6.
 Instalada em 01/01/2027 às 13h07 de Brasília, commit 6f495b9e69df e tag v6.8.1. Ensaios no Plano M e no GitHub aprovados antes da troca. Cópia cifrada em snapshots/conta-ia-f2-final-20270101. A cópia inicial e a recuperação selada da chave foram conferidas em ambiente isolado, fora do repositório, em ~/.codex/private/voz-professor/conta-ia-f2-20270101. Ver [guarda da caixa](ARQUITETURA.md). Não sobrescrever o banco nem substituir a chave com relatos pendentes.
 
 Ensaio de 34 recursos e duas páginas, esquema SQLite sem mudanças. SHA-256 dos pacotes ativo e anterior conferidos após instalação. Código anterior guardado em runtime/before-65d0b446adac-to-6f495b9e69df/portal.zip. A versão pública corresponde ao commit e o início, painel e saúde retornaram 200. Sem sessão, dashboard e fila retornaram 401. O teste isolado de fontes obteve itens de Franca, Câmara, Acre, EBC e Senado de 2026. IFSP e Senado de 2027 indisponíveis no ensaio, como na versão anterior. Nenhuma mudança nas rotinas de publicação.
+
+### Versão 6.8.2
+
+Em 01/01/2027 às 17h47 de Brasília, d50f47c58477, tag v6.8.2. Ensaio de 32 recursos e duas páginas. A versão pública conferiu, início, painel e saúde 200, fila e dashboard anônimos 401. Pacote anterior em runtime/before-6f495b9e69df-to-d50f47c58477/portal.zip. Ambos os SHA-256 conferidos após a troca. Retorno apenas de código pelo mesmo processo de ensaio, sem restaurar banco ou trocar a chave.
+
+A contagem após a instalação confirmou três contas, um envio aprovado, nenhum pendente e nenhum registro público vinculado. Esse resultado também aparece nas cópias prévias de 31/12 e 01/01. A sessão real da gestão expirou após a conferência da 6.8.1. O tratamento de link ausente da 6.8.2 passou em testes automatizados de interface e servidor com dados sintéticos.
