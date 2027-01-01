@@ -1,8 +1,18 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '6.8.0';
+export const PLATFORM_VERSION = '6.8.1';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2027-01-01',
+    status: 'Em revisão',
+    commits: ['a83bf4e', '5624bf3', '0b60e7b', '8a1d63d', '4042669'],
+    title: 'Revisão de relatos na gestão',
+    changes: [
+      'Os relatos chegam cifrados à fila da gestão. Os Termos e a Transparência explicam como a equipe autorizada acessa e revisa cada envio antes de publicar.',
+    ],
+  },
+  {
+    version: '6.8.0',
     date: '2026-12-31',
     status: 'Em revisão',
     commits: ['cbbe68f', '197834e', 'bde587f', '39eba3d'],

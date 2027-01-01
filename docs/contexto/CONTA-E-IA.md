@@ -35,6 +35,10 @@ Código 65d0b446adac. O atalho #/gestao aponta para /painel. A Sala não oferece
 
 O proprietário confirmou o login independente e aprovou a mudança de texto sobre cifragem, a nova coleta de aceite e a publicação após testes. A cópia cifrada conta-ia-f2-20270101 de 12h50 foi conferida por SHA-256, restaurada em memória e passou em integrity_check e foreign_key_check. Confirmado um envio aprovado, nenhum pendente e zero envelopes de moderação em todos os estados. O conteúdo aprovado não deve ser convertido nem recriado. Não há texto privado antigo para abrir com frase neste marco. Se essa condição mudar, parar e preservar os novos envios.
 
+### Verificação da caixa
+
+A cópia de recuperação da nova chave foi selada e restaurada em memória, com confirmação da identidade pública. Os testes de servidor exercitam relatos sintéticos, isolamento de sessão e aprovação do conteúdo original. Após o build para /, executar node scripts/test-nota-10.mjs e node scripts/test-moderation.mjs. O segundo testa o leitor em quatro larguras, os destaques, as duas conferências e o cancelamento. Desfazer interrompe o envio durante oito segundos. Depois da publicação uma cópia externa pode existir.
+
 ## Sequência
 
 1. Separar a gestão e aguardar confirmação de acesso do proprietário.

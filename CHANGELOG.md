@@ -1,3 +1,7 @@
+## 01/01/2027 · 6.8.1 · Moderação na gestão
+
+Fila e leitor em Comunidade, alertas de identificação, duas conferências para publicar e oito segundos para desistir antes do envio. O painel preserva a autenticação independente. Os termos de 01/01/2027 pedem novo aceite. [Fluxo e recuperação da chave](docs/contexto/ARQUITETURA.md).
+
 ## 31/12/2026 · 6.8.0 · Gestão independente
 
 O painel volta a ter acesso exclusivamente pela entrada administrativa. Foram removidos o vínculo, a moldura e o indicador administrativo da sala. Permanecem as credenciais e o autenticador próprios da gestão. [Diagnóstico e validação](docs/contexto/CONTA-E-IA.md).

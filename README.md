@@ -2,7 +2,7 @@
 
 Portal educacional de Matheus da Silva Andrade. Reúne notícias, legislação, escolas, oportunidades, relatos moderados e indicadores. [Site](https://vozdoprofessor.com.br/) · [Versão instalada](https://vozdoprofessor.com.br/api/versions) · [Histórico](CHANGELOG.md) · [Guia em PDF](public/guias/guia-voz-do-professor.pdf).
 
-## Portal 6.8.0 · conta e gestão independentes
+## Portal 6.8.1 · moderação de relatos
 
 Minha Sala de Aula é o espaço dos professores. O proprietário acessa a gestão separadamente com autenticador. Consulte [Conta e IA](docs/contexto/CONTA-E-IA.md) para acompanhar as etapas.
 
@@ -29,7 +29,7 @@ O GitHub verifica o código. A implantação é separada. A HostGator executa Py
 
 O usuário aceita os termos vigentes no cadastro. Contas antigas continuam acessíveis. O aceite é verificado no servidor para contagem, com proteção adicional de DNT e GPC. Favoritos e perfil pertencem à conta. A foto é recortada no navegador. Os relatos seguem cifrados para moderação. O [formulário editável](public/formularios/voz-do-professor.pdf) é opcional. No envio por e-mail o remetente é conhecido pelo destinatário.
 
-O [painel do proprietário](https://vozdoprofessor.com.br/painel) exige senha e segundo fator. Não há atalho público. A frase de moderação abre a caixa de relatos separadamente. Não compartilhe credenciais, códigos ou frases. O orçamento vigente e as integrações não mudaram nesta edição.
+O [painel do proprietário](https://vozdoprofessor.com.br/painel) exige senha e segundo fator. Não há atalho público. Em Comunidade, a gestão lê os envios individualmente. Consulte o [guia de moderação](docs/contexto/ARQUITETURA.md) para preparar a chave privada antes do primeiro envio. Não compartilhe credenciais, códigos ou frases. O orçamento vigente e as integrações não mudaram nesta edição.
 
 Autoria e desenvolvimento de Matheus da Silva Andrade, mestrando em Planejamento e Análise de Políticas Públicas na Unesp, câmpus de Franca. Orientação do Prof. Dr. Genaro Alvarenga Fonseca.
 

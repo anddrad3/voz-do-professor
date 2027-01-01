@@ -1,5 +1,7 @@
 # Revisão defensiva da Atualização Japonesa
 
+Na 6.8.1 a leitura autorizada de relatos ocorre no servidor. A chave, a auditoria das decisões e o procedimento de troca estão no [guia de moderação](contexto/ARQUITETURA.md). As descrições das prévias abaixo são históricas.
+
 Escopo da prévia japonesa.2. Leitura do código, testes de contrato em SQLite isolado e fluxo em Chrome local. Não é certificação nem teste contra o serviço público. Guias de referência usados para organizar controles e retestes: [OWASP Top 10 2025](https://owasp.org/Top10/2025/), [autorização](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html), [injeção de instruções](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html) e [coleção indicada pelo proprietário](https://github.com/mukul975/Anthropic-Cybersecurity-Skills). Nenhuma ferramenta de terceiros dessa coleção foi instalada.
 
 | Área | Verificação e resultado | Limite ou ação pendente |

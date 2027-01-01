@@ -19,4 +19,4 @@ Consulte docs/NOTA-10.md. Localidade do cadastro ou perfil nunca determina conte
 Para validar o frontend da raiz, use VITE_BASE_PATH=/ antes do build. Rode scripts/test-nota-10.mjs com Chrome e usuários sintéticos. O pacote com páginas usa --site e tmp/hostgator/root-portal. Não confunda o selftest sem --site com uma instalação. A fila em tmp/revisao não pertence ao pacote.
 
 ## Conta e IA
-Consulte docs/contexto/CONTA-E-IA.md e docs/contexto/ARQUITETURA.md. Não vincule o painel a perfis. Aguardar confirmação pessoal de acesso ao painel no fim da fase 1 antes da próxima fase. Nenhuma limpeza de contas sem nova contagem e autorização específica.
+Consulte docs/contexto/CONTA-E-IA.md e docs/contexto/ARQUITETURA.md. Não vincule o painel a perfis. Matheus confirmou acesso à gestão e aprovou o texto de moderação e a publicação da 6.8.1 após testes em 01/01/2027. Preserve a chave da moderação v2 independentemente do banco. Fase 3 começa por testes de recuperação. Nenhuma limpeza de contas sem nova contagem e autorização específica.
