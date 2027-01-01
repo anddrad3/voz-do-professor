@@ -372,3 +372,9 @@ Conferência após a exclusão às 22h45 de Brasília. Ameríndia retornou HTTP 
 O ensaio do upgrade.py validou 34 arquivos de recursos entre área pública e privada e duas páginas. A instalação preservou o SQLite, as credenciais e as tarefas. O pacote 6.7.8 está em runtime/before-a6ae1d66c54a-to-65d0b446adac/portal.zip com SHA-256 idêntico ao da versão anterior. Retorno de código requer ensaio com a versão ativa como origem e o pacote anterior conferido como destino. Não substituir o banco.
 
 Após sincronizar a data do marcador vazio went-live, /api/versions confirmou 6.8.0. Início, /painel e /api/health responderam 200. Conferência de SHA-256 dos recursos JS e CSS diretamente referenciados nas páginas (6 e 9 respectivamente). Painel sem enquadramento, sessão anônima sem usuário, dashboard privado 401 e antiga moldura 404. O teste com as credenciais do proprietário cabe ao próprio Matheus.
+
+### Versão 6.8.1
+
+Instalada em 01/01/2027 às 13h07 de Brasília, commit 6f495b9e69df e tag v6.8.1. Ensaios no Plano M e no GitHub aprovados antes da troca. Cópia cifrada em snapshots/conta-ia-f2-final-20270101. A cópia inicial e a recuperação selada da chave foram conferidas em ambiente isolado, fora do repositório, em ~/.codex/private/voz-professor/conta-ia-f2-20270101. Ver [guarda da caixa](ARQUITETURA.md). Não sobrescrever o banco nem substituir a chave com relatos pendentes.
+
+Ensaio de 34 recursos e duas páginas, esquema SQLite sem mudanças. SHA-256 dos pacotes ativo e anterior conferidos após instalação. Código anterior guardado em runtime/before-65d0b446adac-to-6f495b9e69df/portal.zip. A versão pública corresponde ao commit e o início, painel e saúde retornaram 200. Sem sessão, dashboard e fila retornaram 401. O teste isolado de fontes obteve itens de Franca, Câmara, Acre, EBC e Senado de 2026. IFSP e Senado de 2027 indisponíveis no ensaio, como na versão anterior. Nenhuma mudança nas rotinas de publicação.

@@ -1,8 +1,8 @@
 # Voz do Professor · passagem de contexto
 
-Conta e IA · [base verificada e ordem de execução](contexto/CONTA-E-IA.md). Fase 0 restaurada em 31/12. 6.8.0 instalada. Matheus confirmou acesso ao painel e aprovou a redação dos termos da fase 2 e sua publicação após testes em 01/01/2027. Preservar o histórico do único envio aprovado. Na cópia já não havia envelope de relato a abrir.
+Conta e IA · [base e sequência](contexto/CONTA-E-IA.md). Fase 0 restaurada em 31/12. Matheus confirmou o acesso independente da fase 1. Fase 2 publicada com texto aprovado em 01/01/2027. A caixa em Comunidade abriu direto após o login do proprietário. Um envio aprovado preservado e zero pendentes. Guardar separadamente a chave de moderação v2 e os snapshots. Próxima fase 3 começa pelo teste de recuperação. Não limpar perfis.
 
-Produção · HostGator app-v2 · 6.8.0 (65d0b446adac), 01/01/2027 às 12h47 de Brasília, conferida em /api/versions. Tag v6.8.0 no código instalado. Mesmos termos de 30/12. Implantação manual. Versão anterior 6.7.8 (a6ae1d66c54a), cópia do pacote verificada. Veja o fim de [implantação e retorno](contexto/MIGRACAO-HOSTGATOR.md).
+Produção · HostGator app-v2 · 6.8.1 (6f495b9e69df), 01/01/2027 às 13h07 de Brasília, conferida em /api/versions. Tag v6.8.1. Termos de 01/01/2027. Implantação manual. Versão anterior 6.8.0 (65d0b446adac), cópia do pacote verificada. Veja o fim de [implantação e retorno](contexto/MIGRACAO-HOSTGATOR.md).
 
 [Nota 10](NOTA-10.md) · 185 rascunhos privados em tmp/revisao aguardam revisão individual. Não importar por lote. IFSP indisponível na consulta. Falta validar entrega real de e-mail, autenticador em aparelho físico e leitura assistiva. Cópia de 30/12 às 21h validada. Três publicações confirmadas pela Meta após o corte, incluindo um Reel com link novo. Veja [Instagram](contexto/INSTAGRAM.md). Preserve a fila e o Ameríndia. [Histórico](../CHANGELOG.md).
 

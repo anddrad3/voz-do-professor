@@ -39,6 +39,12 @@ O proprietário confirmou o login independente e aprovou a mudança de texto sob
 
 A cópia de recuperação da nova chave foi selada e restaurada em memória, com confirmação da identidade pública. Os testes de servidor exercitam relatos sintéticos, isolamento de sessão e aprovação do conteúdo original. Após o build para /, executar node scripts/test-nota-10.mjs e node scripts/test-moderation.mjs. O segundo testa o leitor em quatro larguras, os destaques, as duas conferências e o cancelamento. Desfazer interrompe o envio durante oito segundos. Depois da publicação uma cópia externa pode existir.
 
+### Resultado da fase 2 · 6.8.1
+
+Em 01/01/2027 a cópia final também confirmou zero pendências e nenhum envelope legado. Não havia texto cifrado a converter. Na gestão autenticada a fila abriu diretamente e o único publicado tinha link funcional. Total antes e depois de três contas e um envio aprovado. Nenhum relato real moderado como teste. Conferidos Termos e Transparência em produção. As operações de abrir texto privado e decidir foram exercitadas apenas em dados de teste. O realce aponta possíveis identificadores e exige revisão humana.
+
+Passaram 190 testes de Node, três de Python, verificação de sintaxe, build na raiz, os testes de navegador de Nota 10 e do leitor em Chrome com dimensões simuladas. O primeiro ensaio no Linux detectou que o teste de configuração não previa inboxPath. A correção exigiu o caminho privado exato. O segundo ensaio passou na HostGator e nas duas branches no GitHub Actions. [Instalação](MIGRACAO-HOSTGATOR.md). Não houve teste em aparelho físico.
+
 ## Sequência
 
 1. Separar a gestão e aguardar confirmação de acesso do proprietário.
