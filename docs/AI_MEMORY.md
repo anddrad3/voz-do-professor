@@ -1,6 +1,6 @@
 # Voz do Professor · passagem de contexto
 
-Conta e IA · [base e sequência](contexto/CONTA-E-IA.md). Fase 0 restaurada em 31/12. Matheus confirmou o acesso independente da fase 1. Fase 2 publicada com texto aprovado em 01/01/2027. A caixa em Comunidade abriu direto após o login do proprietário. Um envio aprovado preservado e zero pendentes. Guardar separadamente a chave de moderação v2 e os snapshots. Próxima fase 3 começa pelo teste de recuperação. Não limpar perfis.
+Conta e IA · [base e sequência](contexto/CONTA-E-IA.md). Fase 0 restaurada em 31/12. Matheus confirmou o acesso independente da fase 1. Fase 2 publicada com texto aprovado em 01/01/2027. A caixa em Comunidade abriu direto após o login do proprietário. Um registro de aprovação preservado e zero pendentes. Já na fase 0 faltavam publicação correspondente, revisão e envelope. Não republicar. A 6.8.2 corrige a indicação de disponibilidade. Guardar separadamente a chave de moderação v2 e os snapshots. Próxima fase 3 começa pelo teste de recuperação. Não limpar perfis.
 
 Produção · HostGator app-v2 · 6.8.1 (6f495b9e69df), 01/01/2027 às 13h07 de Brasília, conferida em /api/versions. Tag v6.8.1. Termos de 01/01/2027. Implantação manual. Versão anterior 6.8.0 (65d0b446adac), cópia do pacote verificada. Veja o fim de [implantação e retorno](contexto/MIGRACAO-HOSTGATOR.md).
 

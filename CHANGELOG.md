@@ -1,3 +1,7 @@
+## 01/01/2027 · 6.8.2 · Histórico de relatos
+
+Em Comunidade, a etapa Aprovados registra a decisão. Na sala e na gestão o link para ler o relato aparece somente quando existe um registro público correspondente. Nenhuma alteração de dados nem de termos.
+
 ## 01/01/2027 · 6.8.1 · Moderação na gestão
 
 Fila e leitor em Comunidade, alertas de identificação, duas conferências para publicar e oito segundos para desistir antes do envio. O painel preserva a autenticação independente. Os termos de 01/01/2027 pedem novo aceite. [Fluxo e recuperação da chave](docs/contexto/ARQUITETURA.md).
