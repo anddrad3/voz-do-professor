@@ -2,7 +2,7 @@ import {mail,verified} from './mail-fixture.js';
 // Isolated HTTPS contract for both roles. Generates only ephemeral test credentials.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, generateKeyPairSync } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { once } from 'node:events';
 import { createServer, request } from 'node:https';
@@ -12,7 +12,6 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { TERMS_VERSION } from '../shared/terms.js';
 import { openDatabase } from '../server/db.js';
 import { createApp } from '../server/app.js';
-import { createPrivateVault } from '../shared/private-vault.js';
 import { launchJapanese } from '../server/modules/japanese-launch.js';
 import { settings, setFeatures } from '../server/modules/settings.js';
 import { passwordHash } from '../server/security.js';
@@ -87,15 +86,13 @@ test('HTTPS isolado na subpasta com segundo fator, sessões separadas e expiraç
   };
   assert.equal(launchJapanese(db), false);
   process.env.JAPANESE_LAUNCH = 'true';
-  const inbox = join(directory, 'inbox.json');
-  process.env.JAPANESE_INBOX_SETUP = inbox;
-  writeFileSync(inbox, '{}');
+  process.env.VDP_MODERATION_KEY = 'invalid';
   assert.throws(() => launchJapanese(db));
   assert.equal(settings(db).features.members, false);
-  const { publicKey, backup } = await createPrivateVault(randomBytes(32).toString('hex'));
-  writeFileSync(inbox, JSON.stringify({ publicKey, backup }));
+  const pair = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+  const publicKey = pair.publicKey.export({ format:'der',type:'spki' }).toString('base64url');
+  process.env.VDP_MODERATION_KEY = pair.privateKey.export({ format:'der',type:'pkcs8' }).toString('base64url');
   assert.equal(launchJapanese(db), true);
-  writeFileSync(inbox, '{}');
   const flags = settings(db).features;
   for (const name of ['members','agent'])
     assert.equal(flags[name], true);

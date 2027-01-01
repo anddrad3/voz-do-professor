@@ -1,8 +1,4 @@
-import { readFileSync } from 'node:fs';
-import { createPublicKey } from 'node:crypto';
-import { z } from 'zod';
-import { hash } from '../security.js';
-import { b64, keyBackupSchema } from './member-contracts.js';
+import { inbox } from './moderation.js';
 import { loadMemberMfaKey } from './member-mfa.js';
 import { settings, setFeatures } from './settings.js';
 
@@ -26,23 +22,7 @@ export function launchJapanese(db) {
     if (!Object.values(features).some(Boolean))
       throw Error('Portal desativado. Revise a implantação.');
     for (const key of modules) if (!Object.hasOwn(saved, key)) features[key] = true;
-    const inboxFile = process.env.JAPANESE_INBOX_SETUP;
-    if (inboxFile && !get.get('owner-inbox-key')) {
-      const inbox = z
-        .object({ publicKey: b64(120, 124), backup: keyBackupSchema })
-        .strict()
-        .parse(JSON.parse(readFileSync(inboxFile, 'utf8')));
-      const key = createPublicKey({
-        key: Buffer.from(inbox.publicKey, 'base64url'),
-        type: 'spki',
-        format: 'der',
-      });
-      if (key.asymmetricKeyDetails?.namedCurve !== 'prime256v1')
-        throw Error('Chave de moderação inválida.');
-      db.prepare("INSERT INTO metadata(key,value) VALUES('owner-inbox-key',?)").run(
-        JSON.stringify({ ...inbox, keyId: hash(inbox.publicKey) }),
-      );
-    }
+    if (process.env.VDP_MODERATION_KEY) inbox(db);
     setFeatures(db, features);
     db.prepare('INSERT INTO metadata(key,value) VALUES(?,?)').run(marker, new Date().toISOString());
     db.exec('COMMIT');

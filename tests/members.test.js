@@ -2,7 +2,7 @@ import {mail,verified} from './mail-fixture.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { randomUUID, randomBytes } from 'node:crypto';
+import { randomUUID, randomBytes, generateKeyPairSync } from 'node:crypto';
 import { createApp, createAdminApp } from '../server/app.js';
 import { openDatabase } from '../server/db.js';
 import { defaultFeatures } from '../shared/features.js';
@@ -235,9 +235,13 @@ test('fila privada, moderação, retirada, recuperação única, bloqueio e aces
   assert.equal((await call(a, queue + 'members')).code, 403);
   assert.equal((await call(null, '/member/submissions')).code, 401);
   assert.equal((await call(null, '/records/story')).code, 200);
-  const { publicKey, privateKey, backup } = await createPrivateVault(token());
-  assert.equal((await call(owner, queue + 'inbox-key', { publicKey, backup })).code, 200);
-  assert.equal((await call(owner, queue + 'inbox-key', { publicKey, backup })).code, 409);
+  const previousKey = process.env.VDP_MODERATION_KEY;
+  t.after(() => {
+    if (previousKey) process.env.VDP_MODERATION_KEY=previousKey;
+    else delete process.env.VDP_MODERATION_KEY;
+  });
+  const pair=generateKeyPairSync('ec',{namedCurve:'prime256v1'});
+  process.env.VDP_MODERATION_KEY=pair.privateKey.export({format:'der',type:'pkcs8'}).toString('base64url');
   const { value: key } = await call(a, '/member/inbox-key');
   assert.equal(key.backup, undefined);
   const id = randomUUID(),
@@ -261,8 +265,8 @@ test('fila privada, moderação, retirada, recuperação única, bloqueio e aces
   const item = queue + 'submissions/' + id;
   const r = await call(owner, item);
   assert.equal(r.code, 200);
-  assert.ok(!JSON.stringify(r.value).includes(story.title));
-  assert.deepEqual(await openPrivate(r.value.envelope, privateKey, ctx), story);
+  assert.deepEqual(r.value, { story });
+  assert.equal(db.prepare('SELECT envelope FROM member_submissions WHERE id=?').get(id).envelope.includes(story.title), false);
   for (const changes of [
     { body: '' },
     { consent: false },
@@ -276,7 +280,11 @@ test('fila privada, moderação, retirada, recuperação única, bloqueio e aces
       400,
     );
   }
-  const approval = await call(owner, item + '/review', { action: 'approve', story });
+  const decision={action:'approve', privacyChecked:true, topicsChecked:true};
+  assert.equal((await call(owner,item+'/review',{...decision,privacyChecked:false})).code,400);
+  assert.equal((await call(owner,item+'/review',{...decision,topicsChecked:false})).code,400);
+  assert.equal((await call(owner,item+'/review',{...decision,story})).code,400);
+  const approval = await call(owner, item + '/review', decision);
   assert.equal(approval.code, 200);
   assert.equal((await call(owner, item + '/review', { action: 'approve', story })).code, 409);
   assert.equal((await call(null, '/records/story')).value.length, 1);

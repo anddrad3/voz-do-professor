@@ -1,10 +1,10 @@
 import { Router } from 'express';
-import { randomUUID, createPublicKey } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { requireStorage } from './member-store.js';
 import { settings } from './settings.js';
-import { hash, requireAdmin } from '../security.js';
-import { envelopeSchema, keyBackupSchema } from './member-contracts.js';
+import { requireAdmin } from '../security.js';
+import { envelopeSchema } from './member-contracts.js';
 import { saveRecord, publishRecord, recordSchemas, audit } from '../domain.js';
 
 const approvedStory = recordSchemas.story
@@ -28,10 +28,7 @@ const approvedStory = recordSchemas.story
   .strict()
   .refine((s) => s.anonymous || !!s.author, 'Escolha anonimato ou informe o nome de publicação.');
 const identifier = z.string().uuid();
-const inbox = (db) =>
-  JSON.parse(
-    db.prepare("SELECT value FROM metadata WHERE key='owner-inbox-key'").get()?.value || 'null',
-  );
+import { inbox, openSubmission, auditInbox } from './moderation.js';
 export function memberSubmissions(db) {
   const r = Router();
   r.get('/inbox-key', (req, res) => {
@@ -47,7 +44,7 @@ export function memberSubmissions(db) {
         .all(req.member.id),
     ),
   );
-  r.post('/submissions/:id', (req, res) => {
+  r.post('/submissions/:id', async (req, res) => {
     if (!settings(db).features.voice)
       return res.status(403).json({ error: 'Envio de relatos desativado.' });
     requireStorage(db);
@@ -61,6 +58,7 @@ export function memberSubmissions(db) {
       return res.status(409).json({ error: 'A chave da moderação mudou. Reabra o formulário.' });
     if (envelope.context !== `submission:${req.member.id}:${id}:${keyId}`)
       return res.status(400).json({ error: 'Envelope não pertence a este envio.' });
+    await openSubmission(key, req.member.id, id, envelope, approvedStory);
     if (
       db
         .prepare('SELECT COUNT(*) n FROM member_submissions WHERE member_id=? AND created_at>?')
@@ -177,37 +175,6 @@ export function communityAdmin(db) {
     );
     res.json({ ok: true });
   });
-  r.get('/inbox-key', (req, res) => res.json(inbox(db)));
-  r.post('/inbox-key', (req, res) => {
-    const data = z
-      .object({
-        publicKey: z
-          .string()
-          .min(120)
-          .max(124)
-          .regex(/^[A-Za-z0-9_-]+$/),
-        backup: keyBackupSchema,
-      })
-      .strict()
-      .parse(req.body);
-    let key;
-    try {
-      key = createPublicKey({
-        key: Buffer.from(data.publicKey, 'base64url'),
-        format: 'der',
-        type: 'spki',
-      });
-    } catch {
-      return res.status(400).json({ error: 'Chave inválida.' });
-    }
-    if (key.asymmetricKeyDetails?.namedCurve !== 'prime256v1')
-      return res.status(400).json({ error: 'Curva inválida.' });
-    if (inbox(db))
-      return res.status(409).json({ error: 'A chave existente não pode ser sobrescrita.' });
-    const value = { ...data, keyId: hash(data.publicKey) };
-    db.prepare("INSERT INTO metadata VALUES('owner-inbox-key',?)").run(JSON.stringify(value));
-    res.json(value);
-  });
   r.get('/submissions', (req, res) => {
     const status = z
       .enum(['pending', 'approved', 'rejected', 'withdrawn'])
@@ -217,39 +184,41 @@ export function communityAdmin(db) {
     res.json(
       db
         .prepare(
-          'SELECT id,member_id,status,created_at,record_id,note FROM member_submissions WHERE status=? ORDER BY created_at DESC,id LIMIT 51 OFFSET ?',
+          'SELECT id,status,created_at,record_id,note FROM member_submissions WHERE status=? ORDER BY created_at DESC,id LIMIT 51 OFFSET ?',
         )
         .all(status, (page - 1) * 50),
     );
   });
-  r.get('/submissions/:id', (req, res) => {
-    const row = db
-      .prepare("SELECT * FROM member_submissions WHERE id=? AND status='pending'")
-      .get(identifier.parse(req.params.id));
+  const pending = db.prepare("SELECT * FROM member_submissions WHERE id=? AND status='pending'");
+  async function readSubmission(row) {
+    return openSubmission(inbox(db), row.member_id, row.id, JSON.parse(row.envelope), approvedStory);
+  }
+  r.get('/submissions/:id', async (req, res) => {
+    const row = pending.get(identifier.parse(req.params.id));
     if (!row) return res.sendStatus(404);
-    res.json({ ...row, envelope: JSON.parse(row.envelope) });
+    const story = await readSubmission(row);
+    if (pending.get(row.id)?.envelope !== row.envelope) return res.sendStatus(409);
+    auditInbox(db, req.user.id, row.id, 'open');
+    res.json({ story });
   });
-  r.post('/submissions/:id/review', (req, res) => {
-    const id = identifier.parse(req.params.id),
-      data = z
-        .object({
-          action: z.enum(['approve', 'reject']),
-          note: z.string().max(500).default(''),
-          story: approvedStory.optional(),
-        })
-        .strict()
-        .parse(req.body);
-    const row = db
-      .prepare("SELECT * FROM member_submissions WHERE id=? AND status='pending'")
-      .get(id);
+  r.post('/submissions/:id/review', async (req, res) => {
+    const id = identifier.parse(req.params.id);
+    const row = pending.get(id);
     if (!row) return res.status(409).json({ error: 'Este envio não está mais pendente.' });
-    if (data.action === 'approve' && !data.story)
-      return res.status(400).json({ error: 'Revise e confirme o relato antes de publicar.' });
+    const data = z.discriminatedUnion('action', [
+      z.object({ action:z.literal('approve'), privacyChecked:z.literal(true), topicsChecked:z.literal(true) }).strict(),
+      z.object({ action:z.literal('reject'), note:z.string().max(500).default('') }).strict(),
+    ]).parse(req.body);
+    const story = await readSubmission(row);
     db.exec('BEGIN IMMEDIATE');
     try {
+      if (pending.get(id)?.envelope !== row.envelope) {
+        db.exec('ROLLBACK');
+        return res.sendStatus(409);
+      }
       let recordId = null;
       if (data.action === 'approve') {
-        const record = saveRecord(db, 'story', data.story, req.user.id, randomUUID());
+        const record = saveRecord(db, 'story', story, req.user.id, randomUUID());
         recordId = record.id;
         publishRecord(db, recordId, req.user.id);
       }
@@ -259,9 +228,10 @@ export function communityAdmin(db) {
         data.action === 'approve' ? 'approved' : 'rejected',
         Date.now(),
         recordId,
-        data.note,
+        data.note || '',
         id,
       );
+      auditInbox(db, req.user.id, id, data.action);
       db.exec('COMMIT');
       res.json({ ok: true, recordId });
     } catch (e) {

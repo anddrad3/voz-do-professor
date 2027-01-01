@@ -25,7 +25,7 @@ export function validateBridgeRequest(request, basePath = '') {
     throw new Error('Invalid path');
   const relative = url.slice(basePath.length);
   const communityRead =
-    /^\/api\/admin\/community\/(?:members\?page=[1-9]\d{0,3}|submissions\?status=(?:pending|approved|withdrawn|rejected)&page=[1-9]\d{0,3}|submissions\/[a-f0-9-]{36}|inbox-key)$/.test(
+    /^\/api\/admin\/community\/(?:members\?page=[1-9]\d{0,3}|submissions\?status=(?:pending|approved|withdrawn|rejected)&page=[1-9]\d{0,3}|submissions\/[a-f0-9-]{36})$/.test(
       relative,
     );
   const academicRead =
@@ -48,7 +48,7 @@ export function validateBridgeRequest(request, basePath = '') {
     (method === 'PUT' &&
       /^\/api\/admin\/community\/members\/[a-f0-9-]{36}\/status$/.test(relative)) ||
     (method === 'POST' &&
-      /^\/api\/admin\/(?:auth\/activity|community\/(?:inbox-key|submissions\/[a-f0-9-]{36}\/review))$/.test(
+      /^\/api\/admin\/(?:auth\/activity|community\/(?:submissions\/[a-f0-9-]{36}\/review))$/.test(
         relative,
       )) ||
     (read &&
