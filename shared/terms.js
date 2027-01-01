@@ -1,4 +1,6 @@
-export const TERMS_VERSION = '2026-12-30';
+export const TERMS_VERSION = '2027-01-01';
+export const MODERATION_NOTICE =
+  'O relato é cifrado no seu dispositivo e permanece cifrado no banco durante a análise. Depois de entrar com o autenticador, a gestão autorizada pode ler o texto com uma chave protegida no servidor. Registramos quem abriu, aprovou ou recusou o envio e quando, sem copiar o texto no registro de acesso. A gestão pode associar o envio à conta. O anonimato vale para a publicação. Após a aprovação, o texto fica público.';
 export const TERMS = [
   [
     'Localidade do cadastro',
@@ -15,7 +17,8 @@ export const TERMS = [
   ],
   [
     'Envio de relatos pelo portal',
-    'Seu texto é cifrado para a gestão antes do envio. A gestão pode relacionar o envio à sua conta. O anonimato se aplica à publicação. Ao aprovar, o responsável envia ao servidor o relato para publicação em texto aberto. Não inclua dados de terceiros. A retirada na Minha Sala de Aula remove a publicação do portal. Revisões, backups e cópias externas podem persistir. Para pedidos sobre sua conta, use o contato em Transparência.',
+    MODERATION_NOTICE +
+      ' Não inclua dados de terceiros. A retirada na Minha Sala de Aula remove a publicação do portal. Revisões, backups e cópias externas podem persistir. Para pedidos sobre sua conta, use o contato em Transparência.',
   ],
   [
     'Visualizações e categorias dos relatos',
