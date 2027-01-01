@@ -36,7 +36,8 @@ def check_cgi(folder):
             continue
         raise AssertionError('config')
     cfg=load()
-    assert set(cfg)=={'origin','contact','admin','schools','mfaKey','mail'}
+    assert set(cfg)=={'origin','contact','admin','schools','mfaKey','mail','inboxPath'}
+    assert cfg['inboxPath']==root/'moderation-v2'/'secret.env'
     assert len(cfg['mfaKey'])==32 and 'mail' not in load(mail=False) and 'ai' in load(ai=True)
     with patch('mailer.subprocess.run') as send:
         deliver(cfg['mail'],'reader@example.invalid','12345678','reset')
