@@ -108,6 +108,7 @@ with zipfile.ZipFile(tmp/'portal-check.zip','w',zipfile.ZIP_DEFLATED) as out:
     out.write(tmp/'contracts.json','contracts.json')
     out.write(src/'render_probe.py','render_probe.py')
     out.write(src/'community.py','community.py')
+    out.write(src/'moderation.py','moderation.py')
     out.write(src/'management.py','management.py')
     out.write(src/'editorial.py','editorial.py')
     out.write(src/'gemini.py','gemini.py')
