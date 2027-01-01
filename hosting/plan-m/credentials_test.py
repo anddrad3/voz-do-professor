@@ -52,6 +52,10 @@ def check_cgi(folder):
         else:
             raise AssertionError('invalid address')
         send.assert_called_once()
+        assert '15 minutos' in msg.get_content()
+        deliver(cfg['mail'],'reader@example.invalid',None,'changed')
+        changed=message_from_bytes(send.call_args[1]['input'],policy=policy.default)
+        assert 'Senha alterada' in str(changed['Subject']) and '12345678' not in changed.get_content()
     from switch_test import exercise as switch_test
     switch_test(app,folder)
     (vault/'vault').rename(folder/'vault')

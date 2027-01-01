@@ -90,7 +90,7 @@ def exercise(bundle):
             b,_,_=create('caller2')
             from accounts import otp
             from runtime import now
-            reg=issue('reset')
+            reg=issue('register')
             call('member/mfa/start','POST',dict(password='invalid'),a,401)
             setup=call('member/mfa/start','POST',dict(password=reg['password']),a)[0]
             code=otp(setup['secret'],now()//30000)
@@ -142,7 +142,9 @@ def exercise(bundle):
             db.execute("INSERT INTO metadata VALUES('moderation-v2-id',?)",(info['keyId'],))
             call(route+'/withdraw','POST',{},b,404)
             call(route+'/withdraw','POST',{},a)
-            call('member/recover','POST',reg)
+            call('member/recover','POST',reg,expect=410)
+            from recovery_test import exercise_reset
+            exercise_reset(db,cfg,call,setup,uid,reg)
             call('member/login','POST',dict(credentials,code=''),expect=401)
             call('member/space',client=a,expect=401)
             call('member/logout','POST',{},b)

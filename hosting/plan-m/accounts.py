@@ -159,6 +159,7 @@ def session(db,owner,raw,rules,key):
         state['secondFactorRequired'] = True
     else:
         state['mfaAvailable'] = bool(key)
+        state['recoverySteps'] = True
     if not re.fullmatch('[a-f0-9]{64}',raw):
         return state
     sql = ("""SELECT u.id,u.name,s.csrf,s.expires,a.last_activity FROM admin_sessions s

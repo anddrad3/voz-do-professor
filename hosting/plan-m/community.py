@@ -101,6 +101,8 @@ def moderate(db,method,path,query,body,actor,rules,inbox_path):
         db.execute("DELETE FROM academic_entries WHERE member_id=? AND (status!='approved' OR kind IN ('profile','Perfil acadêmico'))",(uid,))
         db.execute('UPDATE academic_entries SET member_id=NULL WHERE member_id=?',(uid,))
         db.execute('UPDATE member_security_events SET member_id=NULL WHERE member_id=?',(uid,))
+        from recovery import remove
+        remove(db,uid)
         db.execute('DELETE FROM metadata WHERE key=?',('registration-city:'+uid,))
         guard(db.execute("DELETE FROM members WHERE id=? AND status='blocked'",(uid,)).rowcount==1,409)
         db.execute("INSERT INTO member_security_events(member_id,event,created_at) VALUES(NULL,'owner:removed',?)",(now(),))
@@ -111,6 +113,7 @@ def moderate(db,method,path,query,body,actor,rules,inbox_path):
         status=body['status']
         guard(db.execute('UPDATE members SET status=? WHERE id=?',(status,uid)).rowcount,404)
         if status=='blocked':
+            db.execute('DELETE FROM metadata WHERE key=?',('reset-v2:'+uid,))
             db.execute('DELETE FROM member_sessions WHERE member_id=?',(uid,))
             db.execute('DELETE FROM member_mfa_pending WHERE member_id=?',(uid,))
         db.execute('INSERT INTO member_security_events(member_id,event,created_at) VALUES(?,?,?)',

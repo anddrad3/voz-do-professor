@@ -152,7 +152,13 @@ def dispatch(db, rules, cfg, env, stream):
     if method=='POST' and action=='login':
         token=login(db,body,owner,ip,key,raw)
         return 200,session(db,owner,token,rules,key),cookie(token)
-    if not owner and method=='POST' and action in ('register','recover','email-code'):
+    if not owner and method=='POST' and action.startswith('recovery/'):
+        from mailer import deliver
+        from recovery import handle as recovery
+        return recovery(db,action[9:],body,ip,cfg,deliver)
+    if not owner and method=='POST' and action=='recover':
+        raise Failure(410,'Atualize a página para recuperar a senha em etapas.')
+    if not owner and method=='POST' and action in ('register','email-code'):
         from mailer import account
         status,data,token=account(db,action,body,ip,cfg,rules)
         return status,data,cookie(token) if token else None

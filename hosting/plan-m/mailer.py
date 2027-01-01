@@ -19,7 +19,8 @@ ADDRESS=re.compile(r"[a-z0-9_+'-]+(?:\.[a-z0-9_+'-]+)*@(?:[a-z0-9-]+\.)+[a-z]{2,
 
 
 def deliver(mail, recipient, code, purpose):
-    if (purpose not in ('register','reset') or not re.fullmatch(r'[0-9]{8}',code)
+    if (purpose not in ('register','reset','changed')
+            or (purpose!='changed' and not re.fullmatch(r'[0-9]{8}',code))
             or len(recipient)>254 or not ADDRESS.fullmatch(recipient)):
         raise ValueError('Mensagem inválida')
     msg=EmailMessage()
@@ -27,9 +28,15 @@ def deliver(mail, recipient, code, purpose):
     msg['To']=recipient
     msg['Date']=formatdate(localtime=False)
     msg['Message-ID']=make_msgid(domain='vozdoprofessor.com.br')
-    msg['Subject']='Voz do Professor • '+('Cadastro' if purpose=='register' else 'Recuperação de senha')
-    msg.set_content(f'Seu código é {code}. Válido por dez minutos para um único uso. '
-                    'Não compartilhe. Se você não fez este pedido, ignore a mensagem.')
+    msg['Subject']='Voz do Professor • '+dict(register='Cadastro',reset='Recuperação de senha',changed='Senha alterada')[purpose]
+    if purpose=='changed':
+        msg.set_content('A senha da sua conta foi alterada e todas as sessões foram encerradas. '
+                        'Se não foi você, acesse vozdoprofessor.com.br e recupere o acesso imediatamente. '
+                        'Nunca informe códigos por e-mail.')
+    else:
+        ttl=15 if purpose=='reset' else 10
+        msg.set_content(f'Seu código é {code}. Válido por {ttl} minutos para um único uso. '
+                        'Não compartilhe. Se você não fez este pedido, ignore a mensagem.')
     if mail.get('transport')=='local':
         if mail['sender']!='acesso@vozdoprofessor.com.br':
             raise ValueError('Remetente inválido')
@@ -55,7 +62,17 @@ def registration(value):
     return value
 
 
+def password_valid(password):
+    return (isinstance(password,str) and 8<=len(password)<=128
+            and all(any(unicodedata.category(c).startswith(tag) for c in password) for tag in ('Lu','Ll'))
+            and any(unicodedata.category(c)[0] in 'PS' for c in password)
+            and bool(re.search('[0-9]',password)))
+
+
 def account(db, action, data, ip, cfg, rules, send=deliver):
+    from recovery import remember, address_matches
+    if action not in ('email-code','register'):
+        raise Failure(410,'Atualize a página.')
     mail=cfg.get('mail')
     if not mail or len(mail.get('key',''))<32:
         raise Failure(503,'Envio de e-mail indisponível.')
@@ -69,51 +86,39 @@ def account(db, action, data, ip, cfg, rules, send=deliver):
     if (not re.fullmatch('[a-z0-9][a-z0-9_.-]{2,39}',name) or len(email)>254
         or not ADDRESS.fullmatch(email)):
         raise Failure(400,'Confira o usuário e o e-mail.')
-    purpose=data.get('purpose') if action=='email-code' else ('register' if action=='register' else 'reset')
-    if purpose not in ('register','reset'):
-        raise Failure(400,'Solicitação inválida.')
+    purpose=data.get('purpose') if action=='email-code' else 'register'
+    if purpose!='register':
+        raise Failure(400,'Atualize a página para recuperar a senha em etapas.')
     fingerprint=mac('addr',name,email)
     challenge=mac('code',purpose,name,email)
-    find="""SELECT m.id FROM members m JOIN member_addresses a ON a.member_id=m.id
-      WHERE m.username=? AND a.fingerprint=? AND m.status='active'"""
     if action=='email-code':
         if set(data)!={'username','email','purpose'}:
             raise Failure(400,'Dados inválidos.')
         for prefix,threshold in [('mail-ip:'+ip,10),('mail-addr:'+email,4),('mail-user:'+name,5)]:
             limit(db,prefix,threshold,3600000)
         limit(db,'mail-global',100,86400000)
-        if purpose=='register' or db.execute(find,(name,fingerprint)).fetchone():
-            code=str(10000000+secrets.randbelow(90000000))
-            signature=mac(challenge,code)
-            with write(db):
-                db.execute('DELETE FROM member_mail_codes WHERE expires<=?',(now(),))
-                db.execute('INSERT OR REPLACE INTO member_mail_codes VALUES(?,?,?,0)',
-                           (challenge,signature,now()+600000))
-            try:
-                send(mail,email,code,purpose)
-            except Exception:
-                db.execute('DELETE FROM member_mail_codes WHERE id=? AND digest=?',(challenge,signature))
-                raise Failure(503,'Envio de e-mail indisponível.')
+        code=str(10000000+secrets.randbelow(90000000))
+        signature=mac(challenge,code)
+        with write(db):
+            db.execute('DELETE FROM member_mail_codes WHERE expires<=?',(now(),))
+            db.execute('INSERT OR REPLACE INTO member_mail_codes VALUES(?,?,?,0)',
+                       (challenge,signature,now()+600000))
+        try:
+            send(mail,email,code,purpose)
+        except Exception:
+            db.execute('DELETE FROM member_mail_codes WHERE id=? AND digest=?',(challenge,signature))
+            raise Failure(503,'Envio de e-mail indisponível.')
         return 202,dict(message='Se os dados estiverem corretos, o código chegará por e-mail. Verifique o spam.'),None
-    register=action=='register'
-    if set(data)!={'username','password','mailCode','email'}|({'termsVersion','termsAccepted','registration'} if register else set()):
+    if set(data)!={'username','password','mailCode','email','termsVersion','termsAccepted','registration'}:
         raise Failure(400,'Dados inválidos.')
-    if register:
-        place=registration(data['registration'])
-    if register and (data['termsVersion']!=rules['terms'] or data['termsAccepted'] is not True):
+    place=registration(data['registration'])
+    if data['termsAccepted'] is not True or data['termsVersion']!=rules['terms']:
         raise Failure(400,'Confira os termos atuais.')
     password,code=data['password'],data['mailCode']
-    if (not isinstance(password,str) or not 8<=len(password)<=128
-            or not all(any(unicodedata.category(c).startswith(tag) for c in password) for tag in ('Lu','Ll'))
-            or not any(unicodedata.category(c)[0] in 'PS' for c in password)
-            or not re.search('[0-9]',password) or not isinstance(code,str) or not re.fullmatch('[0-9]{8}',code)):
+    if not password_valid(password) or not isinstance(code,str) or not re.fullmatch('[0-9]{8}',code):
         raise Failure(400,'Confira a senha e o código.')
-    if register:
-        limit(db,'registration:'+ip,5,86400000)
-        limit(db,'registration:global',100,86400000)
-    else:
-        limit(db,'reset-ip:'+ip,12,900000)
-        limit(db,'reset-user:'+name,8,900000)
+    limit(db,'registration:'+ip,5,86400000)
+    limit(db,'registration:global',100,86400000)
     with write(db):
         used=db.execute("""DELETE FROM member_mail_codes WHERE id=? AND digest=? AND
                         expires>? AND tries<5""",(challenge,mac(challenge,code),now())).rowcount
@@ -125,28 +130,20 @@ def account(db, action, data, ip, cfg, rules, send=deliver):
     encoded=salt+':'+hashlib.scrypt(password.encode(),salt=salt.encode(),n=16384,r=8,p=1,dklen=64).hex()
     recovery=digest(secrets.token_hex(32))
     with write(db):
-        if register:
-            if db.execute('SELECT 1 FROM members WHERE username=?',(name,)).fetchone():
-                raise Failure(409,'Identificador indisponível.')
-            if db.execute('SELECT page_count*page_size FROM pragma_page_count(),pragma_page_size()').fetchone()[0]>=25165824:
-                raise Failure(503,'Armazenamento indisponível.')
-            uid=str(uuid.uuid4())
-            db.execute('INSERT INTO members(id,username,password,created_at,recovery_hash) VALUES(?,?,?,?,?)',
-                       (uid,name,encoded,now(),recovery))
-            db.execute('INSERT INTO metadata(key,value) VALUES(?,?)',('registration-city:'+uid,place))
-            db.execute('INSERT INTO member_terms VALUES(?,?,?)',(uid,rules['terms'],now()))
-            db.execute('INSERT INTO member_addresses VALUES(?,?)',(uid,fingerprint))
-        else:
-            member=db.execute(find,(name,fingerprint)).fetchone()
-            if not member:
-                raise Failure(400,'Código inválido ou vencido.')
-            uid=member[0]
-            db.execute('UPDATE members SET password=?,recovery_hash=? WHERE id=?',(encoded,recovery,uid))
-            db.execute('DELETE FROM member_sessions WHERE member_id=?',(uid,))
-            db.execute('DELETE FROM member_mfa_pending WHERE member_id=?',(uid,))
+        if db.execute('SELECT 1 FROM members WHERE username=?',(name,)).fetchone():
+            raise Failure(409,'Identificador indisponível.')
+        if address_matches(db,mail,email):
+            raise Failure(409,'Este e-mail já tem uma conta. Use Esqueci minha senha.')
+        if db.execute('SELECT page_count*page_size FROM pragma_page_count(),pragma_page_size()').fetchone()[0]>=25165824:
+            raise Failure(503,'Armazenamento indisponível.')
+        uid=str(uuid.uuid4())
+        db.execute('INSERT INTO members(id,username,password,created_at,recovery_hash) VALUES(?,?,?,?,?)',
+                   (uid,name,encoded,now(),recovery))
+        db.execute('INSERT INTO metadata(key,value) VALUES(?,?)',('registration-city:'+uid,place))
+        db.execute('INSERT INTO member_terms VALUES(?,?,?)',(uid,rules['terms'],now()))
+        db.execute('INSERT INTO member_addresses VALUES(?,?)',(uid,fingerprint))
+        remember(db,mail,uid,email)
         db.execute('INSERT INTO member_security_events(member_id,event,created_at) VALUES(?,?,?)',
-                   (uid,'registered' if register else 'password-reset',now()))
-    if not register:
-        return 200,dict(ok=True),None
+                   (uid,'registered',now()))
     token=login(db,dict(username=name,password=password),False,ip,cfg['mfaKey'])
     return 201,session(db,False,token,rules,cfg['mfaKey']),token
