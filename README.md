@@ -2,7 +2,7 @@
 
 Portal educacional de Matheus da Silva Andrade. Reúne notícias, legislação, escolas, oportunidades, relatos moderados e indicadores. [Site](https://vozdoprofessor.com.br/) · [Versão instalada](https://vozdoprofessor.com.br/api/versions) · [Histórico](CHANGELOG.md) · [Guia em PDF](public/guias/guia-voz-do-professor.pdf).
 
-## Portal 6.8.3 · moderação e recuperação de acesso
+## Portal 6.8.4 · moderação e recuperação de acesso
 
 Minha Sala de Aula é o espaço dos professores. Na [recuperação de senha](https://vozdoprofessor.com.br/#/perfil/senha), contas antigas começam pelo e-mail cadastrado. O código do e-mail vale por 15 minutos. A troca mantém o autenticador e encerra as sessões. O proprietário acessa a gestão separadamente com autenticador. Consulte [Conta e IA](docs/contexto/CONTA-E-IA.md) para acompanhar as etapas.
 

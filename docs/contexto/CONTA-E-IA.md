@@ -51,7 +51,22 @@ Ensaio inicial em 01/01/2027, pacote exato d50f47c58477 com SQLite em memória e
 
 Matheus aprovou a redação sobre e-mail e a publicação após testes. A versão 2027-01-01.2 exige novo aceite. A rota #/perfil/senha usa [recuperação do Plano M](CONTAS.md) e os quatro passos do protótipo. Sem fator ativo, não se exige um código que a pessoa nunca configurou. Não fazer limpeza por causa dessa exceção. A emissão dos oito códigos faz parte da fase 4. A versão local Express permanece referência e usa o formulário anterior, sem anunciar recoverySteps. Testar a versão de produção com o pacote CGI.
 
-Validações locais em dados sintéticos com selftest do pacote e node scripts/test-recovery.mjs após o build para /. A interface usa respostas simuladas e Chrome em 390, 768, 1366 e 1920 px. O CGI testa expiração, reenvio, reuso, limites, sessão, cofre pessoal separado, autenticação e aviso simulado. Pendente entrega cronometrada em caixas de teste autorizadas Gmail, Outlook e institucional e percurso completo em celular físico. Não declarar a etapa homologada nem iniciar a limpeza de contas.
+Validações locais em dados sintéticos com selftest do pacote e node scripts/test-recovery.mjs após o build para /. A interface usa respostas simuladas e Chrome em 390, 768, 1366 e 1920 px. O CGI testa expiração, reenvio, reuso, limites, sessão, cofre pessoal separado, autenticação e aviso simulado. O percurso completo do portal ainda precisa de validação no computador e em celular físico. Não declarar a etapa homologada nem iniciar a limpeza de contas.
+
+### Entrega na 6.8.4
+
+Em 01/01/2027, a mensagem de cadastro da 6.8.3 caiu em spam no Gmail. O endereço de retorno usava o domínio da máquina da HostGator, com SPF ausente e DKIM aprovado. O domínio do Voz já possuía SPF. A 6.8.4 passa ao sendmail um remetente de envelope fixo e validado, igual ao endereço do cabeçalho From. Mantém texto simples e inclui instruções sobre o uso do código. Ver hosting/plan-m/mailer.py e credentials_test.py.
+
+Foram ensaiados três pedidos reais de entrega com o ZIP conferido na HostGator. A rotina de recuperação usou cadastros temporários em SQLite na memória, descartados na saída. Nenhum código é válido no banco de produção. Os horários abaixo são de Brasília. Gmail institucional e pessoal são duas caixas de destinos diferentes que usam infraestrutura do Google.
+
+| Destino e fluxo | Envio | Pasta | Evidência |
+| --- | --- | --- | --- |
+| Gmail pessoal, recuperação | 22h47min50s | Entrada | Último Received às 22h48min54s, 64 s. SPF e DKIM aprovados. |
+| Outlook, recuperação | 22h47min51s | Lixo eletrônico | A interface mostra 22h48. Sem precisão de segundos. |
+| UNESP, recuperação pelo identificador | 22h47min53s | Entrada | A interface mostra 22h48. Sem precisão de segundos. |
+| Gmail pessoal, cadastro na API publicada | 22h51min56s | Entrada | Último Received às 22h53min01s, 65 s. SPF e DKIM aprovados. Cadastro não concluído. |
+
+Não houve alteração de senha real nem de filtros das caixas. O teste mede entrega e não prova a conclusão das quatro etapas em produção. No Outlook, o menu da pasta de lixo não disponibilizou o cabeçalho completo. O motivo da classificação permanece indeterminado. DMARC estava ausente no teste. Proposta aguardando confirmação do proprietário para registrar somente v=DMARC1; p=none em _dmarc e repetir o ensaio. Não duplicar o SPF nem modificar MX.
 
 ### Protocolo para encerrar a fase 3
 

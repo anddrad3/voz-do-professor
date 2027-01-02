@@ -1,3 +1,7 @@
+## 01/01/2027 · 6.8.4 · E-mails da conta
+
+O envio da HostGator identifica o Voz do Professor e usa o domínio do portal no endereço de retorno. Os códigos de cadastro e recuperação explicam onde usá-los. [Entrega real e limites do teste](docs/contexto/CONTA-E-IA.md#entrega-na-684).
+
 ## 01/01/2027 · 6.8.3 · Recuperação em etapas no Plano M
 
 Tela Conta, E-mail, Autenticador e Nova senha. Contas sem segundo fator passam do e-mail à senha. A solicitação oferece reenvio após 60 segundos. A senha alterada encerra as sessões e dispara uma tentativa de aviso. A segunda revisão dos Termos do dia exige novo aceite. [Diagnóstico e limitações](docs/contexto/CONTA-E-IA.md).
