@@ -62,11 +62,11 @@ Foram ensaiados três pedidos reais de entrega com o ZIP conferido na HostGator.
 | Destino e fluxo | Envio | Pasta | Evidência |
 | --- | --- | --- | --- |
 | Gmail pessoal, recuperação | 22h47min50s | Entrada | Último Received às 22h48min54s, 64 s. SPF e DKIM aprovados. |
-| Outlook, recuperação | 22h47min51s | Lixo eletrônico | A interface mostra 22h48. Sem precisão de segundos. |
-| UNESP, recuperação pelo identificador | 22h47min53s | Entrada | A interface mostra 22h48. Sem precisão de segundos. |
+| Outlook, recuperação | 22h47min51s | Lixo eletrônico | Último Received às 22h48min56s, 65 s. SPF, DKIM e autenticação composta aprovados. SCL 5, BCL 0. |
+| UNESP, recuperação pelo identificador | 22h47min53s | Entrada | A ficha do Gmail informa 64 s até a entrega. Último Received às 22h48min58s, 65 s desde o pedido. SPF e DKIM aprovados. |
 | Gmail pessoal, cadastro na API publicada | 22h51min56s | Entrada | Último Received às 22h53min01s, 65 s. SPF e DKIM aprovados. Cadastro não concluído. |
 
-Não houve alteração de senha real nem de filtros das caixas. O teste mede entrega e não prova a conclusão das quatro etapas em produção. No Outlook, o menu da pasta de lixo não disponibilizou o cabeçalho completo. O motivo da classificação permanece indeterminado. DMARC estava ausente no teste. Proposta aguardando confirmação do proprietário para registrar somente v=DMARC1; p=none em _dmarc e repetir o ensaio. Não duplicar o SPF nem modificar MX.
+Não houve alteração de senha real nem de filtros das caixas. O teste mede entrega e não prova a conclusão das quatro etapas em produção. No Outlook, o menu contextual da linha, em Exibir → Exibir origem da mensagem, confirmou dmarc=bestguesspass, compauth=pass e reason=109. A [Microsoft](https://learn.microsoft.com/en-gb/defender-office-365/message-headers-eop-mdo) interpreta esse código como domínio sem registro DMARC que passaria na verificação. [SCL 5](https://learn.microsoft.com/en-us/defender-office-365/anti-spam-spam-confidence-level-scl-about) indica classificação como spam. Os cabeçalhos não permitem atribuir a causa a uma regra específica. Não marcar a mensagem como segura para simular melhora da entrega. Proposta aguardando confirmação do proprietário para registrar somente v=DMARC1; p=none em _dmarc e repetir o ensaio. Não duplicar o SPF nem modificar MX.
 
 ### Protocolo para encerrar a fase 3
 
