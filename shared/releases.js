@@ -1,8 +1,16 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '6.9.0';
+export const PLATFORM_VERSION = '6.9.1';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2027-01-02',
+    status: 'Em revisão',
+    commits: ['ee2aab9','601d0a9'],
+    title: 'Privacidade da Sala e histórico de moderação',
+    changes: ['A Sala avisa quando a sessão termina. A gestão pode consultar o registro de uma aprovação anônima sem expor a conta.'],
+  },
+  {
+    version: '6.9.0',
     date: '2027-01-02',
     status: 'Em revisão',
     commits: ['7345eb6', 'fbd94a8', 'ad9b8af'],
