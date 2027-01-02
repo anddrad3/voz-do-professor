@@ -1,0 +1,110 @@
+.join-box {
+  scroll-margin-block-start: 7rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.join-box h2 {
+  font-size: clamp(1.25rem, 3vw, 1.65rem);
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+.join-box p {
+  line-height: 1.55;
+  margin: 0.25rem 0;
+}
+.join-box .join-tick {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  line-height: 1.45;
+}
+.join-box .join-tick input {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  min-height: 0;
+  accent-color: var(--red);
+}
+.join-steps {
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.28rem;
+  padding: 0;
+  margin: 0 0 0.7rem;
+  font-size: clamp(0.66rem, 2.55vw, 0.8rem);
+  color: var(--muted);
+}
+.join-steps li {
+  text-align: center;
+  flex: auto;
+  border-top: 3px solid var(--line);
+  padding-top: 0.55rem;
+}
+.join-steps .visited {
+  border-color: var(--red);
+}
+.join-steps [aria-current] {
+  color: var(--text);
+  font-weight: 750;
+}
+.join-box details {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0.75rem 1rem;
+}
+.join-box details summary {
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.join-qr img {
+  width: min(100%, 232px);
+  height: auto;
+  margin: 0.8rem auto 0;
+  display: block;
+  border-radius: 10px;
+}
+.join-seed {
+  display: block;
+  margin: 0.7rem 0;
+  overflow-wrap: anywhere;
+}
+.join-box .open-otp {
+  background: var(--red-soft);
+  border-color: var(--red);
+}
+.join-codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.35rem;
+}
+.join-codes code {
+  background: var(--red-soft);
+  font-size: clamp(0.7rem, 2.9vw, 0.84rem);
+  text-align: center;
+  padding: 0.42rem 0.12rem;
+  border-radius: 6px;
+}
+.join-device {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding-block: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+.join-device small {
+  display: block;
+}
+.join-box .button:disabled {
+  opacity: 0.5;
+}
+@media (max-width: 360px) {
+  .join-box.card {
+    padding: 0.85rem;
+  }
+  .join-steps {
+    gap: 0.15rem;
+    font-size: 0.61rem;
+  }
+}

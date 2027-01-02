@@ -17,7 +17,8 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / 'tmp/hostgator/vdp-684-0f9d5fc.zip'
 PIN = '1650c1eeea3228f5c1db8542c6e5ce12c04f4a1c57af08b5c572aa923ba09c08'
-CANDIDATE = sys.argv[1:] == ['--candidate']
+PHASE4 = sys.argv[1:] == ['--phase4']
+CANDIDATE = PHASE4 or sys.argv[1:] == ['--candidate']
 if CANDIDATE:
     PACKAGE = ROOT / 'tmp/hostgator/portal-check.zip'
 ORIGIN = 'https://isolated.invalid'
@@ -73,6 +74,15 @@ def exercise(browser, bundle, width, scheme):
                 expected.pop(0)
             else:
                 errors.append((url.path,status))
+        if isinstance(cookie,list):
+            # A list captures multiple Set-Cookie headers, apply each in this browser context.
+            for item in cookie:
+                pair,rest=item.split('; ',1)
+                key,cookie_value=pair.split('=',1)
+                path=rest.split(';')[0].split('=')[1]
+                context.add_cookies([dict(name=key,value=cookie_value,domain=url.hostname,path=path,
+                                          secure=True,httpOnly=True,sameSite='Strict')])
+            cookie=None
         response = {'set-cookie': cookie} if cookie else {}
         return route.fulfill(status=status, json=value, headers=response)
 
@@ -94,39 +104,77 @@ def exercise(browser, bundle, width, scheme):
         return value
     try:
         # Signup binds its transport as a default argument at import time.
-        from mailer import account
+        from contextlib import nullcontext
+        if not PHASE4:
+            from mailer import account
         from moderation import ec,ser,encode
         public = ec.generate_private_key(ec.SECP256R1()).public_key()
         info = dict(publicKey=encode(public.public_bytes(ser.Encoding.DER,ser.PublicFormat.SubjectPublicKeyInfo)),
                     keyId=secrets.token_hex(16))
-        with patch('mailer.deliver', delivery), patch.object(account, '__defaults__', (delivery,)), \
+        with patch('mailer.deliver', delivery), (nullcontext() if PHASE4 else patch.object(account, '__defaults__', (delivery,))), \
                 patch('moderation.identity',return_value=(None,info)):
             page.goto(ORIGIN+'/#/perfil/cadastro')
-            reg = form('register')
-            reg.locator('[name=username]').fill(name)
-            reg.locator('[name=email]').fill(address)
-            reg.locator('[data-mail]').click()
-            reg.locator('[data-mail-status]').filter(has_text='Enviamos').wait_for()
-            reg.locator('[name=mailCode]').fill(read('register'))
-            password = secrets.token_hex(18)+'Za1!'
-            reg.locator('[name=password]').fill(password)
-            reg.locator('[name=signupState]').select_option('SP')
-            reg.locator('[name=signupCity]').fill('Franca')
-            reg.locator('[name=terms]').check()
-            fit()
-            reg.get_by_role('button', name='Criar minha conta').click()
-            page.locator('[data-member-action=logout]').wait_for()
-            use_mfa = width != 768
-            if use_mfa:
-                page.get_by_text('Segurança da conta', exact=True).click()
-                start = form('mfa-start')
-                start.locator('[name=password]').fill(password)
-                start.get_by_role('button').click()
-                seed = page.locator('.enroll code').text_content()
-                enroll = form('mfa-confirm')
-                enroll.locator('[name=code]').fill(otp(seed, now()//30000))
-                enroll.get_by_role('button').click()
-                enroll.wait_for(state='detached')
+            if PHASE4:
+                reg = form('setup').first
+                reg.locator('[name=username]').fill(name)
+                reg.locator('[name=email]').fill(address)
+                fit()
+                submit(reg)
+                reg.locator('[name=code]').wait_for()
+                page.reload()
+                reg.locator('[name=code]').fill(read('register'))
+                password=secrets.token_hex(18)+'Za1!'
+                reg.locator('[name=password]').fill(password)
+                submit(reg)
+                reg.locator('[name=signupState]').select_option('SP')
+                reg.locator('[name=signupCity]').fill('Franca')
+                reg.locator('[name=terms]').check()
+                fit()
+                submit(reg)
+                seed=page.locator('.join-seed').text_content()
+                assert page.locator('.join-qr img').get_attribute('src').startswith('data:image/png')
+                assert page.locator('.join-qr').evaluate('e=>e.open') == (width>=760)
+                assert db.execute('SELECT count(*) FROM members').fetchone()[0]==0
+                page.reload()
+                assert page.locator('.join-seed').text_content()==seed
+                reg.locator('[name=code]').fill(otp(seed,now()//30000))
+                submit(reg)
+                codes=page.locator('.join-codes code')
+                codes.first.wait_for()
+                assert codes.count()==8 and reg.locator('button[type=submit]').is_disabled()
+                backup=codes.first.text_content()
+                swap_code=codes.nth(1).text_content()
+                fit()
+                reg.locator('[name=saved]').check()
+                submit(reg)
+                page.locator('[data-member-action=logout]').wait_for()
+                use_mfa=True
+            else:
+                reg = form('register')
+                reg.locator('[name=username]').fill(name)
+                reg.locator('[name=email]').fill(address)
+                reg.locator('[data-mail]').click()
+                reg.locator('[data-mail-status]').filter(has_text='Enviamos').wait_for()
+                reg.locator('[name=mailCode]').fill(read('register'))
+                password = secrets.token_hex(18)+'Za1!'
+                reg.locator('[name=password]').fill(password)
+                reg.locator('[name=signupState]').select_option('SP')
+                reg.locator('[name=signupCity]').fill('Franca')
+                reg.locator('[name=terms]').check()
+                fit()
+                reg.get_by_role('button', name='Criar minha conta').click()
+                page.locator('[data-member-action=logout]').wait_for()
+                use_mfa = width != 768
+                if use_mfa:
+                    page.get_by_text('Segurança da conta', exact=True).click()
+                    start = form('mfa-start')
+                    start.locator('[name=password]').fill(password)
+                    start.get_by_role('button').click()
+                    seed = page.locator('.enroll code').text_content()
+                    enroll = form('mfa-confirm')
+                    enroll.locator('[name=code]').fill(otp(seed, now()//30000))
+                    enroll.get_by_role('button').click()
+                    enroll.wait_for(state='detached')
             with page.expect_response(ORIGIN+'/api/member/logout'):
                 page.locator('[data-member-action=logout]').click()
             page.locator('[data-member-action=logout]').wait_for(state='detached')
@@ -185,9 +233,12 @@ def exercise(browser, bundle, width, scheme):
                 alt = f.locator('[data-alternative]')
                 alt.wait_for()
                 if width == 390:
-                    # Issuance is a later module. Only seed a disposable hash here.
-                    token = secrets.token_hex(12).upper()
-                    db.execute('INSERT INTO metadata VALUES(?,?)', (CODES+uid, json.dumps([digest(token)])))
+                    if PHASE4:
+                        token=backup
+                    else:
+                        # Issuance is a later module. Only seed a disposable hash here.
+                        token = secrets.token_hex(12).upper()
+                        db.execute('INSERT INTO metadata VALUES(?,?)', (CODES+uid, json.dumps([digest(token)])))
                     alt.click()
                     code.fill(token)
                 else:
@@ -205,11 +256,48 @@ def exercise(browser, bundle, width, scheme):
             login = form('login')
             login.locator('[name=username]').fill(name)
             login.locator('[name=password]').fill(new)
+            if PHASE4:
+                login.locator('[name=trust]').check()
             with patch('accounts.now', return_value=now()+90000):
                 if use_mfa:
                     login.locator('[name=code]').fill(otp(seed, now()//30000+3))
                 login.get_by_role('button', name='Entrar', exact=True).click()
                 page.locator('[data-member-action=logout]').wait_for()
+            if PHASE4:
+                page.get_by_text('Segurança da conta',exact=True).click()
+                page.locator('[data-devices]').click()
+                page.locator('[data-device-list]').filter(has_text='Este aparelho').wait_for()
+                page.locator('[data-revoke]').click()
+                page.locator('[data-device-list]').filter(has_text='Nenhum aparelho').wait_for()
+                security=page.locator('form[data-step=security]')
+                security.locator('[name=password]').fill(new)
+                security.locator('[name=code]').fill(swap_code)
+                security.locator('[value=swap]').click()
+                new_seed=page.locator('.join-seed').text_content()
+                assert new_seed!=seed
+                confirm=page.locator('form[data-step=confirm]')
+                confirm.locator('[name=code]').fill(otp(new_seed,now()//30000))
+                submit(confirm)
+                page.locator('.join-codes code').first.wait_for()
+                assert page.locator('.join-codes code').count()==8
+                if width==390:
+                    page.goto(ORIGIN+'/#/perfil/perdi')
+                    page.reload()
+                    lost=page.locator('form[data-step=lost]')
+                    lost.locator('[name=username]').fill(name)
+                    submit(lost)
+                    proof=page.locator('form[data-step=email]')
+                    proof.wait_for()
+                    proof.locator('[name=code]').fill(read('factor'))
+                    submit(proof)
+                    page.get_by_role('heading',name='Pedido em espera').wait_for()
+                    page.goto(ORIGIN+'/#/perfil/cancelar/'+read('cancel'))
+                    confirm=page.locator('form[data-step=cancel]')
+                    confirm.wait_for()
+                    assert page.url.endswith('#/perfil/cancelar')
+                    submit(confirm)
+                    page.get_by_role('heading',name='Troca cancelada').wait_for()
+                fit()
             assert not errors and not expected, (errors, expected)
             print('OK', 'candidate' if CANDIDATE else '6.8.4', 'register, recovery, notification and login',
                   width, scheme, flush=True)

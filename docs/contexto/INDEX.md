@@ -1,4 +1,4 @@
-**Conta e IA · 6.8.5** · [Base restaurada e etapas com confirmação](CONTA-E-IA.md). A gestão é separada da sala. Consulte também [Arquitetura](ARQUITETURA.md).
+**Conta e IA · 6.9.0** · [Base restaurada e etapas com confirmação](CONTA-E-IA.md). A gestão é separada da sala. Consulte também [Arquitetura](ARQUITETURA.md).
 
 **Nota 10 · 6.7** · [Andamento, revisão e evidências](../NOTA-10.md). Para a versão ativa use /api/versions.
 

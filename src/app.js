@@ -1,3 +1,4 @@
+import './modules/setup-link.js';
 import { watchProfile, canLeave, hasEdits } from './modules/profile-guard.js';
 import { openSearch, closeSearch } from './modules/header-search.js';
 import { applyTheme, resolvedTheme } from './modules/theme.js';
@@ -578,7 +579,7 @@ document.addEventListener('submit', async (e) => {
         if (type === 'member-story') {
           await (await import('./modules/member-submissions.js')).submitStory(form);
           toast('Relato recebido para moderação.');
-        } else if (!(await (await import('./modules/member-profile.js')).submitMember(type, form))) return;
+        } else if (!(await (await import('./modules/member-profile.js')).submitMember(type, form, e.submitter))) return;
         await render();
       } catch (error) {
         feedback.textContent = error.message;

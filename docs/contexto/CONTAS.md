@@ -1,5 +1,7 @@
 # Contas e moderação na Atualização Japonesa
 
+Na 6.9.0, [cadastro e recuperação do autenticador](CONTA-E-IA.md#fase-4--cadastro-com-autenticador) usam o CGI. O cliente seleciona member-onboarding.js pela capacidade secureEnrollment e mantém o formulário anterior na referência Node. O link de cancelamento usa fragmento removido antes da navegação e exige um POST explícito. Nenhuma chave vai ao gerador de QR externo. Use scripts/recovery/browser-684.py --phase4 com o pacote --site para testar no Chrome com banco descartável e entrega simulada.
+
 Na 6.8.0 a Sala não inclui painel nem vínculo de proprietário. A gestão mantém endereço e segundo fator próprios. [Separação e referência de dados](CONTA-E-IA.md). A entrega em produção usa sendmail na HostGator. Os trechos sobre SMTP da hospedagem antiga são históricos.
 
 No Portal 6.7 o cadastro exige código de e-mail, senha, município e UF válidos ou Exterior e aceite explícito da versão de shared/terms.js. O menu da conta abre por toque, foco ou mouse. O autenticador recebe QR local, link para o aplicativo ou chave manual. O navegador recorta a foto a 512 px e o usuário pode desfazer a remoção até salvar. Não invalidar imagens existentes.

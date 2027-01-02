@@ -1,3 +1,4 @@
+import {accessCard,securityCard,submitSetup,paint} from './member-onboarding.js';
 import {regionFields,validateSignup} from './registration.js';
 import './community.css';
 import { recoveryCard, submitRecovery } from './member-recovery.js';
@@ -53,9 +54,11 @@ export async function memberProfile(privateProfile) {
 }
 async function content(privateProfile) {
   const auth = await refreshMember();
+  if(auth.secureEnrollment && location.hash==='#/perfil/cancelar')return accessCard();
   if (!auth.user) {
     if (auth.recoverySteps && location.hash.split('?')[0] === '#/perfil/senha')
       return recoveryCard();
+    if(auth.secureEnrollment)return accessCard();
     const register = location.hash.split('?')[0] === '#/perfil/cadastro';
     const panel = register
       ? `<article class="card"><h2>Criar conta</h2><p>Escolha um identificador público sem dados pessoais. O e-mail é usado para confirmar a conta e recuperar a senha. A identidade pública de um relato é definida separadamente.</p><form data-form="member-register" class="stack" novalidate>${field('username', 'Novo identificador', '', 'text', 'required minlength="3" maxlength="40" autocomplete="username"')}${credentials('register')} ${regionFields()}<div class="signup-agree"><label><input type="checkbox" name="terms" required>Li e aceito os</label><button type="button" data-show-terms aria-expanded="false" aria-controls="signup-doc">Termos e Condições</button></div><section id="signup-doc" class="signup-terms" hidden>${TERMS.map(([k,v])=>`<h3>${h(k)}</h3><p>${h(v)}</p>`).join('')}</section><button class="button primary">Criar minha conta</button></form><a class="access-switch" href="#/perfil">Já tem uma conta? Entre</a></article>`
@@ -78,7 +81,8 @@ async function content(privateProfile) {
   const historyFirst = location.hash === '#/perfil/envios';
   const roomHeader = out;
   if (state.vaultReady) out += await privateProfile();
-  out += `<details class="room-panel" ${pendingMfa ? 'open' : ''}><summary>Segurança da conta</summary><p>MFA: ${auth.user.mfaEnabled ? 'ativado' : 'não ativado'}.</p>${!auth.user.mfaEnabled && auth.mfaAvailable ? `<form data-form="member-mfa-start" class="stack">${field('password', 'Confirme sua senha para ativar o autenticador', '', 'password', 'required')}<button class="button">Configurar MFA</button></form>` : ''}${pendingMfa ? `${setup}<form data-form="member-mfa-confirm" class="stack">${field('code', 'Código atual do autenticador', '', 'text', 'required pattern="[0-9]{6}" inputmode="numeric"')}<button class="button primary">Confirmar ativação</button></form>` : ''}</details>`;
+  if(auth.secureEnrollment)out+=securityCard();
+  else out += `<details class="room-panel" ${pendingMfa ? 'open' : ''}><summary>Segurança da conta</summary><p>MFA: ${auth.user.mfaEnabled ? 'ativado' : 'não ativado'}.</p>${!auth.user.mfaEnabled && auth.mfaAvailable ? `<form data-form="member-mfa-start" class="stack">${field('password', 'Confirme sua senha para ativar o autenticador', '', 'password', 'required')}<button class="button">Configurar MFA</button></form>` : ''}${pendingMfa ? `${setup}<form data-form="member-mfa-confirm" class="stack">${field('code', 'Código atual do autenticador', '', 'text', 'required pattern="[0-9]{6}" inputmode="numeric"')}<button class="button primary">Confirmar ativação</button></form>` : ''}</details>`;
   const boxes = await Promise.allSettled([submissionForm(), submissionStatus()]);
   if (state.memberUser?.id !== auth.user.id)
     throw Error('Sua sessão mudou. Abra a sala novamente.');
@@ -91,7 +95,11 @@ async function content(privateProfile) {
   const submissions = `<details class="room-panel" ${historyFirst ? 'open' : ''}><summary>Relatos e meus envios</summary>${sections.join('')}</details>`;
   return historyFirst ? roomHeader + submissions + out.slice(roomHeader.length) : out + submissions;
 }
-export async function submitMember(type, form) {
+export async function submitMember(type, form, submitter) {
+  if(type==='member-setup'){
+    if(form.dataset.step==='security' && (await import('./profile-guard.js')).hasEdits())throw Error('Salve ou descarte suas alterações de perfil antes de continuar.');
+    return submitSetup(form,submitter);
+  }
   if (!type.startsWith('member-')) return false;
   if (type==='member-recovery') {
     await submitRecovery(form);
@@ -113,10 +121,16 @@ export async function submitMember(type, form) {
       password: data.password,
     };
     if (type === 'member-register') Object.assign(body,{termsVersion:TERMS_VERSION, termsAccepted:data.terms==='on', registration});
+    if (type==='member-login' && data.trust)body.trust=true;
     if (type === 'member-login' && data.code) body.code = data.code.replace(/\s/g, '');
     if (type !== 'member-login')
       Object.assign(body, { email: data.email, mailCode: data.mailCode });
     const result = await memberRequest('/' + type.replace('member-', ''), 'POST', body);
+    if (result.mode==='legacy'){
+      history.replaceState(null,'','#/perfil/cadastro');
+      await paint(form.closest('.join-box'),result);
+      return false;
+    }
     if (type === 'member-recover') toast('Senha atualizada. Entre com a nova senha.');
     else {
       acceptMemberSession(result);

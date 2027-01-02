@@ -47,7 +47,7 @@ function stepContent(stage) {
         '',
         'text',
         'required maxlength="6" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code"',
-      ) + '<button type="button" data-alternative>Usar um código de recuperação</button>',
+      ) + '<button type="button" data-alternative>Usar um código de recuperação</button><a class="access-switch" href="#/perfil/perdi">Perdi o autenticador e os códigos</a>',
       'Continuar',
     ],
     password: [

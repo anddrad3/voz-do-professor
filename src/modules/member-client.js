@@ -24,7 +24,7 @@ export async function memberRequest(path, method = 'GET', body) {
     },
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
   });
-  if (response.status === 401 && session && initialSession === session && path !== '/mfa/start') {
+  if (response.status === 401 && session && initialSession === session && !['/mfa/start','/setup/swap','/setup/codes'].includes(path)) {
     lockMember();
     throw Error('Sessão encerrada. Entre na Minha Sala de Aula.');
   }
