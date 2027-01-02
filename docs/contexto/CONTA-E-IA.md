@@ -150,3 +150,9 @@ Em 02/01/2027 o inventário foi realizado na 6.9.0, sem exclusões. A fase está
 - Recontar antes de qualquer execução. Se houver mudança de escopo, interromper e apresentar os números novos. Preservar o crescimento editorial desde a fase 0. Conferir totais imediatamente antes e depois da intervenção com gravações controladas. A gestão tem autenticação independente. O vínculo histórico não é autorização de gestão.
 - A chave estrangeira de member_submissions apaga em cascata. Definir previamente como preservar a informação autorizada sem referência ao titular. Não recriar conteúdo inexistente. Preservar registros de auditoria sem identificação direta e revisar referências dentro de eventos estruturados.
 - Após autorização, combinar descarte em até 30 dias, refazer e verificar a cópia cifrada, revisar arquivos e testar a operação em ambiente isolado. Nenhum aviso foi enviado.
+
+### Decisão de 02/01/2027
+
+Matheus autorizou a exclusão exclusiva das três contas inventariadas, a preservação anônima da aprovação e o descarte da cópia de fase 5 em 30/01/2027. Preservar gestão, seu autenticador e as demais funções. Nenhum aviso solicitado. Não iniciar a fase 6 sem novo pedido.
+
+Na versão 6.9.1 a gestão consulta a aprovação sem vínculo em metadata, chave anonymous-approval-v1. A listagem é privada, preserva o mês e informa a ausência anterior do texto. O cadastro novo não herda o registro. A rotina de backup tem verificação de validade independente da rotação diária. Ela só descarta o envelope especial na data de Brasília ou na primeira execução posterior, se o recibo de integridade corresponder. Conferir o resultado na data prevista.

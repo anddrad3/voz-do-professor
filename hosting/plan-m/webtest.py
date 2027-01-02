@@ -26,7 +26,7 @@ def exercise(bundle):
             db.execute("INSERT INTO metadata VALUES('site-settings-v2',?)",(json.dumps(dict(features=dict(members=True))),))
             def call(path,method='GET',data=None,client=('', ''),expect=200,origin=cfg['origin'],ip='127.0.0.1'):
                 body=json.dumps(data or {}).encode()
-                env=dict(REQUEST_METHOD=method,REQUEST_URI='/api/'+path,HTTPS='on',
+                env=dict(REQUEST_METHOD=method,REQUEST_URI='/api/'+path,QUERY_STRING=path.partition('?')[2],HTTPS='on',
                     HTTP_HOST='isolated.invalid',HTTP_ORIGIN=origin,HTTP_COOKIE=client[0],HTTP_X_CSRF_TOKEN=client[1],
                     REMOTE_ADDR=ip,CONTENT_TYPE='application/json',CONTENT_LENGTH=str(len(body)))
                 try:
@@ -307,6 +307,13 @@ def exercise(bundle):
             for table in ('member_sessions','classroom_space','article_comments','member_vault','member_submissions'):
                 assert not db.execute('SELECT 1 FROM '+table+' WHERE member_id=?',(person,)).fetchone()
             assert db.execute("SELECT 1 FROM members WHERE username='caller1'").fetchone()
+            archived=dict(id=str(uuid.uuid4()),month='2026-12',status='approved')
+            db.execute("INSERT INTO metadata VALUES('anonymous-approval-v1',?)",(json.dumps(archived),))
+            approved=admin('community/submissions?status=approved')[0]
+            preserved=next(r for r in approved if r['id']==archived['id'])
+            assert preserved['anonymous_month']=='2026-12' and not preserved['record_id']
+            assert 'member_id' not in preserved and 'envelope' not in preserved
+            assert not any(r['id']==archived['id'] for r in admin('community/submissions')[0])
             admin('auth/logout','POST')
             admin('dashboard',expect=401)
             print('OK management, isolation, settings, comments, review, anonymity, withdrawal and blocking')

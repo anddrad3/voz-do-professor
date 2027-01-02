@@ -3,6 +3,9 @@ import './moderation-reader.css';
 
 const time = (value) =>
   h(new Date(value).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }));
+const submissionDate = row => row.anonymous_month
+  ? 'Registro anônimo · ' + h(row.anonymous_month.split('-').reverse().join('/'))
+  : time(row.created_at);
 const labels = {
   pending: 'Em análise',
   approved: 'Aprovados',
@@ -38,7 +41,7 @@ export function inboxView(rows, status) {
         : `<div class="review-layout"><div class="review-list" aria-label="Fila de relatos">${show
             .map(
               (r, i) =>
-                `<button type="button" data-read="${h(r.id)}" aria-pressed="false"><small>${time(r.created_at)}</small><strong>Relato · ${h(r.id.slice(0, 8))}</strong>
+                `<button type="button" data-read="${h(r.id)}" aria-pressed="false"><small>${submissionDate(r)}</small><strong>Relato · ${h(r.id.slice(0, 8))}</strong>
       <span>${labels[status]} · ${i + 1} de ${show.length}</span></button>`,
             )
             .join('')}</div>
@@ -89,7 +92,7 @@ export function mountReader(root, rows, request, render, alive) {
           reader.innerHTML = pendingView(story);
           active = row.id;
         } else {
-          reader.innerHTML = `<small>${time(row.created_at)}</small><h3>${labels[row.status]}</h3>
+          reader.innerHTML = `<small>${submissionDate(row)}</small><h3>${labels[row.status]}</h3>
           <p>${h(row.note || (row.status === 'approved' && !row.record_id ? 'A aprovação ficou registrada, mas o relato não está disponível no portal.' : 'O texto privado foi descartado ao concluir esta etapa.'))}</p>
           ${row.status === 'approved' && row.record_id ? '<a class="button" href="' + new URL(import.meta.env.BASE_URL, location.origin).pathname + '#/detalhe/' + encodeURIComponent(row.record_id) + '" target="_blank" rel="noopener">Ver publicação</a>' : ''}`;
         }

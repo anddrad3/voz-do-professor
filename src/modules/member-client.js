@@ -84,7 +84,10 @@ export async function refreshMember() {
   const promise = memberRequest('/session').then((data) => {
     if (epoch !== generation || session !== current) return { user: session?.user || null };
     if (!data.user) {
-      if (current) lockMember();
+      if (current) {
+        lockMember();
+        toast('Sua sessão foi encerrada. Entre novamente ou crie uma conta se o perfil foi removido.');
+      }
       return data;
     }
     return acceptMemberSession(data);
@@ -257,7 +260,9 @@ if (typeof window !== 'undefined') {
   const touch = () => {
     if (!session?.user || Date.now() - activity < 60000) return;
     activity = Date.now();
-    void memberRequest('/activity', 'POST', {}).catch(() => {});
+    void memberRequest('/activity', 'POST', {}).catch(error => {
+      if (!session) toast(error.message);
+    });
   };
   window.addEventListener('pointerdown', touch, { passive: true });
   window.addEventListener('keydown', touch, { passive: true });
