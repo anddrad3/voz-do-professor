@@ -15,7 +15,9 @@ from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from rehearse import CONTEXT
-from snapshot import daily
+from snapshot import daily, expire_phase5
+from datetime import datetime, timezone
+import hashlib
 from verify import verify
 
 
@@ -33,6 +35,27 @@ def check_daily(fixture):
         previous = latest.with_name('previous.sqlite.gz.enc')
         daily(root)
         first = latest.read_bytes()
+        phase=latest.parent/'conta-ia-f5-20270102'
+        phase.mkdir(mode=0o700)
+        copy=phase/'fase5-20270102.sqlite.gz.enc'
+        receipt=phase/'discard-20270130.sha256'
+        copy.write_bytes(first)
+        receipt.write_text('invalid')
+        for file in (copy,receipt):
+            file.chmod(0o600)
+        deadline=datetime(2027,1,30,3,tzinfo=timezone.utc)
+        try:
+            expire_phase5(latest.parent,deadline)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError('digest mismatch')
+        receipt.write_text(hashlib.sha256(first).hexdigest())
+        expire_phase5(latest.parent,deadline.replace(hour=2,minute=59))
+        assert copy.is_file()
+        expire_phase5(latest.parent,deadline)
+        expire_phase5(latest.parent,deadline)
+        assert not copy.exists() and not receipt.exists() and latest.read_bytes()==first
         with latest.with_name('lock').open('rb') as fd:
             fcntl.flock(fd,fcntl.LOCK_EX)
             try:
