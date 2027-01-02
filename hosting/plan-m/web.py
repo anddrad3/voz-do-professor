@@ -251,8 +251,8 @@ def main(rules,folder,*,domain_probe=False):
                 return
             status,value,header=dispatch(db,rules,cfg,os.environ,sys.stdin.buffer)
         if header:
-            for value in header if isinstance(header,list) else [header]:
-                headers.append('Set-Cookie: '+value)
+            for item in header if isinstance(header,list) else [header]:
+                headers.append('Set-Cookie: '+item)
     except Failure as ex:
         status,value=ex.status,dict(error=ex.message)
     except (ValueError,UnicodeError):

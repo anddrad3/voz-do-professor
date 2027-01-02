@@ -150,7 +150,7 @@ def begin(db,cfg,ip,mode,name,address='',uid='',password_id=''):
     code=f'{secrets.randbelow(100000000):08d}'
     at=now()
     s=dict(stage='code',mode=mode,uid=uid,name=name if mode!='lost' else '',password_id=password_id,
-           expires=at+DAY if mode=='signup' else at+600000,until=at+600000,
+           issued=at,expires=at+DAY if mode=='signup' else at+600000,until=at+600000,
            address=recovery.encrypt(mail,uid,address),proof=recovery.mac(mail,k,code))
     with write(db):
         cleanup(db)
@@ -219,7 +219,7 @@ def verify_email(db,s,k,body,key,mail,rules):
         s.update(name=user['username'],expires=now()+600000)
         if s['mode']=='lost':
             loss=get(db,LOSS+uid)
-            if not loss or loss['ready']>now():
+            if not loss or loss['ready']>s['issued']:
                 notice=None
                 if not loss:
                     notice=secrets.token_hex(32)

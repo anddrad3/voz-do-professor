@@ -7,7 +7,8 @@ import uuid
 from io import BytesIO
 from pathlib import Path
 from contextlib import closing
-from accounts import login
+from unittest.mock import patch
+from types import SimpleNamespace
 from runtime import connect, Failure
 from web import dispatch
 from onboarding_test import exercise_join
@@ -18,7 +19,7 @@ def exercise(bundle):
              mfaKey=os.urandom(32),mail=dict(key=secrets.token_hex(32)))
     rules=bundle['rules']
     with tempfile.TemporaryDirectory() as folder:
-        file=Path(folder)/'test.sqlite'
+        file=Path(folder)/'portal.sqlite'
         file.touch()
         with closing(connect(file)) as db:
             db.executescript(bundle['schema'])
@@ -42,6 +43,17 @@ def exercise(bundle):
                     header=header.split(';')[0]
                 return result,(header,result.get('csrf','')) if header else None
 
+            # Exercise CGI serialization too. A cookie must never replace the JSON payload.
+            from web import main
+            for headers in ('first=one',['first=one','second=two']):
+                capture=BytesIO()
+                with patch('web.configuration',return_value=cfg),patch.dict(os.environ,REQUEST_URI='/api/member/login'), \
+                     patch('web.dispatch',return_value=(200,dict(ok=True),headers)), \
+                     patch('web.sys.stdout',SimpleNamespace(buffer=capture)):
+                    main(rules,Path(folder))
+                lines,payload=capture.getvalue().split(b'\r\n\r\n')
+                assert json.loads(payload)==dict(ok=True)
+                assert lines.count(b'Set-Cookie: ')==(1 if isinstance(headers,str) else 2)
             call('health')
             call('catalog/content')
             from reports import statistics
