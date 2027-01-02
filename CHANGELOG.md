@@ -1,3 +1,7 @@
+## 02/01/2027 · 6.9.0 · Proteção da Minha Sala de Aula
+
+Cadastro em cinco etapas com retomada por 24 horas, QR local e oito códigos de recuperação de uso único. O perfil permite trocar o aplicativo autenticador, renovar códigos e revogar aparelhos de confiança. A troca por perda tem confirmação por e-mail, espera de 72 horas e cancelamento. Novo aceite dos Termos. Contas existentes preservadas. [Verificação e limites](docs/contexto/CONTA-E-IA.md#validação-da-690).
+
 ## 02/01/2027 · 6.8.5 · Intervalo da recuperação
 
 Depois de cinco erros de código, o portal mostra o tempo até recomeçar e respeita a espera de 15 minutos também no servidor. O reenvio normal continua disponível após um minuto. O login com senha válida continua acessível. [Ensaios e limites](docs/contexto/CONTA-E-IA.md).

@@ -2,7 +2,11 @@
 
 Portal educacional de Matheus da Silva Andrade. Reúne notícias, legislação, escolas, oportunidades, relatos moderados e indicadores. [Site](https://vozdoprofessor.com.br/) · [Versão instalada](https://vozdoprofessor.com.br/api/versions) · [Histórico](CHANGELOG.md) · [Guia em PDF](public/guias/guia-voz-do-professor.pdf).
 
-## Portal 6.8.5 · moderação e recuperação de acesso
+## Portal 6.9.0 · acesso com autenticador
+
+No [cadastro](https://vozdoprofessor.com.br/#/perfil/cadastro), confirme o e-mail, informe a região, leia os termos e configure o aplicativo autenticador. Guarde os oito códigos de recuperação fora do celular. Se já tinha conta sem autenticador, entre com sua senha e deixe o campo de código vazio para iniciar a configuração. O acesso à gestão continua separado.
+
+Quem perdeu o telefone pode entrar com um código reserva e trocar o autenticador no perfil. Sem nenhum código, use [Perdi o autenticador](https://vozdoprofessor.com.br/#/perfil/perdi). Confirme o e-mail e repita a confirmação após 72 horas, antes do fim do sétimo dia. Se não reconhece o pedido, use o link de cancelamento enviado para o seu endereço.
 
 Minha Sala de Aula é o espaço dos professores. Na [recuperação de senha](https://vozdoprofessor.com.br/#/perfil/senha), contas antigas começam pelo e-mail cadastrado. O código do e-mail vale por 15 minutos. A troca mantém o autenticador e encerra as sessões. O proprietário acessa a gestão separadamente com autenticador. Consulte [Conta e IA](docs/contexto/CONTA-E-IA.md) para acompanhar as etapas.
 

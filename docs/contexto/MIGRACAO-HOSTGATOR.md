@@ -405,3 +405,12 @@ O atualizador privado conferiu a base de código, 32 recursos e duas páginas. U
 
 - Pacote ativo com SHA-256 cfe8a61cb1052a019c5fee47e57d2409f406e69a2dd815b397cd9b2d9a6d54c3.
 - Anterior preservado em runtime/before-0f9d5fcb2d14-to-7981006acce5/portal.zip com SHA-256 1650c1eeea3228f5c1db8542c6e5ce12c04f4a1c57af08b5c572aa923ba09c08. Para retorno, preservar dados novos, conferir os hashes e usar o procedimento de reversão de código com origem 7981006acce5, sem substituir o SQLite. A 6.8.4 não aplica a espera de 15 minutos a novos pedidos. Revalidar a recuperação e os agendamentos após qualquer reversão.
+
+## 6.9.0
+
+02/01/2027, 09h59 de Brasília. Versão [v6.9.0](https://github.com/anddrad3/voz-do-professor/releases/tag/v6.9.0) no commit a7db4dec052f. CI da [main](https://github.com/anddrad3/voz-do-professor/actions/runs/53300548942) e da [branch do portal](https://github.com/anddrad3/voz-do-professor/actions/runs/53300395944) concluída com sucesso. O instalador conferiu 34 arquivos e duas páginas. Nenhuma troca de banco, chaves, regras do servidor ou agendamentos. O selftest da hospedagem passou. A consulta de fontes não conseguiu obter IFSP nem Senado de 2027. Não alteramos as fontes.
+
+- Pacote instalado vdp-690-a7db4de.zip, SHA-256 92327a9d94a9fd37e4bd03fbd84f7b275e52f11e42a5205e9e2de0019b326571.
+- Versão anterior em runtime/before-7981006acce5-to-a7db4dec052f/portal.zip, SHA-256 cfe8a61cb1052a019c5fee47e57d2409f406e69a2dd815b397cd9b2d9a6d54c3. Conferido após a troca. Para reverter, preservar escritas recentes, desativar temporariamente cadastro e sessões, conferir o pacote e usar a reversão de código do Plano M com origem a7db4dec052f. A 6.8.5 não exige configuração de MFA no cadastro e não gerencia dispositivos ou pedidos de substituição. Conciliar os registros de autenticação antes de abrir o acesso. Nunca restaurar um banco antigo sobre os dados atuais.
+
+Conferidos versão, saúde, sessão anônima com secureEnrollment, 46 arquivos públicos por SHA-256 e quatro telas em produção. Nenhum usuário real criado nem e-mail enviado para o teste da fase 4.
