@@ -152,15 +152,28 @@ def exercise_reset(db,cfg,call,setup,uid,reg,first):
         assert sent.pop()[0]=='reset'
         for i in range(5):
             verify('email',ticket,'invalid',429 if i==4 else 400)
-        verify('email',ticket,'invalid',400)
+        verify('email',ticket,'invalid',429)
+        locked=json.loads(read(FLOW))
+        assert set(locked)=={'stage','expires','tries','ticket'} and locked['stage']=='blocked'
+        assert 890000 < locked['expires']-now() <= 900000
+        # Test the lock independently of the ordinary request-window limits.
+        db.execute('UPDATE member_limits SET until=0 WHERE until<=?',(now()+901000,))
+        with patch('recovery.now',return_value=locked['expires']-1):
+            assert ask(reg['email']) and not sent
+            assert ask(reg['username']) and not sent
+            assert json.loads(read(FLOW))==locked
         # A second account has no authenticator, so there is no factor to bypass.
         ticket=ask('caller2')
         code=sent.pop()[1]
         assert verify('email',ticket,code)['stage']=='password'
         # New test window on the disposable database. Check backup codes through the CGI.
         db.execute('UPDATE member_limits SET until=0 WHERE until<=?',(now()+901000,))
-        for expected in (200,400):
+        with patch('recovery.now',return_value=locked['expires']):
             ticket=ask(reg['email'])
+            assert len(sent)==1
+        for expected in (200,400):
+            if expected==400:
+                ticket=ask(reg['email'])
             factor=verify('email',ticket,sent.pop()[1])
             result=verify('factor',factor['ticket'],token,expected)
             if expected==200:

@@ -14,6 +14,7 @@ from runtime import Failure, digest, now, limit, write
 
 NOTICE = 'Se existir uma conta com esses dados, o código chega em até 2 minutos'
 EXPIRED = 'Código inválido, vencido ou já usado. Solicite outro em Enviar de novo.'
+BLOCKED = 'Limite de tentativas. Aguarde 15 min e solicite outro código.'
 ADDRESS_KEY = 'mail-v2:'
 FLOW = 'reset-v2:'
 CODES = 'recovery-codes-v2:'
@@ -112,7 +113,11 @@ def start(db,mail,identifier,ip,send):
         state=dict(stage='email',expires=now()+900000,tries=0,ticket=digest(ticket),
                    code=mac(mail,'reset',uid,ticket,code),address=encrypt(mail,uid,email))
         with write(db):
-            if db.execute("SELECT 1 FROM members WHERE id=? AND status='active'",(uid,)).fetchone():
+            # A new request must not replace a cooling-down flow, including via an alias.
+            locked=db.execute("""SELECT 1 FROM metadata WHERE key=?
+                    AND json_extract(value,'$.stage')='blocked'
+                    AND json_extract(value,'$.expires')>?""",(FLOW+uid,now())).fetchone()
+            if not locked and db.execute("SELECT 1 FROM members WHERE id=? AND status='active'",(uid,)).fetchone():
                 save(db,uid,state)
             else:
                 found=None
@@ -173,6 +178,8 @@ def handle(db,step,body,ip,cfg,send):
         if not user or not row or row['key']!=FLOW+uid:
             raise Failure(400,EXPIRED)
         state=json.loads(row['value'])
+        if state['stage']=='blocked' and state['expires']>now():
+            raise Failure(429,BLOCKED)
         if state['expires']<=now() or state['stage']!=step or state['tries']>=5:
             raise Failure(400,EXPIRED)
         if step=='email':
@@ -200,6 +207,9 @@ def handle(db,step,body,ip,cfg,send):
             valid=True
         if not valid:
             state['tries']+=1
+            if state['tries']>=5:
+                # Retain only the ticket hash and cooldown, never a reusable challenge.
+                state=dict(stage='blocked',expires=now()+900000,tries=5,ticket=state['ticket'])
             save(db,uid,state)
         elif step!='password':
             token=secrets.token_urlsafe(32)
@@ -208,7 +218,7 @@ def handle(db,step,body,ip,cfg,send):
             save(db,uid,state)
     if not valid:
         if state['tries']>=5:
-            raise Failure(429,'Limite de tentativas. Aguarde 15 min e solicite outro código.')
+            raise Failure(429,BLOCKED)
         raise Failure(400,EXPIRED if step=='email' else 'Código do autenticador ou de recuperação inválido.')
     if step!='password':
         return 200,dict(ticket=token,stage=next_step),None

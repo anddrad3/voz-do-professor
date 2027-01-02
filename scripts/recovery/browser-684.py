@@ -1,4 +1,4 @@
-"""Exercise the archived 6.8.4 portal in Chrome. No live accounts or network."""
+"""Chrome regression on the archived release or the local --site build. No live accounts."""
 import hashlib
 import io
 import json
@@ -17,6 +17,9 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / 'tmp/hostgator/vdp-684-0f9d5fc.zip'
 PIN = '1650c1eeea3228f5c1db8542c6e5ce12c04f4a1c57af08b5c572aa923ba09c08'
+CANDIDATE = sys.argv[1:] == ['--candidate']
+if CANDIDATE:
+    PACKAGE = ROOT / 'tmp/hostgator/portal-check.zip'
 ORIGIN = 'https://isolated.invalid'
 CHROME = os.getenv('CHROME_PATH', 'C:/Program Files/Google/Chrome/Application/chrome.exe')
 
@@ -154,13 +157,27 @@ def exercise(browser, bundle, width, scheme):
                     message = 'Aguarde 15 min' if blocked else 'Código inválido'
                     f.get_by_role('alert').filter(has_text=message).wait_for()
                     page.locator('form[data-form=member-recovery]:not([data-busy])').wait_for()
-                resend = f.locator('[data-send-again]')
-                assert resend.is_disabled()
-                page.clock.fast_forward(61000)
-                db.execute('UPDATE member_limits SET until=0 WHERE until<=?',(now()+61000,))
-                resend.click()
-                f.locator('[data-sent]').filter(has_text='mais recente').wait_for()
-                assert not code.input_value() and resend.is_disabled()
+                if CANDIDATE and width == 1366:
+                    restart = f.locator('[data-restart]')
+                    assert f.locator('[data-send-again]').count()==0
+                    page.clock.fast_forward(890000)
+                    assert restart.is_disabled()
+                    page.clock.fast_forward(12000)
+                    db.execute('UPDATE member_limits SET until=0 WHERE until<=?', (now()+901000,))
+                    db.execute("UPDATE metadata SET value=json_set(value,'$.expires',0) WHERE key=?",
+                               (FLOW+uid,))
+                    restart.click()
+                    f.locator('[name=identifier]').fill(name)
+                    submit(f)
+                    code.wait_for()
+                else:
+                    resend = f.locator('[data-send-again]')
+                    assert resend.is_disabled()
+                    page.clock.fast_forward(61000)
+                    db.execute('UPDATE member_limits SET until=0 WHERE until<=?',(now()+61000,))
+                    resend.click()
+                    f.locator('[data-sent]').filter(has_text='mais recente').wait_for()
+                    assert not code.input_value() and resend.is_disabled()
                 challenge = read('reset')
             code.fill(challenge)
             submit(f)
@@ -194,14 +211,15 @@ def exercise(browser, bundle, width, scheme):
                 login.get_by_role('button', name='Entrar', exact=True).click()
                 page.locator('[data-member-action=logout]').wait_for()
             assert not errors and not expected, (errors, expected)
-            print('OK 6.8.4 register, recovery, notification and login', width, scheme, flush=True)
+            print('OK', 'candidate' if CANDIDATE else '6.8.4', 'register, recovery, notification and login',
+                  width, scheme, flush=True)
     finally:
         context.close()
         db.close()
 
 
 if __name__ == '__main__':
-    if not __debug__ or hashlib.sha256(PACKAGE.read_bytes()).hexdigest() != PIN:
+    if not __debug__ or (not CANDIDATE and hashlib.sha256(PACKAGE.read_bytes()).hexdigest() != PIN):
         raise SystemExit('Use the exact 6.8.4 package and enable assertions.')
     sys.path.insert(0, str(PACKAGE))
     with sync_playwright() as p, zipfile.ZipFile(PACKAGE) as bundle:

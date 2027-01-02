@@ -83,19 +83,52 @@ function countdown(form) {
 }
 const start = (identifier) => memberRequest('/recovery/request', 'POST', { identifier });
 
+function showCooldown(form) {
+  sessions.set(form, { stage: 'blocked' });
+  form.reset();
+  form.innerHTML = `<h1 tabindex="-1">Limite de tentativas</h1>
+    <p role="alert">Aguarde 15 minutos para pedir outro código. Sua senha continua a mesma.</p>
+    <button type="button" data-restart disabled>Recomeçar</button>`;
+  const button = form.querySelector('[data-restart]');
+  const until = Date.now() + 900000;
+  function remaining() {
+    if (!button.isConnected) return;
+    const seconds = Math.max(0, Math.ceil((until - Date.now()) / 1000));
+    button.disabled = seconds > 0;
+    if (!seconds) {
+      button.textContent = 'Recomeçar';
+      form.querySelector('[role=alert]').textContent = 'Você já pode solicitar outro código.';
+      return;
+    }
+    button.textContent = 'Recomeçar em ' + Math.floor(seconds / 60) + ':' +
+      String(seconds % 60).padStart(2, '0');
+    setTimeout(remaining, 1000);
+  }
+  remaining();
+  form.querySelector('h1').focus();
+}
+
 export async function submitRecovery(form) {
   const state = sessions.get(form) || { stage: 'request' };
-  if (state.resending) return;
+  if (state.resending || state.stage === 'blocked') return;
   let answer;
   if (state.stage === 'request') {
     state.identifier = form.elements.identifier.value.trim();
     answer = { ...(await start(state.identifier)), stage: 'email' };
   } else {
     const field = state.stage === 'password' ? 'password' : 'code';
-    answer = await memberRequest('/recovery/' + state.stage, 'POST', {
-      ticket: state.ticket,
-      [field]: form.elements[field].value,
-    });
+    try {
+      answer = await memberRequest('/recovery/' + state.stage, 'POST', {
+        ticket: state.ticket,
+        [field]: form.elements[field].value,
+      });
+    } catch (error) {
+      if (form.isConnected && error.status === 429 && field === 'code') {
+        showCooldown(form);
+        return;
+      }
+      throw error;
+    }
   }
   if (!form.isConnected) return;
   form.reset();
@@ -116,7 +149,7 @@ export async function submitRecovery(form) {
 
 document.addEventListener('click', async (event) => {
   const b = event.target.closest('[data-send-again],[data-alternative],[data-restart]');
-  if (!b?.form || b.form.dataset.form !== 'member-recovery') return;
+  if (!b?.form || b.disabled || b.form.dataset.form !== 'member-recovery') return;
   const form = b.form,
     state = sessions.get(form);
   if (!state || form.dataset.busy || state.resending) return;

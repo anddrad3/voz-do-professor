@@ -48,6 +48,9 @@ try {
           assert.deepEqual(Object.keys(body).sort(), [step === 'password' ? 'password' : 'code', 'ticket']);
         }
         seen.push(step);
+        if (width === 1920 && step === 'email' && body.code === '00000000') {
+          return r.fulfill({ status: 429, json: { error: 'Limite de tentativas.' } });
+        }
         if (width === 390 && step === 'email' && body.code === '00000000') {
           return r.fulfill({
             status: 400,
@@ -90,6 +93,21 @@ try {
     assert.ok(await resend.isDisabled());
     const code = f.locator('[name=code]');
     const alert = f.getByRole('alert');
+    if (width === 1920) {
+      await code.fill('00000000');
+      await submit();
+      const restart = f.locator('[data-restart]');
+      await alert.filter({ hasText: '15 minutos' }).waitFor();
+      assert.equal(await f.locator('input').count(), 0);
+      assert.equal(await resend.count(), 0);
+      await p.clock.fastForward(899000);
+      assert.ok(await restart.isDisabled());
+      await p.clock.fastForward(2000);
+      await restart.click();
+      await f.locator('[name=identifier]').fill('unit-user');
+      await submit();
+      await resend.waitFor();
+    }
     if (width === 390) {
       await code.fill('00000000');
       await submit();
@@ -130,7 +148,7 @@ try {
     assert.equal(await f.locator('input').count(), 0);
     assert.deepEqual(seen, [
       'request',
-      ...(width === 390 ? ['email', 'request'] : []),
+      ...(width === 390 || width === 1920 ? ['email', 'request'] : []),
       'email',
       ...(width === 1366 ? ['factor'] : []),
       ...(width !== 768 ? ['factor'] : []),
