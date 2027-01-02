@@ -1,13 +1,66 @@
 """Synthetic password reset checks. No network or real accounts."""
 import json
 import secrets
+import uuid
+import base64
+import hashlib
 from unittest.mock import patch
 from accounts import otp, verify_password
 from runtime import now, digest
-from recovery import ADDRESS_KEY, CODES, FLOW, NOTICE, redeem
+from recovery import ADDRESS_KEY, CODES, FLOW, NOTICE
 
 
-def exercise_reset(db,cfg,call,setup,uid,reg):
+def saved_material(call,uid,client):
+    """Round-trip a synthetic private item using the browser vault format."""
+    from moderation import ec,ser,encode,hashes,HKDF,AESGCM
+    def decode(value):
+        return base64.urlsafe_b64decode(value+'===')
+
+    def public(key):
+        return encode(key.public_key().public_bytes(ser.Encoding.DER,ser.PublicFormat.SubjectPublicKeyInfo))
+
+    def phrase_key(salt):
+        return hashlib.pbkdf2_hmac('sha256',phrase,salt,600000,32)
+
+    def derive(key,peer,salt):
+        shared=key.exchange(ec.ECDH(),ser.load_der_public_key(decode(peer)))
+        return HKDF(hashes.SHA256(),32,salt,b'VDP-vault-v1|'+context).derive(shared)
+
+    item=str(uuid.uuid4())
+    path='member/vault/'+item
+    context=f'member:{uid}:item:{item}'.encode()
+    private=ec.generate_private_key(ec.SECP256R1())
+    phrase=secrets.token_bytes(32)
+    salt,iv=secrets.token_bytes(32),secrets.token_bytes(12)
+    raw=private.private_bytes(ser.Encoding.DER,ser.PrivateFormat.PKCS8,ser.NoEncryption())
+    backup=AESGCM(phrase_key(salt)).encrypt(iv,raw,public(private).encode())
+    call('member/keys','POST',dict(publicKey=public(private),backup=dict(
+        version=1,iterations=600000,salt=encode(salt),iv=encode(iv),ciphertext=encode(backup))),client)
+    sender=ec.generate_private_key(ec.SECP256R1())
+    salt,iv=secrets.token_bytes(32),secrets.token_bytes(12)
+    plain=secrets.token_bytes(48)
+    data=AESGCM(derive(sender,public(private),salt)).encrypt(iv,plain,context)
+    envelope=dict(version=1,algorithm='ECDH-P256-HKDF-SHA256-A256GCM',context=context.decode(),
+                  ephemeral=public(sender),salt=encode(salt),iv=encode(iv),ciphertext=encode(data))
+    call(path,'PUT',dict(revision=0,envelope=envelope),client)
+    saved=json.dumps(dict(view='list',saved=['pub']))
+    call('member/space','PUT',dict(payload=saved,revision=1,favorites=['pub']),client)
+
+    def verify(fresh):
+        space=call('member/space',client=fresh)[0]
+        assert space['payload']==saved and space['revision']==2
+        keys=call('member/keys',client=fresh)[0]
+        b=keys['backup']
+        key=AESGCM(phrase_key(decode(b['salt']))).decrypt(
+            decode(b['iv']),decode(b['ciphertext']),keys['publicKey'].encode())
+        recovered=ser.load_der_private_key(key,password=None)
+        row=call(path,client=fresh)[0]['envelope']
+        key=derive(recovered,row['ephemeral'],decode(row['salt']))
+        assert AESGCM(key).decrypt(decode(row['iv']),decode(row['ciphertext']),context)==plain
+    return verify
+
+
+def exercise_reset(db,cfg,call,setup,uid,reg,first):
     sent=[]
     def mail(_settings,_address,code,purpose):
         sent.append((purpose,code))
@@ -29,10 +82,23 @@ def exercise_reset(db,cfg,call,setup,uid,reg):
     def advance():
         db.execute('UPDATE member_limits SET until=0 WHERE until<=?',(now()+61000,))
 
-    with patch('mailer.deliver',mail),patch('recovery.time.sleep'):
+    check_material=saved_material(call,uid,first)
+    # Advance the synthetic factor clock only. Both clients remain inside the idle limit.
+    at=now()+60000
+    def sign_in(password,offset,status=200):
+        moment=at+offset
+        code=otp(setup['secret'],moment//30000)
+        with patch('accounts.now',return_value=moment):
+            return call('member/login','POST',dict(username=reg['username'],password=password,code=code),expect=status)
+    second=sign_in(reg['password'],0)[1]
+    assert first!=second
+    for device in (first,second):
+        assert call('member/space',client=device)[0]['revision']==2
+    with patch('mailer.deliver',mail),patch('recovery.time.sleep') as sleep:
         assert reg['email'] not in read(ADDRESS_KEY)
         assert ask('missing-account') and not sent
         ticket=ask(reg['username'])
+        assert sleep.call_count==2 and all(0 < c.args[0] <= 1.25 for c in sleep.call_args_list)
         code=sent.pop()[1]
         assert reg['email'] not in read(FLOW) and code not in read(FLOW)
         ask(reg['username'],429)
@@ -57,8 +123,9 @@ def exercise_reset(db,cfg,call,setup,uid,reg):
             return call('member/recovery/password','POST',dict(ticket=ticket,password=newpass),expect=status)
         change(factor['ticket'],400)
         verify('factor',factor['ticket'],'invalid',400)
-        valid=otp(setup['secret'],now()//30000+1)
-        final=verify('factor',factor['ticket'],valid)
+        valid=otp(setup['secret'],at//30000+1)
+        with patch('recovery.now',return_value=at+30000):
+            final=verify('factor',factor['ticket'],valid)
         assert final['stage']=='password'
         verify('factor',factor['ticket'],valid,400)
         assert change(final['ticket'],200)[0]['notified']
@@ -69,10 +136,15 @@ def exercise_reset(db,cfg,call,setup,uid,reg):
         assert row['mfa_secret'] and verify_password(newpass,row['password'])
         assert not verify_password(reg['password'],row['password'])
         assert reg['email'] not in read(ADDRESS_KEY)
-        assert db.execute('SELECT 1 FROM classroom_space WHERE member_id=?',(uid,)).fetchone()
+        for device in (first,second):
+            call('member/space',client=device,expect=401)
+        sign_in(reg['password'],60000,401)
+        active=sign_in(newpass,60000)[1]
+        check_material(active)
+        assert db.execute('SELECT 1 FROM classroom_saves WHERE member_id=?',(uid,)).fetchone()
+        print('OK two sessions revoked, old password rejected, new login, saved item and decrypted vault')
         token=secrets.token_hex(12).upper()
         db.execute('INSERT INTO metadata VALUES(?,?)',(CODES+uid,json.dumps([digest(token)])))
-        assert redeem(db,uid,token) and not redeem(db,uid,token)
         advance()
         sent.clear()
         # The same legacy account can now request by username.
@@ -85,4 +157,13 @@ def exercise_reset(db,cfg,call,setup,uid,reg):
         ticket=ask('caller2')
         code=sent.pop()[1]
         assert verify('email',ticket,code)['stage']=='password'
+        # New test window on the disposable database. Check backup codes through the CGI.
+        db.execute('UPDATE member_limits SET until=0 WHERE until<=?',(now()+901000,))
+        for expected in (200,400):
+            ticket=ask(reg['email'])
+            factor=verify('email',ticket,sent.pop()[1])
+            result=verify('factor',factor['ticket'],token,expected)
+            if expected==200:
+                assert result['stage']=='password' and json.loads(read(CODES))==[]
+            advance()
         print('OK recovery, private contact, one-use, cooldown, expiry, second factor and session revocation')

@@ -144,7 +144,7 @@ def exercise(bundle):
             call(route+'/withdraw','POST',{},a)
             call('member/recover','POST',reg,expect=410)
             from recovery_test import exercise_reset
-            exercise_reset(db,cfg,call,setup,uid,reg)
+            exercise_reset(db,cfg,call,setup,uid,reg,a)
             call('member/login','POST',dict(credentials,code=''),expect=401)
             call('member/space',client=a,expect=401)
             call('member/logout','POST',{},b)

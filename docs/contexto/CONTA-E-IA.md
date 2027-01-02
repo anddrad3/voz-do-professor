@@ -75,6 +75,22 @@ O proprietário autorizou a criação gratuita do TXT. Antes, os dois servidores
 - Conferido um único valor em ns138 e ns139 da HostGator e nos resolvedores 1.1.1.1, 8.8.8.8 e 9.9.9.9. Não repetir a inclusão. Para reverter com autorização, conferir e preservar a zona atual, remover apenas esse TXT se ainda for idêntico e confirmar o resultado após o TTL.
 - Recuperação isolada via pacote 6.8.4 às 23h00min17s de Brasília. Outlook recebeu às 23h01min22s, em 65 s. SPF, DKIM, DMARC e autenticação composta passaram (reason=100). A mensagem continuou no lixo eletrônico (SCL 5, BCL 0). A autenticação mudou, a pasta de entrega permaneceu a mesma. Sem filtros locais ou remetentes seguros artificiais. Verificar a classificação com a hospedagem se persistir, sem anexar credenciais ou códigos.
 
+### Verificação de 02/01/2027 · site publicado 6.8.4
+
+No computador, o responsável confirmou o endereço exato. O código de cadastro chegou na caixa de entrada. O cadastro reconheceu a conta existente após a verificação e orientou a recuperar a senha. Nenhuma conta duplicada foi criada. O pedido pelo e-mail na página de recuperação foi aceito. O reenvio ficou disponível após 60 s e a mensagem apareceu na caixa de entrada na verificação em cerca de 66 s. O responsável concluiu a troca. Conferidos o perfil autenticado e o aviso “Senha alterada” na entrada. A medição de 66 s é por observação da caixa, não por diferença de cabeçalhos. Nenhuma conta removida.
+
+| Cenário | Evidência disponível | Limite |
+| --- | --- | --- |
+| E-mail e identificador | E-mail na produção e os dois caminhos no CGI isolado | Falta conferir identificador na conta real após a troca |
+| Conta inexistente e tempo | A mesma mensagem e o mesmo tempo mínimo programado no CGI isolado | Não mede a latência de rede pública |
+| Reenvio, expiração, código errado ou repetido, limites | CGI isolado e Chrome com respostas simuladas | Sem tentativas repetidas contra contas de produção |
+| Autenticador e código alternativo | CGI isolado testa aceite, recusa e consumo único de código sintético | A emissão de oito códigos no portal é da fase 4 |
+| Sessões e senha | Dois clientes autenticados antes da troca receberam 401 depois. Login rejeitou a senha antiga e aceitou a nova com o segundo fator | Ensaio em SQLite descartável, sem acessar as senhas reais |
+| Salvos e cofre | Recuperados o estado da sala, o favorito e o item cifrado. A chave foi reaberta com a frase original | Dados sintéticos. Não lemos itens da conta pessoal |
+| Dispositivos | Computador confirmado pelo responsável. Chrome em quatro larguras com simulação local | Falta celular físico |
+
+Repetir com `node hosting/plan-m/package.mjs`, `python -I tmp/hostgator/portal-check.zip selftest` e, após build para a raiz, `node scripts/test-recovery.mjs`. Os testes extras alteram somente as verificações do pacote. A versão pública segue em 6.8.4. A homologação da fase 3 permanece parcial.
+
 ### Protocolo para encerrar a fase 3
 
 A conexão de correio e a conta do navegador podem ter titulares diferentes. Usar apenas o destinatário exato indicado pelo responsável. Não criar aliases, não inferir o destino pelo conector e não registrar o endereço em documentação, logs ou scripts. Interromper diante de divergência. Usar o portal para digitar os códigos. Se o e-mail já estiver cadastrado, não alterar a senha dessa conta durante o teste.

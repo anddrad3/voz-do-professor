@@ -4,7 +4,7 @@
 
 Em produção o CGI Python do Plano M usa SQLite. O painel HTTPS independente em /painel existe desde 87c9b47. O vínculo posterior (221908f) exibia uma moldura na Sala. Havia exatamente um perfil associado, aquele cujo members.id correspondia a metadata com key owner-classroom-id na [cópia da fase 0](CONTA-E-IA.md). Identificadores pessoais ficam apenas nessa cópia privada. O vínculo só exibia a tela. A autorização administrativa exige admin_users, admin_factors e sessão voz_session, separada de voz_member.
 
-O remetente de cadastro e recuperação é configurado por hosting/plan-m/credentials.py e mailer.py usa o sendmail local da HostGator. A confirmação de entrega do fluxo de recuperação segue pendente.
+O remetente de cadastro e recuperação é configurado por hosting/plan-m/credentials.py e mailer.py usa o sendmail local da HostGator. Os ensaios de entrega e o estado da validação por dispositivo estão em [Conta e IA](CONTA-E-IA.md).
 
 ## Separação na 6.8.0
 
