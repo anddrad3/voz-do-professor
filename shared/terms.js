@@ -1,4 +1,4 @@
-export const TERMS_VERSION = '2027-01-01.2';
+export const TERMS_VERSION = '2027-01-02.1';
 export const MODERATION_NOTICE =
   'O relato é cifrado no seu dispositivo e permanece cifrado no banco durante a análise. Depois de entrar com o autenticador, a gestão autorizada pode ler o texto com uma chave protegida no servidor. Registramos quem abriu, aprovou ou recusou o envio e quando, sem copiar o texto no registro de acesso. A gestão pode associar o envio à conta. O anonimato vale para a publicação. Após a aprovação, o texto fica público.';
 export const TERMS = [
@@ -10,6 +10,7 @@ export const TERMS = [
     'Conteúdo e privacidade',
     'A localidade cadastrada não altera notícias, leis, vagas, escolas, sugestões ou resultados. Ela não é enviada automaticamente à IA. Para pesquisar por região, informe um lugar naquela consulta. A leitura é aberta. A contagem de visitas exige uma sessão com o aceite da versão atual destes termos.',
   ],
+  ['Autenticador e aparelhos de confiança','Para criar uma conta, confirme o e-mail e configure o autenticador. Cadastros incompletos expiram em 24 horas. Os oito códigos de recuperação são exibidos uma vez e guardamos apenas suas assinaturas. Se você escolher confiar neste aparelho, usaremos um cookie por até 30 dias e você poderá revogar o acesso no perfil. Se perder o autenticador e os códigos, poderá solicitar a troca por e-mail. O pedido tem espera de 72 horas e pode ser cancelado pelo link enviado.'],
   ['E-mail de recuperação','Para recuperar o acesso, guardamos o e-mail verificado de forma cifrada e uma assinatura para localizar a conta. O servidor pode ler o endereço para enviar códigos e avisos de segurança pelo provedor de e-mail da hospedagem. O endereço não aparece no perfil. Contas antigas precisam confirmar o e-mail uma vez antes de usar apenas o identificador. Trocar a senha encerra as sessões, preserva o autenticador e não recupera a frase do cofre.'],
   [
     'Comentários e participação',

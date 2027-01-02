@@ -150,18 +150,20 @@ def dispatch(db, rules, cfg, env, stream):
     if write_op and state['user'] and not hmac.compare_digest(state['csrf'],env.get('HTTP_X_CSRF_TOKEN','')):
         raise Failure(403,'Sessão inválida.')
     if method=='POST' and action=='login':
+        if not owner:
+            from onboarding import sign_in
+            return sign_in(db,body,ip,cfg,rules,cookies,raw,cookie)
         token=login(db,body,owner,ip,key,raw)
         return 200,session(db,owner,token,rules,key),cookie(token)
     if not owner and method=='POST' and action.startswith('recovery/'):
         from mailer import deliver
         from recovery import handle as recovery
         return recovery(db,action[9:],body,ip,cfg,deliver)
-    if not owner and method=='POST' and action=='recover':
-        raise Failure(410,'Atualize a página para recuperar a senha em etapas.')
-    if not owner and method=='POST' and action in ('register','email-code'):
-        from mailer import account
-        status,data,token=account(db,action,body,ip,cfg,rules)
-        return status,data,cookie(token) if token else None
+    if not owner and action.startswith('setup/') and method=='POST':
+        from onboarding import handle
+        return handle(db,action[6:],body,ip,cfg,rules,cookies,state,raw,cookie)
+    if not owner and action in ('recover','register','email-code','mfa/start','mfa/confirm'):
+        raise Failure(410,'Atualize a página para continuar com segurança.')
     if not state['user'] and not trial:
         raise Failure(401,'Entre para continuar.')
     if path=='member/registration' and method=='POST':
@@ -202,10 +204,6 @@ def dispatch(db, rules, cfg, env, stream):
         if method=='POST' and path in ('admin/automation/run','admin/instagram/profile/refresh'):
             return 202,result,None
         return (201 if created else 200),result,None
-    if method=='POST' and action in ('mfa/start','mfa/confirm'):
-        from accounts import enroll
-        data,token=enroll(db,rules,key,raw,state['user']['id'],action,body)
-        return 200,data,cookie(token) if token else None
     if action=='comment' and method=='POST':
         limit(db,'comments:'+state['user']['id'],8,3600000)
     from classroom import handle
@@ -253,7 +251,8 @@ def main(rules,folder,*,domain_probe=False):
                 return
             status,value,header=dispatch(db,rules,cfg,os.environ,sys.stdin.buffer)
         if header:
-            headers.append('Set-Cookie: '+header)
+            for value in header if isinstance(header,list) else [header]:
+                headers.append('Set-Cookie: '+value)
     except Failure as ex:
         status,value=ex.status,dict(error=ex.message)
     except (ValueError,UnicodeError):

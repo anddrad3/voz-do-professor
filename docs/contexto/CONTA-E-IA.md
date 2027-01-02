@@ -126,3 +126,11 @@ Em 01/01, a abertura do fluxo publicado pelo link da página de login passou no 
 5. Depois vêm a IA por pílulas, a navegação, o acabamento e a validação final.
 
 Referência técnica em [Arquitetura](ARQUITETURA.md). Protótipo e dados ilustrativos não integram a produção.
+
+## Fase 4 · cadastro com autenticador
+
+Em 02/01/2027 Matheus confirmou recuperação no celular físico pelo identificador e aprovou o aviso dos Termos 2027-01-02.1 e a publicação após os testes. O Outlook continuou colocando o e-mail no spam. Sem autorização para apagar perfis.
+
+O CGI do Plano M usa onboarding.py e /api/member/setup/*. O cadastro em cinco passos fica vinculado a cookie HttpOnly por até 24 h. A validade é verificada a cada operação e a rotina diária elimina registros vencidos. A conta nasce na mesma transação que consome o primeiro TOTP. Contas antigas sem fator precisam da senha e de confirmação por e-mail antes da ativação. Quando só existe a assinatura do endereço, primeiro recuperar a senha usando o e-mail completo. Gestão permanece independente.
+
+SQLite mantém o esquema. Em metadata, join-v4 guarda o cadastro temporário, trust-v4 os aparelhos e loss-v4 a espera de 72 h. Códigos alternativos de uso único em recovery-codes-v2. Senha redefinida, bloqueio ou troca encerram sessões e revogam aparelhos. A troca por perda exige nova prova de e-mail após a espera, expira em sete dias e nunca desativa a chave vigente antes da confirmação da nova. O link de cancelamento requer ação explícita. Preservar chaves anteriores. Antes de eventual retorno, invalidar sessões e estados temporários e considerar que o CGI antigo permite cadastro sem fator.

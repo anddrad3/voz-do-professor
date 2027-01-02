@@ -27,6 +27,11 @@ def probe(bundle,host):
         root=Path(tmp)
         (root/'settings.json').write_text(json.dumps(dict(origin=origin,contact='probe@example.invalid',admin=False)))
         (root/'mfa.key').write_bytes(os.urandom(32))
+        from onboarding import prepare,secret_value
+        from accounts import otp
+        key=(root/'mfa.key').read_bytes()
+        pending={'uid':'reader'}
+        prepare(key,pending)
         file=root/'portal.sqlite'
         file.touch()
         password=secrets.token_hex(20)
@@ -35,8 +40,8 @@ def probe(bundle,host):
         with closing(connect(file)) as db:
             db.executescript(bundle['schema'])
             db.execute("INSERT INTO metadata VALUES('site-settings-v2',?)",(json.dumps(dict(features=dict(members=True))),))
-            db.execute("""INSERT INTO members(id,username,password,created_at,recovery_hash)
-             VALUES('reader','reader',?,0,'')""",(password_hash,))
+            db.execute("""INSERT INTO members(id,username,password,created_at,recovery_hash,mfa_secret)
+             VALUES('reader','reader',?,0,'',?)""",(password_hash,pending['box']))
         wrapper=cgi/('voz-'+secrets.token_hex(12)+'.cgi')
         script=f"""#!{sys.executable} -I
 import sys,os,json,time,zipfile,hashlib,hmac
@@ -77,7 +82,7 @@ main(rules, Path({str(root)!r}))
             wrapper.chmod(0o755)
             if not run('health')['ok'] or run('catalog/content')['total']!=0:
                 raise ValueError('Health')
-            data=run('member/login',dict(username='reader',password=password))
+            data=run('member/login',dict(username='reader',password=password,code=otp(secret_value(key,pending),int(time.time())//30)))
             if run('member/space')['revision']!=0:
                 raise ValueError('Login')
             run('member/activity',{},403)

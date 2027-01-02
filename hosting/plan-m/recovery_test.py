@@ -144,7 +144,7 @@ def exercise_reset(db,cfg,call,setup,uid,reg,first):
         assert db.execute('SELECT 1 FROM classroom_saves WHERE member_id=?',(uid,)).fetchone()
         print('OK two sessions revoked, old password rejected, new login, saved item and decrypted vault')
         token=secrets.token_hex(12).upper()
-        db.execute('INSERT INTO metadata VALUES(?,?)',(CODES+uid,json.dumps([digest(token)])))
+        db.execute('INSERT OR REPLACE INTO metadata VALUES(?,?)',(CODES+uid,json.dumps([digest(token)])))
         advance()
         sent.clear()
         # The same legacy account can now request by username.
@@ -162,10 +162,10 @@ def exercise_reset(db,cfg,call,setup,uid,reg,first):
             assert ask(reg['email']) and not sent
             assert ask(reg['username']) and not sent
             assert json.loads(read(FLOW))==locked
-        # A second account has no authenticator, so there is no factor to bypass.
+        # A second account must also pass its factor.
         ticket=ask('caller2')
         code=sent.pop()[1]
-        assert verify('email',ticket,code)['stage']=='password'
+        assert verify('email',ticket,code)['stage']=='factor'
         # New test window on the disposable database. Check backup codes through the CGI.
         db.execute('UPDATE member_limits SET until=0 WHERE until<=?',(now()+901000,))
         with patch('recovery.now',return_value=locked['expires']):

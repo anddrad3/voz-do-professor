@@ -114,7 +114,8 @@ def moderate(db,method,path,query,body,actor,rules,inbox_path):
         guard(db.execute('UPDATE members SET status=? WHERE id=?',(status,uid)).rowcount,404)
         if status=='blocked':
             db.execute('DELETE FROM metadata WHERE key=?',('reset-v2:'+uid,))
-            db.execute('DELETE FROM member_sessions WHERE member_id=?',(uid,))
+            from onboarding import invalidate
+            invalidate(db,uid)
             db.execute('DELETE FROM member_mfa_pending WHERE member_id=?',(uid,))
         db.execute('INSERT INTO member_security_events(member_id,event,created_at) VALUES(?,?,?)',
                    (uid,'owner:'+status,now()))

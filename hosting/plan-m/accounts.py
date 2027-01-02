@@ -36,7 +36,7 @@ def second_factor(db, user, code, owner, key, at):
                               (uid, digest(code))).rowcount == 1
     else:
         if not user['mfa_secret']:
-            return True
+            return False
         if not key:
             return False
         raw = base64.urlsafe_b64decode(user['mfa_secret']+'===')
@@ -53,7 +53,11 @@ def second_factor(db, user, code, owner, key, at):
     return False
 
 
-def login(db, body, owner, ip, key, old=None):
+class Legacy(Exception):
+    pass
+
+
+def login(db, body, owner, ip, key, old=None, device='', headers=None):
     password, code = body.get('password'), body.get('code','')
     fields = {'password','code'} if owner else {'username','password','code'}
     if (body.keys()-fields or not isinstance(password,str) or not isinstance(code,str)
@@ -83,8 +87,18 @@ def login(db, body, owner, ip, key, old=None):
     with write(db):
         user = db.execute(query,args).fetchone()
         if (not valid or not first or not user or user['id'] != first['id']
-                or user['password'] != first['password'] or (not owner and user['status']!='active')
-                or not second_factor(db,user,code,owner,key,at)):
+                or user['password'] != first['password'] or (not owner and user['status']!='active')):
+            raise Failure(401,'Confira a senha e o código do autenticador.')
+        if not owner and not user['mfa_secret']:
+            raise Legacy(user['id'],digest(user['password']))
+        ok=second_factor(db,user,code,owner,key,at)
+        if not owner:
+            from recovery import redeem
+            from onboarding import trust, trusted
+            if ok and headers is not None:
+                headers.append(trust(db,user['id'],at,device))
+            ok=ok or redeem(db,user['id'],code) or (not code and trusted(db,user['id'],device,at))
+        if not ok:
             raise Failure(401,'Confira a senha e o código do autenticador.')
         uid = user['id']
         if old:
@@ -107,52 +121,6 @@ def logout(db,owner,raw):
     db.execute('DELETE FROM '+table+' WHERE token=?',(digest(raw),))
 
 
-def enroll(db, rules, key, raw, uid, action, body):
-    """Rotate only the enrolling member's sessions. Never touch admin_factors."""
-    if not key:
-        raise Failure(503,'Autenticador indisponível.')
-    start=action=='mfa/start'
-    if start:
-        password=body.get('password')
-        if set(body)!={'password'} or not isinstance(password,str) or not 1<=len(password)<=128:
-            raise Failure(400,'Informe sua senha.')
-        limit(db,'mfa:'+uid,5,900000)
-        saved=db.execute('SELECT password FROM members WHERE id=?',(uid,)).fetchone()
-        if not saved or not verify_password(password,saved[0]):
-            raise Failure(401,'Senha inválida.')
-    else:
-        if set(body)!={'code'} or not isinstance(body['code'],str) or not re.fullmatch('[0-9]{6}',body['code']):
-            raise Failure(400,'Código inválido.')
-        limit(db,'mfa-confirm:'+uid,6,300000)
-    with write(db):
-        member=session(db,False,raw,rules,key)['user']
-        if not member or member['id']!=uid:
-            raise Failure(401,'Sessão encerrada.')
-        if member['mfaEnabled']:
-            raise Failure(409,'Autenticador já ativado.')
-        at=now()
-        if start:
-            secret=base64.b32encode(secrets.token_bytes(20)).decode()
-            iv=secrets.token_bytes(12)
-            data=iv+AESGCM(key).encrypt(iv,secret.encode(),('VDP-member-mfa:'+uid).encode())
-            db.execute('INSERT OR REPLACE INTO member_mfa_pending VALUES(?,?,?)',
-                       (uid,base64.urlsafe_b64encode(data).decode().rstrip('='),at+300000))
-            uri='otpauth://totp/Voz%20do%20Professor:'+member['username']+'?secret='+secret
-            return dict(secret=secret,uri=uri+'&issuer=Voz%20do%20Professor&algorithm=SHA1&digits=6&period=30'),None
-        pending=db.execute('SELECT secret FROM member_mfa_pending WHERE member_id=? AND expires>?',(uid,at)).fetchone()
-        if not pending or not second_factor(db,dict(id=uid,mfa_secret=pending[0],mfa_last_step=-1),
-                                            body['code'],False,key,at):
-            raise Failure(400,'Código inválido ou expirado.')
-        db.execute('UPDATE members SET mfa_secret=? WHERE id=?',(pending[0],uid))
-        db.execute('DELETE FROM member_mfa_pending WHERE member_id=?',(uid,))
-        db.execute('DELETE FROM member_sessions WHERE member_id=?',(uid,))
-        new=secrets.token_hex(32)
-        db.execute('INSERT INTO member_sessions VALUES(?,?,?,?,?,?)',
-                   (digest(new),uid,secrets.token_hex(32),at,at+28800000,at))
-        db.execute("INSERT INTO member_security_events(member_id,event,created_at) VALUES(?,'mfa-enabled',?)",(uid,at))
-        return session(db,False,new,rules,key),new
-
-
 def session(db,owner,raw,rules,key):
     state = dict(user=None,csrf=None,idleMinutes=rules['defaultIdle'],idleDeadline=None)
     if owner:
@@ -160,13 +128,14 @@ def session(db,owner,raw,rules,key):
     else:
         state['mfaAvailable'] = bool(key)
         state['recoverySteps'] = True
+        state['secureEnrollment'] = True
     if not re.fullmatch('[a-f0-9]{64}',raw):
         return state
     sql = ("""SELECT u.id,u.name,s.csrf,s.expires,a.last_activity FROM admin_sessions s
     JOIN admin_users u ON u.id=s.user_id JOIN admin_session_activity a ON a.token=s.token
     JOIN admin_factors f ON f.user_id=u.id WHERE s.token=?""" if owner else
            """SELECT m.id,m.username,m.mfa_secret,s.csrf,s.expires,s.last_activity FROM member_sessions s
-    JOIN members m ON s.member_id=m.id WHERE s.token=? AND m.status='active'""")
+    JOIN members m ON s.member_id=m.id WHERE s.token=? AND m.status='active' AND length(m.mfa_secret)>0""")
     row = db.execute(sql,(digest(raw),)).fetchone()
     if not row:
         return state

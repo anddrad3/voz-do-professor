@@ -308,6 +308,8 @@ def scheduled(folder,rules):
     require(marker.read_text('ascii').strip()==folder.name)
     clock=lambda:datetime.now(ZoneInfo('America/Sao_Paulo'))
     with closing(connect(folder/'portal.sqlite')) as db:
+        from onboarding import cleanup
+        cleanup(db)
         requested=db.execute("SELECT value FROM metadata WHERE key='plan-m-request-daily'").fetchone()
         legislation(db,rules,clock)
         if settings['ai']:

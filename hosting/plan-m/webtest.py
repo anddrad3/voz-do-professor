@@ -10,7 +10,7 @@ from contextlib import closing
 from accounts import login
 from runtime import connect, Failure
 from web import dispatch
-from mailer import account
+from onboarding_test import exercise_join
 
 
 def exercise(bundle):
@@ -36,7 +36,11 @@ def exercise(bundle):
                     return None
                 if status!=expect:
                     raise AssertionError((path,status,expect))
-                return result,(header.split(';')[0],result['csrf']) if header and 'csrf' in result else None
+                if isinstance(header,list):
+                    header='; '.join(h.split(';')[0] for h in header)
+                elif header:
+                    header=header.split(';')[0]
+                return result,(header,result.get('csrf','')) if header else None
 
             call('health')
             call('catalog/content')
@@ -71,39 +75,13 @@ def exercise(bundle):
             call('member/space',expect=401)
             call('member/login','POST',origin='https://other.invalid',expect=403)
             call('admin/auth/activity','POST',expect=401)
-            def create(name,repeat_status=400):
-                codes=[]
-                password='Aa1!'+secrets.token_hex(10)
-                fields=dict(username=name,email=name+'@example.invalid')
-                def issue(purpose):
-                    account(db,'email-code',dict(fields,purpose=purpose),'local',cfg,rules,
-                            lambda mail,email,code,p:codes.append(code))
-                    return dict(fields,password=password,mailCode=codes.pop())
-                reg=dict(issue('register'),termsVersion=rules['terms'],termsAccepted=True,registration='Franca · SP')
-                call('member/register','POST',dict(reg,termsAccepted=False),expect=400)
-                call('member/register','POST',dict(reg,registration='Franca · MG'),expect=400)
-                call('member/register','POST',reg,expect=201)
-                call('member/register','POST',reg,expect=repeat_status)
-                data,client=call('member/login','POST',dict(username=name,password=password))
-                return client,data['user']['id'],issue
-            a,uid,issue=create('caller1')
-            b,_,_=create('caller2')
             from accounts import otp
             from runtime import now
-            reg=issue('register')
-            call('member/mfa/start','POST',dict(password='invalid'),a,401)
-            setup=call('member/mfa/start','POST',dict(password=reg['password']),a)[0]
-            code=otp(setup['secret'],now()//30000)
-            call('member/mfa/confirm','POST',dict(code=code),b,400)
-            old=a
-            data,a=call('member/mfa/confirm','POST',dict(code=code),old)
-            if not data['user']['mfaEnabled'] or old==a:
-                raise AssertionError('factor activation')
-            call('member/space',client=old,expect=401)
-            credentials=dict(username='caller1',password=reg['password'],code=code)
-            call('member/login','POST',credentials,expect=401)
-            call('member/mfa/start','POST',dict(password=reg['password']),a,409)
-            print('OK member enrollment, rotation, isolation, replay and overwrite blocked')
+            def create(name):
+                return exercise_join(db,rules,call,name)
+            a,uid,reg,setup=create('caller1')
+            b,_,_,_=create('caller2')
+            credentials=dict(username='caller1',password=reg['password'])
             value=dict(payload='{"view":"list"}',revision=0,favorites=[])
             call('member/space','PUT',value,(a[0],'wrong'),403)
             call('member/space','PUT',value,a)
@@ -156,7 +134,7 @@ def exercise(bundle):
             db.execute("INSERT INTO admin_users VALUES('owner','Gestão',?)",(encoded,))
             db.execute("INSERT INTO admin_factors VALUES('owner',?,-1)",(owner_secret,))
             _,owner=call('admin/auth/login','POST',dict(password=pw,code=otp(owner_secret,now()//30000)))
-            c,person,_=create('caller3',429)
+            c,person,_,_=create('caller3')
             # A legacy link must not alter the member response or authorization.
             db.execute("INSERT INTO metadata VALUES('owner-classroom-id',?)",(person,))
             assert 'owner' not in call('member/space',client=c)[0]
@@ -196,7 +174,7 @@ def exercise(bundle):
             call('admin/settings','PUT',{},(owner[0],'wrong'),403)
             def admin(route,method='GET',body=None,expect=200):
                 return call('admin/'+route,method,body,owner,expect)
-            if admin('dashboard')[0]['views']['total']!=7 or admin('community/members')[0]['protected']!=1:
+            if admin('dashboard')[0]['views']['total']!=7 or admin('community/members')[0]['protected']!=3:
                 raise AssertionError('dashboard')
             if set(call('diagnostics')[0]['instagram'])!={'enabled','mode','configured'}:
                 raise AssertionError('public diagnostics')

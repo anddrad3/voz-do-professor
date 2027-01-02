@@ -198,7 +198,8 @@ def handle(db,step,body,ip,cfg,send):
             encoded=salt+':'+hashlib.scrypt(value.encode(),salt=salt.encode(),n=16384,r=8,p=1,dklen=64).hex()
             db.execute('UPDATE members SET password=?,recovery_hash=? WHERE id=?',
                        (encoded,digest(secrets.token_hex(32)),uid))
-            db.execute('DELETE FROM member_sessions WHERE member_id=?',(uid,))
+            from onboarding import invalidate
+            invalidate(db,uid)
             db.execute('DELETE FROM member_mfa_pending WHERE member_id=?',(uid,))
             db.execute('DELETE FROM metadata WHERE key=?',(FLOW+uid,))
             remember(db,mail,uid,email)
