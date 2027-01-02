@@ -1,3 +1,7 @@
+## 02/01/2027 · 6.8.5 · Intervalo da recuperação
+
+Depois de cinco erros de código, o portal mostra o tempo até recomeçar e respeita a espera de 15 minutos também no servidor. O reenvio normal continua disponível após um minuto. O login com senha válida continua acessível. [Ensaios e limites](docs/contexto/CONTA-E-IA.md).
+
 ## 01/01/2027 · 6.8.4 · E-mails da conta
 
 O envio da HostGator identifica o Voz do Professor e usa o domínio do portal no endereço de retorno. Os códigos de cadastro e recuperação explicam onde usá-los. [Entrega real e limites do teste](docs/contexto/CONTA-E-IA.md#entrega-na-684).

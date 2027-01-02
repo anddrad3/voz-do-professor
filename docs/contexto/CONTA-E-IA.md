@@ -99,11 +99,13 @@ Passaram oito combinações de tema claro ou escuro e 390, 768, 1366 ou 1920 px.
 
 O site informou 0f9d5fcb2d14. Conferidos por SHA-256 46 recursos públicos do pacote, incluindo painel, JS, CSS e JSON. A página inicial corresponde ao modelo após excluir a leitura renderizada e os dados iniciais inseridos pelo CGI, normalizando as linhas em branco. A comparação não verifica arquivos privados na hospedagem.
 
-### Correção do intervalo de recuperação · candidata 6.8.5
+### Correção do intervalo de recuperação · publicada na 6.8.5
 
 Cinco erros consecutivos na etapa de e-mail ou do segundo fator interrompem aquele fluxo. O CGI retém apenas o resumo do ticket, o estágio, a contagem e o vencimento por 15 minutos, sem o código nem o endereço do desafio. A senha normal e a gestão continuam disponíveis. O limite se aplica à conta, seja qual for o identificador usado. A resposta de um pedido novo continua genérica. Ao receber o limite durante a conferência do código, a tela descarta a entrada e conta o tempo até permitir recomeçar. O bloqueio do servidor persiste se a página for fechada. O contador da tela é local.
 
 Para o ensaio, execute o build de raiz, gere `tmp/hostgator/root-portal` conforme [Migração](MIGRACAO-HOSTGATOR.md), use `node hosting/plan-m/package.mjs --site` e rode `python -I scripts/recovery/browser-684.py --candidate` apenas sobre o pacote recém-gerado e confiável. Sem argumento, o script exige o SHA-256 da versão anterior. Passaram os oito percursos desktop e toque em Chrome com relógio de teste. O selftest valida também o bloqueio por ambos os identificadores e a liberação no vencimento. O ensaio não substitui o aparelho físico. Sem alteração de esquema, credenciais, termos, cadastro ou política do painel.
+
+A instalação de 02/01/2027 às 04h09 de Brasília foi conferida no [servidor](MIGRACAO-HOSTGATOR.md#685). A entrada da recuperação abriu em quatro larguras na publicação, sem envio de formulários ou novos códigos. A senha real foi trocada no computador antes dessa correção. Falta completar a matriz pública e o teste físico antes de homologar a fase e exigir o segundo fator nos novos cadastros.
 
 ### Protocolo para encerrar a fase 3
 
