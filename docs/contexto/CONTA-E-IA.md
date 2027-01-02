@@ -57,14 +57,14 @@ Validações locais em dados sintéticos com selftest do pacote e node scripts/t
 
 Em 01/01/2027, a mensagem de cadastro da 6.8.3 caiu em spam no Gmail. O endereço de retorno usava o domínio da máquina da HostGator, com SPF ausente e DKIM aprovado. O domínio do Voz já possuía SPF. A 6.8.4 passa ao sendmail um remetente de envelope fixo e validado, igual ao endereço do cabeçalho From. Mantém texto simples e inclui instruções sobre o uso do código. Ver hosting/plan-m/mailer.py e credentials_test.py.
 
-Foram ensaiados três pedidos reais de entrega com o ZIP conferido na HostGator. A rotina de recuperação usou cadastros temporários em SQLite na memória, descartados na saída. Nenhum código é válido no banco de produção. Os horários abaixo são de Brasília. Gmail institucional e pessoal são duas caixas de destinos diferentes que usam infraestrutura do Google.
+Foram ensaiados três pedidos reais de entrega com o ZIP conferido na HostGator. A rotina de recuperação usou cadastros temporários em SQLite na memória, descartados na saída. Nenhum código é válido no banco de produção. Os horários abaixo são de Brasília. O Gmail institucional e o Gmail comum usam infraestrutura do Google. A titularidade do Gmail usado pelo conector não foi confirmada. Os tempos nessa caixa são apenas observações de transporte e não validam a caixa pessoal do responsável.
 
 | Destino e fluxo | Envio | Pasta | Evidência |
 | --- | --- | --- | --- |
-| Gmail pessoal, recuperação | 22h47min50s | Entrada | Último Received às 22h48min54s, 64 s. SPF e DKIM aprovados. |
+| Gmail do conector, recuperação | 22h47min50s | Entrada | Último Received às 22h48min54s, 64 s. SPF e DKIM aprovados. |
 | Outlook, recuperação | 22h47min51s | Lixo eletrônico | Último Received às 22h48min56s, 65 s. SPF, DKIM e autenticação composta aprovados. SCL 5, BCL 0. |
 | UNESP, recuperação pelo identificador | 22h47min53s | Entrada | A ficha do Gmail informa 64 s até a entrega. Último Received às 22h48min58s, 65 s desde o pedido. SPF e DKIM aprovados. |
-| Gmail pessoal, cadastro na API publicada | 22h51min56s | Entrada | Último Received às 22h53min01s, 65 s. SPF e DKIM aprovados. Cadastro não concluído. |
+| Gmail do conector, cadastro na API publicada | 22h51min56s | Entrada | Último Received às 22h53min01s, 65 s. SPF e DKIM aprovados. Cadastro não concluído. |
 
 Não houve alteração de senha real nem de filtros das caixas. O teste mede entrega e não prova a conclusão das quatro etapas em produção. No Outlook, o menu contextual da linha, em Exibir → Exibir origem da mensagem, confirmou dmarc=bestguesspass, compauth=pass e reason=109. A [Microsoft](https://learn.microsoft.com/en-gb/defender-office-365/message-headers-eop-mdo) interpreta esse código como domínio sem registro DMARC que passaria na verificação. [SCL 5](https://learn.microsoft.com/en-us/defender-office-365/anti-spam-spam-confidence-level-scl-about) indica classificação como spam. Os cabeçalhos não permitem atribuir a causa a uma regra específica. Não marcar a mensagem como segura para simular melhora da entrega. O reteste a seguir substitui a pendência de DNS.
 
@@ -76,6 +76,10 @@ O proprietário autorizou a criação gratuita do TXT. Antes, os dois servidores
 - Recuperação isolada via pacote 6.8.4 às 23h00min17s de Brasília. Outlook recebeu às 23h01min22s, em 65 s. SPF, DKIM, DMARC e autenticação composta passaram (reason=100). A mensagem continuou no lixo eletrônico (SCL 5, BCL 0). A autenticação mudou, a pasta de entrega permaneceu a mesma. Sem filtros locais ou remetentes seguros artificiais. Verificar a classificação com a hospedagem se persistir, sem anexar credenciais ou códigos.
 
 ### Protocolo para encerrar a fase 3
+
+A conexão de correio e a conta do navegador podem ter titulares diferentes. Usar apenas o destinatário exato indicado pelo responsável. Não criar aliases, não inferir o destino pelo conector e não registrar o endereço em documentação, logs ou scripts. Interromper diante de divergência. Usar o portal para digitar os códigos. Se o e-mail já estiver cadastrado, não alterar a senha dessa conta durante o teste.
+
+Em 01/01, a abertura do fluxo publicado pelo link da página de login passou no Chrome em 390, 768, 1366 e 1920 px, sem enviar formulários. Na simulação local, scripts/test-recovery.mjs também confere a troca do ticket, a correção do código do autenticador, o reenvio após erro, a limpeza do formulário e a distinção entre senha trocada e aviso de troca não enviado. Esses resultados não substituem o teste em aparelho físico.
 
 1. Reservar contas de teste do responsável em Gmail, Outlook e provedor institucional, sem usar credenciais pessoais de terceiros. Cronometrar da solicitação até a chegada. Verificar spam e Promoções, cabeçalhos de autenticação e aviso de troca. Não colocar endereços, senhas ou códigos em logs. No celular físico e no computador testar os passos da matriz original. Não usar o painel administrativo para redefinir credenciais de teste.
 2. Antes da alteração de 01/01 o DNS público tinha MX, SPF e DKIM no seletor default. A consulta a _dmarc retornou NXDOMAIN. Isso não identifica por si só a causa de uma falha de entrega. O registro passou a existir conforme a seção acima. Para diagnosticar, no cPanel abrir Entregabilidade de e-mail, selecionar vozdoprofessor.com.br e conferir os registros sugeridos. Comparar com uma mensagem real recebida. Consultar a [orientação de entrega da HostGator](https://suporte.hostgator.com.br/hc/pt-br/articles/30819749206547).

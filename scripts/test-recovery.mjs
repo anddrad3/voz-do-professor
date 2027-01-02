@@ -16,6 +16,7 @@ try {
     });
     const errors = [],
       seen = [];
+    let ticket;
     p.on('pageerror', (e) => errors.push(e.name));
     p.setDefaultTimeout(6500);
     const origin = 'http://127.0.0.1:5173';
@@ -39,7 +40,24 @@ try {
         const step = path.split('/').pop();
         assert.equal(u.search, '');
         assert.equal(r.request().method(), 'POST');
+        const body = r.request().postDataJSON();
+        if (step === 'request') {
+          assert.deepEqual(Object.keys(body), ['identifier']);
+        } else {
+          assert.equal(body.ticket, ticket, 'A etapa deve usar o último ticket emitido');
+          assert.deepEqual(Object.keys(body).sort(), [step === 'password' ? 'password' : 'code', 'ticket']);
+        }
         seen.push(step);
+        if (width === 390 && step === 'email' && body.code === '00000000') {
+          return r.fulfill({
+            status: 400,
+            json: { error: 'Código inválido, vencido ou já usado. Solicite outro em Enviar de novo.' },
+          });
+        }
+        if (width === 1366 && step === 'factor' && body.code === '000000') {
+          return r.fulfill({ status: 400, json: { error: 'Código do autenticador inválido.' } });
+        }
+        ticket = crypto.randomUUID();
         const next = {
           request: 'email',
           email: width === 768 ? 'password' : 'factor',
@@ -48,10 +66,10 @@ try {
         return r.fulfill({
           json:
             step === 'password'
-              ? { ok: true, notified: true }
+              ? { ok: true, notified: width !== 768 }
               : {
                   stage: next[step],
-                  ticket: crypto.randomUUID(),
+                  ticket,
                   message: 'Se existir uma conta com esses dados, o código chega em até 2 minutos',
                 },
         });
@@ -70,13 +88,21 @@ try {
     const resend = f.locator('[data-send-again]');
     await resend.waitFor();
     assert.ok(await resend.isDisabled());
+    const code = f.locator('[name=code]');
+    const alert = f.getByRole('alert');
     if (width === 390) {
+      await code.fill('00000000');
+      await submit();
+      await alert.filter({ hasText: 'Enviar de novo' }).waitFor();
+      assert.ok(await resend.isDisabled());
       await p.clock.fastForward(61000);
       await resend.click();
-      await f.locator('[data-sent]').filter({hasText:'mais recente'}).waitFor();
+      await f.locator('[data-sent]').filter({ hasText: 'mais recente' }).waitFor();
+      assert.equal(await code.inputValue(), '');
+      assert.ok(await alert.isHidden());
+      assert.ok(await resend.isDisabled());
     }
     await check();
-    const code = f.locator('[name=code]');
     await code.fill('00000001');
     await submit();
     if (width !== 768) {
@@ -85,17 +111,28 @@ try {
       if (width === 390) {
         await f.locator('[data-alternative]').click();
         await code.fill('A'.repeat(24));
-      } else await code.fill('111111');
+      } else {
+        if (width === 1366) {
+          await code.fill('000000');
+          await submit();
+          await alert.filter({ hasText: 'autenticador inválido' }).waitFor();
+          assert.ok(await f.locator('[data-alternative]').isEnabled());
+        }
+        await code.fill('111111');
+      }
       await submit();
     }
     await f.locator('[data-suggest]').click();
     await check();
     await submit();
     await f.getByRole('heading', { name: 'Senha alterada' }).waitFor();
+    assert.equal(await f.getByText(/Não conseguimos enviar o aviso/).count(), width === 768 ? 1 : 0);
+    assert.equal(await f.locator('input').count(), 0);
     assert.deepEqual(seen, [
       'request',
-      ...(width === 390 ? ['request'] : []),
+      ...(width === 390 ? ['email', 'request'] : []),
       'email',
+      ...(width === 1366 ? ['factor'] : []),
       ...(width !== 768 ? ['factor'] : []),
       'password',
     ]);
