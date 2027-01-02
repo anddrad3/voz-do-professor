@@ -91,6 +91,14 @@ No computador, o responsável confirmou o endereço exato. O código de cadastro
 
 Repetir com `node hosting/plan-m/package.mjs`, `python -I tmp/hostgator/portal-check.zip selftest` e, após build para a raiz, `node scripts/test-recovery.mjs`. Os testes extras alteram somente as verificações do pacote. A versão pública segue em 6.8.4. A homologação da fase 3 permanece parcial.
 
+### Ensaio integrado com o pacote arquivado em 02/01
+
+O script `scripts/recovery/browser-684.py` verifica o hash do ZIP local antes de carregar o código. Executar com Python em modo -I, dependências do Plano M, Playwright Python 1.66.1 em ambiente temporário e Chrome via CHROME_PATH. Não publicar o ZIP. O navegador usa os arquivos do pacote e chama o dispatcher do CGI com SQLite em memória. O transporte de e-mail, o destinatário e a identidade da moderação são locais e sintéticos. Requisições externas são bloqueadas.
+
+Passaram oito combinações de tema claro ou escuro e 390, 768, 1366 ou 1920 px. O percurso inclui cadastro, sessão, recuperação, aviso e novo login. Em 390 px inclui expiração e código alternativo preparado no banco de teste. Em 768 px, conta sem segundo fator. Em 1366 px, limite de tentativas. Em 1366 e 1920 px, autenticador. A versão 6.8.4 exibe espera de 15 minutos mas aceita reenvio após o intervalo de um minuto. O ensaio preserva o comportamento da versão arquivada como referência.
+
+O site informou 0f9d5fcb2d14. Conferidos por SHA-256 46 recursos públicos do pacote, incluindo painel, JS, CSS e JSON. A página inicial corresponde ao modelo após excluir a leitura renderizada e os dados iniciais inseridos pelo CGI, normalizando as linhas em branco. A comparação não verifica arquivos privados na hospedagem.
+
 ### Protocolo para encerrar a fase 3
 
 A conexão de correio e a conta do navegador podem ter titulares diferentes. Usar apenas o destinatário exato indicado pelo responsável. Não criar aliases, não inferir o destino pelo conector e não registrar o endereço em documentação, logs ou scripts. Interromper diante de divergência. Usar o portal para digitar os códigos. Se o e-mail já estiver cadastrado, não alterar a senha dessa conta durante o teste.
