@@ -1,8 +1,16 @@
 // Friendly version labels assigned to the actual Git milestones; these are not Git tags.
-export const PLATFORM_VERSION = '6.8.5';
+export const PLATFORM_VERSION = '6.9.0';
 export const RELEASES = [
   {
     version: PLATFORM_VERSION,
+    date: '2027-01-02',
+    status: 'Em revisão',
+    commits: ['7345eb6', 'fbd94a8', 'ad9b8af'],
+    title: 'Autenticador e recuperação da conta',
+    changes: ['Cadastro em cinco passos, oito códigos de uso único e aparelhos de confiança por 30 dias.', 'Troca de autenticador pelo perfil ou com confirmação por e-mail e espera de 72 horas.'],
+  },
+  {
+    version: '6.8.5',
     date: '2027-01-02',
     status: 'Em revisão',
     commits: ['9f62ec8', '255b0e6', '46e4050', '72d9744'],
